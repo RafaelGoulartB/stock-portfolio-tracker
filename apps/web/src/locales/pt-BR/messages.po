@@ -851,6 +851,21 @@ msgstr ""
 #~ msgstr "Na carteira"
 
 #. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:104
+#~ msgid "overview.candidatesValue"
+#~ msgstr "{candidates} de {targeted}"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:102
+#~ msgid "overview.candidates"
+#~ msgstr "Abaixo da meta"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:109
+#~ msgid "overview.candidatesHint"
+#~ msgstr "Metas que podem receber o próximo aporte"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -873,6 +888,12 @@ msgid "allocation.sales.weightsV2"
 msgstr "{0} → {1} (alvo da venda {2})"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(income.monthlyAverage, currency)
+#: src/components/overview/headline-strip.tsx:95
+msgid "overview.incomeValue"
+msgstr "{0} por mês"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatPercentAxis(Number(entry.annualReturn))
 #: src/components/goals/projection-card.tsx:343
 msgid "goals.perYear"
@@ -880,7 +901,7 @@ msgstr "{0} ao ano"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: summary.investedAssets
-#: src/components/overview/headline-strip.tsx:71
+#: src/components/overview/headline-strip.tsx:61
 msgid "overview.totalHint"
 msgstr "{0} ativos, com o caixa"
 
@@ -955,7 +976,7 @@ msgstr "{0} agora está na tabela"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: durationLabel(base.monthsToTarget, i18n)
-#: src/components/overview/headline-strip.tsx:137
+#: src/components/overview/headline-strip.tsx:135
 msgid "overview.goalEta"
 msgstr "Faltam {0} no cenário base"
 
@@ -1047,7 +1068,7 @@ msgstr "{0} realizados."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatSignedPercentPrecise(changePercent)
-#: src/components/overview/headline-strip.tsx:94
+#: src/components/overview/headline-strip.tsx:84
 msgid "overview.todayHint"
 msgstr "{0} desde o fechamento anterior"
 
@@ -1131,11 +1152,6 @@ msgstr "{amount} em conta corrente não remunerada no exterior."
 #: src/components/income-tax/report-sections.tsx:1025
 msgid "incomeTax.holdings.descCashAt"
 msgstr "{amount} em conta corrente não remunerada na {institution}."
-
-#. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:104
-msgid "overview.candidatesValue"
-msgstr "{candidates} de {targeted}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: assets.length
@@ -1855,11 +1871,6 @@ msgid "documentation.score.cooldownDescriptionV2"
 msgstr "Depois de uma compra, a prioridade começa em ×{0} e sobe linearmente até ×1 em {1} dias. O ativo continua candidato, então uma compra pequena não o congela e uma lacuna grande ainda pode vencer. Vendas não reiniciam a contagem."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:90
-msgid "allocation.statusAll"
-msgstr "Todos"
-
-#. js-lingui-explicit-id
 #: src/components/transactions/transaction-history.tsx:171
 msgid "transactions.sideAll"
 msgstr "Todas"
@@ -1868,6 +1879,11 @@ msgstr "Todas"
 #: src/components/allocation/allocation-deep-finder.tsx:401
 #: src/components/deep-finder/matrix.tsx:226
 msgid "deepFinder.filterAll"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/allocation-filters.tsx:90
+msgid "allocation.statusAll"
 msgstr "Todos"
 
 #. js-lingui-explicit-id
@@ -2278,11 +2294,6 @@ msgstr "Atrasado para a meta de {targetMonth}."
 #: src/components/score-documentation.tsx:711
 msgid "documentation.score.field.sellConfidenceHint"
 msgstr "Abaixo disso, as sugestões de venda aparecem só como informação."
-
-#. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:102
-msgid "overview.candidates"
-msgstr "Abaixo da meta"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/income-tax.tsx:186
@@ -4011,6 +4022,11 @@ msgid "dividends.subtitle"
 msgstr "Proventos estimados com base nas ações mantidas antes de cada data-ex. As datas de pagamento aparecem quando o provedor as publica."
 
 #. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:106
+msgid "overview.incomeHint"
+msgstr "Proventos estimados, média dos últimos 12 meses"
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:653
 msgid "documentation.comparisons.dividendDescription"
 msgstr "A quantidade elegível estimada é a posição consolidada a partir das transações estritamente anteriores à ex-date. Transações na própria ex-date são excluídas porque essa sessão já não dá direito ao provento."
@@ -4493,7 +4509,7 @@ msgid "categories.nameRequired"
 msgstr "Dê um nome à categoria."
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:115
+#: src/components/overview/headline-strip.tsx:113
 msgid "overview.goal"
 msgstr "Meta da carteira"
 
@@ -4883,7 +4899,7 @@ msgid "goals.incomeToday"
 msgstr "Renda que paga hoje"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:147
+#: src/components/overview/headline-strip.tsx:145
 msgid "overview.goalNone"
 msgstr "Renda ou valor que você quer alcançar"
 
@@ -6023,7 +6039,7 @@ msgid "performance.noReturnYet"
 msgstr "Histórico insuficiente: a rentabilidade precisa de um mês que comece com posição."
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:142
+#: src/components/overview/headline-strip.tsx:140
 msgid "overview.goalFar"
 msgstr "Não é atingido com o plano atual"
 
@@ -6272,7 +6288,7 @@ msgid "performance.tabOverTime"
 msgstr "Ao longo do tempo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:120
+#: src/routes/_app/overview.tsx:134
 msgid "overview.title"
 msgstr "Visão geral"
 
@@ -6316,6 +6332,11 @@ msgstr "Ler texto"
 #: src/components/allocation/guided-grade.tsx:113
 msgid "guidedGrade.partly"
 msgstr "Em parte"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:92
+msgid "overview.income"
+msgstr "Renda passiva"
 
 #. js-lingui-explicit-id
 #: src/routes/login.tsx:157
@@ -6517,7 +6538,7 @@ msgid "performance.value"
 msgstr "Valor da carteira"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:67
+#: src/components/overview/headline-strip.tsx:57
 msgid "overview.total"
 msgstr "Patrimônio"
 
@@ -6661,7 +6682,7 @@ msgstr "Valor de venda (R$)"
 
 #. js-lingui-explicit-id
 #: src/components/goals/goal-summary.tsx:74
-#: src/components/overview/headline-strip.tsx:160
+#: src/components/overview/headline-strip.tsx:158
 msgid "goals.progressLabel"
 msgstr "Progresso até a meta"
 
@@ -6948,7 +6969,7 @@ msgstr "Atualizar tudo"
 #: src/routes/_app/daily.tsx:82
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:202
-#: src/routes/_app/overview.tsx:143
+#: src/routes/_app/overview.tsx:157
 #: src/routes/_app/positions.tsx:150
 msgid "quotes.refresh"
 msgstr "Atualizar cotações"
@@ -6972,7 +6993,7 @@ msgstr "Atualize a página e tente de novo. O planejador continua usando a últi
 #: src/components/allocation/asset-movements.tsx:264
 #: src/components/positions/states.tsx:23
 #: src/routes/_app/detailed-positions.tsx:207
-#: src/routes/_app/overview.tsx:177
+#: src/routes/_app/overview.tsx:191
 #: src/routes/_app/positions.tsx:155
 msgid "positions.registerTrade"
 msgstr "Registrar operação"
@@ -7024,7 +7045,7 @@ msgid "performance.empty"
 msgstr "Registre operações para montar o histórico de rentabilidade."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:168
+#: src/routes/_app/overview.tsx:182
 msgid "overview.emptyDescription"
 msgstr "Registre suas operações ou importe uma nota de corretagem. Depois, defina uma meta para cada ativo e esta página diz qual é o próximo passo."
 
@@ -7605,7 +7626,7 @@ msgid "goals.create"
 msgstr "Definir meta"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:125
+#: src/components/overview/headline-strip.tsx:123
 msgid "overview.goalSet"
 msgstr "Definir meta"
 
@@ -7616,7 +7637,7 @@ msgstr "Definir meta"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:110
-#: src/routes/_app/overview.tsx:151
+#: src/routes/_app/overview.tsx:165
 msgid "goals.manualRateMissing"
 msgstr "Defina uma cotação USD/BRL manual nas configurações para consolidar a carteira."
 
@@ -8020,7 +8041,7 @@ msgid "overview.gradeAction"
 msgstr "Começar a dar notas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:165
+#: src/routes/_app/overview.tsx:179
 msgid "overview.emptyTitle"
 msgstr "Comece pelo que você já tem"
 
@@ -8181,11 +8202,6 @@ msgstr "Meta de peso de {0}, em porcentagem"
 #: src/components/score-documentation.tsx:1018
 msgid "documentation.score.targetCap"
 msgstr "Limite relativo ao target"
-
-#. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:109
-msgid "overview.candidatesHint"
-msgstr "Metas que podem receber o próximo aporte"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/allocation.index.tsx:555
@@ -8693,7 +8709,7 @@ msgid "performance.tabToday"
 msgstr "Hoje"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:77
+#: src/components/overview/headline-strip.tsx:67
 msgid "overview.today"
 msgstr "Hoje"
 
@@ -8909,7 +8925,7 @@ msgid "settings.data.deleteInstruction"
 msgstr "Digite DELETE abaixo para confirmar."
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:25
+#: src/components/overview/headline-strip.tsx:21
 msgid "overview.unavailable"
 msgstr "Indisponível"
 
@@ -9608,7 +9624,7 @@ msgstr "Seu próximo aporte já usa essas notas. Volte quando saírem os próxim
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
-#: src/routes/_app/overview.tsx:123
+#: src/routes/_app/overview.tsx:137
 msgid "overview.subtitle"
 msgstr "Sua carteira em {0} e o que merece sua atenção."
 

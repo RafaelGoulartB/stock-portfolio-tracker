@@ -1,11 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import {
-  type AllocationRow,
-  type AllocationSummary,
-  CASH_TICKER,
-} from "@portifolio-tracker/shared";
+import type { AllocationSummary } from "@portifolio-tracker/shared";
 import { Link } from "@tanstack/react-router";
 import { Stat, StatStrip } from "@/components/analysis/primitives";
 import type { DailyData } from "@/components/daily/types";
@@ -27,19 +23,21 @@ function Unavailable() {
   );
 }
 
-/** Four numbers that open the day: size, today, the plan's fill and the goal. */
+/** Four numbers that open the day: size, today, what it pays and the goal. */
 export function HeadlineStrip({
   summary,
-  rows,
   daily,
   dailyFailed,
+  income,
+  incomeFailed,
   goals,
   goalsFailed,
 }: {
   summary: AllocationSummary;
-  rows: AllocationRow[];
   daily: DailyData | undefined;
   dailyFailed: boolean;
+  income: { monthlyAverage: string } | undefined;
+  incomeFailed: boolean;
   goals: GoalOverview | undefined;
   goalsFailed: boolean;
 }) {
@@ -47,14 +45,6 @@ export function HeadlineStrip({
   const currency = summary.displayCurrency;
   const change = daily?.summary.dailyChange ?? null;
   const changePercent = daily?.summary.dailyChangePercent ?? null;
-  // Cash fills whatever the targets leave, so it is not a target to chase.
-  const targets = rows.filter(
-    (row) => row.targetWeight !== null && row.ticker !== CASH_TICKER,
-  );
-  const targeted = targets.length;
-  const candidates = targets.filter(
-    (row) => Number(row.score.value) > 0,
-  ).length;
   const projection = goals?.projection ?? null;
   const base = projection?.scenarios.find((entry) => entry.scenario === "base");
   const progress = projection
@@ -99,16 +89,24 @@ export function HeadlineStrip({
         }
       />
       <Stat
-        label={<Trans id="overview.candidates">Below target</Trans>}
+        label={<Trans id="overview.income">Passive income</Trans>}
         value={
-          <Trans id="overview.candidatesValue">
-            {candidates} of {targeted}
-          </Trans>
+          income ? (
+            <Trans id="overview.incomeValue">
+              {formatMoney(income.monthlyAverage, currency)} a month
+            </Trans>
+          ) : incomeFailed ? (
+            <Unavailable />
+          ) : (
+            <Skeleton className="h-7 w-28" />
+          )
         }
         hint={
-          <Trans id="overview.candidatesHint">
-            Targets that can take the next contribution
-          </Trans>
+          income ? (
+            <Trans id="overview.incomeHint">
+              Estimated dividends, average of the last 12 months
+            </Trans>
+          ) : null
         }
       />
       <Stat

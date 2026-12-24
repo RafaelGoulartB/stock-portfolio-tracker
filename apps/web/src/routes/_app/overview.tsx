@@ -28,6 +28,9 @@ import { nextSteps } from "../../../../api/src/domain/next-steps";
 /** The results calendar moves in days, not minutes. */
 const RESULTS_FRESH_MS = 30 * 60 * 1_000;
 
+/** Dividends change with an announcement, not with the market. */
+const INCOME_FRESH_MS = 6 * 60 * 60 * 1_000;
+
 export const Route = createFileRoute("/_app/overview")({
   loader: ({ preload }) =>
     prefetchPortfolio(preload, (input) => [
@@ -54,6 +57,17 @@ function OverviewPage() {
   const results = trpc.allocation.nextResults.useQuery(undefined, {
     staleTime: RESULTS_FRESH_MS,
   });
+  // Yahoo alone: the home page must not spend the Alpha Vantage daily quota.
+  const dividends = trpc.dividends.history.useQuery(
+    {
+      source: "yahoo",
+      years: 1,
+      displayCurrency: input.displayCurrency,
+      fxSource: input.fxSource,
+      manualRate: input.manualRate,
+    },
+    { staleTime: INCOME_FRESH_MS },
+  );
   const today = ledgerToday();
   const data = allocation.data;
 
@@ -183,9 +197,10 @@ function OverviewPage() {
         <>
           <HeadlineStrip
             summary={data.summary}
-            rows={data.rows}
             daily={daily.data}
             dailyFailed={daily.isError}
+            income={dividends.data?.income}
+            incomeFailed={dividends.isError}
             goals={goals.data}
             goalsFailed={goals.isError}
           />
