@@ -20,6 +20,7 @@ import { Route as AppDetailedPositionsRouteImport } from './routes/_app/detailed
 import { Route as AppDividendsRouteImport } from './routes/_app/dividends'
 import { Route as AppGoalsRouteImport } from './routes/_app/goals'
 import { Route as AppIncomeTaxRouteImport } from './routes/_app/income-tax'
+import { Route as AppOverviewRouteImport } from './routes/_app/overview'
 import { Route as AppPerformanceRouteImport } from './routes/_app/performance'
 import { Route as AppPositionsRouteImport } from './routes/_app/positions'
 import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
@@ -81,6 +82,11 @@ const AppIncomeTaxRoute = AppIncomeTaxRouteImport.update({
   path: '/income-tax',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOverviewRoute = AppOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPerformanceRoute = AppPerformanceRouteImport.update({
   id: '/performance',
   path: '/performance',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/dividends': typeof AppDividendsRoute
   '/goals': typeof AppGoalsRoute
   '/income-tax': typeof AppIncomeTaxRoute
+  '/overview': typeof AppOverviewRoute
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
   '/transactions': typeof AppTransactionsRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/dividends': typeof AppDividendsRoute
   '/goals': typeof AppGoalsRoute
   '/income-tax': typeof AppIncomeTaxRoute
+  '/overview': typeof AppOverviewRoute
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
   '/transactions': typeof AppTransactionsRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/_app/dividends': typeof AppDividendsRoute
   '/_app/goals': typeof AppGoalsRoute
   '/_app/income-tax': typeof AppIncomeTaxRoute
+  '/_app/overview': typeof AppOverviewRoute
   '/_app/performance': typeof AppPerformanceRoute
   '/_app/positions': typeof AppPositionsRoute
   '/_app/transactions': typeof AppTransactionsRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/dividends'
     | '/goals'
     | '/income-tax'
+    | '/overview'
     | '/performance'
     | '/positions'
     | '/transactions'
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/dividends'
     | '/goals'
     | '/income-tax'
+    | '/overview'
     | '/performance'
     | '/positions'
     | '/transactions'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/_app/dividends'
     | '/_app/goals'
     | '/_app/income-tax'
+    | '/_app/overview'
     | '/_app/performance'
     | '/_app/positions'
     | '/_app/transactions'
@@ -309,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIncomeTaxRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/overview': {
+      id: '/_app/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof AppOverviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/performance': {
       id: '/_app/performance'
       path: '/performance'
@@ -377,6 +396,7 @@ interface AppRouteChildren {
   AppDividendsRoute: typeof AppDividendsRoute
   AppGoalsRoute: typeof AppGoalsRoute
   AppIncomeTaxRoute: typeof AppIncomeTaxRoute
+  AppOverviewRoute: typeof AppOverviewRoute
   AppPerformanceRoute: typeof AppPerformanceRoute
   AppPositionsRoute: typeof AppPositionsRoute
   AppTransactionsRoute: typeof AppTransactionsRoute
@@ -392,6 +412,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDividendsRoute: AppDividendsRoute,
   AppGoalsRoute: AppGoalsRoute,
   AppIncomeTaxRoute: AppIncomeTaxRoute,
+  AppOverviewRoute: AppOverviewRoute,
   AppPerformanceRoute: AppPerformanceRoute,
   AppPositionsRoute: AppPositionsRoute,
   AppTransactionsRoute: AppTransactionsRoute,

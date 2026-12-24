@@ -44,6 +44,9 @@ function titleForPath(
     );
   }
 
+  if (pathname === "/overview") {
+    return i18n._(msg({ id: "document.overview", message: "Overview" }));
+  }
   if (pathname.startsWith("/allocation")) {
     return i18n._(msg({ id: "document.allocation", message: "Allocation" }));
   }

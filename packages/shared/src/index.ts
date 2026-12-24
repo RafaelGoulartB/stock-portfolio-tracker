@@ -14,6 +14,7 @@ export * from "./fx";
 export * from "./goals";
 export * from "./holdings-import";
 export * from "./income-tax";
+export * from "./next-steps";
 export * from "./performance";
 export * from "./quotes";
 export * from "./results";

@@ -9,7 +9,9 @@ import {
   Coins,
   Flag,
   Landmark,
+  LayoutDashboard,
   type LucideIcon,
+  Menu,
   PieChart,
   ScanSearch,
   TableProperties,
@@ -23,7 +25,9 @@ import { useRef, useState } from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
@@ -41,7 +45,21 @@ type NavGroup = {
   items: NavItem[];
 };
 
-/** Secondary sections shown after the primary allocation link. */
+/** The daily workflow, always one tap away. */
+const PRIMARY_ITEMS: NavItem[] = [
+  {
+    to: "/overview",
+    icon: LayoutDashboard,
+    label: <Trans id="nav.overview">Overview</Trans>,
+  },
+  {
+    to: "/allocation",
+    icon: Target,
+    label: <Trans id="nav.allocation">Allocation</Trans>,
+  },
+];
+
+/** Secondary sections shown after the primary links. */
 const NAV_GROUPS: NavGroup[] = [
   {
     id: "portfolio",
@@ -116,8 +134,8 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-// Below `lg` the nav is a four-column tab bar (icon over label); from `lg`
-// it becomes an inline row in the header.
+// Below `lg` the nav is a tab bar (icon over label) whose last tab opens every
+// secondary section; from `lg` it becomes an inline row in the header.
 const NAV_ITEM_CLASS =
   "flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring lg:flex-row lg:gap-2 lg:px-3 lg:py-2 lg:text-sm";
 
@@ -125,16 +143,28 @@ function isActivePath(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
 }
 
-function NavGroupMenu({
-  group,
+/**
+ * One menu of secondary links. A single group shows only its items; several
+ * groups are told apart by their headings.
+ */
+function NavMenu({
+  icon: Icon,
+  label,
+  groups,
   pathname,
+  className,
 }: {
-  group: NavGroup;
+  icon: LucideIcon;
+  label: ReactNode;
+  groups: NavGroup[];
   pathname: string;
+  className?: string;
 }) {
   const [open, setOpen] = useState(false);
   const openedByPointer = useRef(false);
-  const active = group.items.some((item) => isActivePath(pathname, item.to));
+  const active = groups.some((group) =>
+    group.items.some((item) => isActivePath(pathname, item.to)),
+  );
 
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
@@ -150,10 +180,11 @@ function NavGroupMenu({
           className={cn(
             NAV_ITEM_CLASS,
             (active || open) && "bg-accent text-accent-foreground",
+            className,
           )}
         >
-          <group.icon className="size-4" aria-hidden="true" />
-          <span className="max-w-full truncate">{group.label}</span>
+          <Icon className="size-4" aria-hidden="true" />
+          <span className="max-w-full truncate">{label}</span>
           <ChevronDown
             aria-hidden="true"
             className={cn(
@@ -177,65 +208,92 @@ function NavGroupMenu({
           }
         }}
       >
-        {group.items.map((item) => {
-          const itemActive = isActivePath(pathname, item.to);
+        {groups.map((group) => (
+          <DropdownMenuGroup key={group.id}>
+            {groups.length > 1 ? (
+              <DropdownMenuLabel className="text-xs text-muted-foreground">
+                {group.label}
+              </DropdownMenuLabel>
+            ) : null}
+            {group.items.map((item) => {
+              const itemActive = isActivePath(pathname, item.to);
 
-          return (
-            <DropdownMenuItem
-              key={item.to}
-              asChild
-              className={cn(itemActive && "bg-accent/60 font-medium")}
-            >
-              <Link to={item.to}>
-                <item.icon
-                  className={cn("size-4", itemActive && "text-primary")}
-                  aria-hidden="true"
-                />
-                {item.label}
-                {itemActive ? (
-                  <Check className="ml-auto size-4" aria-hidden="true" />
-                ) : null}
-              </Link>
-            </DropdownMenuItem>
-          );
-        })}
+              return (
+                <DropdownMenuItem
+                  key={item.to}
+                  asChild
+                  className={cn(itemActive && "bg-accent/60 font-medium")}
+                >
+                  <Link to={item.to}>
+                    <item.icon
+                      className={cn("size-4", itemActive && "text-primary")}
+                      aria-hidden="true"
+                    />
+                    {item.label}
+                    {itemActive ? (
+                      <Check className="ml-auto size-4" aria-hidden="true" />
+                    ) : null}
+                  </Link>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
 }
 
 /**
- * Header navigation. Allocation is the app's home and primary workflow, so it
- * stays a direct link ahead of the separator; everything else is grouped by
- * intent.
+ * Header navigation. The overview is the app's home and allocation is where
+ * its decisions are made, so both stay direct links ahead of the separator;
+ * everything else is grouped by intent.
  */
 export function AppNav() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const allocationActive = isActivePath(pathname, "/allocation");
 
   return (
     <>
-      <Link
-        to="/allocation"
-        className={cn(
-          NAV_ITEM_CLASS,
-          allocationActive && "bg-accent text-accent-foreground",
-        )}
-      >
-        <Target className="size-4" aria-hidden="true" />
-        <span className="max-w-full truncate">
-          <Trans id="nav.allocation">Allocation</Trans>
-        </span>
-      </Link>
+      {PRIMARY_ITEMS.map((item) => {
+        const active = isActivePath(pathname, item.to);
+
+        return (
+          <Link
+            key={item.to}
+            to={item.to}
+            className={cn(
+              NAV_ITEM_CLASS,
+              active && "bg-accent text-accent-foreground",
+            )}
+          >
+            <item.icon className="size-4" aria-hidden="true" />
+            <span className="max-w-full truncate">{item.label}</span>
+          </Link>
+        );
+      })}
       <span
         aria-hidden="true"
         className="mx-1 hidden h-5 w-px shrink-0 bg-border lg:block"
       />
       {NAV_GROUPS.map((group) => (
-        <NavGroupMenu key={group.id} group={group} pathname={pathname} />
+        <NavMenu
+          key={group.id}
+          icon={group.icon}
+          label={group.label}
+          groups={[group]}
+          pathname={pathname}
+          className="hidden lg:flex"
+        />
       ))}
+      <NavMenu
+        icon={Menu}
+        label={<Trans id="nav.more">More</Trans>}
+        groups={NAV_GROUPS}
+        pathname={pathname}
+        className="lg:hidden"
+      />
     </>
   );
 }

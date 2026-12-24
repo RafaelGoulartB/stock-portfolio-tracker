@@ -1,0 +1,54 @@
+import type { AllocationRow } from "@portifolio-tracker/shared";
+import { describe, expect, it } from "vitest";
+import { groupExposure } from "./exposure";
+
+const row = (
+  ticker: string,
+  currentWeight: string,
+  targetWeight: string | null,
+  hasPosition = true,
+) => ({ ticker, currentWeight, targetWeight, hasPosition }) as AllocationRow;
+
+const group = (rows: AllocationRow[]) =>
+  groupExposure(rows, (entry) => (entry.ticker.endsWith("3") ? "br" : "us"));
+
+describe("groupExposure", () => {
+  it("sums current and target weights with decimal precision", () => {
+    expect(
+      group([
+        row("AAA3", "0.10000001", "0.1"),
+        row("BBB3", "0.20000002", "0.2"),
+        row("MU", "0.7", "0.7"),
+      ]),
+    ).toEqual([
+      {
+        key: "us",
+        current: "0.70000000",
+        target: "0.70000000",
+        gap: "0.00000000",
+        held: 1,
+      },
+      {
+        key: "br",
+        current: "0.30000003",
+        target: "0.30000000",
+        gap: "-0.00000003",
+        held: 2,
+      },
+    ]);
+  });
+
+  it("keeps a held group without targets and drops an empty one", () => {
+    expect(
+      group([row("AAA3", "0.1", null), row("MU", "0", null, false)]),
+    ).toEqual([
+      {
+        key: "br",
+        current: "0.10000000",
+        target: "0.00000000",
+        gap: "-0.10000000",
+        held: 1,
+      },
+    ]);
+  });
+});
