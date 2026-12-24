@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { executionPrice, usdBrlExecutionRate } from "./fx-execution";
 
 describe("usdBrlExecutionRate", () => {
-  it("applies the 1.5% spread and 0.38% IOF on top of spot", () => {
-    // 5 * 1.015 * 1.0038 = 5.094285
-    expect(usdBrlExecutionRate("5")).toBe("5.09428500");
+  it("applies the 1.5% spread and 1.1% IOF on top of spot", () => {
+    // 5 * 1.015 * 1.011 = 5.130825
+    expect(usdBrlExecutionRate("5")).toBe("5.13082500");
   });
 });
 
@@ -18,7 +18,7 @@ describe("executionPrice", () => {
 
   it("prices a USD asset in BRL at the VET rate", () => {
     expect(executionPrice("100", "USD", "BRL", "5")).toEqual({
-      price: "509.43",
+      price: "513.08",
       fxApplied: true,
     });
   });

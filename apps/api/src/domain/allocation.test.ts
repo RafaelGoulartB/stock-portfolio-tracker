@@ -398,7 +398,7 @@ describe("buildAllocationRows", () => {
     });
 
     expect(row?.convertedMarketPrice).toBe("382.25");
-    expect(row?.executionPrice).toBe("389.46");
+    expect(row?.executionPrice).toBe("392.25");
     expect(row?.executionFxApplied).toBe(true);
   });
 
