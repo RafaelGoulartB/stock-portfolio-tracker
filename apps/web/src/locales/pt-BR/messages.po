@@ -1288,7 +1288,7 @@ msgid "categories.assetCount"
 msgstr "{count, plural, one {# ticker} other {# tickers}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:355
+#: src/routes/_app/transactions.tsx:333
 msgid "transactions.fxMissing"
 msgstr "{count, plural, one {# operação ainda não tem o USD/BRL da data, então seu custo é convertido pela cotação de hoje.} other {# operações ainda não têm o USD/BRL da data, então seu custo é convertido pela cotação de hoje.}}"
 
@@ -1338,7 +1338,7 @@ msgid "brokerNotes.removeDescription"
 msgstr "{count, plural, one {Isto remove permanentemente a nota e sua # operação, e recalcula posições e resultados. Você pode importar o PDF de novo depois.} other {Isto remove permanentemente a nota e suas # operações, e recalcula posições e resultados. Você pode importar o PDF de novo depois.}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:307
+#: src/routes/_app/transactions.tsx:285
 msgid "transactions.booked"
 msgstr "{count} posições lançadas como compras"
 
@@ -1438,7 +1438,7 @@ msgid "incomeTax.review.count"
 msgstr "{severe, plural, =0 {Nada impede os números abaixo; as notas explicam como foram apurados.} one {# item pode mudar os números abaixo.} other {# itens podem mudar os números abaixo.}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:236
+#: src/routes/_app/transactions.tsx:214
 msgid "transactions.registered"
 msgstr "{side} de {quantity} {ticker} registrada"
 
@@ -1465,7 +1465,7 @@ msgid "allocation.reorderAnnouncement"
 msgstr "{ticker} movido para a posição {0} de {1}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:253
+#: src/routes/_app/transactions.tsx:231
 msgid "transactions.updated"
 msgstr "Operação de {ticker} atualizada"
 
@@ -1732,7 +1732,7 @@ msgid "splits.exists"
 msgstr "Já existe um desdobramento registrado nesta data."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:740
+#: src/routes/_app/transactions.tsx:718
 msgid "transactions.currencyLockHint"
 msgstr "Um ticker sempre usa a moeda da sua primeira operação."
 
@@ -2277,7 +2277,7 @@ msgstr "PTAX do BCB (Banco Central do Brasil)"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(tradeFx.data.asOf)
 #. placeholder {1}: formatQuantity(tradeFx.data.rate)
-#: src/routes/_app/transactions.tsx:812
+#: src/routes/_app/transactions.tsx:790
 msgid "transactions.tradeFxPtax"
 msgstr "PTAX do BCB em {0}: {1}. Deixe em branco para usá-la ou informe a taxa da sua corretora."
 
@@ -2394,12 +2394,12 @@ msgid "splits.bonusRow"
 msgstr "Bonificação: +{shares} ações a {unitCost} cada"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:456
+#: src/routes/_app/transactions.tsx:434
 msgid "transactions.modeBook"
 msgstr "Lançar posições"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:920
+#: src/routes/_app/transactions.tsx:898
 msgid "transactions.bookTitle"
 msgstr "Lançar posições"
 
@@ -2489,12 +2489,12 @@ msgid "brokerNotes.chooseLabel"
 msgstr "PDFs de notas de corretagem"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:470
+#: src/routes/_app/transactions.tsx:448
 msgid "transactions.modeNotes"
 msgstr "Notas de corretagem"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:856
+#: src/routes/_app/transactions.tsx:834
 msgid "transactions.notesDescription"
 msgstr "Corretora, estratégia ou qualquer coisa que valha lembrar."
 
@@ -2505,7 +2505,7 @@ msgstr "Corretora: {broker}."
 
 #. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:15
-#: src/routes/_app/transactions.tsx:230
+#: src/routes/_app/transactions.tsx:208
 msgid "side.buy"
 msgstr "Compra"
 
@@ -2611,7 +2611,7 @@ msgid "allocation.addCancel"
 msgstr "Cancelar"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:894
+#: src/routes/_app/transactions.tsx:872
 msgid "transactions.cancelEdit"
 msgstr "Cancelar edição"
 
@@ -2816,7 +2816,7 @@ msgstr "Zera uma lacuna relativa negativa e depois aplica a prioridade."
 #. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:375
 #: src/components/transactions/book-holdings-panel.tsx:586
-#: src/routes/_app/transactions.tsx:589
+#: src/routes/_app/transactions.tsx:567
 msgid "transactions.class"
 msgstr "Classe"
 
@@ -3400,7 +3400,7 @@ msgstr "Rentabilidade acumulada"
 #. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:378
 #: src/components/transactions/book-holdings-panel.tsx:589
-#: src/routes/_app/transactions.tsx:720
+#: src/routes/_app/transactions.tsx:698
 msgid "transactions.currency"
 msgstr "Moeda"
 
@@ -3446,7 +3446,7 @@ msgid "allocation.finderCurrent"
 msgstr "Preço atual"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:637
+#: src/routes/_app/transactions.tsx:615
 msgid "transactions.currentValue"
 msgstr "Valor atual"
 
@@ -3983,14 +3983,14 @@ msgid "theme.editor.editTitle"
 msgstr "Editar tema"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:489
+#: src/routes/_app/transactions.tsx:467
 msgid "transactions.editTrade"
 msgstr "Editar operação"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: editing.ticker
 #. placeholder {1}: formatTradeDate(editing.tradedAt)
-#: src/routes/_app/transactions.tsx:496
+#: src/routes/_app/transactions.tsx:474
 msgid "transactions.editingHint"
 msgstr "Editando a operação de {0} de {1}. Posições e resultados são recalculados ao salvar."
 
@@ -4062,7 +4062,7 @@ msgid "allocation.plannerAwaitingAmount"
 msgstr "Informe um valor para ver a divisão sugerida."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:923
+#: src/routes/_app/transactions.tsx:901
 msgid "transactions.bookHint"
 msgstr "Informe o custo médio e a quantidade de vários tickers de uma vez, ou importe um CSV/TXT. Cada linha vira uma compra na data de abertura."
 
@@ -4077,7 +4077,7 @@ msgid "incomeTax.holdings.cashAdd"
 msgstr "Informar saldo em dólar"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:427
+#: src/routes/_app/transactions.tsx:405
 msgid "transactions.entryMode"
 msgstr "Modo de lançamento"
 
@@ -4335,7 +4335,7 @@ msgid "deepFinder.filterDown"
 msgstr "Em queda"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:759
+#: src/routes/_app/transactions.tsx:737
 msgid "transactions.fees"
 msgstr "Taxas"
 
@@ -4353,7 +4353,7 @@ msgid "transactions.feesShort"
 msgstr "taxas {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:502
+#: src/routes/_app/transactions.tsx:480
 msgid "transactions.feesHint"
 msgstr "Taxas somam em uma compra e subtraem em uma venda."
 
@@ -4383,7 +4383,7 @@ msgid "allocation.sales.taxableTextV2"
 msgstr "FIIs, ETFs, BDRs, ativos no exterior e ações brasileiras depois que a isenção do mês acaba pagam imposto sobre o ganho. Direcionar os aportes para outros ativos costuma ser melhor que vender."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:379
+#: src/routes/_app/transactions.tsx:357
 msgid "transactions.fxFill"
 msgstr "Preencher com a PTAX do BCB"
 
@@ -4393,7 +4393,7 @@ msgid "documentation.contribution.waterFilling"
 msgstr "Encher primeiro as metas mais vazias"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:271
+#: src/routes/_app/transactions.tsx:249
 msgid "transactions.fxFilledPartial"
 msgstr "{updated} operações preenchidas. {missing} ainda não têm PTAX publicada."
 
@@ -4403,7 +4403,7 @@ msgid "incomeTax.profile.brokerHint"
 msgstr "Preenchida pelas notas de corretagem importadas quando vazia."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:278
+#: src/routes/_app/transactions.tsx:256
 msgid "transactions.fxFilled"
 msgstr "PTAX da data preenchida em {updated} operações"
 
@@ -5273,7 +5273,7 @@ msgid "logoDev.attribution"
 msgstr "Logotipos fornecidos por Logo.dev"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:819
+#: src/routes/_app/transactions.tsx:797
 msgid "transactions.tradeFxLoading"
 msgstr "Buscando a PTAX do BCB…"
 
@@ -5703,7 +5703,7 @@ msgid "documentation.formula.candidateCount"
 msgstr "N = limitar(arredondar(C / (V × impacto(V))), 1, {0})"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:526
+#: src/routes/_app/transactions.tsx:504
 msgid "transactions.fixedIncomeName"
 msgstr "Nome"
 
@@ -5805,12 +5805,12 @@ msgid "brokerNotes.newTickersTitle"
 msgstr "Tickers novos"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:442
+#: src/routes/_app/transactions.tsx:420
 msgid "transactions.modeTrade"
 msgstr "Nova operação"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:491
+#: src/routes/_app/transactions.tsx:469
 msgid "transactions.newTrade"
 msgstr "Nova operação"
 
@@ -6028,7 +6028,7 @@ msgid "allocation.detailChartEmpty"
 msgstr "Ainda não há histórico de preço para este ticker."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:823
+#: src/routes/_app/transactions.tsx:801
 msgid "transactions.tradeFxPending"
 msgstr "Ainda não há PTAX publicada para esta data. Deixe em branco para preencher depois ou informe uma taxa."
 
@@ -6200,7 +6200,7 @@ msgid "brokerNotes.colExecutionPrice"
 msgstr "Preço na nota"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:841
+#: src/routes/_app/transactions.tsx:819
 msgid "transactions.notes"
 msgstr "Notas"
 
@@ -6378,7 +6378,7 @@ msgid "goals.scenario.optimistic"
 msgstr "Otimista"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:846
+#: src/routes/_app/transactions.tsx:824
 msgid "transactions.notesHint"
 msgstr "Opcional"
 
@@ -6872,7 +6872,7 @@ msgstr "Compras"
 #. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:369
 #: src/components/transactions/book-holdings-panel.tsx:580
-#: src/routes/_app/transactions.tsx:675
+#: src/routes/_app/transactions.tsx:653
 msgid "transactions.quantity"
 msgstr "Quantidade"
 
@@ -7167,12 +7167,12 @@ msgid "daily.empty"
 msgstr "Registre uma negociação para começar a acompanhar a variação diária."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:416
+#: src/routes/_app/transactions.tsx:394
 msgid "transactions.subtitle"
 msgstr "Registre cada compra e venda. As posições são consolidadas deste histórico."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:879
+#: src/routes/_app/transactions.tsx:857
 msgid "transactions.registerFixedIncome"
 msgstr "Registrar renda fixa"
 
@@ -7182,7 +7182,7 @@ msgid "dividends.emptyDescription"
 msgstr "Registre operações de ações ou ETFs, ou tente um período maior."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:883
+#: src/routes/_app/transactions.tsx:861
 msgid "transactions.register"
 msgstr "Registrar operação"
 
@@ -7601,7 +7601,7 @@ msgid "reviews.saveNext"
 msgstr "Salvar e ir para a próxima"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:877
+#: src/routes/_app/transactions.tsx:855
 msgid "transactions.saveEdit"
 msgstr "Salvar alterações"
 
@@ -7757,7 +7757,7 @@ msgstr "Selecione os PDFs das notas da sua corretora. Cada nota é conferida com
 
 #. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:18
-#: src/routes/_app/transactions.tsx:231
+#: src/routes/_app/transactions.tsx:209
 msgid "side.sell"
 msgstr "Venda"
 
@@ -7947,7 +7947,7 @@ msgid "dividends.rowsShown"
 msgstr "Exibindo {0}–{1} de {2}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:556
+#: src/routes/_app/transactions.tsx:534
 msgid "transactions.side"
 msgstr "Tipo"
 
@@ -8753,7 +8753,7 @@ msgid "transactions.importedTradeLocked"
 msgstr "Esta operação foi importada de uma nota de corretagem. Exclua a nota para remover suas operações."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:649
+#: src/routes/_app/transactions.tsx:627
 msgid "transactions.fixedIncomeValueHint"
 msgstr "Este valor é mantido por você. Atualize-o depois na página de Alocação; nenhuma rentabilidade é calculada para renda fixa."
 
@@ -8770,7 +8770,7 @@ msgstr "Ticker"
 #. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:366
 #: src/components/transactions/book-holdings-panel.tsx:577
-#: src/routes/_app/transactions.tsx:530
+#: src/routes/_app/transactions.tsx:508
 msgid "transactions.ticker"
 msgstr "Ticker"
 
@@ -8982,7 +8982,7 @@ msgid "allocation.detailTotalResult"
 msgstr "Resultado total"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:781
+#: src/routes/_app/transactions.tsx:759
 msgid "transactions.tradeDate"
 msgstr "Data da operação"
 
@@ -9017,12 +9017,12 @@ msgid "transactions.notFound"
 msgstr "Operação não encontrada."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:323
+#: src/routes/_app/transactions.tsx:301
 msgid "transactions.removed"
 msgstr "Operação removida"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:413
+#: src/routes/_app/transactions.tsx:391
 msgid "transactions.title"
 msgstr "Operações"
 
@@ -9165,7 +9165,7 @@ msgid "incomeTax.kind.unit"
 msgstr "Unit"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:695
+#: src/routes/_app/transactions.tsx:673
 msgid "transactions.unitPrice"
 msgstr "Preço unitário"
 
@@ -9185,7 +9185,7 @@ msgid "dividends.upcomingTitle"
 msgstr "Próximos eventos"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:658
+#: src/routes/_app/transactions.tsx:636
 msgid "transactions.updateFixedIncomeValue"
 msgstr "Atualizar valor atual"
 
@@ -9233,7 +9233,7 @@ msgid "transactions.fxAt"
 msgstr "USD/BRL {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/transactions.tsx:798
+#: src/routes/_app/transactions.tsx:776
 msgid "transactions.tradeFx"
 msgstr "USD/BRL na data da operação"
 
