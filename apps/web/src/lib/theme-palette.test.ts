@@ -59,9 +59,13 @@ describe("built-in theme palettes", () => {
     ).toEqual(expect.objectContaining(getDefaultThemeColors("dark")));
   });
 
-  it("defines every editable role and the chart accent in both modes", () => {
+  it("defines every editable role and the fixed accents in both modes", () => {
     const css = readStyles("theme-palettes.css");
-    const roles = [...THEME_COLOR_ROLES, "chart-primary"].sort();
+    const roles = [
+      ...THEME_COLOR_ROLES,
+      "chart-primary",
+      "table-stripe",
+    ].sort();
 
     for (const { id } of THEME_PALETTES.slice(1)) {
       const light = readTokenBlock(
