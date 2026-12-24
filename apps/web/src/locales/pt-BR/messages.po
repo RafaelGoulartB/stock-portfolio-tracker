@@ -964,6 +964,13 @@ msgid "goals.monthsOf"
 msgstr "{0} de {1}"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: done.length
+#. placeholder {1}: all.length
+#: src/routes/_app/reviews.tsx:136
+msgid "reviews.progress"
+msgstr "{0} de {1} empresas com nota"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: totals.comparable
 #. placeholder {1}: totals.openPositions
 #: src/components/deep-finder/summary.tsx:77
@@ -981,6 +988,12 @@ msgstr "{0} da meta."
 #: src/components/overview/agenda-card.tsx:92
 msgid "overview.agendaWeight"
 msgstr "{0} da carteira"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatWeight(String(dueWeight))
+#: src/routes/_app/reviews.tsx:142
+msgid "reviews.progressLeft"
+msgstr "{0} da carteira ainda sem nota atual"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatSignedPercent(asset.contribution)
@@ -1136,6 +1149,11 @@ msgid "overview.missingQuotesTitle"
 msgstr "{count, plural, one {# ativo está sem preço hoje} other {# ativos estão sem preço hoje}}"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:229
+msgid "reviews.unscheduled"
+msgstr "{count, plural, one {# ativo não tem calendário de resultados e fica fora desta lista. Se for uma empresa, dê a nota na página dela:} other {# ativos não têm calendário de resultados e ficam fora desta lista. Se algum for empresa, dê a nota na página dele:}}"
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-summary.tsx:35
 msgid "goals.unquoted"
 msgstr "{count, plural, one {# ativo sem cotação fica fora do valor de hoje.} other {# ativos sem cotação ficam fora do valor de hoje.}}"
@@ -1161,12 +1179,12 @@ msgid "positions.closedCount"
 msgstr "{count, plural, one {# posição encerrada} other {# posições encerradas}}"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:236
+#: src/components/overview/next-steps-card.tsx:235
 msgid "overview.gradeTitle"
 msgstr "{count, plural, one {# empresa divulgou resultado e está sem nota} other {# empresas divulgaram resultado e estão sem nota}}"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:267
+#: src/components/overview/next-steps-card.tsx:265
 msgid "overview.revalueTitle"
 msgstr "{count, plural, one {# fair value precisa ser refeito} other {# fair values precisam ser refeitos}}"
 
@@ -1360,6 +1378,11 @@ msgstr "{quantity} ações de {ticker}, negociadas na B3. Custo médio unitário
 #: src/components/income-tax/report-sections.tsx:1005
 msgid "incomeTax.holdings.descUnits"
 msgstr "{quantity} units de {ticker}, negociadas na B3. Custo médio unitário de {average}."
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:90
+msgid "reviews.deskDescription"
+msgstr "Resultado do {quarter}. Use os links para abrir o site de relações com investidores."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:520
@@ -1845,7 +1868,7 @@ msgid "deepFinder.allClasses"
 msgstr "Todas as categorias"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:337
+#: src/components/overview/next-steps-card.tsx:335
 msgid "overview.nextStepsEmpty"
 msgstr "Tudo em dia. Volte no próximo salário ou quando uma empresa divulgar resultado."
 
@@ -1890,12 +1913,12 @@ msgid "allocation.title"
 msgstr "Alocação"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:58
+#: src/components/app-nav.tsx:59
 msgid "nav.allocation"
 msgstr "Alocação"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:51
+#: src/components/document-title.tsx:54
 msgid "document.allocation"
 msgstr "Alocação"
 
@@ -1950,7 +1973,7 @@ msgid "documentation.comparisons.dividendStatus"
 msgstr "Os valores são estimativas brutas: retenções, ajustes da corretora e liquidação confirmada não são modelados. Eventos com ex-date futura são anunciados; uma ex-date passada com pagamento futuro fica agendada; nos demais casos, o evento recebe o status de pagamento estimado. Esse último status é uma inferência, não uma confirmação de pagamento."
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:94
+#: src/components/app-nav.tsx:100
 msgid "nav.analysis"
 msgstr "Análise"
 
@@ -1974,6 +1997,11 @@ msgstr "Eventos anunciados para posições que parecem elegíveis."
 #: src/components/documentation-dialog-body.tsx:457
 msgid "documentation.performance.annualizedReturn"
 msgstr "Retorno anualizado"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:122
+msgid "guidedGrade.hint"
+msgstr "Responda às cinco para preencher a nota. Você ainda pode mudá-la."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-filters.tsx:91
@@ -2481,7 +2509,7 @@ msgid "theme.cancelDelete"
 msgstr "Cancelar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:311
+#: src/components/allocation/review-editor-form.tsx:325
 #: src/components/settings-data.tsx:297
 #: src/components/settings-data.tsx:358
 #: src/components/transactions/broker-note-list.tsx:282
@@ -2756,7 +2784,7 @@ msgid "brokerNotes.clear"
 msgstr "Limpar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:300
+#: src/components/allocation/review-editor-form.tsx:314
 msgid "allocation.reviewClear"
 msgstr "Limpar"
 
@@ -2846,6 +2874,11 @@ msgstr "Compacta"
 #: src/components/allocation/allocation-toolbar.tsx:344
 msgid "allocation.compact"
 msgstr "Compacta"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:155
+msgid "reviews.progressLabel"
+msgstr "Empresas com nota"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-deep-finder.tsx:289
@@ -3357,7 +3390,7 @@ msgid "allocation.cycleMark"
 msgstr "Alternar cor de destaque de {0}"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:99
+#: src/components/app-nav.tsx:105
 msgid "nav.daily"
 msgstr "Diário"
 
@@ -3387,7 +3420,7 @@ msgid "daily.title"
 msgstr "Acompanhamento diário"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:68
+#: src/components/document-title.tsx:71
 msgid "document.daily"
 msgstr "Acompanhamento diário"
 
@@ -3514,12 +3547,12 @@ msgid "deepFinder.title"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:109
+#: src/components/app-nav.tsx:115
 msgid "nav.deepFinder"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:74
+#: src/components/document-title.tsx:77
 msgid "document.deepFinder"
 msgstr "Deep Finder"
 
@@ -3638,12 +3671,12 @@ msgid "detailedPositions.title"
 msgstr "Posições detalhadas"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:77
+#: src/components/app-nav.tsx:83
 msgid "nav.detailedPositions"
 msgstr "Posições detalhadas"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:58
+#: src/components/document-title.tsx:61
 msgid "document.detailedPositions"
 msgstr "Posições detalhadas"
 
@@ -3651,6 +3684,16 @@ msgstr "Posições detalhadas"
 #: src/components/dev-seed-section.tsx:84
 msgid "settings.devSeed.badge"
 msgstr "Só desenvolvimento"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:23
+msgid "guidedGrade.margins"
+msgstr "A rentabilidade se manteve ou melhorou?"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:15
+msgid "guidedGrade.growth"
+msgstr "Receita e lucro cresceram em relação ao mesmo trimestre do ano passado?"
 
 #. js-lingui-explicit-id
 #: src/components/deep-finder/matrix.tsx:222
@@ -3709,6 +3752,11 @@ msgstr "Documentação"
 #: src/components/documentation-dialog-body.tsx:123
 msgid "documentation.topics"
 msgstr "Tópicos da documentação"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:37
+msgid "guidedGrade.cash"
+msgstr "O lucro vira caixa, o bastante para pagar proventos?"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/valuation-skill-card.tsx:62
@@ -4009,6 +4057,11 @@ msgid "allocation.plannerAll"
 msgstr "Todos os candidatos ({candidates})"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:202
+msgid "reviews.allDoneTitle"
+msgstr "Todas as empresas têm nota"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:552
 msgid "transactions.openingDateHint"
 msgstr "Todas as linhas são lançadas como compra nesta data."
@@ -4136,9 +4189,15 @@ msgid "allocation.colFairValue"
 msgstr "Fair value"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:167
+#: src/components/allocation/review-editor-form.tsx:181
 msgid "allocation.reviewFairValue"
 msgstr "Fair value"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(review.fairValue, row.currency)
+#: src/components/reviews/review-desk.tsx:184
+msgid "reviews.historyFairValue"
+msgstr "fair value {0}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(row.fairValue, row.currency)
@@ -4321,7 +4380,7 @@ msgid "allocation.reviewWatchedHint"
 msgstr "Marcado no trimestre anterior para acompanhar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:280
+#: src/components/allocation/review-editor-form.tsx:294
 msgid "allocation.reviewWatchNextHelp"
 msgstr "Marca o próximo trimestre para você lembrar de acompanhar esta tese."
 
@@ -4364,6 +4423,11 @@ msgstr "Prejuízo no exterior a compensar"
 #: src/components/income-tax/report-sections.tsx:156
 msgid "incomeTax.summary.foreignTax"
 msgstr "Imposto no exterior (estimativa)"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:107
+msgid "reviews.subtitle"
+msgstr "Quatro vezes por ano suas empresas divulgam resultado. Leia, dê uma nota de 0 a 10 e siga em frente: as notas decidem quem recebe primeiro no seu aporte."
 
 #. js-lingui-explicit-id
 #: src/lib/display-labels.ts:19
@@ -4450,12 +4514,12 @@ msgid "goals.title"
 msgstr "Metas"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:114
+#: src/components/app-nav.tsx:120
 msgid "nav.goals"
 msgstr "Metas"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:71
+#: src/components/document-title.tsx:74
 msgid "document.goals"
 msgstr "Metas"
 
@@ -4467,7 +4531,7 @@ msgid "allocation.colGrade"
 msgstr "Nota"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:142
+#: src/components/allocation/review-editor-form.tsx:148
 msgid "allocation.reviewGrade"
 msgstr "Nota (0–10)"
 
@@ -4514,6 +4578,11 @@ msgid "documentation.score.field.gradeWindow"
 msgstr "Janela de notas"
 
 #. js-lingui-explicit-id
+#: src/components/reviews/review-queue.tsx:98
+msgid "reviews.queueDone"
+msgstr "Com nota"
+
+#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:720
 msgid "documentation.score.group.priority"
 msgstr "Notas e cooldown"
@@ -4543,6 +4612,11 @@ msgstr "Agrupar por"
 #: src/components/allocation/allocation-filters.tsx:92
 msgid "allocation.statusInvested"
 msgstr "Na carteira"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:87
+msgid "guidedGrade.open"
+msgstr "Me ajude a escolher a nota"
 
 #. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:607
@@ -4749,17 +4823,17 @@ msgid "dividends.title"
 msgstr "Proventos"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:126
+#: src/components/app-nav.tsx:132
 msgid "nav.dividends"
 msgstr "Proventos"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:77
+#: src/components/document-title.tsx:80
 msgid "document.income"
 msgstr "Proventos"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:121
+#: src/components/app-nav.tsx:127
 msgid "nav.incomeAndTax"
 msgstr "Proventos e IR"
 
@@ -4814,12 +4888,12 @@ msgid "incomeTax.title"
 msgstr "Imposto de renda"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:131
+#: src/components/app-nav.tsx:137
 msgid "nav.incomeTax"
 msgstr "Imposto de renda"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:80
+#: src/components/document-title.tsx:83
 msgid "document.incomeTax"
 msgstr "Imposto de renda"
 
@@ -4918,6 +4992,16 @@ msgstr "IRRF usado"
 #: src/components/transactions/broker-note-list.tsx:397
 msgid "brokerNotes.withheldTax"
 msgstr "IRRF retido"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:29
+msgid "guidedGrade.debt"
+msgstr "A dívida é confortável para este negócio?"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:45
+msgid "guidedGrade.thesis"
+msgstr "O motivo de você ter esta empresa continua valendo?"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:948
@@ -5375,12 +5459,12 @@ msgid "goals.monthsWithContribution"
 msgstr "Meses com dinheiro novo"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:292
+#: src/components/app-nav.tsx:298
 msgid "nav.more"
 msgstr "Mais"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:316
+#: src/components/overview/next-steps-card.tsx:314
 msgid "overview.nextStepsDescription"
 msgstr "Do mais importante para o menos. Nada aqui compra ou vende sozinho."
 
@@ -5461,12 +5545,12 @@ msgid "categories.title"
 msgstr "Minhas categorias"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:87
+#: src/components/app-nav.tsx:93
 msgid "nav.categories"
 msgstr "Minhas categorias"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:83
+#: src/components/document-title.tsx:86
 msgid "document.categories"
 msgstr "Minhas categorias"
 
@@ -5610,9 +5694,19 @@ msgid "allocation.colNextResult"
 msgstr "Próximo resultado"
 
 #. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:131
+msgid "reviews.factNext"
+msgstr "Próximo resultado"
+
+#. js-lingui-explicit-id
 #: src/components/overview/agenda-card.tsx:47
 msgid "overview.agendaTitle"
 msgstr "Próximos resultados"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:116
+msgid "guidedGrade.no"
+msgstr "Não"
 
 #. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:288
@@ -5658,6 +5752,11 @@ msgstr "Sem categoria"
 #: src/components/allocation/table/adjusted-target-cell.tsx:109
 msgid "allocation.adjustedTargetUnchanged"
 msgstr "sem ajuste"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:125
+msgid "reviews.empty"
+msgstr "Nenhuma empresa que você tem possui calendário de resultados, então não há o que revisar aqui."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-page.tsx:122
@@ -5733,6 +5832,11 @@ msgstr "Sem cotação de mercado para este ticker"
 #: src/components/positions/allocation-card.tsx:331
 msgid "positions.noQuotes"
 msgstr "Sem cotações de mercado para este snapshot ainda."
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:193
+msgid "reviews.historyNoNotes"
+msgstr "Sem anotações."
 
 #. js-lingui-explicit-id
 #: src/components/detailed-positions/positions-table.tsx:173
@@ -5939,7 +6043,7 @@ msgid "transactions.notes"
 msgstr "Notas"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:232
+#: src/components/allocation/review-editor-form.tsx:246
 msgid "allocation.reviewNotes"
 msgstr "Anotações"
 
@@ -5980,7 +6084,9 @@ msgstr "Numérico ou no novo formato alfanumérico; os dígitos verificadores s�
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeight(group.target)
+#. placeholder {0}: formatWeight(row.targetWeight)
 #: src/components/overview/exposure-card.tsx:121
+#: src/components/reviews/review-desk.tsx:111
 msgid "overview.exposureOfTarget"
 msgstr "de {0}"
 
@@ -6038,9 +6144,14 @@ msgstr "Abrir a referência do fair value de {0}"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-reviews.tsx:389
-#: src/components/allocation/review-editor-form.tsx:222
+#: src/components/allocation/review-editor-form.tsx:236
 msgid "allocation.reviewFairValueRefOpen"
 msgstr "Abrir referência"
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:117
+msgid "reviews.factResult"
+msgstr "Resultado em aberto"
 
 #. js-lingui-explicit-id
 #: src/components/positions/holdings-card.tsx:292
@@ -6151,12 +6262,12 @@ msgid "performance.tabOverTime"
 msgstr "Ao longo do tempo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:129
+#: src/routes/_app/overview.tsx:120
 msgid "overview.title"
 msgstr "Visão geral"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:53
+#: src/components/app-nav.tsx:54
 msgid "nav.overview"
 msgstr "Visão geral"
 
@@ -6190,6 +6301,11 @@ msgstr "As paletas tingem superfícies e acentos. As cores de ganho e perda não
 #: src/components/transactions/book-holdings-panel.tsx:294
 msgid "transactions.importParse"
 msgstr "Ler texto"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:113
+msgid "guidedGrade.partly"
+msgstr "Em parte"
 
 #. js-lingui-explicit-id
 #: src/routes/login.tsx:157
@@ -6250,12 +6366,12 @@ msgid "performance.title"
 msgstr "Rentabilidade"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:104
+#: src/components/app-nav.tsx:110
 msgid "nav.performance"
 msgstr "Rentabilidade"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:65
+#: src/components/document-title.tsx:68
 msgid "document.performance"
 msgstr "Rentabilidade"
 
@@ -6334,7 +6450,7 @@ msgid "settings.data.description"
 msgstr "Backups portáteis, restaurações, dados de teste e remoção de dados."
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:67
+#: src/components/app-nav.tsx:73
 msgid "nav.portfolio"
 msgstr "Carteira"
 
@@ -6416,12 +6532,12 @@ msgid "positions.title"
 msgstr "Posições"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:72
+#: src/components/app-nav.tsx:78
 msgid "nav.positions"
 msgstr "Posições"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:54
+#: src/components/document-title.tsx:57
 msgid "document.positions"
 msgstr "Posições"
 
@@ -6485,6 +6601,11 @@ msgstr "Variação do preço desde que o fair value foi escrito (o fim do trimes
 #: src/components/allocation/table/score-reason.ts:24
 msgid "allocation.reviewSuggested"
 msgstr "O preço variou {0} desde o fair value de {period}: refaça o valuation do zero"
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:126
+msgid "reviews.factPrice"
+msgstr "Preço atual"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: weight(score.trimTarget)
@@ -6753,7 +6874,7 @@ msgid "documentation.formula.realizedPnl"
 msgstr "resultado realizado = quantidade × preço de venda - taxas - custo baixado"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:254
+#: src/components/allocation/review-editor-form.tsx:268
 msgid "allocation.reviewHintV2"
 msgstr "Notas recentes definem a prioridade do ativo e quanto o fair value dele é confiável. O fair value mais recente inclina a meta e perde peso à medida que os trimestres passam sem um novo."
 
@@ -6788,7 +6909,7 @@ msgid "splits.record"
 msgstr "Registrar desdobramento"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:192
+#: src/components/allocation/review-editor-form.tsx:206
 msgid "allocation.reviewFairValueRef"
 msgstr "Link de referência"
 
@@ -6817,7 +6938,7 @@ msgstr "Atualizar tudo"
 #: src/routes/_app/daily.tsx:82
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:202
-#: src/routes/_app/overview.tsx:152
+#: src/routes/_app/overview.tsx:143
 #: src/routes/_app/positions.tsx:150
 msgid "quotes.refresh"
 msgstr "Atualizar cotações"
@@ -6841,7 +6962,7 @@ msgstr "Atualize a página e tente de novo. O planejador continua usando a últi
 #: src/components/allocation/asset-movements.tsx:264
 #: src/components/positions/states.tsx:23
 #: src/routes/_app/detailed-positions.tsx:207
-#: src/routes/_app/overview.tsx:186
+#: src/routes/_app/overview.tsx:177
 #: src/routes/_app/positions.tsx:155
 msgid "positions.registerTrade"
 msgstr "Registrar operação"
@@ -6893,7 +7014,7 @@ msgid "performance.empty"
 msgstr "Registre operações para montar o histórico de rentabilidade."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:177
+#: src/routes/_app/overview.tsx:168
 msgid "overview.emptyDescription"
 msgstr "Registre suas operações ou importe uma nota de corretagem. Depois, defina uma meta para cada ativo e esta página diz qual é o próximo passo."
 
@@ -7144,7 +7265,7 @@ msgid "overview.overCeilingAction"
 msgstr "Revisar tamanhos"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:280
+#: src/components/overview/next-steps-card.tsx:278
 msgid "overview.revalueAction"
 msgstr "Rever fair value"
 
@@ -7157,6 +7278,21 @@ msgstr "Aviso de revisão"
 #: src/components/score-documentation.tsx:548
 msgid "documentation.score.unit.pairs"
 msgstr "revisões"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:104
+msgid "reviews.title"
+msgstr "Revisões"
+
+#. js-lingui-explicit-id
+#: src/components/app-nav.tsx:64
+msgid "nav.reviews"
+msgstr "Revisões"
+
+#. js-lingui-explicit-id
+#: src/components/document-title.tsx:51
+msgid "document.reviews"
+msgstr "Revisões"
 
 #. js-lingui-explicit-id
 #: src/components/positions/deep-finder-teaser.tsx:125
@@ -7272,9 +7408,14 @@ msgid "incomeTax.dialog.save"
 msgstr "Salvar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:315
+#: src/components/allocation/review-editor-form.tsx:329
 msgid "allocation.reviewSave"
 msgstr "Salvar"
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:148
+msgid "reviews.saveNext"
+msgstr "Salvar e ir para a próxima"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/transactions.tsx:877
@@ -7376,6 +7517,11 @@ msgid "overview.exposureLink"
 msgstr "Ver todos os ativos"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:215
+msgid "reviews.allDoneAction"
+msgstr "Ver a alocação"
+
+#. js-lingui-explicit-id
 #: src/components/overview/movers-card.tsx:117
 msgid "overview.moversLink"
 msgstr "Ver o dia completo"
@@ -7460,7 +7606,7 @@ msgstr "Definir meta"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:110
-#: src/routes/_app/overview.tsx:160
+#: src/routes/_app/overview.tsx:151
 msgid "goals.manualRateMissing"
 msgstr "Defina uma cotação USD/BRL manual nas configurações para consolidar a carteira."
 
@@ -7682,6 +7828,11 @@ msgid "allocation.columnsSizing"
 msgstr "Tamanho e posição"
 
 #. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:98
+msgid "reviews.skip"
+msgstr "Pular por enquanto"
+
+#. js-lingui-explicit-id
 #: src/routes/_app.tsx:54
 msgid "a11y.skipToContent"
 msgstr "Ir para o conteúdo principal"
@@ -7739,7 +7890,7 @@ msgid "allocation.sales.sold"
 msgstr "Vendido no mês"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:345
+#: src/components/overview/next-steps-card.tsx:343
 msgid "overview.nextStepsIncomplete"
 msgstr "Alguns dados não carregaram, então pode faltar algo nesta lista."
 
@@ -7854,12 +8005,12 @@ msgid "allocation.standard"
 msgstr "Padrão"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:249
+#: src/components/overview/next-steps-card.tsx:247
 msgid "overview.gradeAction"
 msgstr "Começar a dar notas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:174
+#: src/routes/_app/overview.tsx:165
 msgid "overview.emptyTitle"
 msgstr "Comece pelo que você já tem"
 
@@ -8162,7 +8313,7 @@ msgid "documentation.comparisons.dailyPercent"
 msgstr "O percentual da carteira é essa variação dividida pelo valor comparável de ontem, incluindo o caixa. Não é o retorno nativo de cada ticker, nem o resultado em aberto contra o custo médio móvel."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:282
+#: src/components/overview/next-steps-card.tsx:280
 msgid "overview.revalueBody"
 msgstr "A cotação andou muito desde que você os calculou."
 
@@ -8273,7 +8424,7 @@ msgid "brokerNotes.newTickersHint"
 msgstr "Estes tickers ainda não têm operações. Confirme a classe de cada um."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:251
+#: src/components/overview/next-steps-card.tsx:249
 msgid "overview.gradeBody"
 msgstr "Elas são {weight} da carteira. Sem nota recente, o planejador não distingue uma tese forte de uma que ninguém revisou."
 
@@ -8326,6 +8477,11 @@ msgstr "Esta posição de renda fixa já existe. Atualize o valor dela na Aloca�
 #: src/components/transactions/broker-note-labels.tsx:135
 msgid "brokerNotes.fileUnknown"
 msgstr "Esta não é uma nota de corretagem suportada. Suportadas: Inter DTVM (B3), Apex Clearing e DriveWealth (EUA)."
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:161
+msgid "reviews.historyEmpty"
+msgstr "Esta é a primeira revisão desta empresa."
 
 #. js-lingui-explicit-id
 #: src/components/goals/contributions-card.tsx:215
@@ -8517,6 +8673,11 @@ msgid "performance.timeWeighted"
 msgstr "Ponderada no tempo, sem efeito dos aportes."
 
 #. js-lingui-explicit-id
+#: src/components/reviews/review-queue.tsx:92
+msgid "reviews.queueDue"
+msgstr "Para dar nota"
+
+#. js-lingui-explicit-id
 #: src/components/performance/categories-card.tsx:61
 msgid "performance.tabToday"
 msgstr "Hoje"
@@ -8657,12 +8818,12 @@ msgid "transactions.title"
 msgstr "Operações"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:82
+#: src/components/app-nav.tsx:88
 msgid "nav.transactions"
 msgstr "Operações"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:87
+#: src/components/document-title.tsx:90
 msgid "document.transactions"
 msgstr "Operações"
 
@@ -8874,17 +9035,17 @@ msgid "validation.httpLink"
 msgstr "Use um link http(s) completo"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:209
+#: src/components/allocation/review-editor-form.tsx:223
 msgid "allocation.reviewFairValueRefInvalid"
 msgstr "Use um link http(s) completo."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:158
+#: src/components/allocation/review-editor-form.tsx:164
 msgid "allocation.reviewGradeInvalid"
 msgstr "Use uma nota entre 0 e 10."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:183
+#: src/components/allocation/review-editor-form.tsx:197
 msgid "allocation.reviewFairValueInvalid"
 msgstr "Use um fair value positivo."
 
@@ -9156,7 +9317,7 @@ msgstr "Radar"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-reviews.tsx:261
-#: src/components/allocation/review-editor-form.tsx:277
+#: src/components/allocation/review-editor-form.tsx:291
 msgid "allocation.reviewWatchNext"
 msgstr "Acompanhar no próximo trimestre"
 
@@ -9201,12 +9362,17 @@ msgid "daily.colWeight"
 msgstr "Peso"
 
 #. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:106
+msgid "reviews.factWeight"
+msgstr "Peso e meta"
+
+#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:551
 msgid "documentation.score.field.icPriorPairs"
 msgstr "Peso do IC inicial"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/review-editor-form.tsx:239
+#: src/components/allocation/review-editor-form.tsx:253
 msgid "allocation.reviewNotesPlaceholder"
 msgstr "O que aconteceu no trimestre?"
 
@@ -9221,9 +9387,14 @@ msgid "performance.contributorsTitle"
 msgstr "O que move o resultado"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:312
+#: src/components/overview/next-steps-card.tsx:310
 msgid "overview.nextStepsTitle"
 msgstr "O que fazer agora"
+
+#. js-lingui-explicit-id
+#: src/components/reviews/review-desk.tsx:157
+msgid "reviews.historyTitle"
+msgstr "O que você escreveu antes"
 
 #. js-lingui-explicit-id
 #: src/components/contribution-plan-documentation.tsx:581
@@ -9383,6 +9554,11 @@ msgid "goals.withdrawalRate"
 msgstr "Taxa de retirada anual (%)"
 
 #. js-lingui-explicit-id
+#: src/components/allocation/guided-grade.tsx:110
+msgid "guidedGrade.yes"
+msgstr "Sim"
+
+#. js-lingui-explicit-id
 #: src/components/dividends/by-asset-table.tsx:137
 #: src/components/dividends/summary.tsx:68
 msgid "dividends.yieldOnCost"
@@ -9416,8 +9592,13 @@ msgid "documentation.performance.moneyWeightedReturn"
 msgstr "Retorno do seu dinheiro (XIRR)"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:207
+msgid "reviews.allDoneBody"
+msgstr "Seu próximo aporte já usa essas notas. Volte quando saírem os próximos resultados."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
-#: src/routes/_app/overview.tsx:132
+#: src/routes/_app/overview.tsx:123
 msgid "overview.subtitle"
 msgstr "Sua carteira em {0} e o que merece sua atenção."
 

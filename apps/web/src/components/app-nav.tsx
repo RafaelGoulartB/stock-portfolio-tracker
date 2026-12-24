@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Coins,
   Flag,
+  GraduationCap,
   Landmark,
   LayoutDashboard,
   type LucideIcon,
@@ -56,6 +57,11 @@ const PRIMARY_ITEMS: NavItem[] = [
     to: "/allocation",
     icon: Target,
     label: <Trans id="nav.allocation">Allocation</Trans>,
+  },
+  {
+    to: "/reviews",
+    icon: GraduationCap,
+    label: <Trans id="nav.reviews">Reviews</Trans>,
   },
 ];
 

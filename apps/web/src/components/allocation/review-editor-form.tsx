@@ -9,7 +9,8 @@ import {
   GRADE_MIN,
 } from "@portifolio-tracker/shared";
 import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
+import { GuidedGrade } from "@/components/allocation/guided-grade";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -35,6 +36,8 @@ export function ReviewEditorForm({
   saving = false,
   layout = "compact",
   showHint = true,
+  guided = false,
+  saveLabel,
   onSave,
   onRemove,
   onCancel,
@@ -45,6 +48,9 @@ export function ReviewEditorForm({
   saving?: boolean;
   layout?: "compact" | "wide";
   showHint?: boolean;
+  /** Offers short questions that work out a starting grade. */
+  guided?: boolean;
+  saveLabel?: ReactNode;
   onSave: (input: ReviewSaveInput) => void;
   onRemove: (input: { ticker: string; period: string }) => void;
   onCancel?: () => void;
@@ -159,6 +165,14 @@ export function ReviewEditorForm({
               Use a grade between 0 and 10.
             </Trans>
           </p>
+        ) : null}
+        {guided ? (
+          <GuidedGrade
+            onGrade={(value) => {
+              setGrade(formatDecimalInput(value, i18n.locale));
+              setInvalidGrade(false);
+            }}
+          />
         ) : null}
       </div>
 
@@ -312,7 +326,7 @@ export function ReviewEditorForm({
             </Button>
           ) : null}
           <Button type="button" size="sm" disabled={saving} onClick={save}>
-            <Trans id="allocation.reviewSave">Save</Trans>
+            {saveLabel ?? <Trans id="allocation.reviewSave">Save</Trans>}
           </Button>
         </div>
       </div>

@@ -18,7 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
-import { API_TIME_ZONE, formatTradeDate } from "@/lib/format";
+import { formatTradeDate } from "@/lib/format";
+import { ledgerToday } from "@/lib/ledger-day";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
 import { cn } from "@/lib/utils";
@@ -40,16 +41,6 @@ export const Route = createFileRoute("/_app/overview")({
     ]),
   component: OverviewPage,
 });
-
-/** Calendar day where the ledger lives, `YYYY-MM-DD`. */
-function ledgerToday(): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: API_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
-}
 
 function OverviewPage() {
   // Subscribes the page to locale changes for the `Intl` output below.

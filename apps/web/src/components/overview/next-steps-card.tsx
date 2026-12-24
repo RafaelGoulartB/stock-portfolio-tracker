@@ -225,7 +225,6 @@ function NextStepItem({ step }: { step: NextStep }) {
         </Step>
       );
     case "grade-results": {
-      const first = step.items[0];
       const weight = formatWeight(step.weight);
 
       return (
@@ -244,8 +243,7 @@ function NextStepItem({ step }: { step: NextStep }) {
               ),
             }),
           )}
-          to="/assets/$ticker"
-          params={{ ticker: first?.ticker ?? "" }}
+          to="/reviews"
           action={<Trans id="overview.gradeAction">Start grading</Trans>}
         >
           <Trans id="overview.gradeBody">
