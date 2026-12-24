@@ -48,7 +48,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAllocationListInput } from "@/lib/allocation-query";
-import { matchesStatus } from "@/lib/allocation-status-filter";
+import { isInPlan, matchesStatus } from "@/lib/allocation-status-filter";
 import { trpc } from "@/lib/api";
 import {
   CATEGORY_ALL,
@@ -385,6 +385,15 @@ function AllocationPage() {
         : { ...filters, category: CATEGORY_ALL },
     [filters, categoryOptions],
   );
+  const statusCounts = useMemo(() => {
+    const planned = allRows.filter(isInPlan).length;
+
+    return {
+      any: allRows.length,
+      invested: planned,
+      radar: allRows.length - planned,
+    };
+  }, [allRows]);
 
   const rows = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase(i18n.locale);
@@ -400,7 +409,7 @@ function AllocationPage() {
 
       return (
         matchesCategory(activeFilters.category, categoryId) &&
-        matchesStatus(activeFilters, row.targetWeight)
+        matchesStatus(activeFilters, row)
       );
     });
 
@@ -614,6 +623,7 @@ function AllocationPage() {
         onSearchChange={setSearch}
         filters={activeFilters}
         onFiltersChange={updateFilters}
+        statusCounts={statusCounts}
         categories={categoryOptions}
         quarterStart={quarters[0] ?? quarterEnd}
         quarterEnd={quarterEnd}

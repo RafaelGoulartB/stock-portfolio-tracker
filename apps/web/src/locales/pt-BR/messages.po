@@ -841,6 +841,16 @@ msgstr ""
 #~ msgstr "O movimento do dólar é o que o USD/BRL sozinho fez com ativos no exterior e com o caixa; o restante veio dos preços."
 
 #. js-lingui-explicit-id
+#: src/components/allocation/allocation-filters.tsx:91
+#~ msgid "allocation.statusAny"
+#~ msgstr "Todos"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/allocation-filters.tsx:92
+#~ msgid "allocation.statusInvested"
+#~ msgstr "Na carteira"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -933,13 +943,13 @@ msgstr "{0} posições adicionadas à lista"
 #. placeholder {2}: visibleSummary.candidates
 #. placeholder {3}: visibleSummary.blocked
 #. placeholder {4}: visibleSummary.scoreVersion
-#: src/routes/_app/allocation.index.tsx:702
+#: src/routes/_app/allocation.index.tsx:712
 msgid "allocation.footnote"
 msgstr "{0} investidos · {1} em acompanhamento · {2} recebendo aporte · {3} bloqueados · regras de score {4}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: values.ticker
-#: src/routes/_app/allocation.index.tsx:530
+#: src/routes/_app/allocation.index.tsx:539
 msgid "allocation.added"
 msgstr "{0} agora está na tabela"
 
@@ -1845,6 +1855,11 @@ msgid "documentation.score.cooldownDescriptionV2"
 msgstr "Depois de uma compra, a prioridade começa em ×{0} e sobe linearmente até ×1 em {1} dias. O ativo continua candidato, então uma compra pequena não o congela e uma lacuna grande ainda pode vencer. Vendas não reiniciam a contagem."
 
 #. js-lingui-explicit-id
+#: src/components/allocation/allocation-filters.tsx:90
+msgid "allocation.statusAll"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/transaction-history.tsx:171
 msgid "transactions.sideAll"
 msgstr "Todas"
@@ -1857,7 +1872,7 @@ msgstr "Todos"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-deep-finder.tsx:313
-#: src/components/allocation/allocation-filters.tsx:136
+#: src/components/allocation/allocation-filters.tsx:174
 #: src/components/detailed-positions/toolbar.tsx:163
 msgid "allocation.categoryAll"
 msgstr "Todas as categorias"
@@ -1883,7 +1898,7 @@ msgid "detailedPositions.all"
 msgstr "Todos os dados"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:352
+#: src/components/allocation/allocation-toolbar.tsx:361
 msgid "allocation.all"
 msgstr "Todos os dados"
 
@@ -1908,7 +1923,7 @@ msgid "categories.filterAll"
 msgstr "Todos os tickers"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:543
+#: src/routes/_app/allocation.index.tsx:552
 msgid "allocation.title"
 msgstr "Alocação"
 
@@ -2002,11 +2017,6 @@ msgstr "Retorno anualizado"
 #: src/components/allocation/guided-grade.tsx:122
 msgid "guidedGrade.hint"
 msgstr "Responda às cinco para preencher a nota. Você ainda pode mudá-la."
-
-#. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:91
-msgid "allocation.statusAny"
-msgstr "Todos"
 
 #. js-lingui-explicit-id
 #: src/components/settings-dialog-body.tsx:197
@@ -2175,7 +2185,7 @@ msgid "allocation.detailBack"
 msgstr "Voltar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:280
+#: src/components/allocation/allocation-toolbar.tsx:289
 msgid "allocation.quarterWindowLatest"
 msgstr "Voltar ao último revisado"
 
@@ -2627,7 +2637,7 @@ msgid "overview.exposureByCategory"
 msgstr "Categoria"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:121
+#: src/components/allocation/allocation-filters.tsx:159
 #: src/components/detailed-positions/toolbar.tsx:145
 msgid "allocation.filterCategory"
 msgstr "Categoria"
@@ -2789,7 +2799,7 @@ msgid "allocation.reviewClear"
 msgstr "Limpar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:178
+#: src/components/allocation/allocation-filters.tsx:199
 msgid "allocation.clearFilters"
 msgstr "Limpar filtros"
 
@@ -2871,7 +2881,7 @@ msgid "detailedPositions.compact"
 msgstr "Compacta"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:344
+#: src/components/allocation/allocation-toolbar.tsx:353
 msgid "allocation.compact"
 msgstr "Compacta"
 
@@ -3187,7 +3197,7 @@ msgid "settings.data.deleteError"
 msgstr "Não foi possível excluir os dados da aplicação."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:646
+#: src/routes/_app/allocation.index.tsx:656
 #: src/routes/_app/detailed-positions.tsx:227
 #: src/routes/_app/positions.tsx:177
 msgid "positions.fxFailed"
@@ -3713,7 +3723,7 @@ msgid "allocation.sales.discount"
 msgstr "Desconto para o fair value: {0}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:361
+#: src/components/allocation/allocation-toolbar.tsx:370
 #: src/components/detailed-positions/toolbar.tsx:241
 msgid "allocation.display"
 msgstr "Exibição"
@@ -3789,7 +3799,7 @@ msgid "brokerNotes.dropHint"
 msgstr "Arraste os PDFs das notas de corretagem para cá ou escolha-os no seu computador."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:421
+#: src/components/allocation/allocation-toolbar.tsx:430
 msgid "allocation.freeOrderHelp"
 msgstr "Arraste as linhas para definir sua própria ordem. A ordenação por coluna fica pausada enquanto estiver ativa."
 
@@ -3915,12 +3925,12 @@ msgid "allocation.plannerAutoEmpty"
 msgstr "Carteira vazia — espalhando em {0} ativos, até {1}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:475
+#: src/routes/_app/allocation.index.tsx:484
 msgid "allocation.invalidCashValue"
 msgstr "Informe um valor de caixa igual ou maior que zero."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:508
+#: src/routes/_app/allocation.index.tsx:517
 msgid "allocation.invalidValue"
 msgstr "Informe um valor de mercado, ex.: 50000"
 
@@ -3930,7 +3940,7 @@ msgid "theme.editor.nameRequired"
 msgstr "Informe um nome para este tema."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:454
+#: src/routes/_app/allocation.index.tsx:463
 msgid "allocation.invalidPercent"
 msgstr "Informe uma porcentagem, ex.: 1,5 ou -20"
 
@@ -4331,7 +4341,7 @@ msgid "transactions.filterLabel"
 msgstr "Filtrar operações por ticker"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:113
+#: src/components/allocation/allocation-filters.tsx:151
 #: src/components/detailed-positions/toolbar.tsx:134
 #: src/routes/_app/categories.tsx:889
 msgid "allocation.filters"
@@ -4440,8 +4450,8 @@ msgid "positions.quoteSourceHint"
 msgstr "Cotações gratuitas com atraso para valor de mercado e alocação."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:234
-#: src/components/allocation/allocation-toolbar.tsx:412
+#: src/components/allocation/allocation-filters.tsx:245
+#: src/components/allocation/allocation-toolbar.tsx:421
 msgid "allocation.freeOrder"
 msgstr "Ordem livre"
 
@@ -4609,11 +4619,6 @@ msgid "overview.exposureGroupBy"
 msgstr "Agrupar por"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:92
-msgid "allocation.statusInvested"
-msgstr "Na carteira"
-
-#. js-lingui-explicit-id
 #: src/components/allocation/guided-grade.tsx:87
 msgid "guidedGrade.open"
 msgstr "Me ajude a escolher a nota"
@@ -4707,7 +4712,7 @@ msgstr "Quantos dos trimestres mais recentes com nota entram na média."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuarterTitle(quarterEnd)
-#: src/components/allocation/allocation-toolbar.tsx:250
+#: src/components/allocation/allocation-toolbar.tsx:259
 msgid "allocation.quarterWindowHelp"
 msgstr "Quantos trimestres o grid de reviews mostra, terminando em {0}."
 
@@ -4811,6 +4816,11 @@ msgstr "A importação substitui todos os dados atuais de investimentos por este
 #: src/components/goals/goal-summary.tsx:112
 msgid "goals.reachIn"
 msgstr "Em {0}, com retorno real de {baseReturn} ao ano."
+
+#. js-lingui-explicit-id
+#: src/components/allocation/allocation-filters.tsx:92
+msgid "allocation.statusPlan"
+msgstr "No plano"
 
 #. js-lingui-explicit-id
 #: src/components/settings-data.tsx:174
@@ -5208,7 +5218,7 @@ msgid "allocation.skill.manualQuotes"
 msgstr "Cotações manuais não têm histórico de preços, então o histórico do valuation, a tendência de 12 meses e os avisos de revisão ficam desligados. O valuation mantém a força inicial."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:735
+#: src/routes/_app/allocation.index.tsx:745
 msgid "allocation.signalsManual"
 msgstr "Cotações manuais não têm histórico de preços: a tendência de 12 meses, os avisos de revisão e o histórico do valuation ficam desligados."
 
@@ -5856,7 +5866,7 @@ msgstr "Sem histórico de preço para {0}. Esses ativos ficam avaliados a custo,
 
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
-#: src/routes/_app/allocation.index.tsx:740
+#: src/routes/_app/allocation.index.tsx:750
 msgid "allocation.signalsUnavailable"
 msgstr "Sem histórico de preços para {count} ativos ({shown}{0}): eles ficam sem tendência e sem aviso de revisão, e os fair values que já completaram 12 meses ficam fora do histórico do valuation."
 
@@ -6101,7 +6111,7 @@ msgid "incomeTax.darf.paidOnShort"
 msgstr "em {paidOn}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:93
+#: src/components/allocation/allocation-filters.tsx:94
 msgid "allocation.statusRadar"
 msgstr "No radar"
 
@@ -6522,7 +6532,7 @@ msgid "goals.targetValue"
 msgstr "Patrimônio desejado"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:152
+#: src/components/allocation/allocation-filters.tsx:117
 msgid "allocation.filterStatus"
 msgstr "Posição"
 
@@ -6739,12 +6749,12 @@ msgid "transactions.bookQtyAria"
 msgstr "Quantidade da linha {0}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:247
+#: src/components/allocation/allocation-toolbar.tsx:256
 msgid "allocation.quarterWindow"
 msgstr "Janela de trimestres"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:231
+#: src/components/allocation/allocation-toolbar.tsx:240
 msgid "allocation.quarterWindowAria"
 msgstr "Janela de trimestres: {range}"
 
@@ -6777,7 +6787,7 @@ msgid "documentation.score.field.gradePriorHint"
 msgstr "Trimestres de evidência neutra misturados à média, para que uma nota mova o multiplicador menos do que várias notas consistentes."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:258
+#: src/components/allocation/allocation-toolbar.tsx:267
 msgid "allocation.quarterCount"
 msgstr "Trimestres exibidos"
 
@@ -6934,7 +6944,7 @@ msgid "allocation.finderRefreshAll"
 msgstr "Atualizar tudo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:564
+#: src/routes/_app/allocation.index.tsx:573
 #: src/routes/_app/daily.tsx:82
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:202
@@ -7157,7 +7167,7 @@ msgid "incomeTax.nav.label"
 msgstr "Seções do relatório"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:399
+#: src/components/allocation/allocation-toolbar.tsx:408
 msgid "allocation.columnsResearch"
 msgstr "Análise"
 
@@ -7177,7 +7187,7 @@ msgid "detailedPositions.reset"
 msgstr "Restaurar padrão"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:438
+#: src/components/allocation/allocation-toolbar.tsx:447
 msgid "allocation.reset"
 msgstr "Restaurar padrão"
 
@@ -7475,7 +7485,7 @@ msgstr "O score é zero porque não existe um target de alocação a ser alcanç
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-deep-finder.tsx:335
-#: src/components/allocation/allocation-toolbar.tsx:142
+#: src/components/allocation/allocation-toolbar.tsx:146
 msgid "allocation.searchLabel"
 msgstr "Buscar ativos"
 
@@ -7501,7 +7511,7 @@ msgstr "Buscar ticker ou classe…"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-deep-finder.tsx:332
-#: src/components/allocation/allocation-toolbar.tsx:145
+#: src/components/allocation/allocation-toolbar.tsx:149
 msgid "allocation.search"
 msgstr "Buscar ticker…"
 
@@ -7720,7 +7730,7 @@ msgid "settings.showLogos"
 msgstr "Mostrar logos das empresas"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:213
+#: src/components/allocation/allocation-toolbar.tsx:222
 msgid "allocation.quartersBack"
 msgstr "Mostrar trimestres anteriores"
 
@@ -7736,7 +7746,7 @@ msgid "dividends.showFewer"
 msgstr "Mostrar menos"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:292
+#: src/components/allocation/allocation-toolbar.tsx:301
 msgid "allocation.quartersForward"
 msgstr "Mostrar trimestres seguintes"
 
@@ -7823,7 +7833,7 @@ msgid "allocation.plannerCappedLimit"
 msgstr "Limite de tamanho"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:391
+#: src/components/allocation/allocation-toolbar.tsx:400
 msgid "allocation.columnsSizing"
 msgstr "Tamanho e posição"
 
@@ -8000,7 +8010,7 @@ msgid "detailedPositions.standard"
 msgstr "Padrão"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:348
+#: src/components/allocation/allocation-toolbar.tsx:357
 msgid "allocation.standard"
 msgstr "Padrão"
 
@@ -8178,7 +8188,7 @@ msgid "overview.candidatesHint"
 msgstr "Metas que podem receber o próximo aporte"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:546
+#: src/routes/_app/allocation.index.tsx:555
 msgid "allocation.subtitle"
 msgstr "Metas, notas trimestrais e o score de aporte em um só lugar. Edite qualquer célula da tabela; o score é recalculado ao salvar."
 
@@ -8874,7 +8884,7 @@ msgid "brokerNotes.retryFailed"
 msgstr "Tentar de novo"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-filters.tsx:238
+#: src/components/allocation/allocation-filters.tsx:249
 msgid "allocation.freeOrderDisable"
 msgstr "Desativar ordem livre"
 
@@ -8927,8 +8937,8 @@ msgstr "Sem categoria"
 #. js-lingui-explicit-id
 #: src/components/allocation/add-asset-dialog.tsx:240
 #: src/components/allocation/allocation-deep-finder.tsx:317
-#: src/components/allocation/allocation-filters.tsx:139
-#: src/components/allocation/allocation-filters.tsx:208
+#: src/components/allocation/allocation-filters.tsx:177
+#: src/components/allocation/allocation-filters.tsx:228
 #: src/components/daily/market-map.tsx:198
 #: src/components/detailed-positions/toolbar.tsx:68
 #: src/components/detailed-positions/toolbar.tsx:166
@@ -9277,7 +9287,7 @@ msgid "allocation.viewDetails"
 msgstr "Ver detalhes"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/allocation-toolbar.tsx:371
+#: src/components/allocation/allocation-toolbar.tsx:380
 #: src/components/detailed-positions/toolbar.tsx:251
 msgid "allocation.presets"
 msgstr "Padrões de visualização"

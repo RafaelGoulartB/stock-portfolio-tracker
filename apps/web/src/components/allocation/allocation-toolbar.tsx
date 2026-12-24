@@ -35,7 +35,9 @@ import {
   AllocationFilterChips,
   type AllocationFilterState,
   AllocationFiltersButton,
+  AllocationStatusTabs,
   type CategoryOption,
+  type StatusFilter,
 } from "./allocation-filters";
 import {
   ALLOCATION_COLUMNS,
@@ -93,6 +95,7 @@ export type AllocationToolbarProps = {
   onSearchChange: (value: string) => void;
   filters: AllocationFilterState;
   onFiltersChange: (filters: AllocationFilterState) => void;
+  statusCounts: Record<StatusFilter, number>;
   categories: readonly CategoryOption[];
   /** Oldest visible quarter, used only for the window label. */
   quarterStart: Quarter;
@@ -112,13 +115,14 @@ export type AllocationToolbarProps = {
  * Allocation table controls, split by intent: search and filters decide which
  * rows appear, the quarter stepper navigates the review grid, and display
  * holds column and ordering preferences. New controls join one of the three
- * popovers instead of the persistent row, which stays four slots wide.
+ * popovers instead of the persistent row.
  */
 export function AllocationToolbar({
   search,
   onSearchChange,
   filters,
   onFiltersChange,
+  statusCounts,
   categories,
   quarterStart,
   quarterEnd,
@@ -146,6 +150,11 @@ export function AllocationToolbar({
         )}
       />
 
+      <AllocationStatusTabs
+        filters={filters}
+        counts={statusCounts}
+        onChange={onFiltersChange}
+      />
       <AllocationFiltersButton
         filters={filters}
         categories={categories}
