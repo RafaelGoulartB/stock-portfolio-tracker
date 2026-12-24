@@ -43,6 +43,7 @@ describe("exemptSalesInMonth", () => {
         trade({ tradedAt: "2026-08-31" }),
         trade({ side: "buy" }),
         trade({ assetClass: "reit", ticker: "HGLG11" }),
+        trade({ ticker: "BPAC11" }),
         trade({ assetClass: "stock_us", currency: "USD", ticker: "AAPL" }),
       ],
       "2026-09-27",
@@ -178,5 +179,12 @@ describe("planSales", () => {
     });
 
     expect(plan.exemptLimit).toBe("4000.00");
+  });
+
+  it("never calls the sale of a unit exempt", () => {
+    const plan = planSales({ ...base, rows: [row({ ticker: "BPAC11" })] });
+
+    expect(plan.exempt).toEqual([]);
+    expect(plan.taxable.map((sale) => sale.ticker)).toEqual(["BPAC11"]);
   });
 });

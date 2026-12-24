@@ -28,6 +28,7 @@ import {
   ZERO,
 } from "../lib/decimal";
 import type { ConsolidationInput, SplitEvent } from "./positions";
+import { taxKindOf } from "./tax-kind";
 
 /**
  * Brazilian income tax on buys and sells, recomputed from the ledger. See
@@ -71,9 +72,6 @@ export type IncomeTaxOpening = {
   configured: boolean;
 };
 
-const UNIT_PATTERN = /^[A-Z0-9]{4}11$/;
-const BDR_PATTERN = /^[A-Z0-9]{4}(3[2-5]|39)$/;
-
 const DOMESTIC_KINDS: ReadonlySet<TaxKind> = new Set([
   "stock",
   "unit",
@@ -81,36 +79,6 @@ const DOMESTIC_KINDS: ReadonlySet<TaxKind> = new Set([
   "bdr",
   "fii",
 ]);
-
-/** How the law treats the sales of a ticker. */
-export function taxKindOf(
-  ticker: string,
-  assetClass: AssetClass,
-  currency: Currency,
-): TaxKind {
-  if (currency === "USD") {
-    return assetClass === "stock_us" ||
-      assetClass === "reit" ||
-      assetClass === "etf"
-      ? "foreign"
-      : "uncovered";
-  }
-
-  switch (assetClass) {
-    case "stock_br":
-      if (UNIT_PATTERN.test(ticker)) return "unit";
-      if (BDR_PATTERN.test(ticker)) return "bdr";
-      return "stock";
-    case "etf":
-      return "etf";
-    case "bdr":
-      return "bdr";
-    case "reit":
-      return "fii";
-    default:
-      return "uncovered";
-  }
-}
 
 /** Suggested IRPF "Bens e Direitos" group and code, when unambiguous. */
 function holdingCode(

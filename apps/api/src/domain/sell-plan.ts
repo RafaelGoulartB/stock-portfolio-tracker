@@ -17,15 +17,24 @@ import {
   ZERO,
 } from "../lib/decimal";
 import type { ConsolidationInput } from "./positions";
+import { taxKindOf } from "./tax-kind";
 
 const MONEY_PLACES = 2;
 const WEIGHT_PLACES = 8;
 const UNIT = 10n ** BigInt(SCALE);
 const ONE = toDecimal("1");
 
-/** Asset classes whose sales count toward the monthly R$ 20 mil exemption. */
-export function isExemptEquity(assetClass: AssetClass, currency: Currency) {
-  return assetClass === "stock_br" && currency === "BRL";
+/**
+ * Whether a sale can use the monthly R$ 20 mil exemption. It covers shares
+ * only: units (`BPAC11`) and BDRs booked as Brazilian stocks are taxed from
+ * the first real, exactly as the income tax report treats them.
+ */
+export function isExemptEquity(
+  ticker: string,
+  assetClass: AssetClass,
+  currency: Currency,
+): boolean {
+  return taxKindOf(ticker, assetClass, currency) === "stock";
 }
 
 /**
@@ -42,7 +51,8 @@ export function exemptSalesInMonth(
 
   for (const entry of transactions) {
     if (entry.side !== "sell" || !entry.tradedAt.startsWith(month)) continue;
-    if (!isExemptEquity(entry.assetClass, entry.currency)) continue;
+    if (!isExemptEquity(entry.ticker, entry.assetClass, entry.currency))
+      continue;
     total = add(total, mul(toDecimal(entry.quantity), toDecimal(entry.price)));
   }
 
@@ -202,7 +212,8 @@ export function planSales(input: SellPlanInput): SellPlan {
   const exemptionLeft = remaining !== null && remaining > ZERO;
   const exemptCandidates = candidates.filter(
     (item) =>
-      exemptionLeft && isExemptEquity(item.row.assetClass, item.row.currency),
+      exemptionLeft &&
+      isExemptEquity(item.row.ticker, item.row.assetClass, item.row.currency),
   );
   const exemptExcess = exemptCandidates.reduce(
     (sum, item) => add(sum, item.excess),
