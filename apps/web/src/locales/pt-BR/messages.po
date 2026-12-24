@@ -933,13 +933,13 @@ msgstr "{0} posições adicionadas à lista"
 #. placeholder {2}: visibleSummary.candidates
 #. placeholder {3}: visibleSummary.blocked
 #. placeholder {4}: visibleSummary.scoreVersion
-#: src/routes/_app/allocation.index.tsx:764
+#: src/routes/_app/allocation.index.tsx:702
 msgid "allocation.footnote"
 msgstr "{0} investidos · {1} em acompanhamento · {2} recebendo aporte · {3} bloqueados · regras de score {4}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: values.ticker
-#: src/routes/_app/allocation.index.tsx:592
+#: src/routes/_app/allocation.index.tsx:530
 msgid "allocation.added"
 msgstr "{0} agora está na tabela"
 
@@ -1037,7 +1037,7 @@ msgstr "{0} até a meta ajustada que o score persegue; {1} até a sua meta origi
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatSignedWeightPrecise(row.gapWeight)
-#: src/components/allocation/asset-detail-page.tsx:369
+#: src/components/allocation/asset-detail-page.tsx:292
 msgid "allocation.detailGapHint"
 msgstr "{0} até a sua meta original"
 
@@ -1073,7 +1073,7 @@ msgstr "{0}–{1} de {2}"
 #. js-lingui-explicit-id
 #. placeholder {0}: Number(row.score.momentumZ) >= 0 ? "+" : ""
 #. placeholder {1}: formatDecimalInput(Number(row.score.momentumZ).toFixed(2), i18n.locale)
-#: src/components/allocation/asset-detail-page.tsx:337
+#: src/components/allocation/asset-detail-page.tsx:260
 msgid "allocation.detailTrendValue"
 msgstr "{0}{1} σ"
 
@@ -1533,7 +1533,7 @@ msgid "dividends.yieldOnCostHint"
 msgstr "Proventos de 12 meses sobre o custo do que você tem."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:331
+#: src/components/allocation/asset-detail-page.tsx:254
 msgid "allocation.detailTrend"
 msgstr "Tendência 12 meses"
 
@@ -1803,13 +1803,13 @@ msgid "settings.devSeed.description"
 msgstr "Adiciona um livro demo com 25+ ativos: operações BRL/USD, metas, notas trimestrais, anotações e fair values. Tickers já existentes são ignorados; um segundo clique só preenche o que ainda falta. Só para testes locais."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:358
+#: src/components/allocation/asset-detail-page.tsx:281
 #: src/components/allocation/table/columns.ts:46
 msgid "allocation.colGapAdjusted"
 msgstr "Gap ajust."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:301
+#: src/components/allocation/asset-detail-page.tsx:224
 #: src/components/allocation/table/columns.ts:40
 msgid "allocation.colAdjustedTarget"
 msgstr "Meta ajustada"
@@ -1885,7 +1885,7 @@ msgid "categories.filterAll"
 msgstr "Todos os tickers"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:605
+#: src/routes/_app/allocation.index.tsx:543
 msgid "allocation.title"
 msgstr "Alocação"
 
@@ -2016,7 +2016,7 @@ msgid "daily.mapFilterClasses"
 msgstr "Classe de ativo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:333
+#: src/routes/_app/allocation.index.tsx:327
 msgid "allocation.removed"
 msgstr "Ativo removido da tabela"
 
@@ -2094,7 +2094,7 @@ msgid "allocation.cashTargetHint"
 msgstr "Preenche automaticamente a parte não atribuída aos outros ativos."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:423
+#: src/components/allocation/asset-detail-page.tsx:346
 msgid "allocation.detailAvgPrice"
 msgstr "Preço médio"
 
@@ -2142,7 +2142,7 @@ msgid "incomeTax.monthly.title"
 msgstr "Apuração mensal na B3"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:178
+#: src/components/allocation/asset-detail-page.tsx:101
 msgid "allocation.detailBack"
 msgstr "Voltar"
 
@@ -2573,11 +2573,6 @@ msgid "performance.categoriesTitle"
 msgstr "Categorias"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:100
-msgid "overview.exposureByCategory"
-msgstr "Categoria"
-
-#. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:722
 msgid "categories.colCategory"
 msgstr "Categoria"
@@ -2596,6 +2591,11 @@ msgstr "Categoria"
 #. js-lingui-explicit-id
 #: src/components/performance/category-table.tsx:49
 msgid "performance.colCategory"
+msgstr "Categoria"
+
+#. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:100
+msgid "overview.exposureByCategory"
 msgstr "Categoria"
 
 #. js-lingui-explicit-id
@@ -3154,7 +3154,7 @@ msgid "settings.data.deleteError"
 msgstr "Não foi possível excluir os dados da aplicação."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:708
+#: src/routes/_app/allocation.index.tsx:646
 #: src/routes/_app/detailed-positions.tsx:227
 #: src/routes/_app/positions.tsx:177
 msgid "positions.fxFailed"
@@ -3278,11 +3278,6 @@ msgid "performance.cumulativeReturn"
 msgstr "Rentabilidade acumulada"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:103
-msgid "overview.exposureByCurrency"
-msgstr "Moeda"
-
-#. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:378
 #: src/components/transactions/book-holdings-panel.tsx:589
 #: src/routes/_app/transactions.tsx:720
@@ -3292,6 +3287,11 @@ msgstr "Moeda"
 #. js-lingui-explicit-id
 #: src/components/positions/allocation-card.tsx:258
 msgid "positions.allocByCurrency"
+msgstr "Moeda"
+
+#. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:103
+msgid "overview.exposureByCurrency"
 msgstr "Moeda"
 
 #. js-lingui-explicit-id
@@ -3315,7 +3315,7 @@ msgid "documentation.positions.currencyTitle"
 msgstr "Consolidação de moedas"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:352
+#: src/components/allocation/asset-detail-page.tsx:275
 #: src/components/allocation/table/columns.ts:43
 msgid "allocation.colCurrent"
 msgstr "Atual"
@@ -3658,7 +3658,7 @@ msgid "deepFinder.directionFilter"
 msgstr "Direção"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:280
+#: src/components/allocation/asset-detail-page.tsx:203
 #: src/components/allocation/table/columns.ts:53
 msgid "allocation.colDiscount"
 msgstr "Desconto"
@@ -3867,12 +3867,12 @@ msgid "allocation.plannerAutoEmpty"
 msgstr "Carteira vazia — espalhando em {0} ativos, até {1}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:537
+#: src/routes/_app/allocation.index.tsx:475
 msgid "allocation.invalidCashValue"
 msgstr "Informe um valor de caixa igual ou maior que zero."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:570
+#: src/routes/_app/allocation.index.tsx:508
 msgid "allocation.invalidValue"
 msgstr "Informe um valor de mercado, ex.: 50000"
 
@@ -3882,7 +3882,7 @@ msgid "theme.editor.nameRequired"
 msgstr "Informe um nome para este tema."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:516
+#: src/routes/_app/allocation.index.tsx:454
 msgid "allocation.invalidPercent"
 msgstr "Informe uma porcentagem, ex.: 1,5 ou -20"
 
@@ -4130,7 +4130,7 @@ msgid "allocation.detailFairValue"
 msgstr "Fair value"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:265
+#: src/components/allocation/asset-detail-page.tsx:188
 #: src/components/allocation/asset-reviews.tsx:315
 msgid "allocation.colFairValue"
 msgstr "Fair value"
@@ -4460,7 +4460,7 @@ msgid "document.goals"
 msgstr "Metas"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:388
+#: src/components/allocation/asset-detail-page.tsx:311
 #: src/components/allocation/asset-reviews.tsx:307
 #: src/components/allocation/table/columns.ts:52
 msgid "allocation.colGrade"
@@ -4529,14 +4529,14 @@ msgid "incomeTax.holdings.code"
 msgstr "Grupo / código"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:96
-msgid "overview.exposureGroupBy"
-msgstr "Agrupar por"
-
-#. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:138
 #: src/components/positions/allocation-card.tsx:313
 msgid "positions.allocGroupBy"
+msgstr "Agrupar por"
+
+#. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:96
+msgid "overview.exposureGroupBy"
 msgstr "Agrupar por"
 
 #. js-lingui-explicit-id
@@ -4988,7 +4988,7 @@ msgid "dividends.trailing12m"
 msgstr "Últimos 12 meses"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:403
+#: src/components/allocation/asset-detail-page.tsx:326
 #: src/components/allocation/table/columns.ts:55
 msgid "allocation.colLastBuy"
 msgstr "Últ. aporte"
@@ -5089,7 +5089,7 @@ msgstr "Prejuízo a compensar (comum / FII)"
 #. js-lingui-explicit-id
 #. placeholder {0}: row.score.cooldownUntil
 #: src/components/allocation/allocation-table.tsx:653
-#: src/components/allocation/asset-detail-page.tsx:413
+#: src/components/allocation/asset-detail-page.tsx:336
 msgid "allocation.cooldownRampIcon"
 msgstr "Prioridade reduzida até {0}"
 
@@ -5124,7 +5124,7 @@ msgid "allocation.skill.manualQuotes"
 msgstr "Cotações manuais não têm histórico de preços, então o histórico do valuation, a tendência de 12 meses e os avisos de revisão ficam desligados. O valuation mantém a força inicial."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:797
+#: src/routes/_app/allocation.index.tsx:735
 msgid "allocation.signalsManual"
 msgstr "Cotações manuais não têm histórico de preços: a tendência de 12 meses, os avisos de revisão e o histórico do valuation ficam desligados."
 
@@ -5149,7 +5149,7 @@ msgstr "Marcar {0} como o trimestre em que você está trabalhando"
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-chart.tsx:52
 #: src/components/allocation/asset-detail-chart.tsx:131
-#: src/components/allocation/asset-detail-page.tsx:255
+#: src/components/allocation/asset-detail-page.tsx:178
 msgid "allocation.detailPrice"
 msgstr "Mercado"
 
@@ -5660,7 +5660,7 @@ msgid "allocation.adjustedTargetUnchanged"
 msgstr "sem ajuste"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:199
+#: src/components/allocation/asset-detail-page.tsx:122
 msgid "allocation.detailMissing"
 msgstr "Não há detalhes disponíveis para {ticker}."
 
@@ -5685,7 +5685,7 @@ msgid "goals.emptyTitle"
 msgstr "Nenhuma meta ainda"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:452
+#: src/components/allocation/asset-detail-page.tsx:375
 msgid "allocation.detailReviewsEmpty"
 msgstr "Ainda não foram adicionadas notas, anotações ou fair values."
 
@@ -5752,7 +5752,7 @@ msgstr "Sem histórico de preço para {0}. Esses ativos ficam avaliados a custo,
 
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
-#: src/routes/_app/allocation.index.tsx:802
+#: src/routes/_app/allocation.index.tsx:740
 msgid "allocation.signalsUnavailable"
 msgstr "Sem histórico de preços para {count} ativos ({shown}{0}): eles ficam sem tendência e sem aviso de revisão, e os fair values que já completaram 12 meses ficam fora do histórico do valuation."
 
@@ -6380,11 +6380,6 @@ msgid "shell.brand"
 msgstr "Portfolio Tracker"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:67
-msgid "overview.total"
-msgstr "Patrimônio"
-
-#. js-lingui-explicit-id
 #: src/components/performance/summary-strip.tsx:83
 msgid "performance.portfolioValue"
 msgstr "Valor da carteira"
@@ -6394,6 +6389,11 @@ msgstr "Valor da carteira"
 #: src/components/performance/value-card.tsx:125
 msgid "performance.value"
 msgstr "Valor da carteira"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:67
+msgid "overview.total"
+msgstr "Patrimônio"
 
 #. js-lingui-explicit-id
 #: src/components/daily/summary.tsx:93
@@ -6628,7 +6628,7 @@ msgid "allocation.quarterWindowAria"
 msgstr "Janela de trimestres: {range}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:449
+#: src/components/allocation/asset-detail-page.tsx:372
 #: src/components/allocation/asset-reviews.tsx:140
 msgid "allocation.detailReviews"
 msgstr "Revisões trimestrais"
@@ -6813,7 +6813,7 @@ msgid "allocation.finderRefreshAll"
 msgstr "Atualizar tudo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:626
+#: src/routes/_app/allocation.index.tsx:564
 #: src/routes/_app/daily.tsx:82
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:202
@@ -7322,7 +7322,7 @@ msgid "dividends.scheduled"
 msgstr "Agendado"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:380
+#: src/components/allocation/asset-detail-page.tsx:303
 #: src/components/allocation/table/columns.ts:48
 msgid "allocation.colScore"
 msgstr "Score"
@@ -7443,14 +7443,14 @@ msgid "allocation.discountEmptyTooltip"
 msgstr "Defina um fair value em uma revisão trimestral"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:125
-msgid "overview.goalSet"
-msgstr "Definir meta"
-
-#. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:98
 #: src/routes/_app/goals.tsx:154
 msgid "goals.create"
+msgstr "Definir meta"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:125
+msgid "overview.goalSet"
 msgstr "Definir meta"
 
 #. js-lingui-explicit-id
@@ -7552,7 +7552,7 @@ msgid "dividends.shares"
 msgstr "Ações"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:397
+#: src/components/allocation/asset-detail-page.tsx:320
 #: src/components/allocation/table/columns.ts:57
 msgid "allocation.colQuantity"
 msgstr "Qtd."
@@ -7948,7 +7948,7 @@ msgid "theme.system"
 msgstr "Sistema"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:291
+#: src/components/allocation/asset-detail-page.tsx:214
 #: src/components/allocation/table/columns.ts:38
 msgid "allocation.colTarget"
 msgstr "Meta"
@@ -8027,7 +8027,7 @@ msgid "overview.candidatesHint"
 msgstr "Metas que podem receber o próximo aporte"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:608
+#: src/routes/_app/allocation.index.tsx:546
 msgid "allocation.subtitle"
 msgstr "Metas, notas trimestrais e o score de aporte em um só lugar. Edite qualquer célula da tabela; o score é recalculado ao salvar."
 
@@ -8517,13 +8517,13 @@ msgid "performance.timeWeighted"
 msgstr "Ponderada no tempo, sem efeito dos aportes."
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:77
-msgid "overview.today"
+#: src/components/performance/categories-card.tsx:61
+msgid "performance.tabToday"
 msgstr "Hoje"
 
 #. js-lingui-explicit-id
-#: src/components/performance/categories-card.tsx:61
-msgid "performance.tabToday"
+#: src/components/overview/headline-strip.tsx:77
+msgid "overview.today"
 msgstr "Hoje"
 
 #. js-lingui-explicit-id
@@ -8997,14 +8997,14 @@ msgstr "Valuation"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMultiplier(row.score.valuationTilt ?? "1")
 #. placeholder {1}: formatMultiplier(row.score.momentumTilt ?? "1")
-#: src/components/allocation/asset-detail-page.tsx:316
+#: src/components/allocation/asset-detail-page.tsx:239
 msgid "allocation.detailAdjustedHintNoTrend"
 msgstr "valuation {0} · redistribuição {1}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMultiplier(row.score.valuationTilt ?? "1")
 #. placeholder {1}: formatMultiplier(row.score.momentumTilt ?? "1")
-#: src/components/allocation/asset-detail-page.tsx:322
+#: src/components/allocation/asset-detail-page.tsx:245
 msgid "allocation.detailAdjustedHint"
 msgstr "valuation {0} · tendência {1}"
 
@@ -9054,7 +9054,7 @@ msgid "deepFinder.colValue"
 msgstr "Valor"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:246
+#: src/components/allocation/asset-detail-page.tsx:169
 #: src/components/allocation/table/columns.ts:58
 msgid "allocation.colValue"
 msgstr "Valor"
@@ -9143,14 +9143,14 @@ msgid "dividends.vsPrevious"
 msgstr "em relação aos 12 meses anteriores"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:344
+#: src/components/allocation/asset-detail-page.tsx:267
 msgid "allocation.detailTrendHint"
 msgstr "em relação ao resto da carteira"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-deep-finder.tsx:507
 #: src/components/allocation/allocation-table.tsx:451
-#: src/components/allocation/asset-detail-page.tsx:226
+#: src/components/allocation/asset-detail-page.tsx:149
 msgid "allocation.watchBadge"
 msgstr "Radar"
 

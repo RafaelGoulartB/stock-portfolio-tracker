@@ -5,7 +5,6 @@ import { tickerSchema } from "@portifolio-tracker/shared";
 import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
-import { toast } from "sonner";
 import {
   reviewNote,
   scoreReason,
@@ -22,13 +21,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAllocationListInput } from "@/lib/allocation-query";
-import {
-  findReview,
-  removeReviewFromList,
-  restoreReviewInList,
-  reviewFromUpsertInput,
-  upsertReviewInList,
-} from "@/lib/allocation-review-cache";
 import { trpc } from "@/lib/api";
 import {
   formatMoney,
@@ -43,6 +35,7 @@ import { useFxQuote } from "@/lib/fx";
 import { formatDecimalInput } from "@/lib/numeric-input";
 import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useReviewMutations } from "@/lib/use-review-mutations";
 import { cn } from "@/lib/utils";
 
 export function AssetDetailPage() {
@@ -78,77 +71,7 @@ export function AssetDetailPage() {
     { ticker },
     { enabled: parsedTicker.success },
   );
-  const utils = trpc.useUtils();
-
-  async function refresh() {
-    await Promise.all([
-      utils.allocation.list.invalidate(),
-      utils.allocation.history.invalidate(),
-    ]);
-  }
-
-  function reportError(error: unknown) {
-    toast.error(queryErrorMessage(error));
-  }
-
-  const upsertReview = trpc.allocation.upsertReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(queryInput);
-      const snapshot = utils.allocation.list.getData(queryInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        upsertReviewInList(
-          current,
-          input.ticker,
-          reviewFromUpsertInput(input, previous),
-        ),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(queryInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
-  const removeReview = trpc.allocation.removeReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(queryInput);
-      const snapshot = utils.allocation.list.getData(queryInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        removeReviewFromList(current, input.ticker, input.period),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(queryInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
+  const { upsertReview, removeReview } = useReviewMutations(queryInput);
 
   const waitingForRate =
     !!allocation.error && isFxRateRequired(allocation.error) && fx.isPending;
