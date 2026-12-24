@@ -9073,11 +9073,6 @@ msgid "documentation.score.field.trimRelative"
 msgstr "Trim band (relative)"
 
 #. js-lingui-explicit-id
-#: src/components/performance/benchmark-card.tsx:103
-msgid "performance.benchmarksRetry"
-msgstr "Try again"
-
-#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:112
 msgid "documentation.score.trackRecordRetry"
 msgstr "Try again"
@@ -9085,6 +9080,11 @@ msgstr "Try again"
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:713
 msgid "brokerNotes.retryFailed"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:103
+msgid "performance.benchmarksRetry"
 msgstr "Try again"
 
 #. js-lingui-explicit-id

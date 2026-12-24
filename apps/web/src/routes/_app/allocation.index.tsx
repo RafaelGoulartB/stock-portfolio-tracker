@@ -56,7 +56,7 @@ import {
   matchesCategory,
 } from "@/lib/category-filter";
 import { useFxQuote } from "@/lib/fx";
-import { parseDecimalInput, parsePercentInput } from "@/lib/numeric-input";
+import { parseMoneyInput, parsePercentInput } from "@/lib/numeric-input";
 import {
   currentQuarter,
   type Quarter,
@@ -476,7 +476,7 @@ function AllocationPage() {
   /** Market value of an unquoted position. Empty clears the stored override. */
   function editValue(ticker: string, text: string) {
     if (ticker === CASH_TICKER) {
-      const parsed = text.trim().length === 0 ? "0" : parseDecimalInput(text);
+      const parsed = text.trim().length === 0 ? "0" : parseMoneyInput(text);
 
       if (parsed === null || !nonNegativeDecimal.safeParse(parsed).success) {
         toast.error(
@@ -509,7 +509,7 @@ function AllocationPage() {
       return;
     }
 
-    const parsed = parseDecimalInput(text);
+    const parsed = parseMoneyInput(text);
 
     if (parsed === null || !positiveDecimal.safeParse(parsed).success) {
       toast.error(

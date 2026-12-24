@@ -88,6 +88,25 @@ export function parseDecimalInput(text: string): string | null {
   );
 }
 
+/**
+ * An amount of money as people type it. Money has two decimals at most, so a
+ * lone separator followed by exactly three digits can only group thousands:
+ * `5.000` is five thousand reais, not five. Quantities and unit prices keep
+ * {@link parseDecimalInput}, where `0.125` is a real value.
+ */
+export function parseMoneyInput(text: string): string | null {
+  const cleaned = text
+    .trim()
+    .replace(/^(R\$|US\$|\$)/, "")
+    .replace(/\s/g, "");
+
+  return parseDecimalInput(
+    /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(cleaned)
+      ? cleaned.replace(/[.,]/g, "")
+      : cleaned,
+  );
+}
+
 /** `"1,5"` typed as a percent becomes the ratio `"0.015"`. */
 export function parsePercentInput(text: string): string | null {
   const value = parseDecimalInput(text);

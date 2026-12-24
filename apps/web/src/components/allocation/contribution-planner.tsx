@@ -39,7 +39,7 @@ import {
 } from "@/components/ui/tooltip";
 import { trpc } from "@/lib/api";
 import { formatMoney, formatQuantity, formatWeightPrecise } from "@/lib/format";
-import { parseDecimalInput } from "@/lib/numeric-input";
+import { parseMoneyInput } from "@/lib/numeric-input";
 import { planContribution } from "../../../../api/src/domain/contribution-plan";
 
 /** How many candidates a contribution is spread over. `auto` uses the policy. */
@@ -166,7 +166,7 @@ export function ContributionPlannerButton({
     [rows, ignoreCash],
   );
 
-  const amount = parseDecimalInput(amountText) ?? "0";
+  const amount = parseMoneyInput(amountText) ?? "0";
   const config = policy.data?.config ?? DEFAULT_CONTRIBUTION_PLAN_CONFIG;
   const plan = useMemo(
     () =>

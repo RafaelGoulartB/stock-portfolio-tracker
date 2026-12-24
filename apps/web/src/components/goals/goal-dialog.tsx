@@ -34,7 +34,7 @@ import { trpc } from "@/lib/api";
 import {
   formatDecimalInput,
   formatPercentInput,
-  parseDecimalInput,
+  parseMoneyInput,
   parsePercentInput,
 } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
@@ -129,11 +129,11 @@ export function GoalDialog({
   const parsed = goalSettingsInput.safeParse({
     currency,
     targetKind,
-    targetAmount: parseDecimalInput(targetAmount) ?? "",
+    targetAmount: parseMoneyInput(targetAmount) ?? "",
     monthlyContribution:
       monthlyContribution.trim() === ""
         ? "0"
-        : (parseDecimalInput(monthlyContribution) ?? ""),
+        : (parseMoneyInput(monthlyContribution) ?? ""),
     withdrawalRate: parsePercentInput(rates.withdrawalRate) ?? "",
     conservativeReturn: parsePercentInput(rates.conservativeReturn) ?? "",
     baseReturn: parsePercentInput(rates.baseReturn) ?? "",

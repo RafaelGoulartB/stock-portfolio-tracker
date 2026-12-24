@@ -28,7 +28,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
-import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
+import { formatDecimalInput, parseMoneyInput } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
 
 type AmountField =
@@ -181,7 +181,7 @@ function OpeningBalancesDialog({
     ...Object.fromEntries(
       AMOUNT_FIELDS.map((field) => [
         field,
-        parseDecimalInput(amounts[field] === "" ? "0" : amounts[field]) ?? "",
+        parseMoneyInput(amounts[field] === "" ? "0" : amounts[field]) ?? "",
       ]),
     ),
   });
