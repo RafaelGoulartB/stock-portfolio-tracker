@@ -33,3 +33,17 @@ export const performanceHistoryInput = z.object({
 });
 
 export type PerformanceHistoryInput = z.input<typeof performanceHistoryInput>;
+
+/** Benchmarks of the performance screen, in display order. */
+export const BENCHMARK_IDS = ["cdi", "ibovespa", "sp500", "ipca"] as const;
+export const benchmarkIdSchema = z.enum(BENCHMARK_IDS);
+export type BenchmarkId = z.infer<typeof benchmarkIdSchema>;
+
+/** Compared over the same window, currency and rates as the history. */
+export const performanceBenchmarksInput = performanceHistoryInput;
+
+/**
+ * Statutory US withholding on dividends paid to a non-resident without a tax
+ * treaty, such as Brazil. Used only to size a disclosure: returns are gross.
+ */
+export const US_DIVIDEND_WITHHOLDING_RATE = "0.30";

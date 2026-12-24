@@ -5,6 +5,7 @@ import {
 } from "@portifolio-tracker/shared";
 import {
   attachDividendEntitlements,
+  INCOME_ASSET_CLASSES,
   nativeDividendTotals,
   summarizeIncome,
 } from "../../domain/dividends";
@@ -20,14 +21,6 @@ type DividendAsset = {
   assetClass: AssetClass;
   currency: Currency;
 };
-
-const DIVIDEND_ASSET_CLASSES = new Set<AssetClass>([
-  "stock_br",
-  "stock_us",
-  "reit",
-  "etf",
-  "bdr",
-]);
 
 function todayInSaoPaulo(): string {
   return new Intl.DateTimeFormat("en-CA", {
@@ -53,7 +46,7 @@ export const dividendsRouter = router({
       const assets = new Map<string, DividendAsset>();
 
       for (const transaction of transactions) {
-        if (!DIVIDEND_ASSET_CLASSES.has(transaction.assetClass)) {
+        if (!INCOME_ASSET_CLASSES.has(transaction.assetClass)) {
           continue;
         }
 

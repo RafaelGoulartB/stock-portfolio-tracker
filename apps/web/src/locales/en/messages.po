@@ -655,11 +655,6 @@ msgstr ""
 #~ msgstr "Sort this column"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:54
-#~ msgid "performance.cumulativeHint"
-#~ msgstr "Time-weighted return since the start of the window, so contributions never inflate it."
-
-#. js-lingui-explicit-id
 #: src/components/performance/composition-card.tsx:50
 #~ msgid "performance.compositionTitle"
 #~ msgstr "Value by category over time"
@@ -866,6 +861,17 @@ msgstr ""
 #~ msgstr "Targets that can take the next contribution"
 
 #. js-lingui-explicit-id
+#: src/components/performance/return-cards.tsx:38
+#: src/components/performance/return-cards.tsx:109
+#~ msgid "performance.cumulativeReturn"
+#~ msgstr "Cumulative return"
+
+#. js-lingui-explicit-id
+#: src/components/performance/evolution-card.tsx:49
+#~ msgid "performance.cumulativeDrawdownHint"
+#~ msgstr "Time-weighted return since the start of the window, so contributions never inflate it. The shaded area is how far the curve sits below its previous peak."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -1031,6 +1037,12 @@ msgstr "{0} of the portfolio still without a current grade"
 #: src/components/performance/contributors-card.tsx:144
 msgid "performance.contributionShort"
 msgstr "{0} of the return"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatPoints(entry.difference, i18n.locale)
+#: src/components/performance/benchmark-card.tsx:339
+msgid "performance.points"
+msgstr "{0} p.p."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatSignedPercent(summary.annualizedReturn)
@@ -1311,7 +1323,7 @@ msgid "brokerNotes.importSelected"
 msgstr "{count, plural, one {Import # note} other {Import # notes}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:164
+#: src/routes/_app/performance.tsx:177
 msgid "performance.windowMonths"
 msgstr "{count, plural, one {Last # month} other {Last # months}}"
 
@@ -1356,7 +1368,7 @@ msgid "brokerNotes.fileTooLargeToast"
 msgstr "{name} is larger than 5 MB."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:173
+#: src/routes/_app/performance.tsx:186
 msgid "performance.windowShort"
 msgstr "{option}M"
 
@@ -1728,6 +1740,11 @@ msgstr "A ticker always uses the currency of its first trade."
 #: src/components/contribution-plan-documentation.tsx:562
 msgid "documentation.contribution.exampleStarterDescription"
 msgstr "A watch-only asset with a 5% target on a R$ 1,000,000 book receiving R$ 100,000 gets at most {starterShare} of 5% of R$ 1,100,000 in this cheque; the rest of its target waits for later contributions."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:401
+msgid "performance.sideAbove"
+msgstr "above"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1417
@@ -2291,9 +2308,24 @@ msgid "goals.behind"
 msgstr "Behind the {targetMonth} target."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:403
+msgid "performance.sideBelow"
+msgstr "below"
+
+#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:711
 msgid "documentation.score.field.sellConfidenceHint"
 msgstr "Below it, sale suggestions are shown for information only."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:239
+msgid "performance.colBenchmark"
+msgstr "Benchmark"
+
+#. js-lingui-explicit-id
+#: src/components/performance/return-chart-controls.tsx:104
+msgid "performance.benchmarkLines"
+msgstr "Benchmarks on the chart"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/income-tax.tsx:186
@@ -2395,10 +2427,20 @@ msgid "incomeTax.holdings.groupBrazil"
 msgstr "Brazil"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:427
+msgid "performance.meaningIpca"
+msgstr "Brazilian inflation"
+
+#. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:25
 #: src/components/asset-labels.tsx:62
 msgid "assetClass.stockBr"
 msgstr "Brazilian stock"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:419
+msgid "performance.meaningIbovespa"
+msgstr "Brazilian stocks"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/sell-planner.tsx:212
@@ -2580,6 +2622,11 @@ msgid "allocation.plannerLimitRemainder"
 msgstr "Candidates reach their targets or size limits first. {0} stays unallocated."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:375
+msgid "performance.sameMoneyUnknown"
+msgstr "Cannot be calculated for these trades"
+
+#. js-lingui-explicit-id
 #: src/components/contribution-plan-documentation.tsx:448
 msgid "documentation.contribution.shareCap"
 msgstr "Cap concentration and scored need"
@@ -2595,6 +2642,11 @@ msgstr "Cash"
 #: src/components/allocation/allocation-table.tsx:394
 msgid "allocation.cash"
 msgstr "Cash"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:510
+msgid "performance.methodScope"
+msgstr "Cash and fixed income are not part of this comparison. No side discounts income tax, and the benchmarks have no fees."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:411
@@ -2913,9 +2965,19 @@ msgid "documentation.contribution.chooseCountDescription"
 msgstr "Compare the contribution C with the quoted portfolio V. The minimum weight impact interpolates from {smallImpact} at {smallBook} to {largeImpact} at {largeBook}. Round the ratio so a second name opens at 1.5× a minimum slice, then clamp between 1 and {0}. An empty book is treated as a large relative size so the first cheque can diversify. A manual override skips this step."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:140
+msgid "performance.comparedValue"
+msgstr "Compared part of your portfolio: {comparedValue} today, without cash and fixed income."
+
+#. js-lingui-explicit-id
 #: src/components/deep-finder/summary.tsx:66
 msgid "deepFinder.periodHint"
 msgstr "Compared with the close on or before {startLabel}."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:571
+msgid "performance.benchmarksLoading"
+msgstr "Comparing with the benchmarks"
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:213
@@ -3198,6 +3260,11 @@ msgid "splits.suggestionsUnavailable"
 msgstr "Could not check Yahoo for published splits right now. You can still record one below."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:87
+msgid "performance.benchmarksFailed"
+msgstr "Could not compare your portfolio with the benchmarks. The rest of this page is not affected."
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1074
 msgid "incomeTax.copy.failed"
 msgstr "Could not copy. Select the text instead."
@@ -3280,6 +3347,11 @@ msgid "documentation.contribution.chooseCount"
 msgstr "Count how many names the cheque can move"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:454
+msgid "performance.dividendsIncluded"
+msgstr "Counts {received} in dividends, estimated from public data and your holdings, before tax."
+
+#. js-lingui-explicit-id
 #: src/routes/login.tsx:108
 msgid "register.title"
 msgstr "Create account"
@@ -3321,14 +3393,8 @@ msgid "documentation.performance.cumulativeReturn"
 msgstr "Cumulative return"
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:37
+#: src/components/performance/evolution-card.tsx:53
 msgid "performance.cumulativeTitle"
-msgstr "Cumulative return"
-
-#. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:38
-#: src/components/performance/return-cards.tsx:109
-msgid "performance.cumulativeReturn"
 msgstr "Cumulative return"
 
 #. js-lingui-explicit-id
@@ -3755,9 +3821,19 @@ msgid "documentation.contribution.field.maxAssetsHint"
 msgstr "Diversification ceiling for a relatively large contribution."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:442
+msgid "performance.dividendsUnavailable"
+msgstr "Dividend data is unavailable right now, so this comparison leaves your dividends out while the benchmarks keep theirs. Your real result is likely better than shown."
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:647
 msgid "documentation.comparisons.dividendTitle"
 msgstr "Dividend entitlement"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:503
+msgid "performance.methodDividends"
+msgstr "Dividends count on the payment date when it is known, otherwise on the day the share started trading without them. They are estimates, not confirmed credits."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:87
@@ -3820,9 +3896,14 @@ msgid "documentation.performance.drawdown"
 msgstr "Drawdown"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:45
+#: src/components/performance/return-cards.tsx:114
 msgid "performance.drawdown"
 msgstr "Drawdown"
+
+#. js-lingui-explicit-id
+#: src/components/performance/return-chart-controls.tsx:131
+msgid "performance.showDrawdown"
+msgstr "Drop from the peak"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:561
@@ -4472,7 +4553,7 @@ msgid "allocation.freeOrder"
 msgstr "Free order"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:96
+#: src/components/performance/return-cards.tsx:172
 msgid "performance.drawdownFromPeak"
 msgstr "From the peak"
 
@@ -4676,7 +4757,7 @@ msgid "dividends.windowLabel"
 msgstr "History window"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:155
+#: src/routes/_app/performance.tsx:168
 msgid "performance.window"
 msgstr "History window"
 
@@ -4766,6 +4847,11 @@ msgstr "How the next-contribution priority is calculated, and the thresholds you
 #: src/routes/_app/daily.tsx:65
 msgid "daily.subtitleShort"
 msgstr "How the portfolio moved in the latest session, which holdings drove it and how much came from the dollar."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:483
+msgid "performance.methodTitle"
+msgstr "How this is calculated"
 
 #. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:519
@@ -5045,6 +5131,21 @@ msgid "incomeTax.holdings.descIssuerName"
 msgstr "Issuer: {name}."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:194
+msgid "performance.benchmarkPriceOnly"
+msgstr "It returned {price} counting prices only, without dividends."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:203
+msgid "performance.benchmarkTotal"
+msgstr "It returned {total} with estimated dividends, or {price} counting prices only."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:242
+msgid "performance.colBenchmarkReturn"
+msgstr "Its return"
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:766
 msgid "incomeTax.sales.kind"
 msgstr "Kind"
@@ -5144,6 +5245,11 @@ msgid "incomeTax.profile.legalName"
 msgstr "Legal name"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:405
+msgid "performance.sideLevel"
+msgstr "level"
+
+#. js-lingui-explicit-id
 #: src/components/settings-appearance.tsx:152
 #: src/components/theme-editor.tsx:253
 #: src/components/theme-switcher.tsx:58
@@ -5195,6 +5301,11 @@ msgstr "Losses left (ord. / DT / FII)"
 #: src/components/income-tax/report-sections.tsx:557
 msgid "incomeTax.monthly.lossesNoDayTrade"
 msgstr "Losses left (ord. / FII)"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:416
+msgid "performance.meaningCdi"
+msgstr "Low-risk Brazilian income"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: row.score.cooldownUntil
@@ -5434,7 +5545,7 @@ msgid "positions.subtitle"
 msgstr "Month snapshots valued at each period close using the moving average cost of every trade you registered."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:139
+#: src/routes/_app/performance.tsx:152
 msgid "performance.subtitle"
 msgstr "Month-end history of what the portfolio was worth, how much of it is result, and where that result comes from."
 
@@ -5464,8 +5575,8 @@ msgid "performance.monthlyTitle"
 msgstr "Monthly return"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:158
-#: src/components/performance/return-cards.tsx:206
+#: src/components/performance/return-cards.tsx:268
+#: src/components/performance/return-cards.tsx:316
 msgid "performance.monthlyReturn"
 msgstr "Monthly return"
 
@@ -5637,6 +5748,11 @@ msgid "goals.table.needed"
 msgstr "Needed per month for {targetMonth}"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:294
+msgid "performance.benchmarkNeedsRate"
+msgstr "Needs a USD/BRL rate"
+
+#. js-lingui-explicit-id
 #: src/components/performance/summary-strip.tsx:149
 msgid "performance.moneyWeightedShort"
 msgstr "Needs a window of 6 months or more."
@@ -5750,6 +5866,11 @@ msgid "daily.noRisers"
 msgstr "No asset rose today."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:125
+msgid "performance.benchmarksNone"
+msgstr "No benchmark to compare with right now"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/sell-planner.tsx:218
 msgid "allocation.sales.exemptEmpty"
 msgstr "No Brazilian stock is above its fair value and past the band."
@@ -5785,9 +5906,24 @@ msgid "reviews.empty"
 msgstr "No company you hold has a results calendar, so there is nothing to review here."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:298
+msgid "performance.benchmarkNoData"
+msgstr "No data for this window"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-page.tsx:122
 msgid "allocation.detailMissing"
 msgstr "No details are available for {ticker}."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:467
+msgid "performance.dividendsMissing"
+msgstr "No dividend data for {missing}. Their dividends are left out, so your real result may be better than shown."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:536
+msgid "performance.methodSilent"
+msgstr "No dividends found in this window for {silent}. They may simply not have paid any."
 
 #. js-lingui-explicit-id
 #: src/components/dividends/calendar.tsx:136
@@ -5876,7 +6012,7 @@ msgstr "No positions yet. Register your first trade to see it here."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: data.quotes.missing.join(", ")
-#: src/routes/_app/performance.tsx:241
+#: src/routes/_app/performance.tsx:268
 msgid "performance.missingQuotes"
 msgstr "No price history for {0}. These assets are carried at cost, so they add value without adding return."
 
@@ -6392,7 +6528,7 @@ msgid "documentation.score.field.trimAbsoluteHint"
 msgstr "Percentage points past the adjusted target that make an expensive holding a trim candidate."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:136
+#: src/routes/_app/performance.tsx:149
 msgid "performance.title"
 msgstr "Performance"
 
@@ -6645,6 +6781,12 @@ msgid "allocation.reasonTrimV3"
 msgstr "Priced above your fair value and past the tolerance band around {0}, the lowest weight its own valuation justifies: consider trimming instead of buying."
 
 #. js-lingui-explicit-id
+#: src/components/performance/return-chart-controls.tsx:86
+#: src/components/performance/return-chart-controls.tsx:91
+msgid "performance.basisPrice"
+msgstr "Prices only"
+
+#. js-lingui-explicit-id
 #: src/components/theme-editor.tsx:44
 msgid "theme.editor.primary"
 msgstr "Primary"
@@ -6715,6 +6857,11 @@ msgstr "Provider events do not confirm a broker credit. Amounts exclude taxes an
 #: src/components/income-tax/record-dialogs.tsx:406
 msgid "incomeTax.cash.rateHint"
 msgstr "PTAX buy rate of {rateDate}: {rateText}"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:325
+msgid "performance.benchmarkThrough"
+msgstr "Published through {through}. Your portfolio was at {portfolioThen}."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:1065
@@ -6955,7 +7102,7 @@ msgid "goals.refresh"
 msgstr "Refresh"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:188
+#: src/routes/_app/performance.tsx:204
 msgid "performance.refresh"
 msgstr "Refresh"
 
@@ -7219,7 +7366,7 @@ msgstr "Restate cumulative growth to a 12-month rate. It is intentionally not sh
 
 #. js-lingui-explicit-id
 #: src/components/performance/monthly-returns-card.tsx:242
-#: src/components/performance/return-cards.tsx:217
+#: src/components/performance/return-cards.tsx:327
 msgid "performance.monthResult"
 msgstr "Result"
 
@@ -7256,7 +7403,7 @@ msgid "performance.colReturn"
 msgstr "Return"
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:63
+#: src/components/performance/evolution-card.tsx:86
 msgid "performance.tabReturn"
 msgstr "Return"
 
@@ -7274,6 +7421,11 @@ msgstr "Return impact"
 #: src/components/performance/summary-strip.tsx:89
 msgid "performance.windowReturn"
 msgstr "Return in the window"
+
+#. js-lingui-explicit-id
+#: src/components/performance/evolution-card.tsx:66
+msgid "performance.cumulativeHint"
+msgstr "Time-weighted return since the start of the window, so contributions never inflate it."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:332
@@ -7642,7 +7794,7 @@ msgid "goals.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate the portfolio."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:197
+#: src/routes/_app/performance.tsx:213
 msgid "performance.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate this history."
 
@@ -7979,6 +8131,11 @@ msgid "dividends.source"
 msgstr "Source"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:544
+msgid "performance.methodSources"
+msgstr "Sources: Banco Central do Brasil (CDI and IPCA) and Yahoo Finance (Ibovespa and S&P 500). Latest data:"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:314
 msgid "splits.modeSplit"
 msgstr "Split"
@@ -8274,12 +8431,17 @@ msgid "documentation.comparisons.baselineDescription"
 msgstr "The baseline is the last available close on or before the nominal window start. Year to date starts from December 31 of the prior year. The summary percentage is value-weighted: total change divided by total baseline value, not an average of ticker percentages."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:522
+msgid "performance.methodCurrencyUsd"
+msgstr "The CDI, the Ibovespa and the IPCA are converted to dollars day by day, so they lose when the dollar rises."
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:537
 msgid "documentation.performance.contributionDescription"
 msgstr "The contribution shown for an asset or class is its unrealized P&L divided by the entire portfolio's invested cost. It answers how many percentage points that item adds to the portfolio's open result; it is not the item's own return percentage."
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:44
+#: src/components/performance/evolution-card.tsx:60
 msgid "performance.valueHint"
 msgstr "The gap between the two lines is the open result: value above cost is gain, below is loss. In {currency}."
 
@@ -8314,6 +8476,12 @@ msgid "documentation.score.valuationSignalDescriptionV3"
 msgstr "The log distance between fair value and price, so half and double the fair value weigh the same. A cheap USD asset must also clear the FX spread and IOF, and an optional noise band (now ±{deadZone}) can ignore small gaps. A missing fair value or price means no signal."
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatTradeDate(data.baselineAsOf)
+#: src/components/performance/benchmark-card.tsx:494
+msgid "performance.methodSameMoney"
+msgstr "The money column puts what you had on {0}, and every purchase and sale since, into the benchmark on the same day. Dividends leave both sides on the day you received them. The difference is what your portfolio is worth minus what the benchmark would be worth."
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:368
 msgid "documentation.positions.fxResult"
 msgstr "The open result in the display currency therefore includes the FX move since each purchase. FX result isolates that part: cost at today's rate minus cost at the trade-date rates. Trades still without a trade-date rate convert at today's rate until you fill them from Transactions."
@@ -8322,6 +8490,11 @@ msgstr "The open result in the display currency therefore includes the FX move s
 #: src/components/documentation-dialog-body.tsx:486
 msgid "documentation.performance.drawdownDescription"
 msgstr "The percentage distance of the compounded return index from its previous peak. Maximum drawdown is the deepest such decline."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:487
+msgid "performance.methodReturn"
+msgstr "The percentages ignore the size and timing of your contributions. Both sides use the same month ends, and the current month counts up to today."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:402
@@ -8359,6 +8532,11 @@ msgid "documentation.score.pipelineNextV2"
 msgstr "The rule ladder then blocks, trims, or scores the relative gap times the priority."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:517
+msgid "performance.methodCurrencyBrl"
+msgstr "The S&P 500 is converted to reais day by day, so it gains when the dollar rises."
+
+#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:501
 msgid "documentation.score.field.trimRelativeHint"
 msgstr "The same band as a share of the adjusted target. The tighter of the two applies."
@@ -8367,6 +8545,11 @@ msgstr "The same band as a share of the adjusted target. The tighter of the two 
 #: src/components/score-documentation.tsx:314
 msgid "documentation.score.introV2"
 msgstr "The score answers how strongly an asset should compete for the next contribution. It is the share of the asset's valuation-adjusted target that is still missing, times its priority: 40% means 40% of the target is missing at full priority. Positive values are buy candidates, zero means skip, and a negative value is a trim signal. Thresholds below are yours to tune and persist with the account."
+
+#. js-lingui-explicit-id
+#: src/components/performance/evolution-card.tsx:71
+msgid "performance.drawdownHint"
+msgstr "The shaded area is how far the portfolio sits below its previous peak."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: preview.tiltMin
@@ -8396,6 +8579,11 @@ msgstr "The target month {targetMonth} has passed; set a new one to see what it 
 #: src/components/transactions/broker-note-labels.tsx:159
 msgid "brokerNotes.fileReconciliation"
 msgstr "The totals of this note do not match its trades, so nothing was read from it."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:459
+msgid "performance.dividendsWithholding"
+msgstr "The US usually keeps {rate} of its dividends, up to {withheld} of this amount."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:474
@@ -8684,11 +8872,6 @@ msgid "brokerNotes.securitiesTitle"
 msgstr "Tickers of B3 notes"
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:49
-msgid "performance.cumulativeDrawdownHint"
-msgstr "Time-weighted return since the start of the window, so contributions never inflate it. The shaded area is how far the curve sits below its previous peak."
-
-#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:248
 msgid "documentation.section.performanceDescription"
 msgstr "Time-weighted returns, compounding, and missing-price policy."
@@ -8890,6 +9073,11 @@ msgid "documentation.score.field.trimRelative"
 msgstr "Trim band (relative)"
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:103
+msgid "performance.benchmarksRetry"
+msgstr "Try again"
+
+#. js-lingui-explicit-id
 #: src/components/score-documentation.tsx:112
 msgid "documentation.score.trackRecordRetry"
 msgstr "Try again"
@@ -8928,6 +9116,11 @@ msgstr "Type DELETE below to confirm."
 #: src/components/overview/headline-strip.tsx:21
 msgid "overview.unavailable"
 msgstr "Unavailable"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:302
+msgid "performance.benchmarkUnavailable"
+msgstr "Unavailable right now"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: data.provider.missing.join(", ")
@@ -9001,6 +9194,11 @@ msgstr "Update current value"
 #: src/components/asset-labels.tsx:65
 msgid "assetClass.stockUs"
 msgstr "US stock"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:422
+msgid "performance.meaningSp500"
+msgstr "US stocks, with dividends and the dollar"
 
 #. js-lingui-explicit-id
 #: src/lib/display-labels.ts:57
@@ -9226,7 +9424,7 @@ msgid "performance.colValue"
 msgstr "Value"
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:60
+#: src/components/performance/evolution-card.tsx:83
 msgid "performance.tabValue"
 msgstr "Value"
 
@@ -9252,7 +9450,7 @@ msgid "incomeTax.cash.value"
 msgstr "Value (R$)"
 
 #. js-lingui-explicit-id
-#: src/components/performance/evolution-card.tsx:35
+#: src/components/performance/evolution-card.tsx:51
 msgid "performance.valueTitle"
 msgstr "Value and cost basis"
 
@@ -9413,6 +9611,11 @@ msgid "performance.contributorsTitle"
 msgstr "What moves the result"
 
 #. js-lingui-explicit-id
+#: src/components/performance/return-chart-controls.tsx:76
+msgid "performance.returnBasis"
+msgstr "What the portfolio return counts"
+
+#. js-lingui-explicit-id
 #: src/components/overview/next-steps-card.tsx:310
 msgid "overview.nextStepsTitle"
 msgstr "What to do now"
@@ -9484,14 +9687,29 @@ msgid "performance.windowTotal"
 msgstr "Window"
 
 #. js-lingui-explicit-id
+#: src/components/performance/return-chart-controls.tsx:83
+msgid "performance.basisTotal"
+msgstr "With dividends"
+
+#. js-lingui-explicit-id
 #: src/components/contribution-plan-documentation.tsx:596
 msgid "documentation.contribution.vetPolicy"
 msgstr "With the current policy, the execution rate is {fxMarkup}% above spot. VET is used for suggested units and USD asset contribution amounts. The planner splits its final totals by asset currency instead of converting the full contribution into both currencies. Portfolio value, allocation weights, results, and every other FX conversion continue to use spot."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:248
+msgid "performance.colSameMoney"
+msgstr "With the same money, on the same days"
+
+#. js-lingui-explicit-id
 #: src/components/contribution-plan-documentation.tsx:454
 msgid "documentation.contribution.shareCapDescriptionV2"
 msgstr "With two or more names, nobody receives more than {shareCap} of the contribution, and the level is solved again with that cap. In automatic mode, a seat whose slice is below a minimum-impact slice is released when the others can absorb its money, keeping at least two names."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:528
+msgid "performance.methodFlatRate"
+msgstr "With your manual rate, the same for every day, the currency move is not included."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:148
@@ -9601,6 +9819,19 @@ msgid "overview.contributeBody"
 msgstr "You planned {planned} and have added {done} so far."
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(same.benchmarkValue, currency)
+#: src/components/performance/benchmark-card.tsx:362
+msgid "performance.sameMoneyValue"
+msgstr "You would have {0}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(same.benchmarkValue, currency)
+#. placeholder {1}: formatTradeDate(entry.asOf)
+#: src/components/performance/benchmark-card.tsx:366
+msgid "performance.sameMoneyValueOn"
+msgstr "You would have {0} on {1}"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatWeight(plan.confidence)
 #. placeholder {1}: formatWeight(plan.requiredConfidence)
 #: src/components/allocation/sell-planner.tsx:154
@@ -9623,10 +9854,56 @@ msgid "reviews.allDoneBody"
 msgstr "Your next contribution already uses these grades. Come back when the next results are out."
 
 #. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:245
+msgid "performance.colBenchmarkGap"
+msgstr "Your portfolio"
+
+#. js-lingui-explicit-id
+#: src/components/performance/return-cards.tsx:110
+#: src/components/performance/return-chart-controls.tsx:60
+msgid "performance.portfolioLine"
+msgstr "Your portfolio"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:186
+msgid "performance.benchmarkNoReturn"
+msgstr "Your portfolio has no return to compare in this window yet."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:225
+msgid "performance.comparedSince"
+msgstr "Your portfolio has returns only since {since}, so both sides are compared from that month on."
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:170
+msgid "performance.benchmarkAbove"
+msgstr "Your portfolio is {points} p.p. above the {name} in this window"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:174
+msgid "performance.benchmarkBelow"
+msgstr "Your portfolio is {points} p.p. below the {name} in this window"
+
+#. js-lingui-explicit-id
+#: src/components/performance/benchmark-card.tsx:163
+msgid "performance.benchmarkLevel"
+msgstr "Your portfolio is level with the {name} in this window"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
 #: src/routes/_app/overview.tsx:137
 msgid "overview.subtitle"
 msgstr "Your portfolio on {0} and what deserves your attention."
+
+#. js-lingui-explicit-id
+#: src/components/performance/return-cards.tsx:191
+msgid "performance.portfolioPriceOnly"
+msgstr "Your portfolio, prices only"
+
+#. js-lingui-explicit-id
+#: src/components/performance/return-cards.tsx:187
+msgid "performance.portfolioWithDividends"
+msgstr "Your portfolio, with dividends"
 
 #. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:29

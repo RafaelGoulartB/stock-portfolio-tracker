@@ -25,6 +25,15 @@ import {
 const MONEY_PLACES = 2;
 const RATE_PLACES = 6;
 
+/** Classes that can pay income; crypto and fixed income never do here. */
+export const INCOME_ASSET_CLASSES: ReadonlySet<AssetClass> = new Set([
+  "stock_br",
+  "stock_us",
+  "reit",
+  "etf",
+  "bdr",
+]);
+
 export type PortfolioDividendEvent = DividendEvent & {
   eligibleQuantity: string;
   grossAmount: string;

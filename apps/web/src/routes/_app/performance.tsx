@@ -9,6 +9,7 @@ import {
 import { createFileRoute } from "@tanstack/react-router";
 import { RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
+import { BenchmarkCard } from "@/components/performance/benchmark-card";
 import { CategoriesCard } from "@/components/performance/categories-card";
 import { ContributorsCard } from "@/components/performance/contributors-card";
 import { EvolutionCard } from "@/components/performance/evolution-card";
@@ -45,6 +46,10 @@ export const Route = createFileRoute("/_app/performance")({
         { ...input, months: DEFAULT_MONTHS },
         { staleTime: HISTORY_FRESH_MS, gcTime: HISTORY_FRESH_MS },
       ),
+      trpcQueryUtils.performance.benchmarks.prefetch(
+        { ...input, months: DEFAULT_MONTHS },
+        { staleTime: HISTORY_FRESH_MS, gcTime: HISTORY_FRESH_MS },
+      ),
     ]),
   component: PerformancePage,
 });
@@ -64,7 +69,15 @@ function PerformancePage() {
     },
   );
 
+  // Its own request, so a slow or failed benchmark never holds the page.
+  const benchmarks = trpc.performance.benchmarks.useQuery(
+    { ...portfolioInput, months },
+    { staleTime: HISTORY_FRESH_MS, gcTime: HISTORY_FRESH_MS },
+  );
+
   const data = history.data;
+  // Never pair the benchmarks of one window with the history of another.
+  const comparison = history.isPlaceholderData ? undefined : benchmarks.data;
 
   const rows = useMemo<MonthRow[]>(
     () =>
@@ -178,7 +191,10 @@ function PerformancePage() {
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => history.refetch()}
+            onClick={() => {
+              void history.refetch();
+              void benchmarks.refetch();
+            }}
             disabled={history.isFetching}
           >
             <RefreshCw
@@ -216,7 +232,18 @@ function PerformancePage() {
         >
           <SummaryStrip summary={data.summary} months={months} />
 
-          <EvolutionCard rows={rows} currency={data.summary.displayCurrency} />
+          <BenchmarkCard
+            data={comparison}
+            failed={benchmarks.isError}
+            retrying={benchmarks.isFetching}
+            onRetry={() => void benchmarks.refetch()}
+          />
+
+          <EvolutionCard
+            rows={rows}
+            currency={data.summary.displayCurrency}
+            comparison={comparison}
+          />
 
           <MonthlyReturnsCard
             rows={rows}

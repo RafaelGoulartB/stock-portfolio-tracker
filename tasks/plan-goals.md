@@ -46,5 +46,7 @@ counts, `data.summary` and delete-all.
 
 - A contribution journal (why each contribution was made, planner suggestion
   vs executed trades) needs its own table; it is P8 of the allocation study.
-- Dividends are not cash flows yet, so both returns and the contribution
-  history inherit that gap until income is recorded as received.
+- Dividends are not recorded as received, so the headline time-weighted
+  return, the money-weighted return and the contribution history exclude them.
+  The benchmark comparison on Performance adds an estimated total return with
+  dividends; see `plan-benchmarks.md`.

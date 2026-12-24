@@ -1,5 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import type { BenchmarkId } from "@portifolio-tracker/shared";
+import { useMemo } from "react";
 import {
   Area,
   Bar,
@@ -24,27 +26,100 @@ import {
   formatSignedPercent,
   pnlClassName,
 } from "@/lib/format";
+import {
+  BENCHMARK_LINES,
+  BENCHMARK_NAMES,
+  type BenchmarkData,
+  isCompared,
+  type ReturnChartChoice,
+} from "./benchmarks";
 import { NoReturnYet, TooltipRow } from "./performance-primitives";
 import { type MonthRow, signedOrZero } from "./types";
 
+type ReturnPoint = {
+  label: string;
+  fullLabel: string;
+  portfolio: number | null;
+  drawdown: number | null;
+} & Partial<Record<BenchmarkId, number | null>>;
+
+/** Price return of the history, replaced by the total one when it is drawn. */
+function returnPoints(
+  rows: MonthRow[],
+  comparison: BenchmarkData | undefined,
+  withDividends: boolean,
+): ReturnPoint[] {
+  const total = new Map(
+    withDividends
+      ? comparison?.total?.months.map((month) => [month.key, month])
+      : [],
+  );
+  const benchmarks = (comparison?.benchmarks ?? [])
+    .filter(isCompared)
+    .map(({ id, months }) => ({
+      id,
+      byKey: new Map(months.map((month) => [month.key, month])),
+    }));
+  const ratio = (value: string | null | undefined) =>
+    value == null ? null : Number(value);
+
+  return rows
+    .map((row) => ({
+      label: row.label,
+      fullLabel: row.fullLabel,
+      portfolio: withDividends
+        ? ratio(total.get(row.key)?.cumulativeReturn)
+        : row.cumulativeReturn,
+      drawdown: withDividends
+        ? ratio(total.get(row.key)?.drawdown)
+        : row.drawdown,
+      ...Object.fromEntries(
+        benchmarks.map(({ id, byKey }) => [
+          id,
+          ratio(byKey.get(row.key)?.cumulativeReturn),
+        ]),
+      ),
+    }))
+    .filter((point) => point.portfolio != null);
+}
+
 /**
- * Compounded time-weighted return, with the distance from its running peak
- * shaded underneath. Both are percentages, so they share one axis.
+ * Compounded time-weighted return next to the chosen benchmarks, and the
+ * distance from the running peak shaded underneath when asked for. All are
+ * percentages over the same month ends, so they share one axis.
  */
-export function CumulativeChart({ rows }: { rows: MonthRow[] }) {
-  const points = rows.filter((row) => row.cumulativeReturn != null);
+export function CumulativeChart({
+  rows,
+  comparison,
+  choice,
+}: {
+  rows: MonthRow[];
+  comparison: BenchmarkData | undefined;
+  choice: ReturnChartChoice;
+}) {
+  const withDividends = choice.basis === "total" && comparison?.total != null;
+  const points = useMemo(
+    () => returnPoints(rows, comparison, withDividends),
+    [rows, comparison, withDividends],
+  );
+  const shown = (comparison?.benchmarks ?? []).filter(
+    (entry) => isCompared(entry) && choice.benchmarks.includes(entry.id),
+  );
   const config: ChartConfig = {
-    cumulativeReturn: {
-      label: t({
-        id: "performance.cumulativeReturn",
-        message: "Cumulative return",
-      }),
+    portfolio: {
+      label: t({ id: "performance.portfolioLine", message: "Your portfolio" }),
       color: "var(--chart-primary)",
     },
     drawdown: {
       label: t({ id: "performance.drawdown", message: "Drawdown" }),
       color: "var(--loss)",
     },
+    ...Object.fromEntries(
+      shown.map(({ id }) => [
+        id,
+        { label: BENCHMARK_NAMES[id], color: BENCHMARK_LINES[id].color },
+      ]),
+    ),
   };
 
   if (points.length === 0) {
@@ -79,17 +154,18 @@ export function CumulativeChart({ rows }: { rows: MonthRow[] }) {
           content={
             <ChartTooltipContent
               labelFormatter={(_label, payload) =>
-                (payload?.[0]?.payload as MonthRow | undefined)?.fullLabel ?? ""
+                (payload?.[0]?.payload as ReturnPoint | undefined)?.fullLabel ??
+                ""
               }
-              formatter={(_value, name, item) => {
-                const row = item.payload as MonthRow | undefined;
-
-                if (!row) {
+              formatter={(value, name) => {
+                if (value == null) {
                   return null;
                 }
 
+                const text = formatSignedPercent(String(value));
+
                 if (name === "drawdown") {
-                  return row.drawdown == null ? null : (
+                  return (
                     <TooltipRow
                       color="var(--loss)"
                       label={
@@ -97,44 +173,78 @@ export function CumulativeChart({ rows }: { rows: MonthRow[] }) {
                           From the peak
                         </Trans>
                       }
-                      value={formatSignedPercent(String(row.drawdown))}
+                      value={text}
                     />
                   );
                 }
 
-                return row.cumulativeReturn == null ? null : (
+                if (name === "portfolio") {
+                  return (
+                    <TooltipRow
+                      color="var(--chart-primary)"
+                      label={
+                        withDividends ? (
+                          <Trans id="performance.portfolioWithDividends">
+                            Your portfolio, with dividends
+                          </Trans>
+                        ) : (
+                          <Trans id="performance.portfolioPriceOnly">
+                            Your portfolio, prices only
+                          </Trans>
+                        )
+                      }
+                      value={text}
+                      valueClassName={pnlClassName(String(value))}
+                    />
+                  );
+                }
+
+                const id = name as BenchmarkId;
+
+                return (
                   <TooltipRow
-                    color="var(--chart-primary)"
-                    label={
-                      <Trans id="performance.cumulativeReturn">
-                        Cumulative return
-                      </Trans>
-                    }
-                    value={formatSignedPercent(String(row.cumulativeReturn))}
-                    valueClassName={pnlClassName(String(row.cumulativeReturn))}
+                    color={BENCHMARK_LINES[id].color}
+                    dashed
+                    label={BENCHMARK_NAMES[id]}
+                    value={text}
                   />
                 );
               }}
             />
           }
         />
-        <Area
-          dataKey="drawdown"
-          type="monotone"
-          stroke="var(--loss)"
-          strokeOpacity={0.5}
-          strokeWidth={1}
-          fill="var(--loss)"
-          fillOpacity={0.14}
-          dot={false}
-          activeDot={false}
-          isAnimationActive={false}
-        />
+        {choice.drawdown ? (
+          <Area
+            dataKey="drawdown"
+            type="monotone"
+            stroke="var(--loss)"
+            strokeOpacity={0.5}
+            strokeWidth={1}
+            fill="var(--loss)"
+            fillOpacity={0.14}
+            dot={false}
+            activeDot={false}
+            isAnimationActive={false}
+          />
+        ) : null}
+        {shown.map(({ id }) => (
+          <Line
+            key={id}
+            dataKey={id}
+            type="monotone"
+            stroke={BENCHMARK_LINES[id].color}
+            strokeWidth={2}
+            strokeDasharray={BENCHMARK_LINES[id].dash}
+            dot={false}
+            activeDot={{ r: 3 }}
+            isAnimationActive={false}
+          />
+        ))}
         <Line
-          dataKey="cumulativeReturn"
+          dataKey="portfolio"
           type="monotone"
           stroke="var(--chart-primary)"
-          strokeWidth={2}
+          strokeWidth={2.5}
           dot={false}
           activeDot={{ r: 3 }}
           isAnimationActive={false}
