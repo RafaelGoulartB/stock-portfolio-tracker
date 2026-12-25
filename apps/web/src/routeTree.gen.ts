@@ -25,6 +25,7 @@ import { Route as AppOverviewRouteImport } from './routes/_app/overview'
 import { Route as AppPerformanceRouteImport } from './routes/_app/performance'
 import { Route as AppPositionsRouteImport } from './routes/_app/positions'
 import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
+import { Route as AppRiskRouteImport } from './routes/_app/risk'
 import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
 import { Route as AppAllocationIndexRouteImport } from './routes/_app/allocation.index'
 import { Route as AppAllocationTickerRouteImport } from './routes/_app/allocation.$ticker'
@@ -109,6 +110,11 @@ const AppReviewsRoute = AppReviewsRouteImport.update({
   path: '/reviews',
   getParentRoute: () => AppRoute,
 } as any)
+const AppRiskRoute = AppRiskRouteImport.update({
+  id: '/risk',
+  path: '/risk',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTransactionsRoute = AppTransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
   '/reviews': typeof AppReviewsRoute
+  '/risk': typeof AppRiskRoute
   '/transactions': typeof AppTransactionsRoute
   '/allocation/$ticker': typeof AppAllocationTickerRoute
   '/assets/$ticker': typeof AppAssetsTickerRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByTo {
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
   '/reviews': typeof AppReviewsRoute
+  '/risk': typeof AppRiskRoute
   '/transactions': typeof AppTransactionsRoute
   '/allocation/$ticker': typeof AppAllocationTickerRoute
   '/assets/$ticker': typeof AppAssetsTickerRoute
@@ -189,6 +197,7 @@ export interface FileRoutesById {
   '/_app/performance': typeof AppPerformanceRoute
   '/_app/positions': typeof AppPositionsRoute
   '/_app/reviews': typeof AppReviewsRoute
+  '/_app/risk': typeof AppRiskRoute
   '/_app/transactions': typeof AppTransactionsRoute
   '/_app/allocation/$ticker': typeof AppAllocationTickerRoute
   '/_app/assets/$ticker': typeof AppAssetsTickerRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
     | '/performance'
     | '/positions'
     | '/reviews'
+    | '/risk'
     | '/transactions'
     | '/allocation/$ticker'
     | '/assets/$ticker'
@@ -232,6 +242,7 @@ export interface FileRouteTypes {
     | '/performance'
     | '/positions'
     | '/reviews'
+    | '/risk'
     | '/transactions'
     | '/allocation/$ticker'
     | '/assets/$ticker'
@@ -254,6 +265,7 @@ export interface FileRouteTypes {
     | '/_app/performance'
     | '/_app/positions'
     | '/_app/reviews'
+    | '/_app/risk'
     | '/_app/transactions'
     | '/_app/allocation/$ticker'
     | '/_app/assets/$ticker'
@@ -380,6 +392,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReviewsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/risk': {
+      id: '/_app/risk'
+      path: '/risk'
+      fullPath: '/risk'
+      preLoaderRoute: typeof AppRiskRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/transactions': {
       id: '/_app/transactions'
       path: '/transactions'
@@ -439,6 +458,7 @@ interface AppRouteChildren {
   AppPerformanceRoute: typeof AppPerformanceRoute
   AppPositionsRoute: typeof AppPositionsRoute
   AppReviewsRoute: typeof AppReviewsRoute
+  AppRiskRoute: typeof AppRiskRoute
   AppTransactionsRoute: typeof AppTransactionsRoute
   AppAssetsTickerRoute: typeof AppAssetsTickerRoute
 }
@@ -457,6 +477,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppPerformanceRoute: AppPerformanceRoute,
   AppPositionsRoute: AppPositionsRoute,
   AppReviewsRoute: AppReviewsRoute,
+  AppRiskRoute: AppRiskRoute,
   AppTransactionsRoute: AppTransactionsRoute,
   AppAssetsTickerRoute: AppAssetsTickerRoute,
 }

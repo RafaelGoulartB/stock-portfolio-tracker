@@ -19,5 +19,6 @@ export * from "./next-steps";
 export * from "./performance";
 export * from "./quotes";
 export * from "./results";
+export * from "./risk";
 export * from "./score";
 export * from "./transactions";

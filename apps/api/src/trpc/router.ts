@@ -12,6 +12,7 @@ import { incomeTaxRouter } from "./routers/income-tax";
 import { performanceRouter } from "./routers/performance";
 import { positionsRouter } from "./routers/positions";
 import { quotesRouter } from "./routers/quotes";
+import { riskRouter } from "./routers/risk";
 import { transactionsRouter } from "./routers/transactions";
 import { publicProcedure, router } from "./trpc";
 
@@ -28,6 +29,7 @@ export const appRouter = router({
   goals: goalsRouter,
   incomeTax: incomeTaxRouter,
   quotes: quotesRouter,
+  risk: riskRouter,
   transactions: transactionsRouter,
   positions: positionsRouter,
   performance: performanceRouter,

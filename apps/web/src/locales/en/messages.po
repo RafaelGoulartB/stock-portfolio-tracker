@@ -2846,6 +2846,11 @@ msgid "dividends.summaryFooter"
 msgstr "{eventCount} events in the window, {total} in total · native: {nativeTotals}"
 
 #. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:90
+msgid "risk.driversHalf"
+msgstr "{half, plural, one {# holding makes half of the swings} other {# holdings make half of the swings}}"
+
+#. js-lingui-explicit-id
 #: src/components/goals/types.ts:32
 msgid "goals.durationMonths"
 msgstr "{months, plural, one {# month} other {# months}}"
@@ -2978,9 +2983,19 @@ msgid "analysis.flat"
 msgstr "{unchanged} flat"
 
 #. js-lingui-explicit-id
+#: src/components/risk/method.tsx:23
+msgid "risk.methodWindow"
+msgstr "{weeks} weeks, from {from} to {to}, using the last price of each week and that week's USD/BRL rate. Every week starts with the proportions you have today, cash included."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/table/plan-reason.ts:97
 msgid "plan.reasonBelow"
 msgstr "{weight} of the invested money against a target of {target}: {fill} filled."
+
+#. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:70
+msgid "risk.togetherShare"
+msgstr "{weight} of the money and {risk} of the swings"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/dividends.tsx:91
@@ -3139,6 +3154,11 @@ msgid "categories.nameTaken"
 msgstr "A category with this name already exists."
 
 #. js-lingui-explicit-id
+#: src/components/risk/method.tsx:38
+msgid "risk.methodTogether"
+msgstr "A group forms only when every pair in it is strongly linked across all the weeks (rank correlation of {link} or more), so one bad week is not enough. Holdings in the other currency also share the swings of the exchange rate."
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:196
 msgid "goals.kindIncome"
 msgstr "A monthly income"
@@ -3169,6 +3189,11 @@ msgid "overview.oversizedBody"
 msgstr "A single company now decides more of your result than you planned. Raise the target if that is what you want."
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:78
+msgid "risk.dominantWeek"
+msgstr "A single week, the one ending on {week}, accounts for {share} of all the swings measured on this page."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:421
 msgid "splits.formHint"
 msgstr "A split of 1 into 2 doubles the shares; a reverse split of 10 into 1 divides them by ten."
@@ -3182,6 +3207,11 @@ msgstr "A split on this date is already recorded."
 #: src/routes/_app/transactions.tsx:718
 msgid "transactions.currencyLockHint"
 msgstr "A ticker always uses the currency of its first trade."
+
+#. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:87
+msgid "risk.periodLoss"
+msgstr "About {money} less. Ended on {day}"
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:401
@@ -3394,7 +3424,7 @@ msgid "allocation.title"
 msgstr "Allocation"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:65
+#: src/components/app-nav.tsx:66
 msgid "nav.allocation"
 msgstr "Allocation"
 
@@ -3459,7 +3489,7 @@ msgid "documentation.plan.pauseBody"
 msgstr "An asset waits for your word when it lost {deepFall} or more in 12 months, when your latest grade is below {gradePause}, or when the price is {premium} or more above your own recent fair value. This is a checkpoint, not a forecast: some of these recover. It never sells, and one click includes the asset in the contribution."
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:106
+#: src/components/app-nav.tsx:107
 msgid "nav.analysis"
 msgstr "Analysis"
 
@@ -3810,6 +3840,11 @@ msgid "theme.editor.border"
 msgstr "Border"
 
 #. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:180
+msgid "risk.shockBoth"
+msgstr "Both fall {fall} at the same time"
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1405
 msgid "incomeTax.holdings.groupBrazil"
 msgstr "Brazil"
@@ -3999,6 +4034,8 @@ msgstr "Cannot be calculated for these trades"
 #. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:39
 #: src/components/asset-labels.tsx:79
+#: src/components/risk/drivers-card.tsx:40
+#: src/components/risk/excluded-list.tsx:18
 msgid "assetClass.cash"
 msgstr "Cash"
 
@@ -4077,6 +4114,12 @@ msgid "categories.filterCategory"
 msgstr "Category"
 
 #. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:101
+#: src/components/risk/drivers-card.tsx:128
+msgid "overview.exposureByCategory"
+msgstr "Category"
+
+#. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:142
 #: src/components/positions/allocation-card.tsx:264
 msgid "positions.allocByCategory"
@@ -4085,11 +4128,6 @@ msgstr "Category"
 #. js-lingui-explicit-id
 #: src/components/performance/category-table.tsx:49
 msgid "performance.colCategory"
-msgstr "Category"
-
-#. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:101
-msgid "overview.exposureByCategory"
 msgstr "Category"
 
 #. js-lingui-explicit-id
@@ -4362,6 +4400,11 @@ msgid "deepFinder.periodHint"
 msgstr "Compared with the close on or before {startLabel}."
 
 #. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:50
+msgid "risk.againstIbovespa"
+msgstr "Compared with the Ibovespa"
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:571
 msgid "performance.benchmarksLoading"
 msgstr "Comparing with the benchmarks"
@@ -4404,7 +4447,7 @@ msgid "contribute.title"
 msgstr "Contribute"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:60
+#: src/components/app-nav.tsx:61
 msgid "nav.contribute"
 msgstr "Contribute"
 
@@ -4469,6 +4512,11 @@ msgstr "Contributions wait until you say they still deserve money. A fall alone 
 #: src/components/income-tax/record-dialogs.tsx:429
 msgid "incomeTax.cash.convert"
 msgstr "Convert"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:156
+msgid "risk.shockDollarHint"
+msgstr "Converting currencies alone would give {conversion}. The rest is how your holdings tended to react when the dollar fell"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1251
@@ -4665,13 +4713,14 @@ msgid "transactions.currency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
-#: src/components/positions/allocation-card.tsx:258
-msgid "positions.allocByCurrency"
+#: src/components/overview/exposure-card.tsx:104
+#: src/components/risk/drivers-card.tsx:131
+msgid "overview.exposureByCurrency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:104
-msgid "overview.exposureByCurrency"
+#: src/components/positions/allocation-card.tsx:258
+msgid "positions.allocByCurrency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
@@ -4727,7 +4776,7 @@ msgid "allocation.cycleMark"
 msgstr "Cycle highlight color for {0}"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:111
+#: src/components/app-nav.tsx:112
 msgid "nav.daily"
 msgstr "Daily"
 
@@ -4757,7 +4806,7 @@ msgid "daily.title"
 msgstr "Daily performance"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:74
+#: src/components/document-title.tsx:77
 msgid "document.daily"
 msgstr "Daily performance"
 
@@ -4878,12 +4927,12 @@ msgid "deepFinder.title"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:121
+#: src/components/app-nav.tsx:127
 msgid "nav.deepFinder"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:80
+#: src/components/document-title.tsx:83
 msgid "document.deepFinder"
 msgstr "Deep Finder"
 
@@ -4996,7 +5045,7 @@ msgid "detailedPositions.title"
 msgstr "Detailed positions"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:89
+#: src/components/app-nav.tsx:90
 msgid "nav.detailedPositions"
 msgstr "Detailed positions"
 
@@ -5019,6 +5068,11 @@ msgstr "Did profitability hold or improve?"
 #: src/components/allocation/guided-grade.tsx:15
 msgid "guidedGrade.growth"
 msgstr "Did revenue and profit grow against the same quarter last year?"
+
+#. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:34
+msgid "risk.togetherDescription"
+msgstr "Different names that rose and fell in the same weeks. In a bad week, each group tends to act like one larger holding."
 
 #. js-lingui-explicit-id
 #: src/components/deep-finder/matrix.tsx:222
@@ -5051,6 +5105,11 @@ msgstr "Display currency"
 #: src/components/settings-dialog-body.tsx:101
 msgid "settings.description"
 msgstr "Display currency, exchange-rate source, and market-quote source used to consolidate the portfolio."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-chart.tsx:86
+msgid "risk.chartTitle"
+msgstr "Distance from the previous high"
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:442
@@ -5098,6 +5157,11 @@ msgstr "Dollar (USD/BRL)"
 #: src/components/contribute/plan-summary.tsx:109
 msgid "contribute.fxNote"
 msgstr "Dollar at {0} with the usual spread and 1.1% IOF; the market rate is {1}."
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:184
+msgid "risk.shockDollar"
+msgstr "Dollar falls {fall} against the real"
 
 #. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:216
@@ -5238,6 +5302,11 @@ msgid "validation.emailTooLong"
 msgstr "Email is too long"
 
 #. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:91
+msgid "risk.periodEnd"
+msgstr "Ended on {day}"
+
+#. js-lingui-explicit-id
 #: src/routes/_app/allocation.index.tsx:478
 msgid "allocation.invalidCashValue"
 msgstr "Enter a cash value of zero or more."
@@ -5347,6 +5416,11 @@ msgstr "Estimated gross income in {currency}, by payment date when known. Faded 
 #: src/components/dividends/badges.tsx:37
 msgid "dividends.estimatedPaid"
 msgstr "Estimated paid"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:47
+msgid "risk.stressDescription"
+msgstr "Estimates from how today's mix reacted in the last two years, changing one thing at a time. They are not forecasts, and a real crisis can be worse."
 
 #. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:31
@@ -5703,6 +5777,11 @@ msgid "documentation.formula.flowWeight"
 msgstr "flow weight = days remaining in period / days in period"
 
 #. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:85
+msgid "risk.togetherTypical"
+msgstr "For comparison, two of your holdings typically move the same way in {typical} of the weeks."
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:716
 msgid "incomeTax.kind.foreign"
 msgstr "Foreign"
@@ -5837,12 +5916,12 @@ msgid "goals.title"
 msgstr "Goals"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:126
+#: src/components/app-nav.tsx:132
 msgid "nav.goals"
 msgstr "Goals"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:77
+#: src/components/document-title.tsx:80
 msgid "document.goals"
 msgstr "Goals"
 
@@ -5890,15 +5969,31 @@ msgid "incomeTax.holdings.code"
 msgstr "Group / code"
 
 #. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:97
+#: src/components/risk/drivers-card.tsx:121
+msgid "overview.exposureGroupBy"
+msgstr "Group by"
+
+#. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:138
 #: src/components/positions/allocation-card.tsx:313
 msgid "positions.allocGroupBy"
 msgstr "Group by"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:97
-msgid "overview.exposureGroupBy"
-msgstr "Group by"
+#: src/components/risk/excluded-list.tsx:54
+msgid "risk.excludedPrice"
+msgstr "has no current price"
+
+#. js-lingui-explicit-id
+#: src/components/risk/excluded-list.tsx:40
+msgid "risk.excludedShort"
+msgstr "has prices only since {since}, less than the two years needed"
+
+#. js-lingui-explicit-id
+#: src/components/risk/excluded-list.tsx:46
+msgid "risk.excludedGaps"
+msgstr "has weeks without any price"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/guided-grade.tsx:87
@@ -5932,6 +6027,11 @@ msgid "performance.window"
 msgstr "History window"
 
 #. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:125
+msgid "risk.byAsset"
+msgstr "Holding"
+
+#. js-lingui-explicit-id
 #: src/components/positions/holdings-card.tsx:221
 msgid "positions.holdings"
 msgstr "Holdings"
@@ -5951,6 +6051,11 @@ msgstr "Holdings at cost on 31 December of {previousYear} and {year}, as declare
 #: src/components/deep-finder/movers.tsx:62
 msgid "deepFinder.moversHint"
 msgstr "Holdings that added or removed the most value over {0}. A big position moving a little can matter more than a small one moving a lot."
+
+#. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:30
+msgid "risk.togetherTitle"
+msgstr "Holdings that move together"
 
 #. js-lingui-explicit-id
 #: src/components/deep-finder/movers.tsx:57
@@ -5989,6 +6094,11 @@ msgid "positions.concentrationHint"
 msgstr "How much of the invested value depends on a few positions. Cash is left out."
 
 #. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:62
+msgid "risk.subtitle"
+msgstr "How much your portfolio can fall, what drives it, and which holdings are really the same bet."
+
+#. js-lingui-explicit-id
 #: src/components/overview/exposure-card.tsx:83
 msgid "overview.exposureDescriptionV4"
 msgstr "How the invested money is divided. The mark is your target."
@@ -6004,14 +6114,29 @@ msgid "daily.subtitleShort"
 msgstr "How the portfolio moved in the latest session, which holdings drove it and how much came from the dollar."
 
 #. js-lingui-explicit-id
+#: src/components/risk/method.tsx:19
+msgid "risk.methodTitle"
+msgstr "How this is calculated"
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:483
 msgid "performance.methodTitle"
 msgstr "How this is calculated"
 
 #. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:175
+msgid "risk.shockIbovespa"
+msgstr "Ibovespa falls {fall}"
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:499
 msgid "documentation.performance.fallbackDescription"
 msgstr "If a position has no historical price, it is carried at its remaining cost basis to keep the portfolio curve continuous. The page counts and discloses these cost-fallback positions. A month with a non-positive return base has no calculated return."
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:43
+msgid "risk.stressTitle"
+msgstr "If the market falls hard"
 
 #. js-lingui-explicit-id
 #: src/components/contribution-documentation.tsx:92
@@ -6070,6 +6195,31 @@ msgid "contribute.toBrazil"
 msgstr "In Brazil"
 
 #. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:51
+msgid "risk.inDollars"
+msgstr "In dollars"
+
+#. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:42
+msgid "risk.swingsHint"
+msgstr "In most years the result stays within this distance of the average, up or down"
+
+#. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:53
+msgid "risk.inReais"
+msgstr "In reais"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:55
+msgid "risk.neverFell"
+msgstr "In the last two years, today's mix never closed a week below its previous high"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:50
+msgid "risk.fallTitle"
+msgstr "In the last two years, today's mix would have fallen up to {percent}, about {money}"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/allocation-filters.tsx:92
 msgid "allocation.statusPlan"
 msgstr "In the plan"
@@ -6095,17 +6245,17 @@ msgid "dividends.title"
 msgstr "Income"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:138
+#: src/components/app-nav.tsx:144
 msgid "nav.dividends"
 msgstr "Income"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:83
+#: src/components/document-title.tsx:86
 msgid "document.income"
 msgstr "Income"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:133
+#: src/components/app-nav.tsx:139
 msgid "nav.incomeAndTax"
 msgstr "Income & tax"
 
@@ -6160,12 +6310,12 @@ msgid "incomeTax.title"
 msgstr "Income tax"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:143
+#: src/components/app-nav.tsx:149
 msgid "nav.incomeTax"
 msgstr "Income tax"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:86
+#: src/components/document-title.tsx:89
 msgid "document.incomeTax"
 msgstr "Income tax"
 
@@ -6594,6 +6744,11 @@ msgid "performance.maxDrawdown"
 msgstr "Max drawdown"
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:100
+msgid "risk.coverage"
+msgstr "Measured on {measured} of the portfolio. Every percentage and amount here refers to that part. Left out:"
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:137
 msgid "documentation.methodology"
 msgstr "Methodology"
@@ -6685,7 +6840,7 @@ msgid "goals.monthsWithContribution"
 msgstr "Months with new money"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:304
+#: src/components/app-nav.tsx:310
 msgid "nav.more"
 msgstr "More"
 
@@ -6724,6 +6879,17 @@ msgstr "Move to…"
 #: src/components/allocation/table/row-menu.tsx:127
 msgid "allocation.moveUp"
 msgstr "Move up"
+
+#. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:75
+msgid "risk.togetherWeeks"
+msgstr "Moved the same way in {same} of the weeks"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: times(Number(ibovespa.ratio), i18n.locale)
+#: src/components/risk/swing-strip.tsx:54
+msgid "risk.ratio"
+msgstr "Moves {0} as much"
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:223
@@ -6776,12 +6942,12 @@ msgid "categories.title"
 msgstr "My categories"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:99
+#: src/components/app-nav.tsx:100
 msgid "nav.categories"
 msgstr "My categories"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:89
+#: src/components/document-title.tsx:92
 msgid "document.categories"
 msgstr "My categories"
 
@@ -6965,6 +7131,7 @@ msgstr "No categories yet. Add one to start grouping tickers."
 
 #. js-lingui-explicit-id
 #: src/components/overview/exposure-card.tsx:66
+#: src/components/risk/drivers-card.tsx:48
 msgid "overview.exposureNoCategory"
 msgstr "No category"
 
@@ -7022,6 +7189,11 @@ msgstr "No goal yet"
 #: src/components/allocation/asset-detail-page.tsx:343
 msgid "allocation.detailReviewsEmpty"
 msgstr "No grades, notes or fair values have been added yet."
+
+#. js-lingui-explicit-id
+#: src/components/risk/together-card.tsx:43
+msgid "risk.togetherNone"
+msgstr "No group of holdings moved together strongly enough to stand out."
 
 #. js-lingui-explicit-id
 #: src/components/deep-finder/movers.tsx:77
@@ -7211,6 +7383,11 @@ msgstr "No transactions yet, so there is no contribution history."
 #: src/components/transactions/broker-note-import.tsx:1054
 msgid "brokerNotes.noteNumber"
 msgstr "No. {0}"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:109
+msgid "risk.unmeasured"
+msgstr "None of your holdings has the two years of prices this page needs, or the price source is unavailable right now."
 
 #. js-lingui-explicit-id
 #: src/components/performance/contributors-card.tsx:98
@@ -7522,7 +7699,7 @@ msgid "overview.title"
 msgstr "Overview"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:55
+#: src/components/app-nav.tsx:56
 msgid "nav.overview"
 msgstr "Overview"
 
@@ -7573,6 +7750,11 @@ msgid "login.password"
 msgstr "Password"
 
 #. js-lingui-explicit-id
+#: src/components/risk/excluded-list.tsx:57
+msgid "risk.excludedHistory"
+msgstr "past prices are unavailable"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:275
 msgid "transactions.importPaste"
 msgstr "Paste"
@@ -7616,7 +7798,7 @@ msgid "performance.title"
 msgstr "Performance"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:116
+#: src/components/app-nav.tsx:117
 msgid "nav.performance"
 msgstr "Performance"
 
@@ -7729,7 +7911,7 @@ msgid "settings.data.description"
 msgstr "Portable backups, restores, test fixtures, and data removal."
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:79
+#: src/components/app-nav.tsx:80
 msgid "nav.portfolio"
 msgstr "Portfolio"
 
@@ -7811,7 +7993,7 @@ msgid "positions.title"
 msgstr "Positions"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:84
+#: src/components/app-nav.tsx:85
 msgid "nav.positions"
 msgstr "Positions"
 
@@ -7885,6 +8067,11 @@ msgstr "Price moved {0} since the {period} fair value: redo the valuation from s
 #: src/components/reviews/review-desk.tsx:126
 msgid "reviews.factPrice"
 msgstr "Price now"
+
+#. js-lingui-explicit-id
+#: src/components/risk/method.tsx:52
+msgid "risk.methodDividends"
+msgstr "Prices do not include dividends, which makes the falls look slightly deeper than they were."
 
 #. js-lingui-explicit-id
 #: src/components/performance/return-chart-controls.tsx:86
@@ -8164,6 +8351,7 @@ msgstr "Refresh"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/performance.tsx:204
+#: src/routes/_app/risk.tsx:79
 msgid "performance.refresh"
 msgstr "Refresh"
 
@@ -8494,7 +8682,7 @@ msgid "reviews.title"
 msgstr "Reviews"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:70
+#: src/components/app-nav.tsx:71
 msgid "nav.reviews"
 msgstr "Reviews"
 
@@ -8515,9 +8703,34 @@ msgid "deepFinder.filterUp"
 msgstr "Rising"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:59
+msgid "risk.title"
+msgstr "Risk"
+
+#. js-lingui-explicit-id
+#: src/components/app-nav.tsx:122
+msgid "nav.risk"
+msgstr "Risk"
+
+#. js-lingui-explicit-id
+#: src/components/document-title.tsx:74
+msgid "document.risk"
+msgstr "Risk"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:100
+msgid "risk.manualQuotes"
+msgstr "Risk needs past market prices, and manual prices have none. Choose a market price source in the settings to see this page."
+
+#. js-lingui-explicit-id
 #: src/components/dividends/history-table.tsx:147
 msgid "dividends.rowsPerPage"
 msgstr "Rows per page"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:177
+msgid "risk.shockSp500"
+msgstr "S&P 500 falls {fall}"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:772
@@ -8779,6 +8992,7 @@ msgstr "Set a goal"
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:110
 #: src/routes/_app/overview.tsx:166
+#: src/routes/_app/risk.tsx:87
 msgid "goals.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate the portfolio."
 
@@ -8882,6 +9096,12 @@ msgstr "Shares received"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: rows.length
+#: src/components/risk/drivers-card.tsx:152
+msgid "risk.showAll"
+msgstr "Show all {0}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: rows.length
 #: src/components/dividends/by-asset-table.tsx:247
 msgid "dividends.showAllAssets"
 msgstr "Show all {0}"
@@ -8901,6 +9121,11 @@ msgstr "Show earlier quarters"
 #: src/components/positions/holdings-card.tsx:237
 msgid "positions.clearFilter"
 msgstr "Show every holding, not only {0}"
+
+#. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:150
+msgid "risk.showFewer"
+msgstr "Show fewer"
 
 #. js-lingui-explicit-id
 #: src/components/dividends/by-asset-table.tsx:245
@@ -8978,6 +9203,11 @@ msgstr "Sign in"
 #: src/components/user-menu.tsx:233
 msgid "shell.signOut"
 msgstr "Sign out"
+
+#. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:39
+msgid "risk.swings"
+msgstr "Size of the swings in a year"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-toolbar.tsx:400
@@ -9283,6 +9513,11 @@ msgid "incomeTax.foreign.base"
 msgstr "Taxable base"
 
 #. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:209
+msgid "risk.softened"
+msgstr "Tended to rise when the rest fell, so it softened the swings"
+
+#. js-lingui-explicit-id
 #: src/components/dev-seed-section.tsx:81
 msgid "settings.devSeed.title"
 msgstr "Test data"
@@ -9313,9 +9548,19 @@ msgid "documentation.comparisons.periodViewsDescription"
 msgstr "The app compares today's open quantity at today's price with that same quantity at the baseline close. This isolates price movement and is not the realized performance of trades made during the period."
 
 #. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:105
+msgid "risk.driversDescription"
+msgstr "The bar is the share of the swings; the mark is the share of the money. Past the mark, it weighs more in the risk than in the portfolio."
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:615
 msgid "documentation.comparisons.baselineDescription"
 msgstr "The baseline is the last available close on or before the nominal window start. Year to date starts from December 31 of the prior year. The summary percentage is value-weighted: total change divided by total baseline value, not an average of ticker percentages."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:64
+msgid "risk.fallHypothesis"
+msgstr "The calculation uses what you hold now, in the same proportions, at past prices. It is not your real history."
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:522
@@ -9328,6 +9573,21 @@ msgid "documentation.performance.contributionDescription"
 msgstr "The contribution shown for an asset or class is its unrealized P&L divided by the entire portfolio's invested cost. It answers how many percentage points that item adds to the portfolio's open result; it is not the item's own return percentage."
 
 #. js-lingui-explicit-id
+#: src/components/risk/method.tsx:46
+msgid "risk.methodStress"
+msgstr "The estimates come from a single regression on the Ibovespa, the S&P 500 and the dollar, so a fall they share is not counted twice."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:120
+msgid "risk.fallOpen"
+msgstr "The fall went from {peak} to {trough} and has not been recovered yet."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:129
+msgid "risk.fallRecovered"
+msgstr "The fall went from {peak} to {trough} and was recovered by {recovered}."
+
+#. js-lingui-explicit-id
 #: src/components/performance/evolution-card.tsx:60
 msgid "performance.valueHint"
 msgstr "The gap between the two lines is the open result: value above cost is gain, below is loss. In {currency}."
@@ -9336,6 +9596,21 @@ msgstr "The gap between the two lines is the open result: value above cost is ga
 #: src/components/goals/goal-dialog.tsx:181
 msgid "goals.targetKind"
 msgstr "The goal is"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:134
+msgid "risk.shockNoData"
+msgstr "The history this estimate needs is unavailable right now."
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:67
+msgid "risk.stressExplained"
+msgstr "The Ibovespa, the S&P 500 and the dollar explain {share} of the weekly swings of today's mix. The rest comes from the companies themselves and is not in these estimates."
+
+#. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:65
+msgid "risk.ratioHint"
+msgstr "The index swung {indexSwing} a year and fell up to {indexFall}"
 
 #. js-lingui-explicit-id
 #: src/components/dividends/summary.tsx:62
@@ -9414,6 +9689,11 @@ msgid "performance.drawdownHint"
 msgstr "The shaded area is how far the portfolio sits below its previous peak."
 
 #. js-lingui-explicit-id
+#: src/components/risk/method.tsx:30
+msgid "risk.methodSwings"
+msgstr "The size of the swings is the annualized standard deviation of the weekly returns (volatility). The share of each holding is its contribution to that number (covariance with the portfolio), and the shares add up to 100%."
+
+#. js-lingui-explicit-id
 #: src/components/goals/projection-card.tsx:393
 msgid "goals.targetPast"
 msgstr "The target month {targetMonth} has passed; set a new one to see what it takes to get there."
@@ -9427,6 +9707,11 @@ msgstr "The totals of this note do not match its trades, so nothing was read fro
 #: src/components/performance/benchmark-card.tsx:459
 msgid "performance.dividendsWithholding"
 msgstr "The US usually keeps {rate} of its dividends, up to {withheld} of this amount."
+
+#. js-lingui-explicit-id
+#: src/components/risk/excluded-list.tsx:49
+msgid "risk.excludedFx"
+msgstr "the USD/BRL history needed to convert it is unavailable"
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:453
@@ -9745,6 +10030,11 @@ msgid "overview.moversFailed"
 msgstr "Today's changes could not be loaded."
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-chart.tsx:73
+msgid "risk.todaysMix"
+msgstr "Today's mix"
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:489
 msgid "documentation.performance.liveBalancesDescription"
 msgstr "Today's portfolio value, cost basis and open-result percent include the current cash balance, matching the Positions screen. Fixed-income balances count in today's value only, never in a calculated return. Monthly values, flows, returns and drawdown exclude both, because only their current balance is stored and past month ends cannot be valued."
@@ -9877,12 +10167,12 @@ msgid "transactions.title"
 msgstr "Transactions"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:94
+#: src/components/app-nav.tsx:95
 msgid "nav.transactions"
 msgstr "Transactions"
 
 #. js-lingui-explicit-id
-#: src/components/document-title.tsx:93
+#: src/components/document-title.tsx:96
 msgid "document.transactions"
 msgstr "Transactions"
 
@@ -9905,6 +10195,11 @@ msgstr "Turn off free order"
 #: src/components/settings-dialog-body.tsx:381
 msgid "settings.showLogosHint"
 msgstr "Turn this off to use ticker initials and make no Logo.dev image requests."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:74
+msgid "risk.twoYearsLimit"
+msgstr "Two years hold few crises. Bigger falls are possible."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1481
@@ -9938,6 +10233,8 @@ msgstr "Type the amount and see what to buy."
 
 #. js-lingui-explicit-id
 #: src/components/overview/headline-strip.tsx:21
+#: src/components/risk/stress-card.tsx:112
+#: src/components/risk/swing-strip.tsx:59
 msgid "overview.unavailable"
 msgstr "Unavailable"
 
@@ -10335,6 +10632,17 @@ msgid "allocation.finderTitle"
 msgstr "Watchlist Deep Finder"
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-chart.tsx:109
+msgid "risk.chartLabel"
+msgstr "Weekly distance of today's mix from its previous high over two years. The deepest point is {deepest} below."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: times(ratio, i18n.locale)
+#: src/components/risk/drivers-card.tsx:202
+msgid "risk.outsized"
+msgstr "Weighs {0} as much in the swings as in the money"
+
+#. js-lingui-explicit-id
 #: src/components/performance/category-table.tsx:61
 msgid "performance.colWeight"
 msgstr "Weight"
@@ -10358,6 +10666,11 @@ msgstr "Weight and target"
 #: src/components/contribution-documentation.tsx:170
 msgid "documentation.plan.ignoredTitle"
 msgstr "What does not move money, and why"
+
+#. js-lingui-explicit-id
+#: src/components/risk/drivers-card.tsx:87
+msgid "risk.driversTitle"
+msgstr "What drives the swings"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/review-editor-form.tsx:253
@@ -10455,14 +10768,40 @@ msgid "performance.windowTotal"
 msgstr "Window"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatWeight(row.weight)
+#: src/components/risk/drivers-card.tsx:179
+msgid "risk.ofMoney"
+msgstr "with {0} of the money"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:142
+msgid "risk.shockSp500Hint"
+msgstr "With Brazilian stocks and the dollar standing still"
+
+#. js-lingui-explicit-id
 #: src/components/performance/return-chart-controls.tsx:83
 msgid "performance.basisTotal"
 msgstr "With dividends"
 
 #. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:146
+msgid "risk.shockBothHintUsd"
+msgstr "With the dollar standing still. In past crises it often rose, which deepens the loss in dollars"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:151
+msgid "risk.shockBothHint"
+msgstr "With the dollar standing still. In past crises it often rose, which softens the loss in reais"
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:248
 msgid "performance.colSameMoney"
 msgstr "With the same money, on the same days"
+
+#. js-lingui-explicit-id
+#: src/components/risk/stress-card.tsx:138
+msgid "risk.shockIbovespaHint"
+msgstr "With US stocks and the dollar standing still"
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:528
@@ -10480,6 +10819,11 @@ msgid "contribute.leftPrice"
 msgstr "Without a price today"
 
 #. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:34
+msgid "risk.worstMonth"
+msgstr "Worst four weeks in a row"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatSignedPercent(summary.worstMonth.returnPercent)
 #: src/components/performance/summary-strip.tsx:196
 msgid "performance.worstMonth"
@@ -10489,6 +10833,11 @@ msgstr "Worst month {0}."
 #: src/components/deep-finder/summary.tsx:95
 msgid "deepFinder.worst"
 msgstr "Worst performer"
+
+#. js-lingui-explicit-id
+#: src/components/risk/swing-strip.tsx:29
+msgid "risk.worstWeek"
+msgstr "Worst week"
 
 #. js-lingui-explicit-id
 #: src/components/performance/summary-strip.tsx:153
@@ -10617,6 +10966,11 @@ msgstr "You would have {0}"
 #: src/components/performance/benchmark-card.tsx:366
 msgid "performance.sameMoneyValueOn"
 msgstr "You would have {0} on {1}"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:86
+msgid "risk.flatFx"
+msgstr "Your manual USD/BRL rate is the same for every day, so the swings of the dollar are not counted here."
 
 #. js-lingui-explicit-id
 #: src/components/performance/summary-strip.tsx:129

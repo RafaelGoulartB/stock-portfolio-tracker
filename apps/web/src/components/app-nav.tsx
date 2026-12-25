@@ -16,6 +16,7 @@ import {
   Menu,
   PieChart,
   ScanSearch,
+  ShieldAlert,
   TableProperties,
   Tags,
   Target,
@@ -114,6 +115,11 @@ const NAV_GROUPS: NavGroup[] = [
         to: "/performance",
         icon: TrendingUp,
         label: <Trans id="nav.performance">Performance</Trans>,
+      },
+      {
+        to: "/risk",
+        icon: ShieldAlert,
+        label: <Trans id="nav.risk">Risk</Trans>,
       },
       {
         to: "/deep-finder",
