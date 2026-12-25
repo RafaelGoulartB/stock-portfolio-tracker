@@ -24,7 +24,7 @@ Portfolio Tracker records investment transactions and turns them into positions,
 ### Allocation targets and quarterly reviews
 
 <p align="center">
-  <a href="assets/screenshots/allocation-table.png"><img src="assets/screenshots/allocation-table.png" width="100%" alt="Allocation table comparing target and current weights, gaps, contribution scores, market values, and quarterly grades" /></a>
+  <a href="assets/screenshots/allocation-table.png"><img src="assets/screenshots/allocation-table.png" width="100%" alt="Allocation table comparing target and current weights, how full each target is, market values, and quarterly grades" /></a>
 </p>
 
 ### Portfolio overview and contribution planning
@@ -32,11 +32,11 @@ Portfolio Tracker records investment transactions and turns them into positions,
 <table>
   <tr>
     <th width="50%">Portfolio overview</th>
-    <th width="50%">Contribution planner</th>
+    <th width="50%">Contribute</th>
   </tr>
   <tr>
     <td><a href="assets/screenshots/positions-overview.png"><img src="assets/screenshots/positions-overview.png" width="100%" alt="Portfolio positions with market value, invested cost, open result, and allocation grouped by Brazilian stocks, US stocks, and cash" /></a></td>
-    <td><a href="assets/screenshots/contribution-plan.png"><img src="assets/screenshots/contribution-plan.png" width="100%" alt="Contribution planner splitting a BRL contribution across three eligible US holdings and showing USD equivalents" /></a></td>
+    <td><a href="assets/screenshots/contribution-plan.png"><img src="assets/screenshots/contribution-plan.png" width="100%" alt="Contribute page splitting R$ 10,000 across the four emptiest targets, with a summary and an asset waiting for confirmation" /></a></td>
   </tr>
 </table>
 
