@@ -8,7 +8,10 @@ import {
 } from "@portifolio-tracker/shared";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { TargetsEditorButton } from "@/components/allocation/targets-editor";
+import {
+  TargetsEditorButton,
+  TargetsNotice,
+} from "@/components/allocation/targets-editor";
 import { ContributionChecklist } from "@/components/contribute/checklist";
 import {
   type ContributionDraft,
@@ -32,7 +35,7 @@ import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
-import { formatMoney, formatWeightPrecise } from "@/lib/format";
+import { formatMoney } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
 import { formatDecimalInput, parseMoneyInput } from "@/lib/numeric-input";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
@@ -152,8 +155,6 @@ function Planner({
   const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
   const remaining = planned - done;
   const hasTargets = Number(data.summary.totalTargetWeight) > 0;
-  const incomplete =
-    hasTargets && data.summary.totalTargetWeight !== "1.00000000";
   const reserveMissing =
     data.reserve !== null && Number(data.reserve.missing) > 0;
   const surplus =
@@ -202,21 +203,7 @@ function Planner({
     });
   }
 
-  const editor = (
-    <TargetsEditorButton
-      rows={data.rows}
-      displayCurrency={currency}
-      usdBrlRate={data.fx.usdBrlRate}
-      reserve={
-        data.reserve === null
-          ? null
-          : data.reserve.kind === "amount"
-            ? { kind: "amount", amount: data.reserve.goal }
-            : { kind: "percent", percent: data.reserve.share }
-      }
-      onSaved={onRefresh}
-    />
-  );
+  const editor = <TargetsEditorButton data={data} onSaved={onRefresh} />;
 
   if (!hasTargets) {
     return (
@@ -243,28 +230,9 @@ function Planner({
 
   return (
     <>
-      {incomplete || data.reserve === null ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-3 text-sm">
-          <p className="min-w-0 flex-1 basis-72 text-muted-foreground">
-            {incomplete ? (
-              <Trans id="contribute.targetsIncomplete">
-                Your targets add up to{" "}
-                {formatWeightPrecise(data.summary.totalTargetWeight)}, so they
-                are read as proportions of the invested money.
-              </Trans>
-            ) : null}{" "}
-            {data.reserve === null ? (
-              <Trans id="contribute.reserveUnset">
-                You have not said how much to keep in cash, so nothing is set
-                aside for it.
-              </Trans>
-            ) : null}
-          </p>
-          {editor}
-        </div>
-      ) : null}
+      <TargetsNotice data={data}>{editor}</TargetsNotice>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr]">
         <div className="space-y-5">
           <Card>
             <CardContent className="space-y-4">
@@ -450,25 +418,29 @@ function Planner({
               </CardContent>
             </Card>
           ) : null}
+        </div>
 
+        <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
+          {plan ? (
+            <PlanSummary
+              plan={plan}
+              fx={data.fx}
+              displayCurrency={currency}
+              onStart={start}
+            />
+          ) : (
+            <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
+              <Trans id="contribute.waiting">
+                Type an amount to see the split.
+              </Trans>
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-5 lg:col-start-1">
           <OnHoldCard rows={onHold} included={included} onToggle={toggle} />
           {plan ? <LeftOut plan={plan} /> : null}
         </div>
-
-        {plan ? (
-          <PlanSummary
-            plan={plan}
-            fx={data.fx}
-            displayCurrency={currency}
-            onStart={start}
-          />
-        ) : (
-          <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
-            <Trans id="contribute.waiting">
-              Type an amount to see the split.
-            </Trans>
-          </p>
-        )}
       </div>
     </>
   );

@@ -62,6 +62,7 @@ import {
   planReason,
   resultDateTitle,
   reviewNote,
+  scaledTarget,
 } from "./table/plan-reason";
 import { RowMenu } from "./table/row-menu";
 import { useAllocationTableState } from "./table/use-allocation-table-state";
@@ -74,7 +75,12 @@ export {
   defaultSortDirection,
   type SortDirection,
 } from "./table/columns";
-export { pauseReason, planReason, reviewNote } from "./table/plan-reason";
+export {
+  pauseReason,
+  planReason,
+  reviewNote,
+  scaledTarget,
+} from "./table/plan-reason";
 export { compareRows, sortableValue } from "./table/sorting";
 export { summarizeVisibleRows } from "./table/summary";
 
@@ -489,6 +495,13 @@ export function AllocationTable({
                           onCommit={(text) => onEditTarget(row.ticker, text)}
                         />
                       )}
+                      {scaledTarget(row) ? (
+                        <span className="-mt-1.5 block px-1.5 text-right text-xs leading-4 text-muted-foreground tabular-nums">
+                          <Trans id="allocation.targetScaled">
+                            reads {scaledTarget(row)}
+                          </Trans>
+                        </span>
+                      ) : null}
                     </TableCell>
                   ) : null}
 

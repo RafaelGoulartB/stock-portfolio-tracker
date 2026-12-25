@@ -9,6 +9,7 @@ import {
   pauseReason,
   planReason,
   reviewNote,
+  scaledTarget,
 } from "@/components/allocation/allocation-table";
 import { AssetDetailChart } from "@/components/allocation/asset-detail-chart";
 import { AssetMovements } from "@/components/allocation/asset-movements";
@@ -232,6 +233,16 @@ export function AssetDetailPage() {
                 row.targetWeight === null
                   ? "—"
                   : formatWeightPrecise(row.targetWeight)
+              }
+              hint={
+                scaledTarget(row) === null
+                  ? undefined
+                  : i18n._(
+                      t({
+                        id: "allocation.detailTargetScaled",
+                        message: `reads ${scaledTarget(row)}, so that targets add up to 100%`,
+                      }),
+                    )
               }
             />
             <Stat

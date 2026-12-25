@@ -42,7 +42,10 @@ import {
   QUARTER_COUNTS,
 } from "@/components/allocation/allocation-toolbar";
 import { SizeCheckButton } from "@/components/allocation/size-check";
-import { TargetsEditorButton } from "@/components/allocation/targets-editor";
+import {
+  TargetsEditorButton,
+  TargetsNotice,
+} from "@/components/allocation/targets-editor";
 import { PageContent } from "@/components/page-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -572,22 +575,7 @@ function AllocationPage() {
               <Trans id="allocation.contribute">Plan contribution</Trans>
             </Link>
           </Button>
-          <TargetsEditorButton
-            rows={allocation.data?.rows ?? []}
-            displayCurrency={
-              allocation.data?.summary.displayCurrency ?? displayCurrency
-            }
-            usdBrlRate={allocation.data?.fx.usdBrlRate ?? null}
-            reserve={
-              !allocation.data?.reserve
-                ? null
-                : allocation.data.reserve.kind === "amount"
-                  ? { kind: "amount", amount: allocation.data.reserve.goal }
-                  : { kind: "percent", percent: allocation.data.reserve.share }
-            }
-            disabled={!allocation.data}
-            onSaved={refresh}
-          />
+          <TargetsEditorButton data={allocation.data} onSaved={refresh} />
           {allocation.data ? (
             <SizeCheckButton
               rows={allocation.data.rows}
@@ -643,6 +631,8 @@ function AllocationPage() {
           storeValue(FREE_ORDER_KEY, String(checked));
         }}
       />
+
+      {allocation.data ? <TargetsNotice data={allocation.data} /> : null}
 
       {allocation.data ? (
         <MarketSignalsNotice

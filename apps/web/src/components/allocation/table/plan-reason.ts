@@ -66,6 +66,17 @@ export function pauseReason(
   }
 }
 
+/**
+ * The target the plan compares with, when it is not the one the user typed:
+ * targets that miss 100% are scaled. `null` when both read the same.
+ */
+export function scaledTarget(row: AllocationRow): string | null {
+  if (row.targetWeight === null || row.plan.target === null) return null;
+  const scaled = formatWeightPrecise(row.plan.target);
+
+  return scaled === formatWeightPrecise(row.targetWeight) ? null : scaled;
+}
+
 /** One sentence on where an asset stands against the plan. */
 export function planReason(row: AllocationRow, i18n: I18n): string {
   const { plan } = row;

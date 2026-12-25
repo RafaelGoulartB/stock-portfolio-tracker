@@ -9,9 +9,10 @@ import {
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { SlidersHorizontal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AssetLogo } from "@/components/asset-logo";
+import type { AllocationData } from "@/components/contribute/use-contribution-plan";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,15 +37,11 @@ import {
 } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
 import { cn } from "@/lib/utils";
+import type { Reserve } from "../../../../api/src/domain/reserve";
 import { scaleTargets, sumWeights } from "../../../../api/src/domain/targets";
 import { formatDecimal } from "../../../../api/src/lib/decimal";
 
 type ReserveKind = "none" | "amount" | "percent";
-
-export type ReserveGoal =
-  | { kind: "amount"; amount: string }
-  | { kind: "percent"; percent: string }
-  | null;
 
 const FULL = "1.00000000";
 
@@ -68,19 +65,11 @@ function sameWeight(a: string | null, b: string | null): boolean {
  * given to one asset is taken from the others.
  */
 export function TargetsEditorButton({
-  rows,
-  displayCurrency,
-  usdBrlRate,
-  reserve,
-  disabled = false,
+  data,
   onSaved,
 }: {
-  rows: AllocationRow[];
-  displayCurrency: Currency;
-  usdBrlRate: string | null;
-  /** Stored goal, amounts already in the display currency. */
-  reserve: ReserveGoal;
-  disabled?: boolean;
+  /** Disabled until the allocation is loaded. */
+  data: AllocationData | undefined;
   onSaved: () => Promise<void>;
 }) {
   const [open, setOpen] = useState(false);
@@ -88,18 +77,18 @@ export function TargetsEditorButton({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button type="button" variant="outline" size="sm" disabled={disabled}>
+        <Button type="button" variant="outline" size="sm" disabled={!data}>
           <SlidersHorizontal aria-hidden="true" />
           <Trans id="targets.open">Adjust targets</Trans>
         </Button>
       </DialogTrigger>
       <DialogContent className="flex max-h-[calc(100svh-2rem)] flex-col sm:max-w-2xl">
-        {open ? (
+        {open && data ? (
           <TargetsForm
-            rows={rows}
-            displayCurrency={displayCurrency}
-            usdBrlRate={usdBrlRate}
-            reserve={reserve}
+            rows={data.rows}
+            displayCurrency={data.summary.displayCurrency}
+            usdBrlRate={data.fx.usdBrlRate}
+            reserve={data.reserve}
             onSaved={async () => {
               await onSaved();
               setOpen(false);
@@ -108,6 +97,44 @@ export function TargetsEditorButton({
         ) : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Says when the plan is unfinished: targets that miss 100% are read as
+ * proportions, which changes every number compared with them.
+ */
+export function TargetsNotice({
+  data,
+  children,
+}: {
+  data: AllocationData;
+  /** The way to fix it, where the page does not already offer one. */
+  children?: ReactNode;
+}) {
+  const total = data.summary.totalTargetWeight;
+  const incomplete = Number(total) > 0 && total !== FULL;
+
+  if (!incomplete && data.reserve !== null) return null;
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-5 py-3 text-sm">
+      <p className="min-w-0 flex-1 basis-72 text-muted-foreground">
+        {incomplete ? (
+          <Trans id="contribute.targetsIncomplete">
+            Your targets add up to {formatWeightPrecise(total)}, so they are
+            read as proportions of the invested money.
+          </Trans>
+        ) : null}{" "}
+        {data.reserve === null ? (
+          <Trans id="contribute.reserveUnset">
+            You have not said how much to keep in cash, so nothing is set aside
+            for it.
+          </Trans>
+        ) : null}
+      </p>
+      {children}
+    </div>
   );
 }
 
@@ -121,7 +148,8 @@ function TargetsForm({
   rows: AllocationRow[];
   displayCurrency: Currency;
   usdBrlRate: string | null;
-  reserve: ReserveGoal;
+  /** Stored goal, amounts already in the display currency. */
+  reserve: Reserve | null;
   onSaved: () => Promise<void>;
 }) {
   const { i18n } = useLingui();
@@ -156,13 +184,14 @@ function TargetsForm({
   const [reserveKind, setReserveKind] = useState<ReserveKind>(
     reserve?.kind ?? "none",
   );
-  const [reserveText, setReserveText] = useState(
+  const [storedReserveText] = useState(() =>
     reserve === null
       ? ""
       : reserve.kind === "amount"
-        ? formatDecimalInput(reserve.amount, i18n.locale)
-        : formatPercentInput(reserve.percent, i18n.locale),
+        ? formatDecimalInput(reserve.goal, i18n.locale)
+        : formatPercentInput(reserve.share, i18n.locale),
   );
+  const [reserveText, setReserveText] = useState(storedReserveText);
   const setTargets = trpc.allocation.setTargets.useMutation();
   const setReserve = trpc.allocation.setReserve.useMutation();
   const saving = setTargets.isPending || setReserve.isPending;
@@ -219,19 +248,26 @@ function TargetsForm({
 
     try {
       if (targets.length > 0) await setTargets.mutateAsync({ targets });
-      await setReserve.mutateAsync({
-        goal:
-          reserveKind === "none" || reserveValue === null
-            ? null
-            : reserveKind === "amount"
-              ? {
-                  kind: "amount",
-                  amount: reserveValue,
-                  displayCurrency,
-                  usdBrlRate: usdBrlRate ?? undefined,
-                }
-              : { kind: "percent", percent: reserveValue },
-      });
+      // An untouched reserve is left alone: writing back the rounded value on
+      // screen would move a BRL goal every time it is seen in dollars.
+      if (
+        reserveKind !== (reserve?.kind ?? "none") ||
+        (reserveKind !== "none" && reserveText !== storedReserveText)
+      ) {
+        await setReserve.mutateAsync({
+          goal:
+            reserveKind === "none" || reserveValue === null
+              ? null
+              : reserveKind === "amount"
+                ? {
+                    kind: "amount",
+                    amount: reserveValue,
+                    displayCurrency,
+                    usdBrlRate: usdBrlRate ?? undefined,
+                  }
+                : { kind: "percent", percent: reserveValue },
+        });
+      }
       toast.success(
         i18n._(t({ id: "targets.saved", message: "Plan updated" })),
       );

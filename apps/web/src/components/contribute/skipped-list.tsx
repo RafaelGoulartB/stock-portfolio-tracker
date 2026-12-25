@@ -56,9 +56,9 @@ export function OnHoldCard({
               >
                 <div className="min-w-0 flex-1 basis-56">
                   <p className="text-sm">
-                    <AssetLink ticker={row.ticker} className="font-medium" />
+                    <AssetLink ticker={row.ticker} className="font-medium" />{" "}
                     {row.plan.fill === null ? null : (
-                      <span className="ml-2 text-muted-foreground tabular-nums">
+                      <span className="ml-1 text-muted-foreground tabular-nums">
                         <Trans id="contribute.onHoldFill">
                           {fillPercent(row.plan.fill)} of the target
                         </Trans>
