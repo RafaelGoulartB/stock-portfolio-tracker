@@ -218,6 +218,7 @@ type Accumulator = {
 
 const QUANTITY_PLACES = 8;
 const MONEY_PLACES = 2;
+const PRICE_PLACES = 8;
 /** Ratios (returns, weights) keep more digits than money. */
 const RATE_PLACES = 6;
 /**
@@ -1099,7 +1100,8 @@ export function valuePositions(
 
     return {
       ...position,
-      marketPrice: formatDecimal(toDecimal(quote.price), MONEY_PLACES),
+      // Kept as quoted: units multiply it, so a rounded cent would add up.
+      marketPrice: formatDecimal(toDecimal(quote.price), PRICE_PLACES),
       marketValue,
       convertedMarketValue,
       unrealizedPnl: isManualFixedIncome

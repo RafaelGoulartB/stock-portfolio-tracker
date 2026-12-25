@@ -19,7 +19,7 @@ function asset(
     marketValue,
     executionPrice: "100",
     executionFxApplied: true,
-    wholeUnits: false,
+    unitPlaces: 4,
     byValue: false,
     paused: false,
     ...overrides,
@@ -224,7 +224,7 @@ describe("planContribution: whole units", () => {
       currency: "BRL",
       executionPrice: price,
       executionFxApplied: false,
-      wholeUnits: true,
+      unitPlaces: 0,
     });
 
   it("buys whole units and hands the rest to an order in fractions", () => {
@@ -280,7 +280,7 @@ describe("planContribution: invariants on random books", () => {
         (next() * 0.05 + 0.001).toFixed(4),
         next() < 0.2 ? "0" : (next() * 12_000).toFixed(2),
         {
-          wholeUnits: next() < 0.6,
+          unitPlaces: next() < 0.6 ? 0 : 4,
           executionPrice: (next() * 300 + 1).toFixed(2),
           paused: next() < 0.1,
         },
@@ -315,7 +315,7 @@ describe("planContribution: invariants on random books", () => {
             .filter((entry) => !entry.paused)
             .map((entry) => {
               const order = plan(
-                assets.map((item) => ({ ...item, wholeUnits: false })),
+                assets.map((item) => ({ ...item, unitPlaces: 4 })),
                 { amount, maxOrders: 100 },
               ).orders.find((item) => item.ticker === entry.ticker);
 
@@ -352,18 +352,19 @@ describe("planContribution: found by review", () => {
 
   it("spends within the amount when a unit costs a fraction of a cent more", () => {
     const [order] = plan([
-      asset("A", "1", "0", { executionPrice: "0.204", wholeUnits: true }),
+      asset("A", "1", "0", { executionPrice: "0.204", unitPlaces: 0 }),
     ]).orders;
 
     expect(order?.units).toBe("4901.0000");
-    expect(order?.amount).toBe("999.80");
+    // 4,901 × 0.204 = 999.804, charged as 999.81.
+    expect(order?.amount).toBe("999.81");
   });
 
   it("does not overfill one asset while another sits empty beside a paused one", () => {
     const result = plan(
       [
-        asset("A", "0.4", "0", { executionPrice: "10", wholeUnits: true }),
-        asset("B", "0.1", "0", { executionPrice: "10", wholeUnits: true }),
+        asset("A", "0.4", "0", { executionPrice: "10", unitPlaces: 0 }),
+        asset("B", "0.1", "0", { executionPrice: "10", unitPlaces: 0 }),
         asset("C", "0.2", "900"),
         asset("D", "0.3", "0", { paused: true }),
       ],
@@ -410,5 +411,55 @@ describe("planContribution: found by review", () => {
       { amount: "500.00", units: null },
     );
     expect(accounted(result)).toBe(100_000);
+  });
+
+  it("charges what the units cost and returns the rest", () => {
+    const result = plan([asset("A", "1", "0", { executionPrice: "6000" })]);
+
+    expect(result.orders[0]).toMatchObject({
+      units: "0.1666",
+      amount: "999.60",
+    });
+    expect(result.change).toBe("0.40");
+  });
+
+  it("counts every rounded cent when whole and fractional orders mix", () => {
+    const whole = { executionPrice: "1.006", unitPlaces: 0 };
+    const assets = [
+      asset("A", "0.3333", "0", whole),
+      asset("B", "0.3333", "0", whole),
+      asset("C", "0.3333", "0", { executionPrice: "1" }),
+    ];
+    const result = plan(assets, { amount: "6.03" });
+    const spent = result.orders.reduce((total, order) => {
+      const { executionPrice } =
+        assets.find((entry) => entry.ticker === order.ticker) ?? {};
+      return total + Number(order.units) * Number(executionPrice);
+    }, 0);
+
+    expect(spent).toBeLessThanOrEqual(6.03);
+    expect(accounted(result)).toBe(603);
+  });
+
+  it("keeps the eight decimals of crypto, where the fourth is real money", () => {
+    const result = plan([
+      asset("BTC", "1", "0", { executionPrice: "500000", unitPlaces: 8 }),
+    ]);
+
+    expect(result.orders[0]?.units).toBe("0.00200000");
+    expect(result.change).toBe("0.00");
+  });
+
+  it("does not take an exact 100% for an unreachable plan", () => {
+    const result = plan(
+      [
+        asset("A", "0.96989999", "0"),
+        asset("B", "0.03", "0"),
+        asset("C", "0.0001", "0.10"),
+      ],
+      { amount: "999.90", maxOrders: 1 },
+    );
+
+    expect(result.orders.map((order) => order.ticker)).toEqual(["A", "B"]);
   });
 });

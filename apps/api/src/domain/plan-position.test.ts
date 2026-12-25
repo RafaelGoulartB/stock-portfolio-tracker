@@ -81,7 +81,7 @@ describe("planPositions", () => {
         marketValue,
         executionPrice: "1",
         executionFxApplied: false,
-        wholeUnits: false,
+        unitPlaces: 4,
         byValue: false,
         paused: false,
       })),

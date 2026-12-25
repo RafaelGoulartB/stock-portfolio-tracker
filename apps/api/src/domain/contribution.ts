@@ -23,12 +23,14 @@ import {
 
 const MONEY_PLACES = 2;
 const RATIO_PLACES = 8;
+/** Units are written with at least this many places. */
 const UNIT_PLACES = 4;
 const UNIT = 10n ** BigInt(SCALE);
-const FRACTION = 10n ** BigInt(SCALE - UNIT_PLACES);
 const ONE = toDecimal("1");
 const TWO = toDecimal("2");
 const ONE_CENT = toDecimal("0.01");
+/** Room for rounding when a level is compared with exactly 100%. */
+const LEVEL_SLACK = toDecimal("1.000001");
 
 export type ContributionAsset = {
   ticker: string;
@@ -43,8 +45,8 @@ export type ContributionAsset = {
   /** Cost of one unit in the display currency, FX costs included. */
   executionPrice: string | null;
   executionFxApplied: boolean;
-  /** True when the market only trades whole units (B3). */
-  wholeUnits: boolean;
+  /** Decimal places its units trade in; `0` is whole units only (B3). */
+  unitPlaces: number;
   /** Bought as an amount of money, with no price or units (fixed income). */
   byValue: boolean;
   /** A pause rule stopped new money, and the user did not overrule it. */
@@ -69,6 +71,7 @@ export type ContributionInput = {
 export type ContributionOrder = {
   ticker: string;
   currency: Currency;
+  /** What the units cost, rounded up to the cent. */
   amount: string;
   /** Share of the whole cheque, `0`–`1`. */
   share: string;
@@ -95,7 +98,7 @@ export type ContributionPlan = {
   reserve: string;
   /** Goes to cash because no asset can receive money. */
   undeployed: string;
-  /** What whole units could not absorb; stays in cash. */
+  /** What does not complete another unit; stays in cash. */
   change: string;
   skipped: { ticker: string; reason: SkipReason; fill: string | null }[];
   /**
@@ -137,12 +140,14 @@ function compareRatio(a: Decimal, b: Decimal, c: Decimal, d: Decimal): number {
 }
 
 /**
- * Splits `total` so that every funded entry ends at the same `held / target`
- * and none could have been raised less: the closed form of water filling.
- * Entries must be sorted by fill, emptiest first. Rounding dust lands on the
- * emptiest entry, so the split always adds up to `total`.
+ * The level `pool / target` at which the first `funded` entries hold the same
+ * `held / target`: the closed form of water filling. Entries must be sorted
+ * by fill, emptiest first.
  */
-function fillLevel(entries: readonly Entry[], total: Decimal): Decimal[] {
+function commonLevel(
+  entries: readonly Entry[],
+  total: Decimal,
+): { pool: Decimal; target: Decimal; funded: number } {
   let held = ZERO;
   let target = ZERO;
   let funded = 0;
@@ -161,7 +166,16 @@ function fillLevel(entries: readonly Entry[], total: Decimal): Decimal[] {
     funded += 1;
   }
 
-  const pool = add(total, held);
+  return { pool: add(total, held), target, funded };
+}
+
+/**
+ * Splits `total` so that every funded entry ends at the common level and none
+ * could have been raised less. Rounding dust lands on the emptiest entry, so
+ * the split always adds up to `total`.
+ */
+function fillLevel(entries: readonly Entry[], total: Decimal): Decimal[] {
+  const { pool, target, funded } = commonLevel(entries, total);
   const amounts = entries.map((entry, index) =>
     index < funded
       ? max(ZERO, sub((pool * entry.target) / target, entry.held))
@@ -196,18 +210,17 @@ function limitOrders(
   book: Decimal,
   plan: Decimal,
 ): Split {
-  const widest = fillLevel(eligible, total);
-  // The common level from its parts: any single amount carries rounding dust,
-  // which would read an exact 100% as already past it.
-  const funded = eligible.filter((_, index) => (widest[index] ?? ZERO) > ZERO);
-  const levelHeld = add(total, sum(funded.map((entry) => entry.held)));
-  const levelTarget = sum(funded.map((entry) => entry.target));
-  const reachable = compareRatio(levelHeld, levelTarget, book, plan) <= 0;
+  const level = commonLevel(eligible, total);
+  const onTarget = mul(book, LEVEL_SLACK);
+  const reachable = compareRatio(level.pool, level.target, onTarget, plan) <= 0;
   const capHeld = reachable
-    ? book
-    : mul(levelHeld, add(ONE, toDecimal(CONTRIBUTION_POLICY.onPlanBand)));
-  const capTarget = reachable ? plan : levelTarget;
-  let current: Split = { entries: [...eligible], amounts: widest };
+    ? onTarget
+    : mul(level.pool, add(ONE, toDecimal(CONTRIBUTION_POLICY.onPlanBand)));
+  const capTarget = reachable ? plan : level.target;
+  let current: Split = {
+    entries: [...eligible],
+    amounts: fillLevel(eligible, total),
+  };
 
   while (true) {
     const orders = current.amounts
@@ -260,7 +273,7 @@ function roundUnits({ entries, amounts }: Split): Decimal {
     const amount = amounts[index] ?? ZERO;
     if (amount <= ZERO) return;
 
-    if (!entry.asset.wholeUnits || entry.price === null) {
+    if (entry.asset.unitPlaces > 0 || entry.price === null) {
       if (
         largestFractional < 0 ||
         amount > (amounts[largestFractional] ?? ZERO)
@@ -307,9 +320,87 @@ function toCents(value: Decimal): Decimal {
   return (value / ONE_CENT) * ONE_CENT;
 }
 
-/** Units `money` can pay for, rounded down to the fractions brokers accept. */
-function fractionsFor(money: Decimal, price: Decimal): Decimal {
-  return ((money * UNIT) / price / FRACTION) * FRACTION;
+/** Units `money` can pay for, rounded down to `places` decimals. */
+function unitsFor(money: Decimal, price: Decimal, places: number): Decimal {
+  const step = 10n ** BigInt(SCALE - places);
+
+  return ((money * UNIT) / price / step) * step;
+}
+
+/** What `units` cost, rounded up: a fraction of a cent is charged as one. */
+function costOf(units: Decimal, price: Decimal): Decimal {
+  const cent = UNIT * ONE_CENT;
+
+  return ((units * price + cent - 1n) / cent) * ONE_CENT;
+}
+
+type Settled = { units: Decimal | null; cost: Decimal };
+
+/**
+ * Turns amounts into orders someone can place. Whole units settle first and
+ * the largest divisible order takes what is left of them, so together they
+ * never cost more than `total`; the difference is the change.
+ */
+function settle(
+  { entries, amounts }: Split,
+  total: Decimal,
+): Map<string, Settled> {
+  const orders = new Map<string, Settled>();
+  const divisible: { entry: Entry; amount: Decimal }[] = [];
+  const whole: { ticker: string; price: Decimal; units: Decimal }[] = [];
+  let left = total;
+
+  entries.forEach((entry, index) => {
+    const amount = amounts[index] ?? ZERO;
+    if (amount <= ZERO) return;
+
+    if (entry.price === null || entry.asset.unitPlaces > 0) {
+      divisible.push({ entry, amount });
+      return;
+    }
+
+    const units = unitsFor(amount, entry.price, 0);
+    if (units <= ZERO) return;
+    whole.push({ ticker: entry.asset.ticker, price: entry.price, units });
+    left = sub(left, costOf(units, entry.price));
+  });
+
+  // Cents rounded up on several orders can pass the total by a few of them.
+  while (left < ZERO) {
+    const cheapest = whole
+      .filter((order) => order.units > ZERO)
+      .reduce((a, b) => (b.price < a.price ? b : a));
+    left = add(left, costOf(cheapest.units, cheapest.price));
+    cheapest.units = sub(cheapest.units, UNIT);
+    left = sub(left, costOf(cheapest.units, cheapest.price));
+  }
+
+  for (const { ticker, price, units } of whole) {
+    if (units > ZERO) orders.set(ticker, { units, cost: costOf(units, price) });
+  }
+
+  divisible.sort((a, b) =>
+    a.amount === b.amount ? 0 : a.amount < b.amount ? -1 : 1,
+  );
+  divisible.forEach(({ entry, amount }, index) => {
+    const budget =
+      index === divisible.length - 1 ? left : min(toCents(amount), left);
+    const units =
+      entry.price === null
+        ? null
+        : unitsFor(budget, entry.price, entry.asset.unitPlaces);
+    // Money that does not reach the smallest fraction buys nothing.
+    if (budget <= ZERO || units === ZERO) return;
+
+    const cost =
+      units === null || entry.price === null
+        ? budget
+        : costOf(units, entry.price);
+    orders.set(entry.asset.ticker, { units, cost });
+    left = sub(left, cost);
+  });
+
+  return orders;
 }
 
 /** Share of the invested book that is not where the targets want it. */
@@ -355,7 +446,7 @@ export function reserveSlice(input: {
 }
 
 export function planContribution(input: ContributionInput): ContributionPlan {
-  const amount = max(ZERO, toDecimal(input.amount));
+  const amount = toCents(max(ZERO, toDecimal(input.amount)));
   const minOrder = toDecimal(input.minOrder);
   // Everything invested counts toward the size of the book, target or not.
   const book = input.assets.filter((asset) => asset.marketValue !== null);
@@ -407,7 +498,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       held,
       target,
       price: asset.byValue ? null : price,
-      floor: asset.wholeUnits ? max(minOrder, price ?? ZERO) : minOrder,
+      floor: asset.unitPlaces === 0 ? max(minOrder, price ?? ZERO) : minOrder,
     });
   }
 
@@ -432,37 +523,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     : { entries: [], amounts: [] };
   roundUnits(split);
 
-  const bought = new Map<string, Decimal>();
-  const wholeUnits = new Map<string, Decimal>();
-  let dust = toInvest;
-  let fractional: string | null = null;
-
-  split.entries.forEach((entry, index) => {
-    const exact = split.amounts[index] ?? ZERO;
-    const cents = toCents(exact);
-    if (cents <= ZERO) return;
-    // Money that does not reach the smallest fraction buys nothing.
-    if (entry.price !== null && !entry.asset.wholeUnits) {
-      if (fractionsFor(cents, entry.price) <= ZERO) return;
-    }
-
-    bought.set(entry.asset.ticker, cents);
-    if (entry.price !== null && entry.asset.wholeUnits) {
-      wholeUnits.set(entry.asset.ticker, (exact / entry.price) * UNIT);
-    }
-    dust = sub(dust, cents);
-    if (
-      !entry.asset.wholeUnits &&
-      (fractional === null || cents > (bought.get(fractional) ?? ZERO))
-    ) {
-      fractional = entry.asset.ticker;
-    }
-  });
-
-  // Cents lost to rounding fit in any order that trades in fractions.
-  if (fractional !== null && dust > ZERO) {
-    bought.set(fractional, add(bought.get(fractional) ?? ZERO, toCents(dust)));
-  }
+  const bought = settle(split, toInvest);
 
   eligible.forEach((entry, index) => {
     if (bought.has(entry.asset.ticker)) return;
@@ -473,12 +534,13 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     });
   });
 
-  const invested = sum([...bought.values()]);
+  const invested = sum([...bought.values()].map((order) => order.cost));
   const bookAfter = add(bookValue, invested);
   const orders = eligible
     .flatMap((entry): (ContributionOrder & { raw: Decimal })[] => {
-      const money = bought.get(entry.asset.ticker);
-      if (money === undefined) return [];
+      const order = bought.get(entry.asset.ticker);
+      if (order === undefined) return [];
+      const { units, cost: money } = order;
 
       return [
         {
@@ -488,12 +550,11 @@ export function planContribution(input: ContributionInput): ContributionPlan {
           amount: formatDecimal(money, MONEY_PLACES),
           share: formatDecimal(div(money, amount), RATIO_PLACES),
           units:
-            entry.price === null
+            units === null
               ? null
               : formatDecimal(
-                  wholeUnits.get(entry.asset.ticker) ??
-                    fractionsFor(money, entry.price),
-                  UNIT_PLACES,
+                  units,
+                  Math.max(UNIT_PLACES, entry.asset.unitPlaces),
                 ),
           executionFxApplied: entry.asset.executionFxApplied,
           fillBefore: fill(entry.held, entry.target, bookValue),
@@ -520,7 +581,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     distanceAfter: formatDecimal(
       distance(
         heldBefore.map((value, index) =>
-          add(value, bought.get(book[index]?.ticker ?? "") ?? ZERO),
+          add(value, bought.get(book[index]?.ticker ?? "")?.cost ?? ZERO),
         ),
         targets,
       ),

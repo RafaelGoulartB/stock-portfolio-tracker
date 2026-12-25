@@ -2,7 +2,7 @@ import {
   type AllocationRow,
   CASH_TICKER,
   CONTRIBUTION_POLICY,
-  tradesInWholeUnits,
+  unitPlaces,
 } from "@portifolio-tracker/shared";
 import { useMemo } from "react";
 import type { RouterOutputs } from "@/lib/api";
@@ -15,7 +15,9 @@ import {
   div,
   formatDecimal,
   mul,
+  sub,
   toDecimal,
+  ZERO,
 } from "../../../../api/src/lib/decimal";
 
 export type AllocationData = RouterOutputs["allocation"]["list"];
@@ -72,7 +74,7 @@ export function buildContributionPlan(
         marketValue: row.hasPosition ? row.marketValue : "0",
         executionPrice: row.executionPrice,
         executionFxApplied: row.executionFxApplied,
-        wholeUnits: tradesInWholeUnits(row.assetClass, row.currency),
+        unitPlaces: unitPlaces(row.assetClass, row.currency),
         byValue: row.assetClass === "fixed_income",
         paused: row.plan.pause !== null && !options.included.has(row.ticker),
       })),
@@ -86,35 +88,43 @@ export function buildContributionPlan(
 }
 
 /**
- * Paused assets worth asking about: the ones this amount would buy if nothing
- * were on hold, plus those already included. Before an amount is typed, the
- * ones below their target.
+ * What the reserve will miss once this cheque is part of the portfolio: a
+ * percentage goal grows with it, so it can be short tomorrow and not today.
+ */
+export function reserveMissing(data: AllocationData, amount: string): string {
+  const goal = goalAfter(data, amount);
+  if (goal === null) return "0.00";
+  const cash = data.rows.find((row) => row.ticker === CASH_TICKER);
+  const missing = sub(toDecimal(goal), toDecimal(cash?.marketValue ?? "0"));
+
+  return missing > ZERO ? formatDecimal(missing, 2) : "0.00";
+}
+
+/**
+ * Paused assets worth asking about: each one this amount would buy if the
+ * user included it, plus those already included. They are tried one at a
+ * time, because the answer for one must not depend on the others. Before an
+ * amount is typed, the ones below their target.
  */
 export function onHoldRows(
   data: AllocationData,
   { amount, reserveShare, included }: PlanOptions,
 ): AllocationRow[] {
-  const paused = data.rows.filter(
-    (row) => row.plan.pause !== null && Number(row.targetWeight ?? 0) > 0,
-  );
-  const wanted =
-    Number(amount) > 0
-      ? new Set(
-          buildContributionPlan(data, {
-            amount,
-            reserveShare,
-            maxOrders: ALL_ORDERS,
-            included: new Set(paused.map((row) => row.ticker)),
-          }).orders.map((order) => order.ticker),
-        )
-      : new Set(
-          paused
-            .filter((row) => row.plan.status === "below")
-            .map((row) => row.ticker),
-        );
+  return data.rows
+    .filter((row) => {
+      if (row.plan.pause === null || Number(row.targetWeight ?? 0) <= 0) {
+        return false;
+      }
+      if (included.has(row.ticker)) return true;
+      if (Number(amount) <= 0) return row.plan.status === "below";
 
-  return paused
-    .filter((row) => wanted.has(row.ticker) || included.has(row.ticker))
+      return buildContributionPlan(data, {
+        amount,
+        reserveShare,
+        maxOrders: ALL_ORDERS,
+        included: new Set([...included, row.ticker]),
+      }).orders.some((order) => order.ticker === row.ticker);
+    })
     .sort((a, b) => Number(a.plan.fill ?? 0) - Number(b.plan.fill ?? 0));
 }
 

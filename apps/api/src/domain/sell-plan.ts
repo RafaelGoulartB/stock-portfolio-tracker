@@ -72,7 +72,8 @@ export type TrimRow = {
   target: string | null;
   /** `weight / target` (`PlanPosition.fill`). */
   fill: string | null;
-  wholeUnits: boolean;
+  /** Decimal places its units trade in; `0` is whole units only. */
+  unitPlaces: number;
 };
 
 /**
@@ -180,20 +181,20 @@ export function planTrims(input: {
     if (excess <= ZERO || nativePrice <= ZERO) continue;
 
     const exempt = isExemptEquity(row.ticker, row.assetClass, row.currency);
-    const whole = (units: Decimal) =>
-      row.wholeUnits ? (units / UNIT) * UNIT : units;
-    const wanted = whole((quantity * excess) / value);
-    const allowed = exempt ? whole((leftBrl * UNIT) / nativePrice) : wanted;
+    const step = 10n ** BigInt(SCALE - row.unitPlaces);
+    const tradable = (units: Decimal) => (units / step) * step;
+    const wanted = tradable((quantity * excess) / value);
+    const allowed = exempt ? tradable((leftBrl * UNIT) / nativePrice) : wanted;
     const units = wanted < allowed ? wanted : allowed;
     const amount = (value * units) / quantity;
-    if (amount <= ZERO) continue;
+    if (units <= ZERO || amount <= ZERO) continue;
 
     if (exempt) leftBrl = sub(leftBrl, mul(units, nativePrice));
 
     trims.push({
       ticker: row.ticker,
       currency: row.currency,
-      units: formatDecimal(units, 4),
+      units: formatDecimal(units, Math.max(4, row.unitPlaces)),
       amount: formatDecimal(amount, MONEY_PLACES),
       fillBefore: row.fill,
       fillAfter: formatDecimal(

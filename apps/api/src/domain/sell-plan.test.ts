@@ -29,7 +29,7 @@ function row(overrides: Partial<TrimRow> = {}): TrimRow {
     unrealizedPnl: "3000",
     target: "0.025",
     fill: "2.4",
-    wholeUnits: true,
+    unitPlaces: 0,
     ...overrides,
   };
 }
@@ -115,7 +115,7 @@ describe("planTrims", () => {
       ticker: "MU",
       assetClass: "stock_us",
       currency: "USD",
-      wholeUnits: false,
+      unitPlaces: 4,
     } as const;
 
     expect(
@@ -160,5 +160,26 @@ describe("planTrims", () => {
 
     expect(trim?.units).toBe("599.0000");
     expect(trim?.partial).toBe(true);
+  });
+
+  it("ignores an excess smaller than what can be traded", () => {
+    expect(
+      plan(
+        [
+          row({
+            ticker: "BRK-A",
+            assetClass: "stock_us",
+            currency: "USD",
+            quantity: "0.0002",
+            marketValue: "120",
+            marketPrice: "600000",
+            target: "0.00025",
+            fill: "2.4",
+            unitPlaces: 4,
+          }),
+        ],
+        { investedValue: "300000" },
+      ).trims,
+    ).toEqual([]);
   });
 });

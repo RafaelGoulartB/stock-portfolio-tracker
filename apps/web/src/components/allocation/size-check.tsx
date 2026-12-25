@@ -4,7 +4,7 @@ import {
   BR_STOCK_SALE_EXEMPTION_BRL,
   CASH_TICKER,
   CONTRIBUTION_POLICY,
-  tradesInWholeUnits,
+  unitPlaces,
 } from "@portifolio-tracker/shared";
 import { Scale } from "lucide-react";
 import { useMemo } from "react";
@@ -59,7 +59,7 @@ export function SizeCheckButton({
         unrealizedPnl: row.unrealizedPnl,
         target: row.plan.target,
         fill: row.plan.fill,
-        wholeUnits: tradesInWholeUnits(row.assetClass, row.currency),
+        unitPlaces: unitPlaces(row.assetClass, row.currency),
       })),
       investedValue: held
         .reduce((sum, row) => sum + Number(row.marketValue ?? 0), 0)
