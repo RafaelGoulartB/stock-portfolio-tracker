@@ -25,6 +25,7 @@ function row(overrides: Partial<TrimRow> = {}): TrimRow {
     currency: "BRL",
     quantity: "300",
     marketValue: "12000",
+    marketPrice: "40",
     unrealizedPnl: "3000",
     target: "0.025",
     fill: "2.4",
@@ -132,7 +133,32 @@ describe("planTrims", () => {
     const usd = { displayCurrency: "USD" as const };
 
     expect(plan([row()], usd).room).toBeNull();
-    expect(plan([row()], usd).trims).toEqual([]);
+    // Units of a BRL share follow from BRL prices alone.
+    expect(plan([row()], usd).trims).toHaveLength(1);
     expect(plan([row()], { ...usd, usdBrlRate: "5" }).room).toBe("3800.00");
+  });
+
+  it("does not pass the limit by a cent when seen in dollars", () => {
+    // 600 shares at R$ 30.02 on top of R$ 988.01 would make R$ 19,000.01.
+    const [trim] = plan(
+      [
+        row({
+          quantity: "1000",
+          marketValue: "5003.33",
+          marketPrice: "30.02",
+          target: "0.05",
+          fill: "10",
+        }),
+      ],
+      {
+        investedValue: "10000",
+        displayCurrency: "USD",
+        usdBrlRate: "6",
+        soldThisMonthBrl: "988.01",
+      },
+    ).trims;
+
+    expect(trim?.units).toBe("599.0000");
+    expect(trim?.partial).toBe(true);
   });
 });

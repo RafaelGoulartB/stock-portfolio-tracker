@@ -1,4 +1,4 @@
-import type { Currency } from "@portifolio-tracker/shared";
+import { CONTRIBUTION_POLICY, type Currency } from "@portifolio-tracker/shared";
 import {
   add,
   type Decimal,
@@ -25,8 +25,9 @@ const MONEY_PLACES = 2;
 const RATIO_PLACES = 8;
 const UNIT_PLACES = 4;
 const UNIT = 10n ** BigInt(SCALE);
+const FRACTION = 10n ** BigInt(SCALE - UNIT_PLACES);
+const ONE = toDecimal("1");
 const TWO = toDecimal("2");
-const TWO_UNITS = 2n;
 const ONE_CENT = toDecimal("0.01");
 
 export type ContributionAsset = {
@@ -44,6 +45,8 @@ export type ContributionAsset = {
   executionFxApplied: boolean;
   /** True when the market only trades whole units (B3). */
   wholeUnits: boolean;
+  /** Bought as an amount of money, with no price or units (fixed income). */
+  byValue: boolean;
   /** A pause rule stopped new money, and the user did not overrule it. */
   paused: boolean;
 };
@@ -69,6 +72,7 @@ export type ContributionOrder = {
   amount: string;
   /** Share of the whole cheque, `0`–`1`. */
   share: string;
+  /** `null` for an asset bought by value. */
   units: string | null;
   executionFxApplied: boolean;
   /** `held / wanted` before and after this contribution; `1` is on plan. */
@@ -106,6 +110,7 @@ type Entry = {
   asset: ContributionAsset;
   held: Decimal;
   target: Decimal;
+  /** `null` for an asset bought by value. */
   price: Decimal | null;
   /** Smallest amount this order may have. */
   floor: Decimal;
@@ -176,20 +181,33 @@ type Split = { entries: Entry[]; amounts: Decimal[] };
 /**
  * Trades precision for fewer orders: drops the smallest order while there are
  * more than wanted, or while one is below its minimum, and solves again. It
- * stops as soon as a drop would push another asset past its own target, so a
+ * stops as soon as a drop would push another asset past its target, so a
  * large cheque opens more orders instead of overfilling a few.
+ *
+ * `book / plan` is the level where an asset holds exactly its target. When so
+ * much is on hold that even the widest split ends above it, nothing can stay
+ * within its target; drops may then pass that split's level only by the band
+ * that still reads as on plan.
  */
 function limitOrders(
   eligible: readonly Entry[],
   total: Decimal,
   maxOrders: number,
+  book: Decimal,
+  plan: Decimal,
 ): Split {
-  const evenHeld = add(total, sum(eligible.map((entry) => entry.held)));
-  const evenTarget = sum(eligible.map((entry) => entry.target));
-  let current: Split = {
-    entries: [...eligible],
-    amounts: fillLevel(eligible, total),
-  };
+  const widest = fillLevel(eligible, total);
+  // The common level from its parts: any single amount carries rounding dust,
+  // which would read an exact 100% as already past it.
+  const funded = eligible.filter((_, index) => (widest[index] ?? ZERO) > ZERO);
+  const levelHeld = add(total, sum(funded.map((entry) => entry.held)));
+  const levelTarget = sum(funded.map((entry) => entry.target));
+  const reachable = compareRatio(levelHeld, levelTarget, book, plan) <= 0;
+  const capHeld = reachable
+    ? book
+    : mul(levelHeld, add(ONE, toDecimal(CONTRIBUTION_POLICY.onPlanBand)));
+  const capTarget = reachable ? plan : levelTarget;
+  let current: Split = { entries: [...eligible], amounts: widest };
 
   while (true) {
     const orders = current.amounts
@@ -216,8 +234,8 @@ function limitOrders(
         compareRatio(
           add(entry.held, amounts[index] ?? ZERO),
           entry.target,
-          evenHeld,
-          evenTarget,
+          capHeld,
+          capTarget,
         ) > 0,
     );
 
@@ -287,6 +305,11 @@ function roundUnits({ entries, amounts }: Split): Decimal {
 
 function toCents(value: Decimal): Decimal {
   return (value / ONE_CENT) * ONE_CENT;
+}
+
+/** Units `money` can pay for, rounded down to the fractions brokers accept. */
+function fractionsFor(money: Decimal, price: Decimal): Decimal {
+  return ((money * UNIT) / price / FRACTION) * FRACTION;
 }
 
 /** Share of the invested book that is not where the targets want it. */
@@ -360,7 +383,10 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     const price =
       asset.executionPrice === null ? null : toDecimal(asset.executionPrice);
 
-    if (asset.marketValue === null || price === null || price <= ZERO) {
+    if (
+      asset.marketValue === null ||
+      (!asset.byValue && (price === null || price <= ZERO))
+    ) {
       skipped.push({ ticker: asset.ticker, reason: "no-price", fill: null });
       continue;
     }
@@ -380,8 +406,8 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       asset,
       held,
       target,
-      price,
-      floor: asset.wholeUnits ? max(minOrder, price) : minOrder,
+      price: asset.byValue ? null : price,
+      floor: asset.wholeUnits ? max(minOrder, price ?? ZERO) : minOrder,
     });
   }
 
@@ -396,19 +422,34 @@ export function planContribution(input: ContributionInput): ContributionPlan {
   const investing = eligible.length > 0 && toInvest > ZERO;
   const level = investing ? fillLevel(eligible, toInvest) : [];
   const split = investing
-    ? limitOrders(eligible, toInvest, Math.max(1, input.maxOrders))
+    ? limitOrders(
+        eligible,
+        toInvest,
+        Math.max(1, input.maxOrders),
+        add(bookValue, toInvest),
+        plan,
+      )
     : { entries: [], amounts: [] };
   roundUnits(split);
 
   const bought = new Map<string, Decimal>();
+  const wholeUnits = new Map<string, Decimal>();
   let dust = toInvest;
   let fractional: string | null = null;
 
   split.entries.forEach((entry, index) => {
-    const cents = toCents(split.amounts[index] ?? ZERO);
+    const exact = split.amounts[index] ?? ZERO;
+    const cents = toCents(exact);
     if (cents <= ZERO) return;
+    // Money that does not reach the smallest fraction buys nothing.
+    if (entry.price !== null && !entry.asset.wholeUnits) {
+      if (fractionsFor(cents, entry.price) <= ZERO) return;
+    }
 
     bought.set(entry.asset.ticker, cents);
+    if (entry.price !== null && entry.asset.wholeUnits) {
+      wholeUnits.set(entry.asset.ticker, (exact / entry.price) * UNIT);
+    }
     dust = sub(dust, cents);
     if (
       !entry.asset.wholeUnits &&
@@ -449,13 +490,11 @@ export function planContribution(input: ContributionInput): ContributionPlan {
           units:
             entry.price === null
               ? null
-              : entry.asset.wholeUnits
-                ? // Cent rounding may shave a unit's last fraction of a cent.
-                  formatDecimal(
-                    ((money + entry.price / TWO_UNITS) / entry.price) * UNIT,
-                    UNIT_PLACES,
-                  )
-                : formatDecimal(div(money, entry.price), UNIT_PLACES),
+              : formatDecimal(
+                  wholeUnits.get(entry.asset.ticker) ??
+                    fractionsFor(money, entry.price),
+                  UNIT_PLACES,
+                ),
           executionFxApplied: entry.asset.executionFxApplied,
           fillBefore: fill(entry.held, entry.target, bookValue),
           fillAfter: fill(add(entry.held, money), entry.target, bookAfter),

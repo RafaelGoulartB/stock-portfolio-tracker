@@ -46,6 +46,12 @@ describe("reserveGoal", () => {
     });
   });
 
+  it("remembers the percentage before anything is owned", () => {
+    expect(
+      goal({ reservePercent: "0.1" }, { portfolioValue: toDecimal("0") }),
+    ).toMatchObject({ goal: "0.00", share: "0.10000000" });
+  });
+
   it("shows a BRL goal in dollars, and nothing without a rate", () => {
     const usd = {
       displayCurrency: "USD" as const,

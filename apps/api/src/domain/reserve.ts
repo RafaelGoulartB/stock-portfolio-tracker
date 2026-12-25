@@ -64,10 +64,14 @@ export function reserveGoal(input: {
   return {
     kind: cash.reserveAmount !== null ? "amount" : "percent",
     goal: formatDecimal(goal, MONEY_PLACES),
-    share: formatDecimal(
-      portfolioValue > ZERO ? div(goal, portfolioValue) : ZERO,
-      RATIO_PLACES,
-    ),
+    // The stored percentage itself, which also holds for an empty portfolio.
+    share:
+      cash.reserveAmount === null && cash.reservePercent !== null
+        ? formatDecimal(toDecimal(cash.reservePercent), RATIO_PLACES)
+        : formatDecimal(
+            portfolioValue > ZERO ? div(goal, portfolioValue) : ZERO,
+            RATIO_PLACES,
+          ),
     missing: formatDecimal(difference > ZERO ? difference : ZERO, MONEY_PLACES),
     surplus: formatDecimal(
       difference < ZERO ? sub(ZERO, difference) : ZERO,

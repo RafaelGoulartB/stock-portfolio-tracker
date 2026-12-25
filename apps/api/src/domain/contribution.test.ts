@@ -20,6 +20,7 @@ function asset(
     executionPrice: "100",
     executionFxApplied: true,
     wholeUnits: false,
+    byValue: false,
     paused: false,
     ...overrides,
   };
@@ -328,4 +329,86 @@ describe("planContribution: invariants on random books", () => {
       expect(level("5000")).toBeGreaterThanOrEqual(level("1000") - 1);
     }
   }, 20_000);
+});
+
+describe("planContribution: found by review", () => {
+  it("never suggests a fraction the money cannot pay for", () => {
+    const [order] = plan([
+      asset("A", "1", "0", { executionPrice: "6000" }),
+    ]).orders;
+
+    // 1,000 / 6,000 = 0.16666…; 0.1667 would cost 1,000.20.
+    expect(order?.units).toBe("0.1666");
+  });
+
+  it("keeps money that does not reach the smallest fraction", () => {
+    const result = plan([asset("A", "1", "0", { executionPrice: "500" })], {
+      amount: "0.01",
+    });
+
+    expect(result.orders).toEqual([]);
+    expect(result.change).toBe("0.01");
+  });
+
+  it("spends within the amount when a unit costs a fraction of a cent more", () => {
+    const [order] = plan([
+      asset("A", "1", "0", { executionPrice: "0.204", wholeUnits: true }),
+    ]).orders;
+
+    expect(order?.units).toBe("4901.0000");
+    expect(order?.amount).toBe("999.80");
+  });
+
+  it("does not overfill one asset while another sits empty beside a paused one", () => {
+    const result = plan(
+      [
+        asset("A", "0.4", "0", { executionPrice: "10", wholeUnits: true }),
+        asset("B", "0.1", "0", { executionPrice: "10", wholeUnits: true }),
+        asset("C", "0.2", "900"),
+        asset("D", "0.3", "0", { paused: true }),
+      ],
+      { amount: "800", maxOrders: 1 },
+    );
+
+    expect(amounts(result)).toEqual({ A: "640.00", B: "160.00" });
+  });
+
+  it("still drops a tiny order when everything ends above its target", () => {
+    // Half the plan is on hold, so 100% is out of reach for the other half.
+    const result = plan(
+      [
+        asset("A", "0.49", "1000"),
+        asset("B", "0.01", "10"),
+        asset("C", "0.5", "0", { paused: true }),
+      ],
+      { amount: "1000", minOrder: "250" },
+    );
+
+    expect(amounts(result)).toEqual({ A: "1000.00" });
+  });
+
+  it("opens every order an empty book needs instead of overfilling some", () => {
+    const targets = ["0.049", "0.027", "0.005", "0.053", "0.037", "0.829"];
+    const result = plan(
+      targets.map((target, index) => asset(`A${index}`, target, "0")),
+      { amount: "13507.14", minOrder: "250", maxOrders: 3 },
+    );
+
+    expect(result.orders).toHaveLength(targets.length);
+    for (const order of result.orders) {
+      expect(Number(order.fillAfter)).toBeCloseTo(1, 3);
+    }
+  });
+
+  it("plans fixed income as money, without units", () => {
+    const result = plan([
+      asset("CDB", "0.5", "0", { executionPrice: null, byValue: true }),
+      asset("A", "0.5", "0"),
+    ]);
+
+    expect(result.orders.find((order) => order.ticker === "CDB")).toMatchObject(
+      { amount: "500.00", units: null },
+    );
+    expect(accounted(result)).toBe(100_000);
+  });
 });

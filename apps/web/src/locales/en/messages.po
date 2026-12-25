@@ -2525,7 +2525,7 @@ msgstr "{0} of the target → {1}"
 #. js-lingui-explicit-id
 #. placeholder {0}: percent(trim.fillBefore)
 #. placeholder {1}: percent(trim.fillAfter)
-#: src/components/allocation/size-check.tsx:115
+#: src/components/allocation/size-check.tsx:116
 msgid "sizeCheck.fill"
 msgstr "{0} of the target, back to {1}"
 
@@ -2598,7 +2598,7 @@ msgstr "{0} trades, {1} allocation rows, {2} reviews added"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(trim.units)
 #. placeholder {1}: formatMoney(trim.amount, displayCurrency)
-#: src/components/allocation/size-check.tsx:123
+#: src/components/allocation/size-check.tsx:124
 msgid "sizeCheck.units"
 msgstr "{0} units · {1}"
 
@@ -3586,7 +3586,7 @@ msgid "performance.contributorsHint"
 msgstr "Assets with the largest open result, and what each one adds to the portfolio return."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:138
+#: src/components/allocation/size-check.tsx:139
 msgid "sizeCheck.noGain"
 msgstr "At a loss: no gain to tax"
 
@@ -5859,7 +5859,7 @@ msgid "detailedPositions.colFxResult"
 msgstr "FX result"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:142
+#: src/components/allocation/size-check.tsx:143
 msgid "sizeCheck.taxed"
 msgstr "Gain is taxed"
 
@@ -7221,12 +7221,12 @@ msgid "dividends.emptyTitle"
 msgstr "No income events found"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:135
+#: src/components/allocation/size-check.tsx:136
 msgid "sizeCheck.exempt"
 msgstr "No income tax"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:131
+#: src/components/allocation/size-check.tsx:132
 msgid "sizeCheck.exemptPartial"
 msgstr "No income tax; the rest waits for next month"
 
@@ -7689,7 +7689,7 @@ msgid "performance.tabOverTime"
 msgstr "Over time"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:84
+#: src/components/allocation/size-check.tsx:85
 msgid "sizeCheck.open"
 msgstr "Oversized"
 
@@ -8003,7 +8003,7 @@ msgid "document.positions"
 msgstr "Positions"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:96
+#: src/components/allocation/size-check.tsx:97
 msgid "sizeCheck.title"
 msgstr "Positions far above the plan"
 
@@ -9550,7 +9550,7 @@ msgid "incomeTax.cash.rateUnavailable"
 msgstr "The 31 December rate is not available yet."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:150
+#: src/components/allocation/size-check.tsx:151
 msgid "sizeCheck.note"
 msgstr "The amounts bring each position back to {back} times its target. Sales of Brazilian shares are free of income tax up to {limit} a month across all your brokers; passing it by one cent taxes the whole month. Units, BDRs, funds and foreign assets do not count."
 
@@ -9758,7 +9758,7 @@ msgid "splits.noHolding"
 msgstr "There is no trade of this ticker before that date."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:99
+#: src/components/allocation/size-check.tsx:100
 msgid "sizeCheck.description"
 msgstr "These hold more than {above} times their target. One bad surprise here weighs more than you planned. Selling is optional: it lowers that risk, and it also cuts what has been going up."
 

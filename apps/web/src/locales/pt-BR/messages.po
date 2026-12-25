@@ -2525,7 +2525,7 @@ msgstr "{0} da meta → {1}"
 #. js-lingui-explicit-id
 #. placeholder {0}: percent(trim.fillBefore)
 #. placeholder {1}: percent(trim.fillAfter)
-#: src/components/allocation/size-check.tsx:115
+#: src/components/allocation/size-check.tsx:116
 msgid "sizeCheck.fill"
 msgstr "{0} da meta, volta para {1}"
 
@@ -2598,7 +2598,7 @@ msgstr "{0} operações, {1} linhas de alocação, {2} revisões adicionadas"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(trim.units)
 #. placeholder {1}: formatMoney(trim.amount, displayCurrency)
-#: src/components/allocation/size-check.tsx:123
+#: src/components/allocation/size-check.tsx:124
 msgid "sizeCheck.units"
 msgstr "{0} unidades · {1}"
 
@@ -3586,7 +3586,7 @@ msgid "performance.contributorsHint"
 msgstr "Ativos com o maior resultado em aberto e quanto cada um soma à rentabilidade da carteira."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:138
+#: src/components/allocation/size-check.tsx:139
 msgid "sizeCheck.noGain"
 msgstr "No prejuízo: sem ganho a tributar"
 
@@ -5859,7 +5859,7 @@ msgid "detailedPositions.colFxResult"
 msgstr "Resultado cambial"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:142
+#: src/components/allocation/size-check.tsx:143
 msgid "sizeCheck.taxed"
 msgstr "O ganho é tributado"
 
@@ -7221,12 +7221,12 @@ msgid "dividends.emptyTitle"
 msgstr "Nenhum provento encontrado"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:135
+#: src/components/allocation/size-check.tsx:136
 msgid "sizeCheck.exempt"
 msgstr "Sem imposto de renda"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:131
+#: src/components/allocation/size-check.tsx:132
 msgid "sizeCheck.exemptPartial"
 msgstr "Sem imposto de renda; o resto espera o próximo mês"
 
@@ -7689,7 +7689,7 @@ msgid "performance.tabOverTime"
 msgstr "Ao longo do tempo"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:84
+#: src/components/allocation/size-check.tsx:85
 msgid "sizeCheck.open"
 msgstr "Grandes demais"
 
@@ -8003,7 +8003,7 @@ msgid "document.positions"
 msgstr "Posições"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:96
+#: src/components/allocation/size-check.tsx:97
 msgid "sizeCheck.title"
 msgstr "Posições muito acima do plano"
 
@@ -9550,7 +9550,7 @@ msgid "incomeTax.cash.rateUnavailable"
 msgstr "A cotação de 31 de dezembro ainda não está disponível."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:150
+#: src/components/allocation/size-check.tsx:151
 msgid "sizeCheck.note"
 msgstr "Os valores trazem cada posição de volta a {back} vezes a meta. Vendas de ações brasileiras são isentas de imposto de renda até {limit} por mês, somando todas as corretoras; passar um centavo tributa o mês inteiro. Units, BDRs, fundos e ativos no exterior não entram."
 
@@ -9758,7 +9758,7 @@ msgid "splits.noHolding"
 msgstr "Não há operação deste ticker antes dessa data."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/size-check.tsx:99
+#: src/components/allocation/size-check.tsx:100
 msgid "sizeCheck.description"
 msgstr "Estas posições passam de {above} vezes a meta. Uma surpresa ruim aqui pesa mais do que você planejou. Vender é opcional: diminui esse risco e também corta o que vem subindo."
 

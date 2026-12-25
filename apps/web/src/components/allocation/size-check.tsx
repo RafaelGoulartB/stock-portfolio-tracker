@@ -55,6 +55,7 @@ export function SizeCheckButton({
         currency: row.currency,
         quantity: row.quantity,
         marketValue: row.marketValue,
+        marketPrice: row.marketPrice,
         unrealizedPnl: row.unrealizedPnl,
         target: row.plan.target,
         fill: row.plan.fill,

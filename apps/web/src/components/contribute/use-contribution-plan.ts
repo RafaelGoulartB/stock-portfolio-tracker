@@ -73,6 +73,7 @@ export function buildContributionPlan(
         executionPrice: row.executionPrice,
         executionFxApplied: row.executionFxApplied,
         wholeUnits: tradesInWholeUnits(row.assetClass, row.currency),
+        byValue: row.assetClass === "fixed_income",
         paused: row.plan.pause !== null && !options.included.has(row.ticker),
       })),
     amount: options.amount,
@@ -82,6 +83,39 @@ export function buildContributionPlan(
     maxOrders: options.maxOrders,
     minOrder: minOrder(data),
   });
+}
+
+/**
+ * Paused assets worth asking about: the ones this amount would buy if nothing
+ * were on hold, plus those already included. Before an amount is typed, the
+ * ones below their target.
+ */
+export function onHoldRows(
+  data: AllocationData,
+  { amount, reserveShare, included }: PlanOptions,
+): AllocationRow[] {
+  const paused = data.rows.filter(
+    (row) => row.plan.pause !== null && Number(row.targetWeight ?? 0) > 0,
+  );
+  const wanted =
+    Number(amount) > 0
+      ? new Set(
+          buildContributionPlan(data, {
+            amount,
+            reserveShare,
+            maxOrders: ALL_ORDERS,
+            included: new Set(paused.map((row) => row.ticker)),
+          }).orders.map((order) => order.ticker),
+        )
+      : new Set(
+          paused
+            .filter((row) => row.plan.status === "below")
+            .map((row) => row.ticker),
+        );
+
+  return paused
+    .filter((row) => wanted.has(row.ticker) || included.has(row.ticker))
+    .sort((a, b) => Number(a.plan.fill ?? 0) - Number(b.plan.fill ?? 0));
 }
 
 export function useContributionPlan(

@@ -64,6 +64,8 @@ export type TrimRow = {
   quantity: string;
   /** Display-currency market value, `null` without a price. */
   marketValue: string | null;
+  /** Native price of one unit; the exemption is measured with it. */
+  marketPrice: string | null;
   /** Native open result; its sign decides whether a sale has a gain to tax. */
   unrealizedPnl: string | null;
   /** Target as a share of the invested money (`PlanPosition.target`). */
@@ -126,6 +128,8 @@ export function planTrims(input: {
       : input.usdBrlRate === null
         ? null
         : div(brl, toDecimal(input.usdBrlRate));
+  // The exemption is a BRL limit on BRL sales, so it is spent in BRL. Going
+  // through a converted, rounded price could pass it by a cent.
   const usable = sub(
     sub(
       toDecimal(BR_STOCK_SALE_EXEMPTION_BRL),
@@ -133,8 +137,8 @@ export function planTrims(input: {
     ),
     toDecimal(input.soldThisMonthBrl),
   );
-  const room = inDisplay(usable > ZERO ? usable : ZERO);
-  let left = room ?? ZERO;
+  let leftBrl = usable > ZERO ? usable : ZERO;
+  const room = inDisplay(leftBrl);
 
   const oversized = input.rows
     .filter(
@@ -154,7 +158,12 @@ export function planTrims(input: {
   const trims: Trim[] = [];
 
   for (const row of oversized) {
-    if (row.marketValue === null || row.target === null || row.fill === null) {
+    if (
+      row.marketValue === null ||
+      row.marketPrice === null ||
+      row.target === null ||
+      row.fill === null
+    ) {
       continue;
     }
 
@@ -162,23 +171,24 @@ export function planTrims(input: {
     const quantity = toDecimal(row.quantity);
     if (value <= ZERO || quantity <= ZERO || invested <= ZERO) continue;
 
-    const price = div(value, quantity);
+    const nativePrice = toDecimal(row.marketPrice);
     const keep = mul(
       mul(toDecimal(row.target), toDecimal(CONTRIBUTION_POLICY.trimTo)),
       invested,
     );
     const excess = sub(value, keep);
-    if (excess <= ZERO || price <= ZERO) continue;
+    if (excess <= ZERO || nativePrice <= ZERO) continue;
 
     const exempt = isExemptEquity(row.ticker, row.assetClass, row.currency);
-    const budget = exempt && excess > left ? left : excess;
-    let units = div(budget, price);
-    if (row.wholeUnits) units = (units / UNIT) * UNIT;
-    if (units > quantity) units = quantity;
-    const amount = mul(units, price);
+    const whole = (units: Decimal) =>
+      row.wholeUnits ? (units / UNIT) * UNIT : units;
+    const wanted = whole((quantity * excess) / value);
+    const allowed = exempt ? whole((leftBrl * UNIT) / nativePrice) : wanted;
+    const units = wanted < allowed ? wanted : allowed;
+    const amount = (value * units) / quantity;
     if (amount <= ZERO) continue;
 
-    if (exempt) left = sub(left, amount);
+    if (exempt) leftBrl = sub(leftBrl, mul(units, nativePrice));
 
     trims.push({
       ticker: row.ticker,
@@ -195,7 +205,7 @@ export function planTrims(input: {
         : row.unrealizedPnl !== null && toDecimal(row.unrealizedPnl) <= ZERO
           ? "no-gain"
           : "taxed",
-      partial: exempt && budget < excess,
+      partial: allowed < wanted,
     });
   }
 
