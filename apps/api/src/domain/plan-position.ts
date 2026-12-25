@@ -1,0 +1,110 @@
+import {
+  CONTRIBUTION_POLICY,
+  type ContributionPause,
+  type PlanPosition,
+  type PlanStatus,
+} from "@portifolio-tracker/shared";
+import {
+  add,
+  type Decimal,
+  div,
+  formatDecimal,
+  sub,
+  toDecimal,
+  ZERO,
+} from "../lib/decimal";
+
+const RATIO_PLACES = 8;
+const ONE = toDecimal("1");
+
+export type PlanPositionInput = {
+  targetWeight: string | null;
+  /** Display-currency value: `"0"` when not held, `null` when unpriced. */
+  marketValue: string | null;
+  pause: ContributionPause | null;
+  yearChange: string | null;
+  marketPrice: string | null;
+  /** Native close on the day the fair value was written. */
+  referencePrice: string | null;
+};
+
+function ratio(value: Decimal): string {
+  return formatDecimal(value, RATIO_PLACES);
+}
+
+function statusOf(fill: Decimal): PlanStatus {
+  const band = toDecimal(CONTRIBUTION_POLICY.onPlanBand);
+
+  if (fill > toDecimal(CONTRIBUTION_POLICY.trimAbove)) return "oversized";
+  if (fill > add(ONE, band)) return "above";
+  return fill >= sub(ONE, band) ? "on-plan" : "below";
+}
+
+/**
+ * Compares every asset with its share of the invested money. Assets are read
+ * together because both sides of the ratio depend on the whole book: cash is
+ * left out of the weights, and the targets are scaled to add up to 100%.
+ */
+export function planPositions(
+  inputs: readonly PlanPositionInput[],
+): PlanPosition[] {
+  const invested = inputs.reduce(
+    (sum, input) => add(sum, toDecimal(input.marketValue ?? "0")),
+    ZERO,
+  );
+  const planned = inputs.reduce(
+    (sum, input) => add(sum, toDecimal(input.targetWeight ?? "0")),
+    ZERO,
+  );
+  const drift = toDecimal(CONTRIBUTION_POLICY.reviewDrift);
+
+  return inputs.map((input): PlanPosition => {
+    const weight =
+      input.marketValue === null
+        ? null
+        : invested > ZERO
+          ? div(toDecimal(input.marketValue), invested)
+          : ZERO;
+    const own =
+      input.targetWeight === null ? null : toDecimal(input.targetWeight);
+    const target =
+      own === null ? null : planned > ZERO ? div(own, planned) : ZERO;
+    const fill =
+      weight === null || target === null || target <= ZERO
+        ? null
+        : div(weight, target);
+    const moved =
+      input.marketPrice !== null &&
+      input.referencePrice !== null &&
+      toDecimal(input.referencePrice) > ZERO
+        ? sub(
+            div(toDecimal(input.marketPrice), toDecimal(input.referencePrice)),
+            ONE,
+          )
+        : null;
+
+    return {
+      status:
+        target === null
+          ? "no-target"
+          : weight === null
+            ? "no-price"
+            : fill === null
+              ? // A target of zero: anything still held is on its way out.
+                weight > ZERO
+                ? "above"
+                : "on-plan"
+              : statusOf(fill),
+      weight: weight === null ? null : ratio(weight),
+      target: target === null ? null : ratio(target),
+      fill: fill === null ? null : ratio(fill),
+      gap:
+        weight === null || target === null ? null : ratio(sub(target, weight)),
+      pause: target === null ? null : input.pause,
+      yearChange: input.yearChange,
+      priceSinceFairValue: moved === null ? null : ratio(moved),
+      reviewSuggested:
+        moved !== null && (moved >= drift || moved <= sub(ZERO, drift)),
+    };
+  });
+}

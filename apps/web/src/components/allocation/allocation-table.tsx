@@ -20,7 +20,6 @@ import {
   ExternalLink,
   GripVertical,
   RefreshCcw,
-  Timer,
   TriangleAlert,
 } from "lucide-react";
 import { AssetLogo } from "@/components/asset-logo";
@@ -51,19 +50,20 @@ import { cn } from "@/lib/utils";
 import { InlineEditCell } from "./inline-edit-cell";
 import { QuarterReviewCell } from "./quarter-review-cell";
 import {
-  AdjustedTargetCell,
-  adjustedTargetExplanation,
-} from "./table/adjusted-target-cell";
-import {
   ALLOCATION_COLUMNS,
   type AllocationColumn,
   type AllocationSort,
   columnLabels,
 } from "./table/columns";
+import { FillCell } from "./table/fill-cell";
 import { FOCUS_QUARTER_COL, MARK_ROW, MARK_STICKY } from "./table/marks";
+import {
+  pauseReason,
+  planReason,
+  resultDateTitle,
+  reviewNote,
+} from "./table/plan-reason";
 import { RowMenu } from "./table/row-menu";
-import { ScoreCell } from "./table/score-cell";
-import { resultDateTitle, reviewNote, scoreReason } from "./table/score-reason";
 import { useAllocationTableState } from "./table/use-allocation-table-state";
 
 export {
@@ -74,7 +74,7 @@ export {
   defaultSortDirection,
   type SortDirection,
 } from "./table/columns";
-export { reviewNote, scoreReason } from "./table/score-reason";
+export { pauseReason, planReason, reviewNote } from "./table/plan-reason";
 export { compareRows, sortableValue } from "./table/sorting";
 export { summarizeVisibleRows } from "./table/summary";
 
@@ -152,10 +152,6 @@ export function AllocationTable({
     setDropTarget,
     toggleFocusQuarter,
   } = useAllocationTableState(rows, onReorder);
-  const highestScore = rows.reduce(
-    (highest, row) => Math.max(highest, Number(row.score.value)),
-    0,
-  );
 
   return (
     <Card className="gap-0 overflow-hidden rounded-md py-0 shadow-none">
@@ -270,7 +266,6 @@ export function AllocationTable({
               const reviewByPeriod = new Map<string, AssetReview>(
                 row.reviews.map((review) => [review.period, review]),
               );
-              const scoreValue = Number(row.score.value);
               const nextResult = nextResults.get(row.ticker.toUpperCase());
               const supportsNextResult =
                 row.assetClass === "stock_br" || row.assetClass === "stock_us";
@@ -464,13 +459,15 @@ export function AllocationTable({
                           className="block h-8 px-1.5 text-right text-sm tabular-nums leading-8"
                           title={i18n._(
                             t({
-                              id: "allocation.cashTargetHint",
+                              id: "allocation.cashReserveHint",
                               message:
-                                "Automatically fills the part not assigned to other assets.",
+                                "Your reserve goal, as a share of the whole portfolio. Change it in Adjust targets.",
                             }),
                           )}
                         >
-                          {formatWeightPrecise(row.targetWeight ?? "0")}
+                          {row.targetWeight === null
+                            ? "—"
+                            : formatWeightPrecise(row.targetWeight)}
                         </span>
                       ) : (
                         <InlineEditCell
@@ -495,42 +492,52 @@ export function AllocationTable({
                     </TableCell>
                   ) : null}
 
-                  {visibleColumns.has("adjustedTarget") ? (
-                    <TableCell
-                      className="px-2.5 py-2 text-right"
-                      title={adjustedTargetExplanation(row, i18n)}
-                    >
-                      <AdjustedTargetCell row={row} i18n={i18n} />
-                    </TableCell>
-                  ) : null}
-
                   {visibleColumns.has("currentWeight") ? (
-                    <TableCell className="px-2.5 py-2.5 text-right tabular-nums">
-                      {formatWeightPrecise(row.currentWeight)}
+                    <TableCell
+                      className="px-2.5 py-2.5 text-right tabular-nums"
+                      title={
+                        row.ticker === CASH_TICKER
+                          ? i18n._(
+                              t({
+                                id: "allocation.cashWeightHint",
+                                message:
+                                  "Share of the whole portfolio. The other rows divide only the invested money.",
+                              }),
+                            )
+                          : undefined
+                      }
+                    >
+                      {row.ticker === CASH_TICKER ? (
+                        formatWeightPrecise(row.currentWeight)
+                      ) : row.plan.weight === null ? (
+                        <span className="text-muted-foreground">—</span>
+                      ) : (
+                        formatWeightPrecise(row.plan.weight)
+                      )}
                     </TableCell>
                   ) : null}
 
                   {visibleColumns.has("gapWeight") ? (
-                    <TableCell
-                      className="px-2.5 py-2.5 text-right tabular-nums"
-                      title={
-                        row.score.gap === null || row.gapWeight === null
-                          ? undefined
-                          : i18n._(
-                              t({
-                                id: "allocation.gapTooltip",
-                                message: `${formatSignedWeightPrecise(row.score.gap)} to the adjusted target the score aims for; ${formatSignedWeightPrecise(row.gapWeight)} to your original target.`,
-                              }),
-                            )
-                      }
-                    >
-                      {row.score.gap === null ? (
+                    <TableCell className="px-2.5 py-2.5 text-right tabular-nums">
+                      {row.plan.gap === null ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
-                        <span className={pnlClassName(row.score.gap)}>
-                          {formatSignedWeightPrecise(row.score.gap)}
-                        </span>
+                        formatSignedWeightPrecise(row.plan.gap)
                       )}
+                    </TableCell>
+                  ) : null}
+
+                  {visibleColumns.has("fill") ? (
+                    <TableCell
+                      className="px-2.5 py-2.5 text-right tabular-nums"
+                      title={[
+                        planReason(row, i18n),
+                        pauseReason(row.plan.pause, i18n),
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      <FillCell plan={row.plan} />
                     </TableCell>
                   ) : null}
 
@@ -596,23 +603,6 @@ export function AllocationTable({
                     </TableCell>
                   ) : null}
 
-                  {visibleColumns.has("score") ? (
-                    <TableCell
-                      className="px-2.5 py-2.5 text-right tabular-nums"
-                      title={scoreReason(row, i18n)}
-                    >
-                      <ScoreCell
-                        value={row.score.value}
-                        blocked={row.score.blocked}
-                        share={
-                          highestScore > 0 && scoreValue > 0
-                            ? scoreValue / highestScore
-                            : 0
-                        }
-                      />
-                    </TableCell>
-                  ) : null}
-
                   {visibleColumns.has("nextResult") ? (
                     <TableCell
                       className="px-2.5 py-2.5 text-right whitespace-nowrap tabular-nums"
@@ -645,20 +635,7 @@ export function AllocationTable({
                       {row.lastContributionAt === null ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
-                        <span className="inline-flex items-center gap-1">
-                          {row.score.cooldownUntil === null ? null : (
-                            <Timer
-                              className="size-3 text-muted-foreground"
-                              aria-label={i18n._(
-                                t({
-                                  id: "allocation.cooldownRampIcon",
-                                  message: `Lower priority until ${row.score.cooldownUntil}`,
-                                }),
-                              )}
-                            />
-                          )}
-                          {formatTradeDate(row.lastContributionAt)}
-                        </span>
+                        formatTradeDate(row.lastContributionAt)
                       )}
                     </TableCell>
                   ) : null}
@@ -859,17 +836,6 @@ export function AllocationTable({
                         className="px-2.5 py-2.5 text-right tabular-nums"
                       >
                         {formatWeightPrecise(summary.totalTargetWeight)}
-                      </TableCell>
-                    );
-                  }
-
-                  if (id === "currentWeight") {
-                    return (
-                      <TableCell
-                        key={id}
-                        className="px-2.5 py-2.5 text-right tabular-nums"
-                      >
-                        {formatWeightPrecise(summary.totalCurrentWeight)}
                       </TableCell>
                     );
                   }

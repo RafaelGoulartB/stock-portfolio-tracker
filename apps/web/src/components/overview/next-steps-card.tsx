@@ -12,10 +12,12 @@ import {
   type LucideIcon,
   RefreshCw,
   ShieldAlert,
+  TrendingDown,
   TriangleAlert,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { AssetLink } from "@/components/asset-link";
+import { fillPercent } from "@/components/contribute/order-list";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -25,12 +27,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  formatMoney,
-  formatSignedPercent,
-  formatWeight,
-  formatWeightPrecise,
-} from "@/lib/format";
+import { formatMoney, formatSignedPercent, formatWeight } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Tickers named on one step before the rest is only counted. */
@@ -149,37 +146,37 @@ function NextStepItem({ step }: { step: NextStep }) {
           <TickerList items={step.tickers.map((ticker) => ({ ticker }))} />
         </Step>
       );
-    case "over-ceiling":
+    case "oversized":
       return (
         <Step
           icon={ShieldAlert}
           tone="alert"
           title={i18n._(
             t({
-              id: "overview.overCeilingTitle",
+              id: "overview.oversizedTitle",
               message: plural(
                 { count: step.items.length },
                 {
-                  one: "# position is above its size limit",
-                  other: "# positions are above their size limit",
+                  one: "# position is over twice its target",
+                  other: "# positions are over twice their target",
                 },
               ),
             }),
           )}
           to="/allocation"
-          action={<Trans id="overview.overCeilingAction">Review sizes</Trans>}
+          action={<Trans id="overview.oversizedAction">Review sizes</Trans>}
         >
-          <Trans id="overview.overCeilingBody">
-            New contributions skip them. Raise the target if the size is
-            intended.
+          <Trans id="overview.oversizedBody">
+            A single company now decides more of your result than you planned.
+            Raise the target if that is what you want.
           </Trans>
           <TickerList
             items={step.items.map((item) => ({
               ticker: item.ticker,
               detail: i18n._(
                 t({
-                  id: "overview.overCeilingDetail",
-                  message: `${formatWeightPrecise(item.weight)} of ${formatWeightPrecise(item.maxWeight)}`,
+                  id: "overview.oversizedDetail",
+                  message: `${fillPercent(item.fill)} of target`,
                 }),
               ),
             }))}
@@ -200,7 +197,7 @@ function NextStepItem({ step }: { step: NextStep }) {
               {remaining} left of this month's contribution
             </Trans>
           }
-          to="/allocation"
+          to="/contribute"
           action={<Trans id="overview.contributeAction">See where</Trans>}
         >
           <Trans id="overview.contributeBody">
@@ -246,11 +243,47 @@ function NextStepItem({ step }: { step: NextStep }) {
           to="/reviews"
           action={<Trans id="overview.gradeAction">Start grading</Trans>}
         >
-          <Trans id="overview.gradeBody">
-            They are {weight} of the portfolio. Without a recent grade, the
-            planner cannot tell a strong thesis from an unreviewed one.
+          <Trans id="overview.gradeBodyV4">
+            They are {weight} of the portfolio. Reading the result while it is
+            fresh is how you notice when the case for owning it has changed.
           </Trans>
           <TickerList items={step.items} />
+        </Step>
+      );
+    }
+    case "check-thesis": {
+      const first = step.items[0];
+
+      return (
+        <Step
+          icon={TrendingDown}
+          tone="alert"
+          title={i18n._(
+            t({
+              id: "overview.thesisTitle",
+              message: plural(
+                { count: step.items.length },
+                {
+                  one: "# company lost half its price in a year",
+                  other: "# companies lost half their price in a year",
+                },
+              ),
+            }),
+          )}
+          to="/assets/$ticker"
+          params={{ ticker: first?.ticker ?? "" }}
+          action={<Trans id="overview.thesisAction">Check the case</Trans>}
+        >
+          <Trans id="overview.thesisBody">
+            Contributions wait until you say they still deserve money. A fall
+            alone does not answer that.
+          </Trans>
+          <TickerList
+            items={step.items.map((item) => ({
+              ticker: item.ticker,
+              detail: formatSignedPercent(item.change),
+            }))}
+          />
         </Step>
       );
     }

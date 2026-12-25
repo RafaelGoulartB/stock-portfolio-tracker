@@ -7,11 +7,10 @@ import {
   ChartLine,
   type LucideIcon,
   Search,
-  Target,
   WalletCards,
 } from "lucide-react";
 import { useState } from "react";
-import { ContributionPlanDocumentation } from "@/components/contribution-plan-documentation";
+import { ContributionDocumentation } from "@/components/contribution-documentation";
 import {
   Callout,
   Definition,
@@ -19,7 +18,6 @@ import {
   Formula,
   Topic,
 } from "@/components/documentation-primitives";
-import { ScoreDocumentation } from "@/components/score-documentation";
 import {
   DialogDescription,
   DialogHeader,
@@ -29,7 +27,6 @@ import {
 import { cn } from "@/lib/utils";
 
 type DocumentationSection =
-  | "score"
   | "contributions"
   | "positions"
   | "performance"
@@ -41,10 +38,6 @@ type SectionDefinition = {
 };
 
 const SECTIONS: readonly SectionDefinition[] = [
-  {
-    id: "score",
-    icon: Target,
-  },
   {
     id: "contributions",
     icon: Calculator,
@@ -65,12 +58,11 @@ const SECTIONS: readonly SectionDefinition[] = [
 
 /**
  * Everything inside the documentation dialog. Loaded on demand by
- * `DocumentationDialog`, so this long reference (and the score/plan forms it
- * embeds) stays out of the bundle every page downloads. It unmounts when the
+ * `DocumentationDialog`, so this long reference stays out of the bundle every page downloads. It unmounts when the
  * dialog closes, which also resets the section to the first one.
  */
 export function DocumentationDialogBody() {
-  const [section, setSection] = useState<DocumentationSection>("score");
+  const [section, setSection] = useState<DocumentationSection>("contributions");
   const active =
     SECTIONS.find((candidate) => candidate.id === section) ?? SECTIONS[0];
 
@@ -94,10 +86,8 @@ export function DocumentationDialogBody() {
           </DialogDescription>
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          {section === "score" ? (
-            <ScoreDocumentation />
-          ) : section === "contributions" ? (
-            <ContributionPlanDocumentation />
+          {section === "contributions" ? (
+            <ContributionDocumentation />
           ) : section === "positions" ? (
             <PositionDocumentation />
           ) : section === "performance" ? (
@@ -192,12 +182,10 @@ function DocumentationSectionLabel({
   section: DocumentationSection;
 }) {
   switch (section) {
-    case "score":
-      return <Trans id="documentation.section.score">Contribution score</Trans>;
     case "contributions":
       return (
-        <Trans id="documentation.section.contributions">
-          Contribution planner
+        <Trans id="documentation.section.contributionPlan">
+          Contribution plan
         </Trans>
       );
     case "positions":
@@ -223,18 +211,11 @@ function DocumentationSectionDescription({
   section: DocumentationSection;
 }) {
   switch (section) {
-    case "score":
-      return (
-        <Trans id="documentation.section.scoreDescription">
-          How the next-contribution priority is calculated, and the thresholds
-          you can tune.
-        </Trans>
-      );
     case "contributions":
       return (
-        <Trans id="documentation.section.contributionsDescription">
-          How a contribution is split across names, and the thresholds you can
-          tune.
+        <Trans id="documentation.section.contributionPlanDescription">
+          How a contribution is split, when it asks before buying, and what it
+          ignores on purpose.
         </Trans>
       );
     case "positions":
@@ -374,13 +355,11 @@ function PositionDocumentation() {
           </Trans>
         </p>
         <p>
-          <Trans id="documentation.positions.missingQuote">
+          <Trans id="documentation.positions.missingQuoteV4">
             Allocation weights use quoted market value in the display currency.
             An open position without a live or manual quote is flagged and left
-            out of the quoted-value denominator rather than valued at zero. Its
-            current-weight input to the score consequently falls back to zero,
-            while its suggested unit count remains unavailable until it has a
-            price.
+            out of the quoted-value denominator rather than valued at zero. It
+            also stays out of the contribution plan until it has a price.
           </Trans>
         </p>
       </Topic>

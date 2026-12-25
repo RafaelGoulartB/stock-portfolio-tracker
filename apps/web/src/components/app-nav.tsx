@@ -3,6 +3,7 @@ import { Link, type LinkProps, useRouterState } from "@tanstack/react-router";
 import {
   Activity,
   ArrowLeftRight,
+  Calculator,
   CalendarDays,
   Check,
   ChevronDown,
@@ -52,6 +53,11 @@ const PRIMARY_ITEMS: NavItem[] = [
     to: "/overview",
     icon: LayoutDashboard,
     label: <Trans id="nav.overview">Overview</Trans>,
+  },
+  {
+    to: "/contribute",
+    icon: Calculator,
+    label: <Trans id="nav.contribute">Contribute</Trans>,
   },
   {
     to: "/allocation",

@@ -160,7 +160,7 @@ describe("lastContributions", () => {
 });
 
 describe("buildAllocationRows", () => {
-  it("joins position, metadata and reviews into a scored row", () => {
+  it("joins position, metadata and reviews into a planned row", () => {
     const [row] = buildAllocationRows({
       positions: [position()],
       assets: [asset()],
@@ -195,7 +195,6 @@ describe("buildAllocationRows", () => {
       hasPosition: true,
       currentWeight: "0.01460000",
       targetWeight: "0.015",
-      gapWeight: "0.00040000",
       fairValue: "100",
       fairValuePeriod: "2026Q1",
       fairValueRef: "https://example.com/dlo",
@@ -206,12 +205,14 @@ describe("buildAllocationRows", () => {
       valuationRef: "1Q26",
       marketValue: "3000.00",
     });
-    // DLO is the only targeted asset, so renormalization cancels its tilt:
-    // valuation only moves weight *between* assets. 1 - 1.46% / 1.5%.
-    expect(row?.score.tiltedTarget).toBe("0.01500000");
-    expect(Number(row?.score.valuationSignal)).toBeGreaterThan(0);
-    expect(row?.score.value).toBe("0.02666667");
-    expect(row?.score.ruleId).toBe("gap-weighted");
+    // The only asset of the plan is, by definition, the whole invested book.
+    expect(row?.plan).toMatchObject({
+      status: "on-plan",
+      weight: "1.00000000",
+      target: "1.00000000",
+      fill: "1.00000000",
+      pause: null,
+    });
     expect(row?.valueSource).toBe("quote");
     expect(row?.manualPrice).toBeNull();
     expect(row?.reviews).toEqual([
@@ -291,42 +292,73 @@ describe("buildAllocationRows", () => {
       discount: null,
       fairValue: null,
     });
-    expect(rows[0]?.score.ruleId).toBe("no-target");
+    expect(rows[0]?.plan).toMatchObject({ status: "no-target", fill: null });
   });
 
-  it("derives the cash target from every assigned asset target", () => {
-    const rows = buildAllocationRows({
-      positions: [
-        position({ ticker: "PETR4", weight: "0.70" }),
-        position({
-          ticker: "CASH",
-          assetClass: "cash",
-          currency: "BRL",
-          marketValue: "3000.00",
-          convertedMarketValue: "3000.00",
-          weight: "0.30",
-        }),
-      ],
-      assets: [
-        asset({ ticker: "PETR4", targetWeight: "0.75" }),
-        asset({ ticker: "CAVA", targetWeight: "0.10" }),
-      ],
-      reviews: [],
-      lastContributionByTicker: new Map(),
-      displayCurrency: "BRL",
-      today: TODAY,
-    });
-    const cash = rows.find((row) => row.ticker === "CASH");
+  it("keeps cash out of the plan and shows only the reserve goal for it", () => {
+    const build = (reserveTarget: string | null) =>
+      buildAllocationRows({
+        positions: [
+          position({ ticker: "PETR4", convertedMarketValue: "7000.00" }),
+          position({
+            ticker: "CASH",
+            assetClass: "cash",
+            currency: "BRL",
+            marketValue: "3000.00",
+            convertedMarketValue: "3000.00",
+            weight: "0.30",
+          }),
+        ],
+        assets: [
+          asset({ ticker: "PETR4", targetWeight: "0.75" }),
+          asset({ ticker: "CAVA", targetWeight: "0.25" }),
+        ],
+        reviews: [],
+        lastContributionByTicker: new Map(),
+        displayCurrency: "BRL",
+        today: TODAY,
+        reserveTarget,
+      });
+    const cashOf = (rows: ReturnType<typeof build>) =>
+      rows.find((row) => row.ticker === "CASH");
+    const rows = build("0.12");
 
-    expect(cash).toMatchObject({
+    expect(cashOf(rows)).toMatchObject({
       assetClass: "cash",
       tracked: true,
       hasPosition: true,
-      targetWeight: "0.15000000",
-      gapWeight: "-0.15000000",
+      targetWeight: "0.12",
+      plan: { status: "no-target", pause: null },
       valueSource: "manual",
       sortOrder: -1,
     });
+    // Unset is unset: what the targets leave over is not a goal.
+    expect(cashOf(build(null))?.targetWeight).toBeNull();
+    expect(rows.find((row) => row.ticker === "PETR4")?.plan).toMatchObject({
+      weight: "1.00000000",
+      target: "0.75000000",
+      status: "above",
+    });
+  });
+
+  it("puts new money on hold after a price halves in a year", () => {
+    const build = (yearAgo: string | null) =>
+      buildAllocationRows({
+        positions: [position()],
+        assets: [asset()],
+        reviews: [],
+        lastContributionByTicker: new Map(),
+        displayCurrency: "BRL",
+        today: TODAY,
+        yearAgoPrices: new Map(yearAgo === null ? [] : [["DLO", yearAgo]]),
+      })[0]?.plan;
+
+    // The fixture trades at 76.45.
+    expect(build("160")).toMatchObject({
+      pause: { reason: "deep-fall", change: "-0.52218750" },
+      yearChange: "-0.52218750",
+    });
+    expect(build(null)).toMatchObject({ pause: null, yearChange: null });
   });
 
   it("drops closed positions but keeps the ones still tracked", () => {
@@ -378,11 +410,12 @@ describe("buildAllocationRows", () => {
     expect(row?.valueSource).toBe("none");
     expect(row?.fairValue).toBe("100");
     expect(row?.discount).toBeNull();
-    // The placeholder 0% weight must not rank as the largest gap.
-    expect(row?.score).toMatchObject({
-      value: "0.00000000",
-      ruleId: "no-quote",
-      blocked: true,
+    // The placeholder 0% weight must not read as an empty position.
+    expect(row?.plan).toMatchObject({
+      status: "no-price",
+      weight: null,
+      fill: null,
+      gap: null,
     });
   });
 
@@ -454,72 +487,48 @@ describe("buildAllocationRows", () => {
 });
 
 describe("summarizeAllocation", () => {
-  it("counts candidates, blocks and trims", () => {
+  it("counts what is below the plan, on hold and oversized", () => {
     const rows = buildAllocationRows({
       positions: [
-        position({ ticker: "DLO", weight: "0.0146" }),
-        position({
-          ticker: "AUGO",
-          weight: "0.0494",
-          marketPrice: "164.49",
-        }),
-        position({ ticker: "VOO", weight: "0.0372", marketPrice: "90" }),
+        position({ ticker: "DLO", convertedMarketValue: "1000.00" }),
+        position({ ticker: "AUGO", convertedMarketValue: "8000.00" }),
+        position({ ticker: "VOO", convertedMarketValue: "1000.00" }),
       ],
       assets: [
-        asset({ ticker: "DLO" }),
-        asset({ ticker: "AUGO", targetWeight: "0.035" }),
-        asset({ ticker: "VOO", targetWeight: "0.04" }),
+        asset({ ticker: "DLO", targetWeight: "0.03" }),
+        asset({ ticker: "AUGO", targetWeight: "0.03" }),
+        asset({ ticker: "VOO", targetWeight: "0.03" }),
         asset({ ticker: "CAVA", targetWeight: null }),
       ],
       reviews: [
-        {
-          ticker: "DLO",
-          period: "2026Q1",
-          grade: null,
-          notes: null,
-          fairValue: "100",
-          fairValueRef: null,
-          watchNext: false,
-        },
-        {
-          ticker: "AUGO",
-          period: "2026Q1",
-          grade: null,
-          notes: null,
-          fairValue: "100",
-          fairValueRef: null,
-          watchNext: false,
-        },
-        {
-          ticker: "VOO",
-          period: "2026Q1",
-          grade: null,
-          notes: null,
-          fairValue: "100",
-          fairValueRef: null,
-          watchNext: false,
-        },
-      ],
-      lastContributionByTicker: new Map([["VOO", "2026-09-01"]]),
+        ["DLO", "100"],
+        ["AUGO", "100"],
+      ].map(([ticker = "", fairValue = ""]) => ({
+        ticker,
+        period: "2026Q1",
+        grade: null,
+        notes: null,
+        fairValue,
+        fairValueRef: null,
+        watchNext: false,
+      })),
+      lastContributionByTicker: new Map(),
       displayCurrency: "BRL",
       today: TODAY,
+      yearAgoPrices: new Map([["VOO", "200"]]),
     });
-    const summary = summarizeAllocation(rows, "BRL");
 
-    expect(summary).toMatchObject({
+    expect(summarizeAllocation(rows, "BRL")).toMatchObject({
       displayCurrency: "BRL",
       investedAssets: 3,
       watchOnlyAssets: 1,
-      // DLO is cheap; VOO is bought five days ago, which now lowers its
-      // priority instead of blocking it; AUGO is expensive past its band.
-      candidates: 2,
-      trimCandidates: 1,
-      blocked: 0,
+      belowPlan: 1,
+      paused: 1,
+      oversized: 1,
       totalTargetWeight: "0.09000000",
+      totalMarketValue: "10000.00",
+      averageDiscount: "0.23550000",
     });
-    expect(summary.totalMarketValue).toBe("9000.00");
-    // DLO 0.2355, AUGO -0.6449, VOO 0.10; CAVA has no fair value.
-    expect(summary.averageDiscount).toBe("-0.10313333");
   });
 });
 

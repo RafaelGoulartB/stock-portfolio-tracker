@@ -23,9 +23,9 @@ export const gradeBandSchema = z.object({
 export type GradeBand = z.infer<typeof gradeBandSchema>;
 
 /**
- * Every number the score engine reads. It travels with the result so a
- * screen can explain a score, and so changing the policy never means
- * touching the rules themselves.
+ * Policy of the retired v3 score engine. Nothing calculates with it since
+ * `CONTRIBUTION_POLICY`; the shape stays so stored accounts and old backups
+ * keep their record instead of losing it silently.
  */
 export const scoreConfigSchema = z.object({
   /** Bumped whenever the defaults below change, for traceability. */
@@ -246,128 +246,21 @@ export const DEFAULT_SCORE_CONFIG: ScoreConfig = {
 };
 
 /**
- * Which rule produced a score. Rules are evaluated in this order and the
- * first match wins, so the ids double as the engine's priority list.
- *
- * - `no-target` — no target weight set, so there is nothing to close.
- * - `no-quote` — held, but neither a live nor a manual price values it, so
- *   its current weight is unknown rather than zero.
- * - `trim-overweight` — expensive *and* past the trim band: negative score.
- * - `weight-cap` — past the portfolio ceiling when its target does not
- *   explicitly exceed that ceiling.
- * - `target-overweight` — past its own target by more than the block factor.
- * - `cooldown` — bought recently: still a candidate, at reduced priority.
- * - `gap-weighted` — the normal case: relative gap times priority.
- */
-export const SCORE_RULE_IDS = [
-  "no-target",
-  "no-quote",
-  "trim-overweight",
-  "weight-cap",
-  "target-overweight",
-  "cooldown",
-  "gap-weighted",
-] as const;
-
-export const scoreRuleIdSchema = z.enum(SCORE_RULE_IDS);
-export type ScoreRuleId = z.infer<typeof scoreRuleIdSchema>;
-
-export const scoreBreakdownSchema = z.object({
-  /**
-   * Contribution priority: the share of the tilted target still missing,
-   * times {@link priority}. `0.4` means 40% of the target is missing at full
-   * priority. Negative means the position is a trim candidate.
-   */
-  value: signedDecimal,
-  ruleId: scoreRuleIdSchema,
-  /**
-   * Target after the valuation tilt, renormalized so all tilted targets
-   * keep the sum of the original ones. `null` without a target.
-   */
-  tiltedTarget: signedDecimal.nullable(),
-  /** `tiltedTarget / targetWeight`, including renormalization. */
-  tilt: nonNegativeDecimal.nullable(),
-  /** Part of {@link tilt} from valuation, renormalized among valued assets. */
-  valuationTilt: nonNegativeDecimal.nullable(),
-  /** Part of {@link tilt} from momentum, renormalized across the book. */
-  momentumTilt: nonNegativeDecimal.nullable(),
-  /**
-   * Capped cross-sectional z-score of the 12-1 month return, `null` when the
-   * asset has no year of prices. Without it, {@link momentumTilt} is only the
-   * book's renormalization, not a trend of this asset.
-   */
-  momentumZ: signedDecimal.nullable(),
-  /**
-   * Confident log mispricing after the noise band and buy costs, before
-   * the sensitivity exponent. `null` without a fair value or a price.
-   */
-  valuationSignal: signedDecimal.nullable(),
-  /** `0`–`1` trust in the fair value, from its age and the grade. */
-  valuationConfidence: nonNegativeDecimal.nullable(),
-  /**
-   * Weight a trim or a sale brings the asset back to: the tilted target, but
-   * never below `target × own valuation tilt`. Renormalization shrinks a
-   * fairly priced asset's target when another one is cheap; that alone must
-   * not make it look overweight. `null` without a target.
-   */
-  trimTarget: signedDecimal.nullable(),
-  /** `tiltedTarget - currentWeight`, in weight units. */
-  gap: signedDecimal.nullable(),
-  /** `gap / tiltedTarget`: how much of the target is still missing. */
-  relativeGap: signedDecimal.nullable(),
-  /** Interpolated, evidence-weighted grade multiplier. */
-  gradeMultiplier: nonNegativeDecimal,
-  /** Cooldown ramp, `cooldownFloor` on the day of a buy up to `1`. */
-  recencyMultiplier: nonNegativeDecimal,
-  /** `gradeMultiplier × recencyMultiplier`. */
-  priority: nonNegativeDecimal,
-  /**
-   * Highest weight a contribution may take the asset to, from the absolute
-   * and target-relative ceilings. `null` without a target.
-   */
-  maxWeight: nonNegativeDecimal.nullable(),
-  /** True when a rule zeroed the score on purpose. */
-  blocked: z.boolean(),
-  /** Days since the last buy, `null` when the asset was never bought. */
-  daysSinceContribution: z.number().int().nullable(),
-  /** `YYYY-MM-DD` the cooldown ramp ends, `null` when not in cooldown. */
-  cooldownUntil: z.string().nullable(),
-  /**
-   * Price change since the fair value was written (the later of its quarter
-   * end and its last edit), `null` without a fair value or a reference price.
-   */
-  priceSinceFairValue: signedDecimal.nullable(),
-  /** True when {@link priceSinceFairValue} crossed `reviewDrift`. */
-  reviewSuggested: z.boolean(),
-});
-
-export type ScoreBreakdown = z.infer<typeof scoreBreakdownSchema>;
-
-/**
  * How well the investor's fair values have anticipated returns: the pooled
  * cross-sectional correlation between each review's log discount and the
- * next 12 months of log return (information coefficient), shrunk toward
- * `icPrior`. It sets how strongly valuation may tilt targets.
+ * next 12 months of log return (information coefficient). A scoreboard only:
+ * it moves no money.
  */
 export const valuationSkillSchema = z.object({
-  /** Raw pooled IC, `null` until any review has a 12-month outcome. */
+  /** Pooled correlation, `null` until any review has a 12-month outcome. */
   ic: signedDecimal.nullable(),
-  /** IC after shrinkage toward the prior. */
-  shrunkIc: signedDecimal,
-  /** `min(1, max(0, shrunkIc ÷ icReference))`. */
-  confidence: nonNegativeDecimal,
-  /** Effective valuation exponent: `valuationSensitivity × confidence`. */
-  strength: nonNegativeDecimal,
   /** Asset-review pairs with a 12-month outcome. */
   pairs: z.number().int().min(0),
   /** Review quarters that contributed pairs. */
   periods: z.number().int().min(0),
   /** Fair-value reviews still waiting for their 12-month outcome. */
   pending: z.number().int().min(0),
-  /**
-   * Reviews whose outcome is due but whose prices could not be loaded. Above
-   * zero the track record is partial, so sales are never recommended.
-   */
+  /** Reviews whose outcome is due but whose prices could not be loaded. */
   missing: z.number().int().min(0),
 });
 

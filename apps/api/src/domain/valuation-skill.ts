@@ -1,15 +1,13 @@
 import {
-  DEFAULT_SCORE_CONFIG,
   quarterEndDate,
-  type ScoreConfig,
   type ValuationSkill,
 } from "@portifolio-tracker/shared";
 import { div, formatDecimal, mul, toDecimal } from "../lib/decimal";
 import type { SplitEvent } from "./positions";
 
 /**
- * Evidence the score uses to decide how much to trust fair values, and the
- * 12-1 month momentum used as a light tie-breaker.
+ * The track record of the investor's fair values, and the price history the
+ * plan reads: the close a year ago and the one a fair value was written on.
  *
  * Returns and correlations are dimensionless, so they are computed in
  * floating point and reported at 8 places. No money is derived here.
@@ -137,21 +135,14 @@ export function closeOnOrBefore(
   return found;
 }
 
-/**
- * 12-1 month momentum: `ln(close a month ago / close a year ago)`. Skipping
- * the latest month avoids its short-term reversal. `null` when the series
- * does not reach back a full year.
- */
-export function momentum12to1(
+/** Close 12 months before `today`, `null` when the series starts later. */
+export function yearAgoClose(
   points: readonly ClosePoint[],
   today: string,
 ): string | null {
-  const recent = closeOnOrBefore(points, shiftMonths(today, 1));
-  const yearAgo = closeOnOrBefore(points, shiftMonths(today, OUTCOME_MONTHS));
+  const close = closeOnOrBefore(points, shiftMonths(today, OUTCOME_MONTHS));
 
-  if (recent === null || yearAgo === null) return null;
-
-  return ratio(Math.log(recent / yearAgo));
+  return close === null ? null : ratio(close);
 }
 
 /** Close on the day a fair value was known, its reference price. */
@@ -221,22 +212,13 @@ export function skillObservations(
 
 /**
  * Pooled cross-sectional information coefficient of the investor's fair
- * values, shrunk toward the prior:
- *
- * - within each review quarter, discounts and outcomes are demeaned, so a
- *   market-wide rally never counts as valuation skill;
- * - quarters with fewer than three assets are skipped (nothing to rank);
- * - `shrunk = (pairs × IC + icPriorPairs × icPrior) / (pairs + icPriorPairs)`;
- * - `confidence = clamp(shrunk ÷ icReference, 0, 1)` and the valuation
- *   exponent is `valuationSensitivity × confidence`.
- *
- * A track record that shows no skill drives the strength to zero, which
- * turns the score into plain gap-filling rather than betting on noise.
+ * values: within each review quarter, discounts and outcomes are demeaned, so
+ * a market-wide rally never counts as valuation skill, and quarters with
+ * fewer than three assets are skipped because there is nothing to rank.
  */
 export function valuationSkill(
   observations: readonly SkillObservation[],
   counts: { pending: number; missing?: number },
-  config: ScoreConfig = DEFAULT_SCORE_CONFIG,
 ): ValuationSkill {
   const byPeriod = new Map<string, SkillObservation[]>();
 
@@ -274,22 +256,9 @@ export function valuationSkill(
 
   const ic =
     pairs > 0 && sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
-  const prior = Number(config.icPrior);
-  const priorPairs = config.icPriorPairs;
-  const shrunk =
-    ic === null || pairs + priorPairs === 0
-      ? prior
-      : (pairs * ic + priorPairs * prior) / (pairs + priorPairs);
-  const confidence = Math.min(
-    1,
-    Math.max(0, shrunk / Number(config.icReference)),
-  );
 
   return {
     ic: ic === null ? null : ratio(ic),
-    shrunkIc: ratio(shrunk),
-    confidence: ratio(confidence),
-    strength: ratio(Number(config.valuationSensitivity) * confidence),
     pairs: ic === null ? 0 : pairs,
     periods: ic === null ? 0 : periods,
     pending: counts.pending,

@@ -136,7 +136,7 @@ export function AddAssetDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button type="button" size="sm">
+        <Button type="button" size="sm" variant="outline">
           <Plus aria-hidden="true" />
           <Trans id="allocation.addAsset">Add asset</Trans>
         </Button>
@@ -150,10 +150,9 @@ export function AddAssetDialog({
             <Trans id="allocation.addTitle">Add asset to follow</Trans>
           </DialogTitle>
           <DialogDescription>
-            <Trans id="allocation.addDescription">
-              Watch-only assets have no invested amount. They stay in the table
-              with their target; set a fair value on a quarterly review so the
-              score can already rank them.
+            <Trans id="allocation.addDescriptionV4">
+              Watch-only assets have no invested amount. Give one a target when
+              you want contributions to start buying it.
             </Trans>
           </DialogDescription>
         </DialogHeader>

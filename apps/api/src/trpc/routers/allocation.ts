@@ -37,7 +37,7 @@ import {
 } from "../../domain/allocation";
 import { usdBrlExecutionRate } from "../../domain/fx-execution";
 import { consolidatePositions, isOpenQuantity } from "../../domain/positions";
-import { loadScoreConfig } from "../../domain/score-config";
+import { reserveGoal } from "../../domain/reserve";
 import { exemptSalesInMonth } from "../../domain/sell-plan";
 import { sumWeights } from "../../domain/targets";
 import { fairValueReviews } from "../../domain/valuation-skill";
@@ -52,7 +52,7 @@ import {
 import { getQuoteProvider, QuoteUnavailableError } from "../../lib/quotes";
 import { getNextResults } from "../../lib/results";
 import { protectedProcedure, router } from "../trpc";
-import { loadCashAmount, loadValuedPortfolio } from "../valuation";
+import { loadCash, loadValuedPortfolio } from "../valuation";
 import {
   ensureAsset,
   loadAsset,
@@ -102,20 +102,18 @@ export const allocationRouter = router({
 
   /**
    * The allocation table: one row per open position or tracked ticker, with
-   * targets, fair values, quarterly grades and the contribution score.
+   * targets, fair values, quarterly grades and its place in the plan.
    */
   list: protectedProcedure
     .input(allocationListInput)
     .query(async ({ ctx, input }) => {
-      const [assets, reviews, scorePolicy, history, splits, cashAmount] =
-        await Promise.all([
-          loadAssets(ctx.user.id),
-          loadReviews(ctx.user.id),
-          loadScoreConfig(ctx.user.id),
-          loadTransactions(ctx.user.id),
-          loadAccountSplits(ctx.user.id),
-          loadCashAmount(ctx.user.id),
-        ]);
+      const [assets, reviews, history, splits, cash] = await Promise.all([
+        loadAssets(ctx.user.id),
+        loadReviews(ctx.user.id),
+        loadTransactions(ctx.user.id),
+        loadAccountSplits(ctx.user.id),
+        loadCash(ctx.user.id),
+      ]);
       const fairValues = fairValueReviews(reviews, splits);
       const stored = storedManualPrices(assets);
       const requestManuals = {
@@ -149,7 +147,7 @@ export const allocationRouter = router({
           manualPrices: requestManuals,
           storedManualPrices: stored,
           transactions: history,
-          cashAmount,
+          cashAmount: cash?.amount ?? null,
           forceRefresh: input.forceRefresh,
         }),
         quoteWatchOnly(
@@ -158,14 +156,13 @@ export const allocationRouter = router({
           requestManuals,
           input.forceRefresh,
         ),
-        // Price history for momentum and the valuation track record; it
+        // Price history for the pauses and the valuation track record; it
         // only depends on metadata and reviews, so it joins the same wave.
         loadMarketSignals({
           assets,
           reviews: fairValues,
           today: day,
           quoteSource: input.quoteSource,
-          config: scorePolicy.config,
         }),
       ]);
       const usdBrlRate = portfolio.usdBrlRate;
@@ -173,6 +170,17 @@ export const allocationRouter = router({
         ...portfolio.manual,
         ...watch.manual,
       ]);
+
+      const reserve = reserveGoal({
+        cash,
+        portfolioValue: portfolio.positions.reduce(
+          (sum, position) =>
+            add(sum, toDecimal(position.convertedMarketValue ?? "0")),
+          ZERO,
+        ),
+        displayCurrency: input.displayCurrency,
+        usdBrlRate,
+      });
 
       const rows = buildAllocationRows({
         positions: portfolio.positions,
@@ -184,8 +192,8 @@ export const allocationRouter = router({
         usdBrlRate,
         manualValuedTickers,
         today: day,
-        config: scorePolicy.config,
-        momentumByTicker: signals.momentumByTicker,
+        yearAgoPrices: signals.yearAgoPrices,
+        reserveTarget: reserve === null ? null : reserve.share,
         referencePrices: signals.referencePrices,
         fairValuesInTodayUnits: new Map(
           fairValues.map((review) => [
@@ -193,17 +201,12 @@ export const allocationRouter = router({
             review.fairValue,
           ]),
         ),
-        valuationStrength: signals.skill.strength,
       });
 
       return {
         rows,
-        summary: summarizeAllocation(
-          rows,
-          input.displayCurrency,
-          scorePolicy.config,
-        ),
-        scoreConfig: scorePolicy.config,
+        summary: summarizeAllocation(rows, input.displayCurrency),
+        reserve,
         valuationSkill: signals.skill,
         sales: {
           /** Gross BRL sales of exempt Brazilian stocks this month. */

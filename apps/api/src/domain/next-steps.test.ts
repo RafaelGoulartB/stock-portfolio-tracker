@@ -1,17 +1,16 @@
 import type { AllocationRow } from "@portifolio-tracker/shared";
 import { describe, expect, it } from "vitest";
 import { type NextStepsInput, nextSteps } from "./next-steps";
-import { scoreAsset } from "./score";
 
 const TODAY = "2026-12-24";
 
 function row(
   ticker: string,
-  overrides: Partial<Omit<AllocationRow, "score">> & {
-    score?: Partial<AllocationRow["score"]>;
+  overrides: Partial<Omit<AllocationRow, "plan">> & {
+    plan?: Partial<AllocationRow["plan"]>;
   } = {},
 ): AllocationRow {
-  const { score, ...rest } = overrides;
+  const { plan, ...rest } = overrides;
 
   return {
     ticker,
@@ -30,7 +29,6 @@ function row(
     totalResult: "0",
     currentWeight: "0.02",
     targetWeight: "0.03",
-    gapWeight: "0.01",
     fairValue: null,
     fairValuePeriod: null,
     fairValueRef: null,
@@ -48,23 +46,17 @@ function row(
     quoteMissing: false,
     reviews: [],
     ...rest,
-    score: {
-      ...scoreAsset({
-        targetWeight: "0.03",
-        currentWeight: "0.02",
-        fairValue: null,
-        marketPrice: "10",
-        fairValuePeriod: null,
-        grade: {
-          average: null,
-          quarters: 0,
-          evidence: "0",
-          multiplier: "1",
-        },
-        lastContributionAt: null,
-        today: TODAY,
-      }),
-      ...score,
+    plan: {
+      status: "below",
+      weight: "0.02",
+      target: "0.03",
+      fill: "0.66666666",
+      gap: "0.01",
+      pause: null,
+      yearChange: null,
+      priceSinceFairValue: null,
+      reviewSuggested: false,
+      ...plan,
     },
   };
 }
@@ -102,9 +94,9 @@ describe("nextSteps", () => {
       steps({
         rows: [
           row("AAA3", { quoteMissing: true }),
-          row("BBB3", { currentWeight: "0.07" }),
+          row("BBB3", { plan: { status: "oversized", fill: "2.5" } }),
           row("CCC3", {
-            score: { reviewSuggested: true, priceSinceFairValue: "-0.3" },
+            plan: { reviewSuggested: true, priceSinceFairValue: "-0.3" },
           }),
         ],
         nextResults: [result("CCC3")],
@@ -112,7 +104,7 @@ describe("nextSteps", () => {
       }).map((step) => step.kind),
     ).toEqual([
       "missing-quotes",
-      "over-ceiling",
+      "oversized",
       "contribute",
       "grade-results",
       "revalue",
@@ -179,7 +171,7 @@ describe("nextSteps", () => {
   it("ranks stale fair values by the size of the move, either way", () => {
     const stale = (ticker: string, change: string) =>
       row(ticker, {
-        score: { reviewSuggested: true, priceSinceFairValue: change },
+        plan: { reviewSuggested: true, priceSinceFairValue: change },
       });
 
     expect(
@@ -190,6 +182,35 @@ describe("nextSteps", () => {
         items: [
           { ticker: "DOWN3", change: "-0.41" },
           { ticker: "UP3", change: "0.28" },
+        ],
+      },
+    ]);
+  });
+
+  it("asks to check a thesis only where the plan still wants money", () => {
+    const fallen = (
+      ticker: string,
+      change: string,
+      status: "below" | "above",
+    ) =>
+      row(ticker, {
+        plan: { status, pause: { reason: "deep-fall", change } },
+      });
+
+    expect(
+      steps({
+        rows: [
+          fallen("INTR", "-0.51", "above"),
+          fallen("VULC3", "-0.55", "below"),
+          fallen("VIVA3", "-0.56", "below"),
+        ],
+      }),
+    ).toEqual([
+      {
+        kind: "check-thesis",
+        items: [
+          { ticker: "VIVA3", change: "-0.56" },
+          { ticker: "VULC3", change: "-0.55" },
         ],
       },
     ]);

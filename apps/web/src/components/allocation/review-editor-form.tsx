@@ -265,10 +265,10 @@ export function ReviewEditorForm({
     <div className="space-y-3">
       {showHint ? (
         <p className="text-xs text-muted-foreground">
-          <Trans id="allocation.reviewHintV2">
-            Recent grades set the asset&apos;s priority and how much its fair
-            value is trusted. The newest fair value tilts the target, and it
-            loses weight as quarters pass without a new one.
+          <Trans id="allocation.reviewHintV4">
+            Grades and fair values are your record of the company. A low grade
+            or a price well above your fair value puts new contributions on
+            hold; neither changes the target.
           </Trans>
         </p>
       ) : null}

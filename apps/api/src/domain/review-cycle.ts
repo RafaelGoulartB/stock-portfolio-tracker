@@ -27,6 +27,20 @@ export type ReviewCycle = {
   nextResultEstimated: boolean;
 };
 
+/**
+ * Quarters between a review period and the last completed quarter of
+ * `today`. A review of the quarter that just closed is age `0`: reviews are
+ * written after results, so the freshest possible one is never stale.
+ */
+export function quarterAge(period: ReviewPeriod, today: string): number {
+  const index = (key: ReviewPeriod) => {
+    const { year, quarter } = parseQuarterKey(key);
+    return year * 4 + quarter;
+  };
+
+  return Math.max(0, index(lastCompletedQuarter(today)) - index(period));
+}
+
 function shiftQuarter(period: ReviewPeriod, delta: number): ReviewPeriod {
   const { year, quarter } = parseQuarterKey(period);
   const index = year * 4 + quarter - 1 + delta;

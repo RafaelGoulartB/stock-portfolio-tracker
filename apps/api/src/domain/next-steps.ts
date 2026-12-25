@@ -60,23 +60,15 @@ export function nextSteps(input: NextStepsInput): NextStep[] {
     });
   }
 
-  const overCeiling = held
-    .flatMap((row) => {
-      const maxWeight = row.score.maxWeight;
-
-      return maxWeight !== null &&
-        toDecimal(row.currentWeight) > toDecimal(maxWeight)
-        ? [{ ticker: row.ticker, weight: row.currentWeight, maxWeight }]
-        : [];
-    })
-    .sort((a, b) =>
-      byDecimalDesc(
-        formatDecimal(sub(toDecimal(a.weight), toDecimal(a.maxWeight)), 8),
-        formatDecimal(sub(toDecimal(b.weight), toDecimal(b.maxWeight)), 8),
-      ),
-    );
-  if (overCeiling.length > 0) {
-    steps.push({ kind: "over-ceiling", items: overCeiling });
+  const oversized = held
+    .flatMap((row) =>
+      row.plan.status === "oversized" && row.plan.fill !== null
+        ? [{ ticker: row.ticker, fill: row.plan.fill }]
+        : [],
+    )
+    .sort((a, b) => byDecimalDesc(a.fill, b.fill));
+  if (oversized.length > 0) {
+    steps.push({ kind: "oversized", items: oversized });
   }
 
   if (input.contribution) {
@@ -130,14 +122,26 @@ export function nextSteps(input: NextStepsInput): NextStep[] {
     }
   }
 
+  // Money has been put on hold here until someone reads the case again.
+  const paused = input.rows
+    .flatMap((row) =>
+      row.plan.pause?.reason === "deep-fall" && row.plan.status === "below"
+        ? [{ ticker: row.ticker, change: row.plan.pause.change }]
+        : [],
+    )
+    .sort((a, b) => byDecimalDesc(b.change, a.change));
+  if (paused.length > 0) {
+    steps.push({ kind: "check-thesis", items: paused });
+  }
+
   // A watch-only idea with an old valuation can wait; money at stake or a
   // target that contributions chase cannot.
   const stale = input.rows
     .flatMap((row) =>
-      row.score.reviewSuggested &&
-      row.score.priceSinceFairValue !== null &&
+      row.plan.reviewSuggested &&
+      row.plan.priceSinceFairValue !== null &&
       (row.hasPosition || row.targetWeight !== null)
-        ? [{ ticker: row.ticker, change: row.score.priceSinceFairValue }]
+        ? [{ ticker: row.ticker, change: row.plan.priceSinceFairValue }]
         : [],
     )
     .sort((a, b) =>

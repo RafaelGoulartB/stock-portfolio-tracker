@@ -57,7 +57,7 @@ export const COLUMN_PRESETS: Record<
     "targetWeight",
     "currentWeight",
     "gapWeight",
-    "score",
+    "fill",
     "marketValue",
   ],
   standard: [
@@ -66,7 +66,7 @@ export const COLUMN_PRESETS: Record<
     "currentWeight",
     "gapWeight",
     "discount",
-    "score",
+    "fill",
     "nextResult",
     "marketValue",
     "averageGrade",
@@ -80,9 +80,9 @@ type ColumnPreset = keyof typeof COLUMN_PRESETS;
 const SIZING_COLUMNS: AllocationColumn[] = [
   "ticker",
   "targetWeight",
-  "adjustedTarget",
   "currentWeight",
   "gapWeight",
+  "fill",
   "marketValue",
   "quantity",
 ];

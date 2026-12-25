@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAllocationRouteImport } from './routes/_app/allocation'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
+import { Route as AppContributeRouteImport } from './routes/_app/contribute'
 import { Route as AppDailyRouteImport } from './routes/_app/daily'
 import { Route as AppDeepFinderRouteImport } from './routes/_app/deep-finder'
 import { Route as AppDetailedPositionsRouteImport } from './routes/_app/detailed-positions'
@@ -51,6 +52,11 @@ const AppAllocationRoute = AppAllocationRouteImport.update({
 const AppCategoriesRoute = AppCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContributeRoute = AppContributeRouteImport.update({
+  id: '/contribute',
+  path: '/contribute',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDailyRoute = AppDailyRouteImport.update({
@@ -129,6 +135,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/allocation': typeof AppAllocationRouteWithChildren
   '/categories': typeof AppCategoriesRoute
+  '/contribute': typeof AppContributeRoute
   '/daily': typeof AppDailyRoute
   '/deep-finder': typeof AppDeepFinderRoute
   '/detailed-positions': typeof AppDetailedPositionsRoute
@@ -148,6 +155,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/categories': typeof AppCategoriesRoute
+  '/contribute': typeof AppContributeRoute
   '/daily': typeof AppDailyRoute
   '/deep-finder': typeof AppDeepFinderRoute
   '/detailed-positions': typeof AppDetailedPositionsRoute
@@ -170,6 +178,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/allocation': typeof AppAllocationRouteWithChildren
   '/_app/categories': typeof AppCategoriesRoute
+  '/_app/contribute': typeof AppContributeRoute
   '/_app/daily': typeof AppDailyRoute
   '/_app/deep-finder': typeof AppDeepFinderRoute
   '/_app/detailed-positions': typeof AppDetailedPositionsRoute
@@ -192,6 +201,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/allocation'
     | '/categories'
+    | '/contribute'
     | '/daily'
     | '/deep-finder'
     | '/detailed-positions'
@@ -211,6 +221,7 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/categories'
+    | '/contribute'
     | '/daily'
     | '/deep-finder'
     | '/detailed-positions'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/allocation'
     | '/_app/categories'
+    | '/_app/contribute'
     | '/_app/daily'
     | '/_app/deep-finder'
     | '/_app/detailed-positions'
@@ -289,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof AppCategoriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/contribute': {
+      id: '/_app/contribute'
+      path: '/contribute'
+      fullPath: '/contribute'
+      preLoaderRoute: typeof AppContributeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/daily': {
@@ -409,6 +428,7 @@ const AppAllocationRouteWithChildren = AppAllocationRoute._addFileChildren(
 interface AppRouteChildren {
   AppAllocationRoute: typeof AppAllocationRouteWithChildren
   AppCategoriesRoute: typeof AppCategoriesRoute
+  AppContributeRoute: typeof AppContributeRoute
   AppDailyRoute: typeof AppDailyRoute
   AppDeepFinderRoute: typeof AppDeepFinderRoute
   AppDetailedPositionsRoute: typeof AppDetailedPositionsRoute
@@ -426,6 +446,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAllocationRoute: AppAllocationRouteWithChildren,
   AppCategoriesRoute: AppCategoriesRoute,
+  AppContributeRoute: AppContributeRoute,
   AppDailyRoute: AppDailyRoute,
   AppDeepFinderRoute: AppDeepFinderRoute,
   AppDetailedPositionsRoute: AppDetailedPositionsRoute,

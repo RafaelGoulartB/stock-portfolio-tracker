@@ -12,8 +12,8 @@ import {
   positiveDecimal,
   weightRatio,
 } from "@portifolio-tracker/shared";
-import { createFileRoute } from "@tanstack/react-router";
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Calculator, RefreshCw, TriangleAlert } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -41,8 +41,8 @@ import {
   DEFAULT_QUARTER_COUNT,
   QUARTER_COUNTS,
 } from "@/components/allocation/allocation-toolbar";
-import { ContributionPlannerButton } from "@/components/allocation/contribution-planner";
-import { SellPlannerButton } from "@/components/allocation/sell-planner";
+import { SizeCheckButton } from "@/components/allocation/size-check";
+import { TargetsEditorButton } from "@/components/allocation/targets-editor";
 import { PageContent } from "@/components/page-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,26 +80,24 @@ export const Route = createFileRoute("/_app/allocation/")({
 
 const FREE_ORDER_KEY = "portfolio.allocation.freeOrder";
 const QUARTER_COUNT_KEY = "portfolio.allocation.quarters";
-const LEGACY_COLUMN_STORAGE_KEY = "portfolio.allocation.columns";
-const COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v2";
+const COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v3";
+/** Choices saved while the table still had a score column. */
+const SCORE_COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v2";
 
 function initialColumns(): Set<AllocationColumn> {
   try {
-    const stored = localStorage.getItem(COLUMN_STORAGE_KEY);
-    const legacy = stored === null;
     const parsed: unknown = JSON.parse(
-      stored ?? localStorage.getItem(LEGACY_COLUMN_STORAGE_KEY) ?? "null",
+      localStorage.getItem(COLUMN_STORAGE_KEY) ??
+        localStorage
+          .getItem(SCORE_COLUMN_STORAGE_KEY)
+          ?.replace('"score"', '"fill"') ??
+        "null",
     );
     if (Array.isArray(parsed)) {
       const valid = parsed.filter((value): value is AllocationColumn =>
         ALLOCATION_COLUMNS.includes(value as AllocationColumn),
       );
-      if (valid.includes("ticker")) {
-        if (legacy && !valid.includes("nextResult")) {
-          valid.splice(valid.indexOf("score") + 1, 0, "nextResult");
-        }
-        return new Set(valid);
-      }
+      if (valid.includes("ticker")) return new Set(valid);
     }
   } catch {
     // Storage is only a convenience; the standard preset remains available.
@@ -162,8 +160,8 @@ function AllocationPage() {
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<AllocationSort>({
-    id: "score",
-    direction: "desc",
+    id: "fill",
+    direction: "asc",
   });
   const [freeOrder, setFreeOrder] = useState(() => {
     try {
@@ -440,11 +438,7 @@ function AllocationPage() {
     [quarterEnd, quarterCount],
   );
   const visibleSummary = allocation.data
-    ? summarizeVisibleRows(
-        rows,
-        allocation.data.summary.displayCurrency,
-        allocation.data.summary.scoreVersion,
-      )
+    ? summarizeVisibleRows(rows, allocation.data.summary.displayCurrency)
     : undefined;
 
   /** Percent cell edits: an empty value clears the field. */
@@ -552,9 +546,9 @@ function AllocationPage() {
             <Trans id="allocation.title">Allocation</Trans>
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            <Trans id="allocation.subtitle">
-              Targets, quarterly grades and the contribution score in one place.
-              Edit any cell in the table; the score reranks on save.
+            <Trans id="allocation.subtitleV4">
+              What you own against what you planned to own. Edit any cell in the
+              table; the emptiest targets come first.
             </Trans>
           </p>
         </div>
@@ -572,29 +566,36 @@ function AllocationPage() {
             />
             <Trans id="quotes.refresh">Refresh quotes</Trans>
           </Button>
-          <ContributionPlannerButton
+          <Button asChild size="sm">
+            <Link to="/contribute">
+              <Calculator aria-hidden="true" />
+              <Trans id="allocation.contribute">Plan contribution</Trans>
+            </Link>
+          </Button>
+          <TargetsEditorButton
             rows={allocation.data?.rows ?? []}
             displayCurrency={
               allocation.data?.summary.displayCurrency ?? displayCurrency
             }
-            portfolioValue={allocation.data?.summary.totalMarketValue ?? "0"}
-            fx={allocation.data?.fx}
-            disabled={!allocation.data}
-          />
-          <SellPlannerButton
-            rows={allocation.data?.rows ?? []}
-            displayCurrency={
-              allocation.data?.summary.displayCurrency ?? displayCurrency
-            }
-            portfolioValue={allocation.data?.summary.totalMarketValue ?? "0"}
             usdBrlRate={allocation.data?.fx.usdBrlRate ?? null}
-            soldThisMonthBrl={
-              allocation.data?.sales.exemptSoldThisMonthBrl ?? "0"
+            reserve={
+              !allocation.data?.reserve
+                ? null
+                : allocation.data.reserve.kind === "amount"
+                  ? { kind: "amount", amount: allocation.data.reserve.goal }
+                  : { kind: "percent", percent: allocation.data.reserve.share }
             }
-            skill={allocation.data?.valuationSkill}
-            config={allocation.data?.scoreConfig}
             disabled={!allocation.data}
+            onSaved={refresh}
           />
+          {allocation.data ? (
+            <SizeCheckButton
+              rows={allocation.data.rows}
+              displayCurrency={allocation.data.summary.displayCurrency}
+              usdBrlRate={allocation.data.fx.usdBrlRate}
+              soldThisMonthBrl={allocation.data.sales.exemptSoldThisMonthBrl}
+            />
+          ) : null}
           <AllocationDeepFinderButton
             rows={allocation.data?.rows ?? []}
             categories={categoryOptions}
@@ -709,12 +710,11 @@ function AllocationPage() {
 
       {visibleSummary ? (
         <p className="text-xs text-muted-foreground">
-          <Trans id="allocation.footnote">
+          <Trans id="allocation.footnoteV4">
             {visibleSummary.investedAssets} invested ·{" "}
             {visibleSummary.watchOnlyAssets} watch-only ·{" "}
-            {visibleSummary.candidates} taking contributions ·{" "}
-            {visibleSummary.blocked} blocked · score rules{" "}
-            {visibleSummary.scoreVersion}
+            {visibleSummary.belowPlan} below target · {visibleSummary.paused} on
+            hold
           </Trans>
         </p>
       ) : null}
