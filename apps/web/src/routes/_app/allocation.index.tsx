@@ -713,8 +713,8 @@ function AllocationPage() {
 }
 
 /**
- * Says when price history is missing, because trend, review warnings and the
- * valuation track record then change without anything else on screen.
+ * Says when price history is missing, because the checks that depend on it
+ * then go quiet without anything else on screen.
  */
 function MarketSignalsNotice({
   available,
@@ -732,16 +732,15 @@ function MarketSignalsNotice({
     <p className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400">
       <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
       {!available ? (
-        <Trans id="allocation.signalsManual">
-          Manual quotes carry no price history: the 12-month trend, review
-          warnings and the valuation track record are off.
+        <Trans id="allocation.signalsManualV4">
+          Manual quotes carry no price history, so nothing here can tell when a
+          price halved in a year or moved away from your fair value.
         </Trans>
       ) : (
-        <Trans id="allocation.signalsUnavailable">
-          No price history for {count} assets ({shown}
-          {count > 5 ? "…" : ""}): they get no trend or review warning, and fair
-          values due for their 12-month outcome are left out of the track
-          record.
+        <Trans id="allocation.signalsUnavailableV4">
+          No price history for {shown}
+          {count > 5 ? "…" : ""}. The app cannot tell when that price halved in
+          a year or moved away from your fair value.
         </Trans>
       )}
     </p>

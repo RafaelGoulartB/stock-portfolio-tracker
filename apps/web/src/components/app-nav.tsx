@@ -153,9 +153,10 @@ const NAV_GROUPS: NavGroup[] = [
 ];
 
 // Below `lg` the nav is a tab bar (icon over label) whose last tab opens every
-// secondary section; from `lg` it becomes an inline row in the header.
+// secondary section; from `lg` it becomes an inline row in the header, where
+// labels alone have to fit beside the brand and the account buttons.
 const NAV_ITEM_CLASS =
-  "flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring lg:flex-row lg:gap-2 lg:px-3 lg:py-2 lg:text-sm";
+  "flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring lg:flex-row lg:gap-1.5 lg:px-2 lg:py-2 lg:text-sm xl:px-3";
 
 function isActivePath(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -201,7 +202,7 @@ function NavMenu({
             className,
           )}
         >
-          <Icon className="size-4" aria-hidden="true" />
+          <Icon className="size-4 lg:hidden" aria-hidden="true" />
           <span className="max-w-full truncate">{label}</span>
           <ChevronDown
             aria-hidden="true"
@@ -286,7 +287,7 @@ export function AppNav() {
               active && "bg-accent text-accent-foreground",
             )}
           >
-            <item.icon className="size-4" aria-hidden="true" />
+            <item.icon className="size-4 lg:hidden" aria-hidden="true" />
             <span className="max-w-full truncate">{item.label}</span>
           </Link>
         );

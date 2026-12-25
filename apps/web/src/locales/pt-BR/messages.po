@@ -2340,6 +2340,17 @@ msgstr ""
 #~ msgstr "A barra é o peso de hoje; a marca é a sua meta."
 
 #. js-lingui-explicit-id
+#: src/routes/_app/allocation.index.tsx:735
+#~ msgid "allocation.signalsManual"
+#~ msgstr "Cotações manuais não têm histórico de preços: a tendência de 12 meses, os avisos de revisão e o histórico do valuation ficam desligados."
+
+#. placeholder {0}: count > 5 ? "…" : ""
+#. js-lingui-explicit-id
+#: src/routes/_app/allocation.index.tsx:740
+#~ msgid "allocation.signalsUnavailable"
+#~ msgstr "Sem histórico de preços para {count} ativos ({shown}{0}): eles ficam sem tendência e sem aviso de revisão, e os fair values que já completaram 12 meses ficam fora do histórico do valuation."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -2408,7 +2419,7 @@ msgstr "{0} acumulado"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
-#: src/routes/_app/contribute.tsx:403
+#: src/routes/_app/contribute.tsx:400
 msgid "contribute.change"
 msgstr "{0} não completam mais uma ação e ficam em caixa."
 
@@ -3346,7 +3357,7 @@ msgid "targets.open"
 msgstr "Ajustar metas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:316
+#: src/routes/_app/contribute.tsx:313
 msgid "contribute.allOrders"
 msgstr "Todas"
 
@@ -5444,7 +5455,7 @@ msgid "splits.modeLegend"
 msgstr "Tipo de evento"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:382
+#: src/routes/_app/contribute.tsx:379
 msgid "contribute.nothingEligible"
 msgstr "Todos os ativos com meta estão em espera ou sem preço. Inclua um deles abaixo ou deixe o dinheiro em caixa por enquanto."
 
@@ -5730,7 +5741,7 @@ msgid "deepFinder.subtitleShort"
 msgstr "Descubra quais ativos estão subindo ou caindo em qualquer período e quanto dinheiro cada um movimentou."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:354
+#: src/routes/_app/contribute.tsx:351
 msgid "contribute.reserveFirst"
 msgstr "Primeiro"
 
@@ -6541,7 +6552,7 @@ msgstr "Cotações mais recentes de {asOf}."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining.toFixed(2), currency)
-#: src/routes/_app/contribute.tsx:274
+#: src/routes/_app/contribute.tsx:271
 msgid "contribute.usePlanned"
 msgstr "O que falta do plano do mês: {0}"
 
@@ -6635,8 +6646,8 @@ msgstr "Os preços manuais são informados por ticker na página Posições."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/allocation.index.tsx:735
-msgid "allocation.signalsManual"
-msgstr "Cotações manuais não têm histórico de preços: a tendência de 12 meses, os avisos de revisão e o histórico do valuation ficam desligados."
+msgid "allocation.signalsManualV4"
+msgstr "Cotações manuais não têm histórico, então o app não consegue avisar quando um preço caiu pela metade em um ano ou se afastou do seu fair value."
 
 #. js-lingui-explicit-id
 #: src/lib/display-labels.ts:32
@@ -6850,7 +6861,7 @@ msgid "goals.monthsWithContribution"
 msgstr "Meses com dinheiro novo"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:310
+#: src/components/app-nav.tsx:311
 msgid "nav.more"
 msgstr "Mais"
 
@@ -7279,8 +7290,8 @@ msgstr "Sem histórico de preço para {0}. Esses ativos ficam avaliados a custo,
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
 #: src/routes/_app/allocation.index.tsx:740
-msgid "allocation.signalsUnavailable"
-msgstr "Sem histórico de preços para {count} ativos ({shown}{0}): eles ficam sem tendência e sem aviso de revisão, e os fair values que já completaram 12 meses ficam fora do histórico do valuation."
+msgid "allocation.signalsUnavailableV4"
+msgstr "Sem histórico de preços para {shown}{0}. O app não consegue avisar quando esse preço caiu pela metade em um ano ou se afastou do seu fair value."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-chart.tsx:77
@@ -7425,7 +7436,7 @@ msgid "performance.noReturnYet"
 msgstr "Histórico insuficiente: a rentabilidade precisa de um mês que comece com posição."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:352
+#: src/routes/_app/contribute.tsx:349
 msgid "contribute.reserveNow"
 msgstr "Agora não"
 
@@ -7658,7 +7669,7 @@ msgid "transactions.notesHint"
 msgstr "Opcional"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:297
+#: src/routes/_app/contribute.tsx:294
 msgid "contribute.maxOrders"
 msgstr "Máximo de ordens"
 
@@ -8351,7 +8362,7 @@ msgstr "Link de referência"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(data.reserve.missing, currency)
-#: src/routes/_app/contribute.tsx:330
+#: src/routes/_app/contribute.tsx:327
 msgid "contribute.reserveSpeed"
 msgstr "Repor a reserva (faltam {0})"
 
@@ -9794,7 +9805,7 @@ msgid "overview.missingQuotesBody"
 msgstr "Eles ficam fora do total e de todos os pesos até a cotação chegar ou você informar um valor."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:387
+#: src/routes/_app/contribute.tsx:384
 msgid "contribute.tooSmall"
 msgstr "Este valor não compra uma ação inteira dos ativos mais longe da meta. Junte com o próximo aporte."
 
@@ -10235,7 +10246,7 @@ msgid "incomeTax.exempt.stockGain"
 msgstr "Tipo 20 – vendas de ações até R$ 20.000 no mês"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:424
+#: src/routes/_app/contribute.tsx:421
 msgid "contribute.waiting"
 msgstr "Digite um valor para ver a divisão."
 
@@ -10315,7 +10326,7 @@ msgstr "O preço unitário é obrigatório"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(speed)
-#: src/routes/_app/contribute.tsx:356
+#: src/routes/_app/contribute.tsx:353
 msgid "contribute.reserveUpTo"
 msgstr "Até {0}"
 
@@ -10716,7 +10727,7 @@ msgid "performance.returnBasis"
 msgstr "O que o retorno da carteira conta"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:374
+#: src/routes/_app/contribute.tsx:371
 msgid "contribute.ordersTitle"
 msgstr "O que comprar"
 
@@ -10940,7 +10951,7 @@ msgstr "Yield on cost"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(surplus, currency)
-#: src/routes/_app/contribute.tsx:282
+#: src/routes/_app/contribute.tsx:279
 msgid "contribute.surplus"
 msgstr "Você também tem {0} em caixa acima da reserva desejada."
 

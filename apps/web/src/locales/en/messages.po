@@ -2340,6 +2340,17 @@ msgstr ""
 #~ msgstr "The bar is today's weight; the mark is your target."
 
 #. js-lingui-explicit-id
+#: src/routes/_app/allocation.index.tsx:735
+#~ msgid "allocation.signalsManual"
+#~ msgstr "Manual quotes carry no price history: the 12-month trend, review warnings and the valuation track record are off."
+
+#. placeholder {0}: count > 5 ? "…" : ""
+#. js-lingui-explicit-id
+#: src/routes/_app/allocation.index.tsx:740
+#~ msgid "allocation.signalsUnavailable"
+#~ msgstr "No price history for {count} assets ({shown}{0}): they get no trend or review warning, and fair values due for their 12-month outcome are left out of the track record."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -2408,7 +2419,7 @@ msgstr "{0} carried"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
-#: src/routes/_app/contribute.tsx:403
+#: src/routes/_app/contribute.tsx:400
 msgid "contribute.change"
 msgstr "{0} do not complete another share and stay in cash."
 
@@ -3346,7 +3357,7 @@ msgid "targets.open"
 msgstr "Adjust targets"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:316
+#: src/routes/_app/contribute.tsx:313
 msgid "contribute.allOrders"
 msgstr "All"
 
@@ -5444,7 +5455,7 @@ msgid "splits.modeLegend"
 msgstr "Event type"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:382
+#: src/routes/_app/contribute.tsx:379
 msgid "contribute.nothingEligible"
 msgstr "Every asset with a target is on hold or without a price. Include one below, or keep the money in cash for now."
 
@@ -5730,7 +5741,7 @@ msgid "deepFinder.subtitleShort"
 msgstr "Find which holdings are rising or falling, over any period, and how much money each one moved."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:354
+#: src/routes/_app/contribute.tsx:351
 msgid "contribute.reserveFirst"
 msgstr "First"
 
@@ -6541,7 +6552,7 @@ msgstr "Latest quotes from {asOf}."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining.toFixed(2), currency)
-#: src/routes/_app/contribute.tsx:274
+#: src/routes/_app/contribute.tsx:271
 msgid "contribute.usePlanned"
 msgstr "Left of this month's plan: {0}"
 
@@ -6635,8 +6646,8 @@ msgstr "Manual prices are entered per ticker on the Positions page."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/allocation.index.tsx:735
-msgid "allocation.signalsManual"
-msgstr "Manual quotes carry no price history: the 12-month trend, review warnings and the valuation track record are off."
+msgid "allocation.signalsManualV4"
+msgstr "Manual quotes carry no price history, so nothing here can tell when a price halved in a year or moved away from your fair value."
 
 #. js-lingui-explicit-id
 #: src/lib/display-labels.ts:32
@@ -6850,7 +6861,7 @@ msgid "goals.monthsWithContribution"
 msgstr "Months with new money"
 
 #. js-lingui-explicit-id
-#: src/components/app-nav.tsx:310
+#: src/components/app-nav.tsx:311
 msgid "nav.more"
 msgstr "More"
 
@@ -7279,8 +7290,8 @@ msgstr "No price history for {0}. These assets are carried at cost, so they add 
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
 #: src/routes/_app/allocation.index.tsx:740
-msgid "allocation.signalsUnavailable"
-msgstr "No price history for {count} assets ({shown}{0}): they get no trend or review warning, and fair values due for their 12-month outcome are left out of the track record."
+msgid "allocation.signalsUnavailableV4"
+msgstr "No price history for {shown}{0}. The app cannot tell when that price halved in a year or moved away from your fair value."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-chart.tsx:77
@@ -7425,7 +7436,7 @@ msgid "performance.noReturnYet"
 msgstr "Not enough history yet: a return needs a month that starts with a position."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:352
+#: src/routes/_app/contribute.tsx:349
 msgid "contribute.reserveNow"
 msgstr "Not now"
 
@@ -7658,7 +7669,7 @@ msgid "transactions.notesHint"
 msgstr "Optional"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:297
+#: src/routes/_app/contribute.tsx:294
 msgid "contribute.maxOrders"
 msgstr "Orders, at most"
 
@@ -8351,7 +8362,7 @@ msgstr "Reference link"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(data.reserve.missing, currency)
-#: src/routes/_app/contribute.tsx:330
+#: src/routes/_app/contribute.tsx:327
 msgid "contribute.reserveSpeed"
 msgstr "Refill the reserve ({0} missing)"
 
@@ -9794,7 +9805,7 @@ msgid "overview.missingQuotesBody"
 msgstr "They are left out of the total and of every weight until a quote arrives or you type a value."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:387
+#: src/routes/_app/contribute.tsx:384
 msgid "contribute.tooSmall"
 msgstr "This amount does not buy a whole share of the assets furthest from their target. Add it to the next one."
 
@@ -10235,7 +10246,7 @@ msgid "incomeTax.exempt.stockGain"
 msgstr "Type 20 – stock sales up to R$ 20,000 a month"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:424
+#: src/routes/_app/contribute.tsx:421
 msgid "contribute.waiting"
 msgstr "Type an amount to see the split."
 
@@ -10315,7 +10326,7 @@ msgstr "Unit price is required"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(speed)
-#: src/routes/_app/contribute.tsx:356
+#: src/routes/_app/contribute.tsx:353
 msgid "contribute.reserveUpTo"
 msgstr "Up to {0}"
 
@@ -10716,7 +10727,7 @@ msgid "performance.returnBasis"
 msgstr "What the portfolio return counts"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:374
+#: src/routes/_app/contribute.tsx:371
 msgid "contribute.ordersTitle"
 msgstr "What to buy"
 
@@ -10940,7 +10951,7 @@ msgstr "Yield on cost"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(surplus, currency)
-#: src/routes/_app/contribute.tsx:282
+#: src/routes/_app/contribute.tsx:279
 msgid "contribute.surplus"
 msgstr "You also hold {0} in cash above your reserve goal."
 

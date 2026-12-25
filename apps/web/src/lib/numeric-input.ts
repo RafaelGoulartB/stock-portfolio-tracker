@@ -107,6 +107,19 @@ export function parseMoneyInput(text: string): string | null {
   );
 }
 
+/** Plain `"12500.5"` becomes `"12.500,50"`, which {@link parseMoneyInput} reads back. */
+export function formatMoneyInput(
+  value: string,
+  locale: string = i18n.locale ?? "en",
+): string {
+  const point = decimalSeparator(locale);
+  const [whole = "0", fraction = ""] = value.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, point === "," ? "." : ",");
+  const cents = fraction.slice(0, 2).padEnd(2, "0");
+
+  return cents === "00" ? grouped : `${grouped}${point}${cents}`;
+}
+
 /** `"1,5"` typed as a percent becomes the ratio `"0.015"`. */
 export function parsePercentInput(text: string): string | null {
   const value = parseDecimalInput(text);

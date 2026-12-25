@@ -35,7 +35,7 @@ import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
-import { formatDecimalInput, parseMoneyInput } from "@/lib/numeric-input";
+import { formatMoneyInput, parseMoneyInput } from "@/lib/numeric-input";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { queryErrorMessage } from "@/lib/trpcErrors";
 
@@ -117,7 +117,7 @@ function Planner({
   const currency: Currency = data.summary.displayCurrency;
   const search = Route.useSearch();
   const [amountText, setAmountText] = useState(() =>
-    search.amount ? formatDecimalInput(search.amount, i18n.locale) : "",
+    search.amount ? formatMoneyInput(search.amount, i18n.locale) : "",
   );
   const [maxOrders, setMaxOrders] = useState<number>(
     CONTRIBUTION_POLICY.maxOrders,
@@ -264,10 +264,7 @@ function Planner({
                         size="sm"
                         onClick={() =>
                           setAmountText(
-                            formatDecimalInput(
-                              remaining.toFixed(2),
-                              i18n.locale,
-                            ),
+                            formatMoneyInput(remaining.toFixed(2), i18n.locale),
                           )
                         }
                       >
