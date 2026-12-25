@@ -11,7 +11,6 @@ import {
   planContribution,
 } from "../../../../api/src/domain/contribution";
 import {
-  add,
   div,
   formatDecimal,
   mul,
@@ -29,25 +28,11 @@ export type PlanOptions = {
   /** Plain decimal in the display currency. */
   amount: string;
   maxOrders: number;
-  /** Largest share of the cheque that refills the reserve. */
-  reserveShare: string;
+  /** Leaves cash out of this contribution only; its target stays. */
+  ignoreCash: boolean;
   /** Assets on hold that this contribution includes anyway. */
   included: ReadonlySet<string>;
 };
-
-/** The reserve goal once this cheque is part of the portfolio. */
-function goalAfter(data: AllocationData, amount: string): string | null {
-  if (data.reserve === null) return null;
-  if (data.reserve.kind === "amount") return data.reserve.goal;
-
-  return formatDecimal(
-    mul(
-      add(toDecimal(data.summary.totalMarketValue), toDecimal(amount)),
-      toDecimal(data.reserve.share),
-    ),
-    2,
-  );
-}
 
 /** Smallest worthwhile order in the display currency. */
 function minOrder(data: AllocationData): string {
@@ -62,42 +47,37 @@ export function buildContributionPlan(
   data: AllocationData,
   options: PlanOptions,
 ): ContributionPlan {
-  const cash = data.rows.find((row) => row.ticker === CASH_TICKER);
-
   return planContribution({
-    assets: data.rows
-      .filter((row: AllocationRow) => row.ticker !== CASH_TICKER)
-      .map((row) => ({
-        ticker: row.ticker,
-        currency: row.currency,
-        targetWeight: row.targetWeight,
-        marketValue: row.hasPosition ? row.marketValue : "0",
-        executionPrice: row.executionPrice,
-        executionFxApplied: row.executionFxApplied,
-        unitPlaces: unitPlaces(row.assetClass, row.currency),
-        byValue: row.assetClass === "fixed_income",
-        paused: row.plan.pause !== null && !options.included.has(row.ticker),
-      })),
+    assets: data.rows.map((row) => ({
+      ticker: row.ticker,
+      currency: row.currency,
+      targetWeight: row.targetWeight,
+      marketValue: row.hasPosition ? row.marketValue : "0",
+      executionPrice: row.executionPrice,
+      executionFxApplied: row.executionFxApplied,
+      unitPlaces: unitPlaces(row.assetClass, row.currency),
+      byValue: row.assetClass === "cash" || row.assetClass === "fixed_income",
+      paused:
+        row.ticker === CASH_TICKER
+          ? options.ignoreCash
+          : row.plan.pause !== null && !options.included.has(row.ticker),
+    })),
     amount: options.amount,
-    cash: cash?.marketValue ?? "0",
-    reserveGoal: goalAfter(data, options.amount),
-    reserveShare: options.reserveShare,
     maxOrders: options.maxOrders,
     minOrder: minOrder(data),
   });
 }
 
-/**
- * What the reserve will miss once this cheque is part of the portfolio: a
- * percentage goal grows with it, so it can be short tomorrow and not today.
- */
-export function reserveMissing(data: AllocationData, amount: string): string {
-  const goal = goalAfter(data, amount);
-  if (goal === null) return "0.00";
+/** Cash above its target, in the display currency; `null` when there is none. */
+export function cashAboveTarget(data: AllocationData): string | null {
   const cash = data.rows.find((row) => row.ticker === CASH_TICKER);
-  const missing = sub(toDecimal(goal), toDecimal(cash?.marketValue ?? "0"));
+  const gap = toDecimal(cash?.plan.gap ?? "0");
+  if (gap >= ZERO) return null;
 
-  return missing > ZERO ? formatDecimal(missing, 2) : "0.00";
+  return formatDecimal(
+    mul(sub(ZERO, gap), toDecimal(data.summary.totalMarketValue)),
+    2,
+  );
 }
 
 /**
@@ -108,7 +88,7 @@ export function reserveMissing(data: AllocationData, amount: string): string {
  */
 export function onHoldRows(
   data: AllocationData,
-  { amount, reserveShare, included }: PlanOptions,
+  { amount, ignoreCash, included }: PlanOptions,
 ): AllocationRow[] {
   return data.rows
     .filter((row) => {
@@ -120,7 +100,7 @@ export function onHoldRows(
 
       return buildContributionPlan(data, {
         amount,
-        reserveShare,
+        ignoreCash,
         maxOrders: ALL_ORDERS,
         included: new Set([...included, row.ticker]),
       }).orders.some((order) => order.ticker === row.ticker);
@@ -130,7 +110,7 @@ export function onHoldRows(
 
 export function useContributionPlan(
   data: AllocationData | undefined,
-  { amount, maxOrders, reserveShare, included }: PlanOptions,
+  { amount, maxOrders, ignoreCash, included }: PlanOptions,
 ): ContributionPlan | null {
   return useMemo(
     () =>
@@ -138,10 +118,10 @@ export function useContributionPlan(
         ? buildContributionPlan(data, {
             amount,
             maxOrders,
-            reserveShare,
+            ignoreCash,
             included,
           })
         : null,
-    [data, amount, maxOrders, reserveShare, included],
+    [data, amount, maxOrders, ignoreCash, included],
   );
 }

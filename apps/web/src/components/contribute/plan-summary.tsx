@@ -1,5 +1,5 @@
 import { Trans } from "@lingui/react/macro";
-import type { Currency } from "@portifolio-tracker/shared";
+import { CASH_TICKER, type Currency } from "@portifolio-tracker/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,12 +30,17 @@ export function PlanSummary({
 }) {
   const total = (currency: Currency) =>
     plan.orders
-      .filter((order) => order.currency === currency)
+      .filter(
+        (order) => order.currency === currency && order.ticker !== CASH_TICKER,
+      )
       .reduce((sum, order) => sum + Number(order.amount), 0);
   const brazil = total("BRL");
   const abroad = total("USD");
+  const cashOrder = plan.orders.find((order) => order.ticker === CASH_TICKER);
   const cash =
-    Number(plan.reserve) + Number(plan.change) + Number(plan.undeployed);
+    Number(cashOrder?.amount ?? 0) +
+    Number(plan.change) +
+    Number(plan.undeployed);
   const rate = Number(fx.executionUsdBrlRate);
   const money = (value: number) =>
     formatMoney(value.toFixed(2), displayCurrency);
@@ -84,14 +89,13 @@ export function PlanSummary({
               {formatWeight(plan.distanceAfter)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              <Trans id="contribute.distanceHint">
-                Share of the invested money that is not where your targets want
-                it.
+              <Trans id="contribute.distanceHintV5">
+                Share of the portfolio that is not where your targets want it.
               </Trans>
             </p>
           </div>
         ) : null}
-        {plan.orders.length > 0 || Number(plan.reserve) > 0 ? (
+        {plan.orders.length > 0 ? (
           <div className="space-y-2 border-t pt-4">
             <Button type="button" className="w-full" onClick={onStart}>
               <Trans id="contribute.start">Use this plan</Trans>

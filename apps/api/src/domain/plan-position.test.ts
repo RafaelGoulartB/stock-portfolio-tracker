@@ -17,7 +17,7 @@ const input = (
 });
 
 describe("planPositions", () => {
-  it("scales targets that miss 100% instead of leaving the rest to cash", () => {
+  it("reads targets as proportions of their sum", () => {
     const [a, b] = planPositions([input("0.6", "500"), input("0.2", "500")]);
 
     expect(a).toMatchObject({
@@ -86,9 +86,6 @@ describe("planPositions", () => {
         paused: false,
       })),
       amount: "1000",
-      cash: "0",
-      reserveGoal: null,
-      reserveShare: "0",
       maxOrders: 5,
       minOrder: "0",
     }).orders;

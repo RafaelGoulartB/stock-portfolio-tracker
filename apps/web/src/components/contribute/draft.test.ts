@@ -25,7 +25,7 @@ const draft: ContributionDraft = {
   displayCurrency: "BRL",
   amount: "700",
   orders: [order(first), order(second)],
-  reserve: { id: newId(), amount: "100", status: "pending" },
+  cash: { id: newId(), amount: "100", status: "pending" },
 };
 
 describe("contribution draft", () => {
@@ -45,7 +45,7 @@ describe("contribution draft", () => {
       "recorded",
     ]);
     expect(isDraftSettled(here)).toBe(false);
-    expect(isDraftSettled(withStatus(here, "reserve", "recorded"))).toBe(true);
+    expect(isDraftSettled(withStatus(here, "cash", "recorded"))).toBe(true);
   });
 
   it("makes ids the API accepts as trade ids", () => {

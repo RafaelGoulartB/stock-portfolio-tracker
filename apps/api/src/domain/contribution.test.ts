@@ -33,9 +33,6 @@ function plan(
   return planContribution({
     assets,
     amount: "1000",
-    cash: "0",
-    reserveGoal: null,
-    reserveShare: "0.3",
     maxOrders: 5,
     minOrder: "0",
     ...overrides,
@@ -49,7 +46,6 @@ const amounts = (result: ContributionPlan) =>
 const cents = (value: string) => Math.round(Number(value) * 100);
 const accounted = (result: ContributionPlan) =>
   result.orders.reduce((sum, order) => sum + cents(order.amount), 0) +
-  cents(result.reserve) +
   cents(result.undeployed) +
   cents(result.change);
 
@@ -146,27 +142,63 @@ describe("planContribution: pauses and missing data", () => {
   });
 });
 
-describe("planContribution: reserve", () => {
-  const assets = [asset("A", "1", "0")];
+describe("planContribution: cash", () => {
+  const cash = (
+    target: string,
+    held: string,
+    overrides: Partial<ContributionAsset> = {},
+  ) =>
+    asset("CASH", target, held, {
+      currency: "BRL",
+      executionPrice: null,
+      executionFxApplied: false,
+      byValue: true,
+      ...overrides,
+    });
 
-  it("gets nothing until the user sets a goal", () => {
-    expect(plan(assets).reserve).toBe("0.00");
+  it("competes for money like any other asset", () => {
+    // Cash holds 50% of its target and A 60%: cash rises first, then both.
+    const result = plan(
+      [
+        cash("0.2", "1000"),
+        asset("A", "0.2", "1200"),
+        asset("B", "0.6", "7800"),
+      ],
+      { amount: "600" },
+    );
+
+    expect(amounts(result)).toEqual({ CASH: "400.00", A: "200.00" });
+    expect(
+      result.orders.find((order) => order.ticker === "CASH"),
+    ).toMatchObject({ units: null, fillBefore: "0.50000000" });
   });
 
-  it("takes at most its share of the cheque", () => {
-    const result = plan(assets, { reserveGoal: "10000", cash: "1000" });
+  it("takes the whole contribution while it is the emptiest", () => {
+    const result = plan([cash("0.5", "100"), asset("A", "0.5", "2000")]);
 
-    expect(result.reserve).toBe("300.00");
-    expect(amounts(result)).toEqual({ A: "700.00" });
+    expect(amounts(result)).toEqual({ CASH: "1000.00" });
   });
 
-  it("stops exactly at the goal", () => {
-    expect(plan(assets, { reserveGoal: "1050", cash: "1000" }).reserve).toBe(
-      "50.00",
-    );
-    expect(plan(assets, { reserveGoal: "900", cash: "1000" }).reserve).toBe(
-      "0.00",
-    );
+  it("absorbs what does not complete a unit instead of a second cash line", () => {
+    const result = plan([
+      cash("0.1", "0"),
+      asset("A", "0.9", "0", { executionPrice: "70", unitPlaces: 0 }),
+    ]);
+
+    // 900 buys twelve shares at 70; the other 60 join the 100 of cash.
+    expect(amounts(result)).toEqual({ A: "840.00", CASH: "160.00" });
+    expect(result.change).toBe("0.00");
+  });
+
+  it("can be left out once without giving up its place in the plan", () => {
+    const result = plan([
+      cash("0.5", "0", { paused: true }),
+      asset("A", "0.5", "500"),
+    ]);
+
+    expect(amounts(result)).toEqual({ A: "1000.00" });
+    // Still measured against a plan where cash is half: 1,500 of 750 wanted.
+    expect(result.orders[0]?.fillAfter).toBe("2.00000000");
   });
 });
 
@@ -295,8 +327,6 @@ describe("planContribution: invariants on random books", () => {
         const result = plan(assets, {
           amount,
           minOrder: "250",
-          reserveGoal: "20000",
-          cash: "15000",
         });
 
         expect(accounted(result)).toBe(cents(amount));

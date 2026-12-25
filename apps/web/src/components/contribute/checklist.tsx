@@ -25,14 +25,14 @@ import {
 import { RecordOrder } from "./record-order";
 
 /** Adds the kept part of the contribution to the account's cash balance. */
-function ReserveLine({
-  reserve,
+function CashLine({
+  cash,
   displayCurrency,
   queryInput,
   isPending,
   onStatus,
 }: {
-  reserve: NonNullable<ContributionDraft["reserve"]>;
+  cash: NonNullable<ContributionDraft["cash"]>;
   displayCurrency: "BRL" | "USD";
   queryInput: ReturnType<typeof usePortfolioQueryInput>;
   /** False once another tab recorded it. */
@@ -49,16 +49,14 @@ function ReserveLine({
   const addCash = trpc.allocation.addCash.useMutation({
     onSuccess: async () => {
       toast.success(
-        i18n._(
-          t({ id: "contribute.reserveRecorded", message: "Cash updated" }),
-        ),
+        i18n._(t({ id: "contribute.cashRecorded", message: "Cash updated" })),
       );
       onStatus("recorded");
       await refresh();
     },
     onError: (error) => toast.error(queryErrorMessage(error)),
   });
-  const amount = formatMoney(reserve.amount, displayCurrency);
+  const amount = formatMoney(cash.amount, displayCurrency);
 
   return (
     <li className="flex flex-wrap items-center gap-3 py-4 first:pt-0 last:pb-0">
@@ -67,20 +65,20 @@ function ReserveLine({
       </span>
       <div className="min-w-0 flex-1">
         <p className="text-sm font-medium">
-          <Trans id="contribute.reserveTitle">Keep in cash</Trans>
+          <Trans id="contribute.cashTitle">Cash</Trans>
         </p>
         <p className="text-xs text-muted-foreground tabular-nums">
-          <Trans id="contribute.reservePlanned">
+          <Trans id="contribute.cashPlanned">
             Planned: {amount} added to your cash balance
           </Trans>
         </p>
       </div>
-      {reserve.status === "recorded" ? (
+      {cash.status === "recorded" ? (
         <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
           <Check className="size-4 text-gain" aria-hidden="true" />
           <Trans id="contribute.statusRecorded">Recorded</Trans>
         </span>
-      ) : reserve.status === "skipped" ? (
+      ) : cash.status === "skipped" ? (
         <span className="text-sm text-muted-foreground">
           <Trans id="contribute.statusSkipped">Skipped</Trans>
         </span>
@@ -106,8 +104,8 @@ function ReserveLine({
               sending.current = true;
               addCash.mutate(
                 {
-                  id: reserve.id,
-                  amount: reserve.amount,
+                  id: cash.id,
+                  amount: cash.amount,
                   displayCurrency,
                   usdBrlRate: fx.data ?? undefined,
                 },
@@ -119,7 +117,7 @@ function ReserveLine({
               );
             }}
           >
-            <Trans id="contribute.reserveAction">Add to cash</Trans>
+            <Trans id="contribute.cashAction">Add to cash</Trans>
           </Button>
         </div>
       )}
@@ -138,16 +136,16 @@ export function ContributionChecklist({
   draft: ContributionDraft;
   queryInput: ReturnType<typeof usePortfolioQueryInput>;
   isPending: (line: string) => boolean;
-  /** `line` is an order id, or `reserve`. */
+  /** `line` is an order id, or `cash`. */
   onStatus: (line: string, status: DraftStatus) => void;
   onClose: () => void;
 }) {
   const refresh = usePortfolioRefresh();
   const settled = isDraftSettled(draft);
-  const total = draft.orders.length + (draft.reserve ? 1 : 0);
+  const total = draft.orders.length + (draft.cash ? 1 : 0);
   const pending =
     draft.orders.filter((order) => order.status === "pending").length +
-    (draft.reserve?.status === "pending" ? 1 : 0);
+    (draft.cash?.status === "pending" ? 1 : 0);
   const doneCount = total - pending;
 
   return (
@@ -195,13 +193,13 @@ export function ContributionChecklist({
               }}
             />
           ))}
-          {draft.reserve ? (
-            <ReserveLine
-              reserve={draft.reserve}
+          {draft.cash ? (
+            <CashLine
+              cash={draft.cash}
               displayCurrency={draft.displayCurrency}
               queryInput={queryInput}
-              isPending={() => isPending("reserve")}
-              onStatus={(status) => onStatus("reserve", status)}
+              isPending={() => isPending("cash")}
+              onStatus={(status) => onStatus("cash", status)}
             />
           ) : null}
         </ul>

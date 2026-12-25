@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import type { AllocationRow } from "@portifolio-tracker/shared";
+import { type AllocationRow, CASH_TICKER } from "@portifolio-tracker/shared";
 import { Pause } from "lucide-react";
 import { pauseReason } from "@/components/allocation/table/plan-reason";
 import { AssetLink } from "@/components/asset-link";
@@ -137,7 +137,11 @@ export function LeftOut({ plan }: { plan: ContributionPlan }) {
                 .sort((a, b) => Number(a.fill ?? 0) - Number(b.fill ?? 0))
                 .map((entry) => (
                   <span key={entry.ticker}>
-                    <AssetLink ticker={entry.ticker} />{" "}
+                    {entry.ticker === CASH_TICKER ? (
+                      <Trans id="assetClass.cash">Cash</Trans>
+                    ) : (
+                      <AssetLink ticker={entry.ticker} />
+                    )}{" "}
                     {entry.fill === null ? null : (
                       <span className="text-muted-foreground">
                         {fillPercent(entry.fill)}

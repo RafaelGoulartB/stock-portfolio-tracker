@@ -237,34 +237,6 @@ export const addCashInput = z.object({
 export type AddCashInput = z.input<typeof addCashInput>;
 
 /**
- * How much the user wants to keep in cash: money, or a share of the whole
- * portfolio. `null` means they have not decided, and then no contribution is
- * diverted to cash.
- */
-export const setReserveInput = z.object({
-  goal: z
-    .discriminatedUnion("kind", [
-      z.object({
-        kind: z.literal("amount"),
-        amount: nonNegativeDecimal,
-        displayCurrency: currencySchema,
-        /** Required when the amount is in USD; the goal is stored in BRL. */
-        usdBrlRate: positiveDecimal.optional(),
-      }),
-      z.object({
-        kind: z.literal("percent"),
-        percent: weightRatio.refine(
-          (value) => Number(value) < 1,
-          "Leave part of the portfolio to invest",
-        ),
-      }),
-    ])
-    .nullable(),
-});
-
-export type SetReserveInput = z.input<typeof setReserveInput>;
-
-/**
  * Drops the analysis metadata of a ticker. Transactions and quarterly
  * reviews are untouched, so a ticker with a position stays in the table
  * with an empty target.
@@ -407,7 +379,7 @@ export const allocationSummarySchema = z.object({
   displayCurrency: currencySchema,
   /** Quoted market value backing the weights. */
   totalMarketValue: z.string(),
-  /** Sum of the targets, without the cash reserve. */
+  /** Sum of the targets the user typed; cash takes the rest up to 100%. */
   totalTargetWeight: z.string(),
   totalCurrentWeight: z.string(),
   /**

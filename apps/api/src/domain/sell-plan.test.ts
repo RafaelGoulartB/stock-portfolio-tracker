@@ -40,7 +40,7 @@ const plan = (
 ) =>
   planTrims({
     rows,
-    investedValue: "200000",
+    portfolioValue: "200000",
     displayCurrency: "BRL",
     usdBrlRate: null,
     soldThisMonthBrl: "0",
@@ -151,7 +151,7 @@ describe("planTrims", () => {
         }),
       ],
       {
-        investedValue: "10000",
+        portfolioValue: "10000",
         displayCurrency: "USD",
         usdBrlRate: "6",
         soldThisMonthBrl: "988.01",
@@ -178,7 +178,7 @@ describe("planTrims", () => {
             unitPlaces: 4,
           }),
         ],
-        { investedValue: "300000" },
+        { portfolioValue: "300000" },
       ).trims,
     ).toEqual([]);
   });

@@ -5,7 +5,6 @@ import { sql as client, db } from "../../db";
 import {
   allocationAssets,
   assetCategories,
-  cashBalances,
   categories,
   transactions,
   users,
@@ -254,61 +253,6 @@ describeIntegration("allocation router (Postgres integration)", () => {
         .from(allocationAssets)
         .where(eq(allocationAssets.userId, owner));
       expect(row?.targetWeight).toBe("0.50000000");
-    });
-  });
-
-  it("stores one kind of reserve goal and leaves the cash balance alone", async () => {
-    await withUser(async (userId) => {
-      const caller = callerFor(userId);
-      const stored = async () => {
-        const [row] = await db
-          .select({
-            amount: cashBalances.amount,
-            reserveAmount: cashBalances.reserveAmount,
-            reservePercent: cashBalances.reservePercent,
-          })
-          .from(cashBalances)
-          .where(eq(cashBalances.userId, userId));
-        return row;
-      };
-
-      await caller.setCashBalance({
-        marketValue: "18300",
-        displayCurrency: "BRL",
-      });
-      await caller.setReserve({
-        goal: {
-          kind: "amount",
-          amount: "6000",
-          displayCurrency: "USD",
-          usdBrlRate: "5",
-        },
-      });
-      expect(await stored()).toEqual({
-        amount: "18300.00000000",
-        reserveAmount: "30000.00000000",
-        reservePercent: null,
-      });
-
-      await caller.setReserve({ goal: { kind: "percent", percent: "0.1" } });
-      expect(await stored()).toEqual({
-        amount: "18300.00000000",
-        reserveAmount: null,
-        reservePercent: "0.10000000",
-      });
-
-      // Editing the balance later must not forget the goal.
-      await caller.setCashBalance({
-        marketValue: "20000",
-        displayCurrency: "BRL",
-      });
-      expect((await stored())?.reservePercent).toBe("0.10000000");
-
-      await caller.setReserve({ goal: null });
-      expect(await stored()).toMatchObject({
-        reserveAmount: null,
-        reservePercent: null,
-      });
     });
   });
 

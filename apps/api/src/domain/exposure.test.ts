@@ -38,18 +38,16 @@ describe("groupExposure", () => {
     ]);
   });
 
-  it("leaves cash out, because it follows the reserve and not a target", () => {
-    expect(
-      group([row("MU", "1", "1"), row(CASH_TICKER, "0.25", null)]),
-    ).toEqual([
-      {
-        key: "us",
-        current: "1.00000000",
-        target: "1.00000000",
-        gap: "0.00000000",
-        held: 1,
-      },
-    ]);
+  it("shows cash against its target like any other group", () => {
+    const rows = [row("MU", "0.9", "0.8"), row(CASH_TICKER, "0.1", "0.2")];
+
+    expect(groupExposure(rows, (entry) => entry.ticker)[1]).toEqual({
+      key: CASH_TICKER,
+      current: "0.10000000",
+      target: "0.20000000",
+      gap: "0.10000000",
+      held: 1,
+    });
   });
 
   it("counts an unpriced holding without inventing a weight for it", () => {

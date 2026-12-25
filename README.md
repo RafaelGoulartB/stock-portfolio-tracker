@@ -17,7 +17,7 @@ Portfolio Tracker records investment transactions and turns them into positions,
 
 - **Positions:** review market value, average cost, open results, and the mix of Brazilian and US assets.
 - **Allocation:** compare target weights with current holdings, review quarterly grades and fair values, and see how full each target is.
-- **Contribution planning:** type an amount and get a short list of orders that fills the emptiest targets first, after refilling an optional cash reserve. Assets whose price halved in a year, or that you rated poorly, wait for your confirmation. Nothing is recorded until you register the trades.
+- **Contribution planning:** type an amount and get a short list of orders that fills the emptiest targets first. Cash counts: its target is whatever you leave unassigned. Assets whose price halved in a year, or that you rated poorly, wait for your confirmation. Nothing is recorded until you register the trades.
 - **Overview:** open the app to a short list of what needs a decision: money left to invest, results to grade, theses to check.
 - **Goals:** set a monthly income or portfolio value to reach, see when your planned contribution gets there under conservative, base and optimistic real returns, and review how much new money you have added each month.
 

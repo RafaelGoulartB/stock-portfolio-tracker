@@ -465,15 +465,13 @@ export function AllocationTable({
                           className="block h-8 px-1.5 text-right text-sm tabular-nums leading-8"
                           title={i18n._(
                             t({
-                              id: "allocation.cashReserveHint",
+                              id: "allocation.cashTargetHint",
                               message:
-                                "Your reserve goal, as a share of the whole portfolio. Change it in Adjust targets.",
+                                "Automatically fills the part not assigned to other assets.",
                             }),
                           )}
                         >
-                          {row.targetWeight === null
-                            ? "—"
-                            : formatWeightPrecise(row.targetWeight)}
+                          {formatWeightPrecise(row.targetWeight ?? "0")}
                         </span>
                       ) : (
                         <InlineEditCell
@@ -506,23 +504,8 @@ export function AllocationTable({
                   ) : null}
 
                   {visibleColumns.has("currentWeight") ? (
-                    <TableCell
-                      className="px-2.5 py-2.5 text-right tabular-nums"
-                      title={
-                        row.ticker === CASH_TICKER
-                          ? i18n._(
-                              t({
-                                id: "allocation.cashWeightHint",
-                                message:
-                                  "Share of the whole portfolio. The other rows divide only the invested money.",
-                              }),
-                            )
-                          : undefined
-                      }
-                    >
-                      {row.ticker === CASH_TICKER ? (
-                        formatWeightPrecise(row.currentWeight)
-                      ) : row.plan.weight === null ? (
+                    <TableCell className="px-2.5 py-2.5 text-right tabular-nums">
+                      {row.plan.weight === null ? (
                         <span className="text-muted-foreground">—</span>
                       ) : (
                         formatWeightPrecise(row.plan.weight)

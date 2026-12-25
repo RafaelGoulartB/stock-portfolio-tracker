@@ -1,7 +1,11 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { CONTRIBUTION_POLICY, type Currency } from "@portifolio-tracker/shared";
+import {
+  CASH_TICKER,
+  CONTRIBUTION_POLICY,
+  type Currency,
+} from "@portifolio-tracker/shared";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
@@ -19,8 +23,8 @@ import { PlanSummary } from "@/components/contribute/plan-summary";
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
+  cashAboveTarget,
   onHoldRows,
-  reserveMissing,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
 import {
@@ -29,6 +33,7 @@ import {
 } from "@/components/performance/performance-primitives";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -55,8 +60,6 @@ export const Route = createFileRoute("/_app/contribute")({
 });
 
 const ORDER_LIMITS = [3, CONTRIBUTION_POLICY.maxOrders, 8, ALL_ORDERS] as const;
-/** How fast a missing reserve is refilled, as a share of the contribution. */
-const RESERVE_SPEEDS = ["0", CONTRIBUTION_POLICY.reserveShare, "1"] as const;
 
 function ContributePage() {
   const { user } = Route.useRouteContext();
@@ -65,19 +68,27 @@ function ContributePage() {
   const allocation = trpc.allocation.list.useQuery(input);
   const { draft, store, setStatus, isPending } = useContributionDraft(user.id);
   const data = allocation.data;
+  const refresh = () => utils.allocation.list.invalidate();
 
   return (
     <div className="space-y-5">
-      <header className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          <Trans id="contribute.title">Contribute</Trans>
-        </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          <Trans id="contribute.subtitle">
-            Type how much you are investing and see what to buy. The money goes
-            to the assets furthest below your targets.
-          </Trans>
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-semibold tracking-tight">
+            <Trans id="contribute.title">Contribute</Trans>
+          </h1>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            <Trans id="contribute.subtitleV5">
+              Type how much you are investing and see where it goes: first to
+              whatever is furthest below its target, cash included.
+            </Trans>
+          </p>
+        </div>
+        {draft ||
+        !data ||
+        Number(data.summary.totalTargetWeight) === 0 ? null : (
+          <TargetsEditorButton data={data} onSaved={refresh} />
+        )}
       </header>
 
       {draft ? (
@@ -95,7 +106,7 @@ function ContributePage() {
       ) : data ? (
         <Planner
           data={data}
-          onRefresh={() => utils.allocation.list.invalidate()}
+          onRefresh={refresh}
           onStart={(next) => store({ ...next, createdAt: ledgerToday() })}
         />
       ) : null}
@@ -123,15 +134,15 @@ function Planner({
   const [maxOrders, setMaxOrders] = useState<number>(
     CONTRIBUTION_POLICY.maxOrders,
   );
-  const [reserveShare, setReserveShare] = useState<string>(
-    CONTRIBUTION_POLICY.reserveShare,
-  );
+  // Chosen for one contribution and never remembered, so cash cannot stay
+  // left out without anyone noticing.
+  const [ignoreCash, setIgnoreCash] = useState(false);
   const [included, setIncluded] = useState<ReadonlySet<string>>(new Set());
   const amount = parseMoneyInput(amountText) ?? "0";
   const plan = useContributionPlan(data, {
     amount,
     maxOrders,
-    reserveShare,
+    ignoreCash,
     included,
   });
   const rowByTicker = useMemo(
@@ -139,18 +150,15 @@ function Planner({
     [data.rows],
   );
   const onHold = useMemo(
-    () => onHoldRows(data, { amount, maxOrders, reserveShare, included }),
-    [data, amount, maxOrders, reserveShare, included],
+    () => onHoldRows(data, { amount, maxOrders, ignoreCash, included }),
+    [data, amount, maxOrders, ignoreCash, included],
   );
   const planned = Number(goals.data?.plannedMonthlyContribution ?? 0);
   const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
   const remaining = planned - done;
   const hasTargets = Number(data.summary.totalTargetWeight) > 0;
-  const missing = reserveMissing(data, amount);
-  const surplus =
-    data.reserve !== null && Number(data.reserve.surplus) > 0
-      ? data.reserve.surplus
-      : null;
+  const cash = rowByTicker.get(CASH_TICKER);
+  const surplus = cashAboveTarget(data);
 
   function toggle(ticker: string) {
     setIncluded((current) => {
@@ -162,14 +170,14 @@ function Planner({
 
   function start() {
     if (!plan) return;
-    const reserve = Number(plan.reserve) > 0 ? plan.reserve : null;
+    const toCash = plan.orders.find((order) => order.ticker === CASH_TICKER);
 
     onStart({
       displayCurrency: currency,
       amount,
       orders: plan.orders.flatMap((order) => {
         const row = rowByTicker.get(order.ticker);
-        if (!row) return [];
+        if (!row || order.ticker === CASH_TICKER) return [];
 
         return [
           {
@@ -190,13 +198,11 @@ function Planner({
           },
         ];
       }),
-      reserve: reserve
-        ? { id: newId(), amount: reserve, status: "pending" }
+      cash: toCash
+        ? { id: newId(), amount: toCash.amount, status: "pending" }
         : null,
     });
   }
-
-  const editor = <TargetsEditorButton data={data} onSaved={onRefresh} />;
 
   if (!hasTargets) {
     return (
@@ -215,7 +221,7 @@ function Planner({
               </Trans>
             </p>
           </div>
-          {editor}
+          <TargetsEditorButton data={data} onSaved={onRefresh} />
         </CardContent>
       </Card>
     );
@@ -223,7 +229,7 @@ function Planner({
 
   return (
     <>
-      <TargetsNotice data={data}>{editor}</TargetsNotice>
+      <TargetsNotice data={data} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem] lg:grid-rows-[auto_1fr]">
         <div className="space-y-5">
@@ -278,9 +284,9 @@ function Planner({
                     ) : null}
                     {surplus !== null ? (
                       <p className="self-center text-xs text-muted-foreground">
-                        <Trans id="contribute.surplus">
+                        <Trans id="contribute.surplusV5">
                           You also hold {formatMoney(surplus, currency)} in cash
-                          above your reserve goal.
+                          above its target.
                         </Trans>
                       </p>
                     ) : null}
@@ -320,45 +326,23 @@ function Planner({
                     ))}
                   </ToggleGroup>
                 </div>
-                {Number(missing) > 0 ? (
-                  <div className="space-y-1.5">
-                    <p
-                      id="contribute-reserve"
-                      className="text-xs text-muted-foreground"
+                {Number(cash?.targetWeight ?? 0) > 0 ? (
+                  <div className="flex items-center gap-2 self-end pb-1.5">
+                    <Checkbox
+                      id="contribute-ignore-cash"
+                      checked={ignoreCash}
+                      onCheckedChange={(checked) =>
+                        setIgnoreCash(checked === true)
+                      }
+                    />
+                    <Label
+                      htmlFor="contribute-ignore-cash"
+                      className="text-sm font-normal"
                     >
-                      <Trans id="contribute.reserveSpeed">
-                        Refill the reserve ({formatMoney(missing, currency)}{" "}
-                        missing)
+                      <Trans id="contribute.ignoreCash">
+                        Leave cash out of this contribution
                       </Trans>
-                    </p>
-                    <ToggleGroup
-                      type="single"
-                      variant="outline"
-                      size="sm"
-                      value={reserveShare}
-                      aria-labelledby="contribute-reserve"
-                      onValueChange={(value) => {
-                        if (value) setReserveShare(value);
-                      }}
-                    >
-                      {RESERVE_SPEEDS.map((speed) => (
-                        <ToggleGroupItem
-                          key={speed}
-                          value={speed}
-                          className="flex-none px-3"
-                        >
-                          {speed === "0" ? (
-                            <Trans id="contribute.reserveNow">Not now</Trans>
-                          ) : speed === "1" ? (
-                            <Trans id="contribute.reserveFirst">First</Trans>
-                          ) : (
-                            <Trans id="contribute.reserveUpTo">
-                              Up to {fillPercent(speed)}
-                            </Trans>
-                          )}
-                        </ToggleGroupItem>
-                      ))}
-                    </ToggleGroup>
+                    </Label>
                   </div>
                 ) : null}
               </div>
@@ -375,7 +359,7 @@ function Planner({
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {plan.orders.length === 0 && Number(plan.reserve) === 0 ? (
+                {plan.orders.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {Number(plan.undeployed) > 0 ? (
                       <Trans id="contribute.nothingEligible">
@@ -394,7 +378,6 @@ function Planner({
                     plan={plan}
                     rowByTicker={rowByTicker}
                     displayCurrency={currency}
-                    reserveGoal={data.reserve?.goal ?? null}
                   />
                 )}
                 {Number(plan.change) >= 1 && plan.orders.length > 0 ? (

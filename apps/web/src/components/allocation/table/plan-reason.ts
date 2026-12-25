@@ -68,7 +68,7 @@ export function pauseReason(
 
 /**
  * The target the plan compares with, when it is not the one the user typed:
- * targets that miss 100% are scaled. `null` when both read the same.
+ * targets that pass 100% are scaled. `null` when both read the same.
  */
 export function scaledTarget(row: AllocationRow): string | null {
   if (row.targetWeight === null || row.plan.target === null) return null;
@@ -106,8 +106,8 @@ export function planReason(row: AllocationRow, i18n: I18n): string {
     case "below":
       return i18n._(
         t({
-          id: "plan.reasonBelow",
-          message: `${weight} of the invested money against a target of ${target}: ${fill} filled.`,
+          id: "plan.reasonBelowV5",
+          message: `${weight} of the portfolio against a target of ${target}: ${fill} filled.`,
         }),
       );
     case "on-plan":

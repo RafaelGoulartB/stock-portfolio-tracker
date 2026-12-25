@@ -51,6 +51,7 @@ export type StoredReview = AssetReview & {
 export type WatchQuote = { price: string; currency: Currency };
 
 const WEIGHT_PLACES = 8;
+const ONE = toDecimal("1");
 const MONEY_PLACES = 2;
 /**
  * Rank of a ticker that has no metadata row yet: it never went through the
@@ -310,11 +311,6 @@ export type AllocationInput = {
   today: string;
   /** Close 12 months ago per ticker; missing tickers have no year of prices. */
   yearAgoPrices?: ReadonlyMap<string, string>;
-  /**
-   * Reserve goal as a share of the whole portfolio, shown as the target of
-   * the cash row. `null` while the user has not set one.
-   */
-  reserveTarget?: string | null;
   /** Close on the day each `ticker|period` fair value was known. */
   referencePrices?: ReadonlyMap<string, string>;
   /**
@@ -328,7 +324,7 @@ export type AllocationInput = {
  * Joins the three sources behind the allocation screen into one row per
  * ticker: the consolidated position, the analysis metadata (target, manual
  * order) and the quarterly reviews. Rows are measured together, because a
- * position against the plan depends on the whole invested book.
+ * position against the plan depends on the whole portfolio, cash included.
  */
 export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
   const assetByTicker = new Map(
@@ -355,6 +351,18 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
   );
   const positionByTicker = new Map(
     openPositions.map((position) => [position.ticker, position]),
+  );
+  const assignedTarget = input.assets.reduce(
+    (total, asset) =>
+      asset.ticker === CASH_TICKER || asset.targetWeight === null
+        ? total
+        : add(total, toDecimal(asset.targetWeight)),
+    ZERO,
+  );
+  // Cash is what the user did not assign, never a number they type.
+  const cashTarget = formatDecimal(
+    assignedTarget >= ONE ? ZERO : sub(ONE, assignedTarget),
+    WEIGHT_PLACES,
   );
   const tickers = new Set([
     ...openPositions.map((position) => position.ticker),
@@ -389,9 +397,7 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
       toDecimal(position?.weight ?? "0"),
       WEIGHT_PLACES,
     );
-    const targetWeight = isCash
-      ? (input.reserveTarget ?? null)
-      : (asset?.targetWeight ?? null);
+    const targetWeight = isCash ? cashTarget : (asset?.targetWeight ?? null);
     const lastContributionAt =
       input.lastContributionByTicker.get(ticker) ?? null;
     const marketValue = position?.convertedMarketValue ?? null;
@@ -421,8 +427,8 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
     planInputs.push(
       isCash
         ? {
-            targetWeight: null,
-            marketValue: "0",
+            targetWeight,
+            marketValue,
             pause: null,
             yearChange: null,
             marketPrice: null,
@@ -503,7 +509,11 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
       throw new Error(`Missing plan position for ${row.ticker}`);
     }
 
-    return { ...row, plan };
+    // "Oversized" warns that one company weighs too much. Cash above its
+    // target is only money still to invest.
+    return row.ticker === CASH_TICKER && plan.status === "oversized"
+      ? { ...row, plan: { ...plan, status: "above" } }
+      : { ...row, plan };
   });
 
   return rows.sort(

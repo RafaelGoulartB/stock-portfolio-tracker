@@ -1,4 +1,8 @@
-import { CONTRIBUTION_POLICY, type Currency } from "@portifolio-tracker/shared";
+import {
+  CASH_TICKER,
+  CONTRIBUTION_POLICY,
+  type Currency,
+} from "@portifolio-tracker/shared";
 import {
   add,
   type Decimal,
@@ -12,13 +16,14 @@ import {
 } from "../lib/decimal";
 
 /**
- * Contribution planner, v4: fill the emptiest.
+ * Contribution planner: fill the emptiest.
  *
- * A contribution first refills the reserve, up to a share of the cheque, and
- * the rest raises the assets with the lowest `held / target` to one common
- * level. That level has no ceiling, so money always finds a destination and
- * never waits for a candidate. See `tasks/plan-contribution-score.md` for the
- * evidence behind each rule and behind the ones that were removed.
+ * A contribution raises the assets with the lowest `held / target` to one
+ * common level. Cash is one of them: its target is what the others leave
+ * free, and it is bought by value. The level has no ceiling, so money always
+ * finds a destination and never waits for a candidate. See
+ * `tasks/plan-contribution-score.md` for the evidence behind each rule and
+ * behind the ones that were removed.
  */
 
 const MONEY_PLACES = 2;
@@ -47,9 +52,9 @@ export type ContributionAsset = {
   executionFxApplied: boolean;
   /** Decimal places its units trade in; `0` is whole units only (B3). */
   unitPlaces: number;
-  /** Bought as an amount of money, with no price or units (fixed income). */
+  /** Bought as an amount of money, without price or units: cash, fixed income. */
   byValue: boolean;
-  /** A pause rule stopped new money, and the user did not overrule it. */
+  /** Gets nothing this time: a pause rule, or the user left it out. */
   paused: boolean;
 };
 
@@ -57,11 +62,6 @@ export type ContributionInput = {
   assets: readonly ContributionAsset[];
   /** The cheque, in the display currency. */
   amount: string;
-  cash: string;
-  /** Reserve the user wants, in the display currency; `null` when not set. */
-  reserveGoal: string | null;
-  /** Largest share of a cheque the reserve may take. */
-  reserveShare: string;
   /** Preferred number of orders; a cheque too big for it opens more. */
   maxOrders: number;
   /** Smallest order worth placing, in the display currency. */
@@ -94,8 +94,6 @@ export type SkipReason =
 
 export type ContributionPlan = {
   orders: ContributionOrder[];
-  /** Goes to cash because the reserve is below its goal. */
-  reserve: string;
   /** Goes to cash because no asset can receive money. */
   undeployed: string;
   /** What does not complete another unit; stays in cash. */
@@ -400,6 +398,10 @@ function settle(
     left = sub(left, cost);
   });
 
+  // What completes no unit is cash anyway: one line for it, not two.
+  const cash = orders.get(CASH_TICKER);
+  if (cash) cash.cost = add(cash.cost, left);
+
   return orders;
 }
 
@@ -422,27 +424,6 @@ function distance(
     ),
     TWO,
   );
-}
-
-/** The part of a cheque that refills the reserve. */
-export function reserveSlice(input: {
-  amount: string;
-  cash: string;
-  reserveGoal: string | null;
-  reserveShare: string;
-}): Decimal {
-  if (input.reserveGoal === null) return ZERO;
-
-  const missing = sub(toDecimal(input.reserveGoal), toDecimal(input.cash));
-
-  return missing <= ZERO
-    ? ZERO
-    : toCents(
-        min(
-          missing,
-          mul(toDecimal(input.amount), toDecimal(input.reserveShare)),
-        ),
-      );
 }
 
 export function planContribution(input: ContributionInput): ContributionPlan {
@@ -508,22 +489,20 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       a.asset.ticker.localeCompare(b.asset.ticker),
   );
 
-  const reserve = amount > ZERO ? reserveSlice(input) : ZERO;
-  const toInvest = sub(amount, reserve);
-  const investing = eligible.length > 0 && toInvest > ZERO;
-  const level = investing ? fillLevel(eligible, toInvest) : [];
+  const investing = eligible.length > 0 && amount > ZERO;
+  const level = investing ? fillLevel(eligible, amount) : [];
   const split = investing
     ? limitOrders(
         eligible,
-        toInvest,
+        amount,
         Math.max(1, input.maxOrders),
-        add(bookValue, toInvest),
+        add(bookValue, amount),
         plan,
       )
     : { entries: [], amounts: [] };
   roundUnits(split);
 
-  const bought = settle(split, toInvest);
+  const bought = settle(split, amount);
 
   eligible.forEach((entry, index) => {
     if (bought.has(entry.asset.ticker)) return;
@@ -567,13 +546,12 @@ export function planContribution(input: ContributionInput): ContributionPlan {
 
   return {
     orders,
-    reserve: formatDecimal(reserve, MONEY_PLACES),
     undeployed: formatDecimal(
-      eligible.length === 0 ? toInvest : ZERO,
+      eligible.length === 0 ? amount : ZERO,
       MONEY_PLACES,
     ),
     change: formatDecimal(
-      eligible.length === 0 ? ZERO : sub(toInvest, invested),
+      eligible.length === 0 ? ZERO : sub(amount, invested),
       MONEY_PLACES,
     ),
     skipped,

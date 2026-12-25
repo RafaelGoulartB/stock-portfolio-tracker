@@ -295,8 +295,8 @@ describe("buildAllocationRows", () => {
     expect(rows[0]?.plan).toMatchObject({ status: "no-target", fill: null });
   });
 
-  it("keeps cash out of the plan and shows only the reserve goal for it", () => {
-    const build = (reserveTarget: string | null) =>
+  it("gives cash whatever the other targets leave free", () => {
+    const build = (petr: string) =>
       buildAllocationRows({
         positions: [
           position({ ticker: "PETR4", convertedMarketValue: "7000.00" }),
@@ -304,41 +304,47 @@ describe("buildAllocationRows", () => {
             ticker: "CASH",
             assetClass: "cash",
             currency: "BRL",
-            marketValue: "3000.00",
-            convertedMarketValue: "3000.00",
-            weight: "0.30",
+            marketValue: "1000.00",
+            convertedMarketValue: "1000.00",
+            weight: "0.125",
           }),
         ],
         assets: [
-          asset({ ticker: "PETR4", targetWeight: "0.75" }),
+          asset({ ticker: "PETR4", targetWeight: petr }),
           asset({ ticker: "CAVA", targetWeight: "0.25" }),
         ],
         reviews: [],
         lastContributionByTicker: new Map(),
         displayCurrency: "BRL",
         today: TODAY,
-        reserveTarget,
       });
-    const cashOf = (rows: ReturnType<typeof build>) =>
-      rows.find((row) => row.ticker === "CASH");
-    const rows = build("0.12");
+    const find = (rows: ReturnType<typeof build>, ticker: string) =>
+      rows.find((row) => row.ticker === ticker);
+    const rows = build("0.5");
 
-    expect(cashOf(rows)).toMatchObject({
+    expect(find(rows, "CASH")).toMatchObject({
       assetClass: "cash",
       tracked: true,
       hasPosition: true,
-      targetWeight: "0.12",
-      plan: { status: "no-target", pause: null },
+      targetWeight: "0.25000000",
+      plan: {
+        status: "below",
+        weight: "0.12500000",
+        target: "0.25000000",
+        fill: "0.50000000",
+        pause: null,
+      },
       valueSource: "manual",
       sortOrder: -1,
     });
-    // Unset is unset: what the targets leave over is not a goal.
-    expect(cashOf(build(null))?.targetWeight).toBeNull();
-    expect(rows.find((row) => row.ticker === "PETR4")?.plan).toMatchObject({
-      weight: "1.00000000",
-      target: "0.75000000",
-      status: "above",
+    // The other weights divide the whole portfolio, cash included.
+    expect(find(rows, "PETR4")?.plan).toMatchObject({
+      weight: "0.87500000",
+      target: "0.50000000",
     });
+    // Nothing left to give: cash wants none, and is never "oversized".
+    expect(find(build("0.9"), "CASH")?.targetWeight).toBe("0.00000000");
+    expect(find(build("0.73"), "CASH")?.plan.status).toBe("above");
   });
 
   it("puts new money on hold after a price halves in a year", () => {

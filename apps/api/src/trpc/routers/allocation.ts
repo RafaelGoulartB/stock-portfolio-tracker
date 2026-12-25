@@ -13,7 +13,6 @@ import {
   reorderAllocationInput,
   setCashBalanceInput,
   setManualValueInput,
-  setReserveInput,
   setTargetsInput,
   upsertAllocationAssetInput,
   upsertAssetReviewInput,
@@ -38,7 +37,6 @@ import {
 } from "../../domain/allocation";
 import { usdBrlExecutionRate } from "../../domain/fx-execution";
 import { consolidatePositions, isOpenQuantity } from "../../domain/positions";
-import { reserveGoal } from "../../domain/reserve";
 import { exemptSalesInMonth } from "../../domain/sell-plan";
 import { sumWeights } from "../../domain/targets";
 import { fairValueReviews } from "../../domain/valuation-skill";
@@ -54,7 +52,7 @@ import { getQuoteProvider, QuoteUnavailableError } from "../../lib/quotes";
 import { getNextResults } from "../../lib/results";
 import { resolveUsdBrlRate } from "../fx-rate";
 import { protectedProcedure, router } from "../trpc";
-import { loadCash, loadValuedPortfolio } from "../valuation";
+import { loadCashAmount, loadValuedPortfolio } from "../valuation";
 import {
   ensureAsset,
   loadAsset,
@@ -114,7 +112,7 @@ export const allocationRouter = router({
         loadReviews(ctx.user.id),
         loadTransactions(ctx.user.id),
         loadAccountSplits(ctx.user.id),
-        loadCash(ctx.user.id),
+        loadCashAmount(ctx.user.id),
       ]);
       const fairValues = fairValueReviews(reviews, splits);
       const stored = storedManualPrices(assets);
@@ -149,7 +147,7 @@ export const allocationRouter = router({
           manualPrices: requestManuals,
           storedManualPrices: stored,
           transactions: history,
-          cashAmount: cash?.amount ?? null,
+          cashAmount: cash,
           forceRefresh: input.forceRefresh,
         }),
         quoteWatchOnly(
@@ -180,17 +178,6 @@ export const allocationRouter = router({
         ...watch.manual,
       ]);
 
-      const reserve = reserveGoal({
-        cash,
-        portfolioValue: portfolio.positions.reduce(
-          (sum, position) =>
-            add(sum, toDecimal(position.convertedMarketValue ?? "0")),
-          ZERO,
-        ),
-        displayCurrency: input.displayCurrency,
-        usdBrlRate,
-      });
-
       const rows = buildAllocationRows({
         positions: portfolio.positions,
         assets,
@@ -202,7 +189,6 @@ export const allocationRouter = router({
         manualValuedTickers,
         today: day,
         yearAgoPrices: signals.yearAgoPrices,
-        reserveTarget: reserve === null ? null : reserve.share,
         referencePrices: signals.referencePrices,
         fairValuesInTodayUnits: new Map(
           fairValues.map((review) => [
@@ -215,7 +201,6 @@ export const allocationRouter = router({
       return {
         rows,
         summary: summarizeAllocation(rows, input.displayCurrency),
-        reserve,
         valuationSkill: signals.skill,
         sales: {
           /** Gross BRL sales of exempt Brazilian stocks this month. */
@@ -710,54 +695,9 @@ export const allocationRouter = router({
         .returning({ amount: cashBalances.amount });
 
       // No row back means this id was already added.
-      const balance = row ?? (await loadCash(ctx.user.id));
+      const balance = row?.amount ?? (await loadCashAmount(ctx.user.id));
 
-      return { amount: balance?.amount ?? amount, currency: "BRL" as const };
-    }),
-
-  /** Sets or clears the reserve goal without touching the cash balance. */
-  setReserve: protectedProcedure
-    .input(setReserveInput)
-    .mutation(async ({ ctx, input }) => {
-      const { goal } = input;
-
-      if (
-        goal?.kind === "amount" &&
-        goal.displayCurrency === "USD" &&
-        !goal.usdBrlRate
-      ) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "An USD/BRL rate is required to consolidate mixed currencies",
-        });
-      }
-
-      const values = {
-        reserveAmount:
-          goal?.kind === "amount"
-            ? formatDecimal(
-                goal.displayCurrency === "USD"
-                  ? mul(
-                      toDecimal(goal.amount),
-                      toDecimal(goal.usdBrlRate ?? "1"),
-                    )
-                  : toDecimal(goal.amount),
-                8,
-              )
-            : null,
-        reservePercent: goal?.kind === "percent" ? goal.percent : null,
-      };
-
-      await db
-        .insert(cashBalances)
-        .values({ userId: ctx.user.id, ...values })
-        .onConflictDoUpdate({
-          target: cashBalances.userId,
-          set: { ...values, updatedAt: new Date() },
-        });
-
-      return values;
+      return { amount: balance ?? amount, currency: "BRL" as const };
     }),
 
   /**

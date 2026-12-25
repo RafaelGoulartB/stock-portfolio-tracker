@@ -41,9 +41,10 @@ function statusOf(fill: Decimal): PlanStatus {
 }
 
 /**
- * Compares every asset with its share of the invested money. Assets are read
- * together because both sides of the ratio depend on the whole book: cash is
- * left out of the weights, and the targets are scaled to add up to 100%.
+ * Compares every asset, cash included, with its share of the portfolio.
+ * Assets are read together because both sides of the ratio depend on the
+ * whole book. Cash takes what the other targets leave free, so targets only
+ * need scaling when the user assigned more than 100%.
  *
  * A holding nobody could price is left out of both sides. Keeping its target
  * while its value is missing would make every other asset look fuller.
@@ -51,7 +52,7 @@ function statusOf(fill: Decimal): PlanStatus {
 export function planPositions(
   inputs: readonly PlanPositionInput[],
 ): PlanPosition[] {
-  const invested = inputs.reduce(
+  const held = inputs.reduce(
     (sum, input) => add(sum, toDecimal(input.marketValue ?? "0")),
     ZERO,
   );
@@ -68,8 +69,8 @@ export function planPositions(
     const weight =
       input.marketValue === null
         ? null
-        : invested > ZERO
-          ? div(toDecimal(input.marketValue), invested)
+        : held > ZERO
+          ? div(toDecimal(input.marketValue), held)
           : ZERO;
     const own =
       input.targetWeight === null ? null : toDecimal(input.targetWeight);

@@ -171,11 +171,10 @@ export function SettingsData() {
               <Trans id="settings.data.scopeTitle">Account data</Trans>
             </AlertTitle>
             <AlertDescription>
-              <Trans id="settings.data.scopeDescriptionV4">
+              <Trans id="settings.data.scopeDescriptionV5">
                 Includes transactions, imported broker notes and their ticker
-                mappings, allocation assets, cash balance and reserve goal,
-                reviews, categories, and assignments. Passwords and active
-                sessions are excluded.
+                mappings, allocation assets, cash balance, reviews, categories,
+                and assignments. Passwords and active sessions are excluded.
               </Trans>
               {totalRows !== null ? (
                 <span>

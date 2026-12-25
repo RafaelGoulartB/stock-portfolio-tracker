@@ -5,9 +5,7 @@ import { z } from "zod";
  * one has this value and what was tested against it.
  */
 export const CONTRIBUTION_POLICY = {
-  version: "2026-12-24-v4",
-  /** Largest share of a contribution the reserve takes unless told otherwise. */
-  reserveShare: "0.30",
+  version: "2026-12-24-v5",
   /** Orders a contribution aims for; a large one opens more. */
   maxOrders: 5,
   /** Smallest order worth placing. */
@@ -73,12 +71,13 @@ export const planStatusSchema = z.enum(PLAN_STATUSES);
 export type PlanStatus = z.infer<typeof planStatusSchema>;
 
 /**
- * One asset against the plan. Targets divide the invested money, so weights
- * here leave cash out, and targets that miss 100% are read as proportions.
+ * One asset against the plan. Weights and targets divide the whole portfolio.
+ * Cash is one of the assets: its target is what the others leave free, so
+ * targets are read as proportions only when they pass 100%.
  */
 export const planPositionSchema = z.object({
   status: planStatusSchema,
-  /** Share of the invested money, `null` for an unpriced holding. */
+  /** Share of the portfolio, `null` for an unpriced holding. */
   weight: z.string().nullable(),
   /**
    * Target once those of every priced asset are scaled to add up to 100%;

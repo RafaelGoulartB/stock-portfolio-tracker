@@ -206,8 +206,7 @@ async function* exportBackup(userId: string): AsyncGenerator<string> {
     }
 
     for await (const rows of connection`
-      select amount, reserve_amount as "reserveAmount",
-        reserve_percent as "reservePercent", updated_at as "updatedAt"
+      select amount, updated_at as "updatedAt"
       from cash_balances where user_id = ${userId} order by user_id
     `.cursor(BATCH_SIZE)) {
       for (const data of rows) {

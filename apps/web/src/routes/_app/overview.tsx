@@ -211,7 +211,7 @@ function OverviewPage() {
             incomplete={goals.isError || results.isError}
           />
           <div className="grid items-stretch gap-5 lg:grid-cols-3">
-            <ExposureCard rows={data.rows} reserve={data.reserve} />
+            <ExposureCard rows={data.rows} />
             <AgendaCard
               rows={data.rows}
               results={results.data?.results ?? null}

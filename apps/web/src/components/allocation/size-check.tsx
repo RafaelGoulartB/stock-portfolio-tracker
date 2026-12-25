@@ -61,7 +61,7 @@ export function SizeCheckButton({
         fill: row.plan.fill,
         unitPlaces: unitPlaces(row.assetClass, row.currency),
       })),
-      investedValue: held
+      portfolioValue: rows
         .reduce((sum, row) => sum + Number(row.marketValue ?? 0), 0)
         .toFixed(2),
       displayCurrency,

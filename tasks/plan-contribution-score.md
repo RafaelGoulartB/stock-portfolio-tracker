@@ -1,6 +1,6 @@
 # Contribution plan
 
-The engine is v4 (`CONTRIBUTION_POLICY.version` `2026-12-24-v4`, in
+The engine is v5 (`CONTRIBUTION_POLICY.version` `2026-12-24-v5`, in
 `packages/shared/src/contribution.ts`). It replaces the score of v1 to v3.
 
 ## Decision
@@ -9,17 +9,18 @@ The user decides what to own and how much of each. The app answers one
 question: where does the next money close the largest gap? Nothing in the
 answer is a forecast.
 
-1. **Reserve.** A missing reserve takes up to `reserveShare` (30%) of the
-   contribution. The user can choose none or all of it per contribution. Cash
-   never competes with assets: see `plan-cash-balance.md`.
-2. **Emptiest target first.** The rest is poured into the assets with the
-   lowest `fill = weight / target` until they reach a common level. Weights
-   and targets divide the *invested* money, and targets are scaled to add up
-   to 100%, so an incomplete plan is read as proportions.
+1. **Cash is an asset.** Its target is what the user left unassigned
+   (`plan-cash-balance.md`), and it is bought by value under the same rule as
+   the others. The user can leave it out of one contribution.
+2. **Emptiest target first.** Money is poured into the assets with the lowest
+   `fill = weight / target` until they reach a common level. Weights and
+   targets divide the whole portfolio. Targets are read as proportions only
+   when the user assigned more than 100%.
 3. **Few real orders.** About five orders of at least R$ 250. Both are
    preferences: when keeping them would push an asset past its target, more or
-   smaller orders open, and a small contribution is a single small order. Brazilian assets round to whole units, foreign ones pay
-   the exchange cost, and what does not complete a unit stays in cash.
+   smaller orders open, and a small contribution is a single small order.
+   Brazilian assets round to whole units, foreign ones pay the exchange cost,
+   and what does not complete a unit stays in cash.
 4. **Checkpoints.** New money waits, and the user can include the asset for
    that contribution with one click, when:
    - the price fell by `deepFall` (50%) or more in 12 months;
@@ -36,15 +37,15 @@ prices neither helps nor holds an asset. A held asset without a price is left
 out and disclosed, never valued at zero.
 
 `apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
-decides what waits, `plan-position.ts` compares holdings with targets,
-`reserve.ts` resolves the reserve and `sell-plan.ts` sizes the trims. The web
-app calls the same functions, so the preview and the API cannot disagree.
+decides what waits, `plan-position.ts` compares holdings with targets, and
+`sell-plan.ts` sizes the trims. The web app calls the same functions, so the
+preview and the API cannot disagree.
 
 Using a plan freezes it as a checklist in the browser (`localStorage`, per
 user, shared by tabs). Each line becomes a transaction only when the user
 records the executed quantity and price, and the reason is saved as the trade
 note. The line's id is the trade's id, which makes recording idempotent. The
-reserve is added to the balance by the API, never written from a balance read
+cash line is added to the balance by the API, never written from a balance read
 earlier. Fixed income is planned as money: the app does not register it as a
 trade, so its line only points to where its value is kept.
 
@@ -64,11 +65,19 @@ of the repository.
 | Volatility or risk-contribution rules | small or never bind | small or never bind |
 | Three to eight orders, R$ 100 to 500 minimum | under 0.1% | under 0.2 points |
 
-The studies disagree on small effects and agree on the shape: keep the reserve
-out of the ranking, follow the targets, leave no money without a destination,
-drop the signals. That agreement is the reason for v4, more than any figure in
-the table. Study B tested a close relative of v4 without the 50% checkpoint and
-the reserve pace, which is where study A found most of its gain. Most of the result comes from the market and from the targets.
+The studies disagree on small effects and agree on the shape: follow the
+targets, leave no money without a destination, drop the signals. That agreement
+is the reason for the change, more than any figure in the table. Study B tested
+a close relative without the 50% checkpoint, which is where study A found most
+of its gain. Most of the result comes from the market and from the targets.
+
+**Cash departs from the studies.** Both kept it out of the ranking, as a
+separate goal, because a residual target can take whole contributions. The user
+decided otherwise: the unassigned part is a position they chose, held in
+Tesouro Selic, and must be filled like the rest. The figures above were not
+measured with that rule. The nearest case, a 10.5% cash goal in study A, had
+the smallest drawdowns (39.2% against 45.4% without cash) at no cost in mean
+wealth.
 
 Reading the disagreements:
 
@@ -86,8 +95,6 @@ Reading the disagreements:
   cannot be told apart from companies by asset class.
 - **Grade and fair-value checkpoints** had no measurable value. They stay so
   that the app does not contradict what the user just wrote.
-- **The reserve share** made no difference between 20% and 100%. 30% keeps
-  most of a contribution invested while the reserve fills.
 
 What the studies cannot settle: the user's real risk tolerance and expenses,
 how often Brazilian companies collapse, and whether targets themselves are
@@ -101,12 +108,12 @@ contribution plan does not make a stock portfolio safe.
   explicit decision.
 - `ScoreConfig` and the old planner schemas remain only to validate those
   rows and old backups.
-- Targets are never rewritten. Scaling to 100% happens in memory, and the
-  targets editor offers it as an action.
+- Targets are never rewritten. When they pass 100%, scaling happens in memory
+  and the targets editor offers it as an action.
 
 ## Acceptance criteria
 
-- Reserve, orders, change and undeployed money add up to the contribution.
+- Orders, change and undeployed money add up to the contribution.
 - Orders cost at most what is available, with each one charged up to the next
   cent. Units are whole on B3, have four decimals abroad and eight in crypto.
 - Prices reach the plan as quoted. Rounding one to cents before multiplying it
@@ -123,5 +130,5 @@ contribution plan does not make a stock portfolio safe.
   margin, measured in reais. Units, BDRs, funds and foreign assets never use
   the exemption and are shown as taxed.
 - Recording a line of the checklist twice, by a retry or from a second tab,
-  makes one trade, and adds the reserve once. The same id with other values is
+  makes one trade, and adds the cash once. The same id with other values is
   a conflict, never a silent success.

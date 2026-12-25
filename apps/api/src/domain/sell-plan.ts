@@ -68,7 +68,7 @@ export type TrimRow = {
   marketPrice: string | null;
   /** Native open result; its sign decides whether a sale has a gain to tax. */
   unrealizedPnl: string | null;
-  /** Target as a share of the invested money (`PlanPosition.target`). */
+  /** Target as a share of the portfolio (`PlanPosition.target`). */
   target: string | null;
   /** `weight / target` (`PlanPosition.fill`). */
   fill: string | null;
@@ -115,14 +115,14 @@ export type TrimPlan = {
  */
 export function planTrims(input: {
   rows: readonly TrimRow[];
-  /** Invested money in the display currency, cash left out. */
-  investedValue: string;
+  /** Whole portfolio in the display currency, cash included. */
+  portfolioValue: string;
   displayCurrency: Currency;
   usdBrlRate: string | null;
   /** Gross BRL sales of exempt shares already made this month. */
   soldThisMonthBrl: string;
 }): TrimPlan {
-  const invested = toDecimal(input.investedValue);
+  const portfolio = toDecimal(input.portfolioValue);
   const inDisplay = (brl: Decimal): Decimal | null =>
     input.displayCurrency === "BRL"
       ? brl
@@ -170,12 +170,12 @@ export function planTrims(input: {
 
     const value = toDecimal(row.marketValue);
     const quantity = toDecimal(row.quantity);
-    if (value <= ZERO || quantity <= ZERO || invested <= ZERO) continue;
+    if (value <= ZERO || quantity <= ZERO || portfolio <= ZERO) continue;
 
     const nativePrice = toDecimal(row.marketPrice);
     const keep = mul(
       mul(toDecimal(row.target), toDecimal(CONTRIBUTION_POLICY.trimTo)),
-      invested,
+      portfolio,
     );
     const excess = sub(value, keep);
     if (excess <= ZERO || nativePrice <= ZERO) continue;

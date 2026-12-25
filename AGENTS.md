@@ -49,9 +49,10 @@ production deployment.
   consolidate the portfolio;
 - **allocation asset** — a held or watch-only ticker with allocation metadata;
 - **review** — a ticker's quarterly grade, notes, optional fair value, and whether to watch the next quarter;
-- **fill** — an asset's weight in the invested money divided by its target;
+- **fill** — an asset's weight in the portfolio divided by its target;
   contributions go to the lowest fill first;
-- **reserve** — the cash the user wants to keep, outside the targets;
+- **cash** — an asset of the portfolio whose target is what the other targets
+  leave free up to 100%; it competes for contributions like any other;
 - **goal** — the account's target income or value, planned monthly
   contribution and real-return scenarios, projected in today's money;
 - **provider** — a replaceable source of market quotes, income events, or FX;

@@ -6,7 +6,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 
-const DRAFT_KEY_PREFIX = "portfolio.contribution.draft.v1.";
+const DRAFT_KEY_PREFIX = "portfolio.contribution.draft.v2.";
 
 const statusSchema = z.enum(["pending", "recorded", "skipped"]);
 
@@ -32,8 +32,8 @@ const draftSchema = z.object({
   displayCurrency: currencySchema,
   amount: positiveDecimal,
   orders: z.array(draftOrderSchema),
-  /** Money the plan keeps in cash, `null` when it keeps none. */
-  reserve: z
+  /** Money the plan puts in cash, `null` when it puts none. */
+  cash: z
     .object({
       /** Sent with the addition, so repeating it adds the money once. */
       id: z.uuid(),
@@ -60,12 +60,12 @@ export function parseDraft(text: string | null): ContributionDraft | null {
 /** One line's new status over whatever the others are by now. */
 export function withStatus(
   draft: ContributionDraft,
-  /** An order id, or `reserve`. */
+  /** An order id, or `cash`. */
   line: string,
   status: DraftStatus,
 ): ContributionDraft {
-  return line === "reserve"
-    ? { ...draft, reserve: draft.reserve && { ...draft.reserve, status } }
+  return line === "cash"
+    ? { ...draft, cash: draft.cash && { ...draft.cash, status } }
     : {
         ...draft,
         orders: draft.orders.map((order) =>
@@ -78,7 +78,7 @@ export function withStatus(
 export function isDraftSettled(draft: ContributionDraft): boolean {
   return (
     draft.orders.every((order) => order.status !== "pending") &&
-    draft.reserve?.status !== "pending"
+    draft.cash?.status !== "pending"
   );
 }
 
@@ -149,8 +149,8 @@ export function useContributionDraft(userId: string) {
       const current = read(key);
       if (!current) return true;
       const status =
-        line === "reserve"
-          ? current.reserve?.status
+        line === "cash"
+          ? current.cash?.status
           : current.orders.find((order) => order.id === line)?.status;
 
       return status === "pending";

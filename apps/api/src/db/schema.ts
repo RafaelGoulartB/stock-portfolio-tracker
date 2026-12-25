@@ -274,18 +274,14 @@ export const allocationAssets = pgTable(
 );
 
 /**
- * Current BRL cash balance and the reserve the user wants to keep in it.
- * Absence is the virtual zero balance with no reserve goal. The goal is
- * either BRL or a share of the whole portfolio, never both; with neither set
- * the app does not guess one.
+ * Current BRL cash balance. Absence is represented as a virtual zero balance,
+ * while its allocation target is always derived from the other targets.
  */
 export const cashBalances = pgTable("cash_balances", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   amount: numeric("amount", DECIMAL).notNull().default("0"),
-  reserveAmount: numeric("reserve_amount", DECIMAL),
-  reservePercent: numeric("reserve_percent", DECIMAL),
   /** Id of the latest addition, so a retry or second tab adds it once. */
   lastAdditionId: uuid("last_addition_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true })

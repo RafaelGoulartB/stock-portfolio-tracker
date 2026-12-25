@@ -55,7 +55,6 @@ export function ContributionDocumentation() {
   const { i18n } = useLingui();
   const percent = (ratio: string) => formatPercentAxis(Number(ratio));
   const times = (value: string) => formatDecimalInput(value, i18n.locale);
-  const reserveShare = percent(CONTRIBUTION_POLICY.reserveShare);
   const deepFall = percent(CONTRIBUTION_POLICY.deepFall);
   const gradePause = times(CONTRIBUTION_POLICY.gradePause);
   const premium = percent(String(Number(CONTRIBUTION_POLICY.pricePause) - 1));
@@ -87,12 +86,13 @@ export function ContributionDocumentation() {
         }
       >
         <Definition
-          term={<Trans id="documentation.plan.reserveTerm">1. Reserve</Trans>}
+          term={<Trans id="documentation.plan.cashTerm">1. Cash counts</Trans>}
         >
-          <Trans id="documentation.plan.reserveBody">
-            If your cash is below the reserve goal, up to {reserveShare} of the
-            contribution refills it. You can change that share for each
-            contribution. Cash is never part of the ranking.
+          <Trans id="documentation.plan.cashBody">
+            Cash is an asset of the portfolio, for money that rests in an
+            account or in daily-liquidity fixed income. Its target is what your
+            other targets leave free up to 100%, and it competes for each
+            contribution by the same rule. You can leave it out of one.
           </Trans>
         </Definition>
         <Definition
@@ -102,11 +102,10 @@ export function ContributionDocumentation() {
             </Trans>
           }
         >
-          <Trans id="documentation.plan.fillBody">
-            The rest goes to the asset with the smallest share of its target
+          <Trans id="documentation.plan.fillBodyV5">
+            The money goes to whatever has the smallest share of its target
             filled until it reaches the next one, then both rise together, like
-            water filling cups. Targets are read as a division of the invested
-            money, so they work even when they do not add up to 100%.
+            water filling cups.
           </Trans>
         </Definition>
         <Formula>

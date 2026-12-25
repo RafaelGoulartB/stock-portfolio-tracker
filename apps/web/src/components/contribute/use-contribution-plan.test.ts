@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   type AllocationData,
+  buildContributionPlan,
+  cashAboveTarget,
   onHoldRows,
   type PlanOptions,
-  reserveMissing,
 } from "./use-contribution-plan";
 
 const pause = { reason: "deep-fall", change: "-0.6" } as const;
@@ -33,7 +34,6 @@ const data = (
         targetWeight: null,
       }),
     ],
-    reserve: null,
     summary: { displayCurrency: "BRL", totalMarketValue: "1000" },
     fx: { usdBrlRate: "5" },
     ...overrides,
@@ -41,7 +41,7 @@ const data = (
 const options = (overrides: Partial<PlanOptions> = {}): PlanOptions => ({
   amount: "300",
   maxOrders: 5,
-  reserveShare: "0.3",
+  ignoreCash: false,
   included: new Set(),
   ...overrides,
 });
@@ -72,14 +72,46 @@ describe("onHoldRows", () => {
   });
 });
 
-describe("reserveMissing", () => {
-  it("counts the contribution that makes a percentage goal grow", () => {
-    const book = data([], {
-      reserve: { kind: "percent", goal: "100.00", share: "0.10000000" },
-    });
+describe("cash", () => {
+  const free = { pause: null, status: "below", fill: "0", gap: "0.1" };
+  const book = (gap: string) =>
+    ({
+      rows: [
+        asset("A", {
+          marketValue: "900",
+          hasPosition: true,
+          targetWeight: "0.8",
+          plan: free,
+        }),
+        asset("CASH", {
+          assetClass: "cash",
+          marketValue: "100",
+          hasPosition: true,
+          targetWeight: "0.2",
+          marketPrice: null,
+          executionPrice: null,
+          plan: { ...free, gap },
+        }),
+      ],
+      summary: { displayCurrency: "BRL", totalMarketValue: "1000" },
+      fx: { usdBrlRate: "5" },
+    }) as unknown as AllocationData;
+  const bought = (overrides: Partial<PlanOptions> = {}) =>
+    buildContributionPlan(
+      book("0.1"),
+      options({ amount: "100", ...overrides }),
+    ).orders.map((order) => [order.ticker, order.amount]);
 
-    expect(reserveMissing(book, "0")).toBe("0.00");
-    expect(reserveMissing(book, "1000")).toBe("100.00");
-    expect(reserveMissing(data([]), "1000")).toBe("0.00");
+  it("is bought like any asset while it is below its target", () => {
+    expect(bought()).toEqual([["CASH", "100.00"]]);
+  });
+
+  it("is skipped only when the user leaves it out of this contribution", () => {
+    expect(bought({ ignoreCash: true })).toEqual([["A", "100.00"]]);
+  });
+
+  it("knows how much of it is above the target", () => {
+    expect(cashAboveTarget(book("0.1"))).toBeNull();
+    expect(cashAboveTarget(book("-0.05"))).toBe("50.00");
   });
 });

@@ -254,12 +254,6 @@ export function AssetDetailPage() {
                   ? "—"
                   : formatWeightPrecise(row.plan.weight)
               }
-              hint={i18n._(
-                t({
-                  id: "allocation.detailWeightHint",
-                  message: "of the invested money",
-                }),
-              )}
             />
             <Stat
               label={i18n._(t({ id: "allocation.colFill", message: "Filled" }))}

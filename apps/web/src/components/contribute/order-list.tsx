@@ -1,7 +1,11 @@
 import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import type { AllocationRow, Currency } from "@portifolio-tracker/shared";
+import {
+  type AllocationRow,
+  CASH_TICKER,
+  type Currency,
+} from "@portifolio-tracker/shared";
 import { Wallet } from "lucide-react";
 import { useState } from "react";
 import { AssetLink } from "@/components/asset-link";
@@ -50,17 +54,34 @@ function OrderRow({
   row: AllocationRow;
   displayCurrency: Currency;
 }) {
+  const isCash = row.ticker === CASH_TICKER;
+
   return (
     <li className="py-3.5 first:pt-0 last:pb-0">
       <div className="flex items-start gap-3">
-        <AssetLogo
-          ticker={row.ticker}
-          assetClass={row.assetClass}
-          currency={row.currency}
-        />
+        {isCash ? (
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background">
+            <Wallet
+              className="size-3.5 text-muted-foreground"
+              aria-hidden="true"
+            />
+          </span>
+        ) : (
+          <AssetLogo
+            ticker={row.ticker}
+            assetClass={row.assetClass}
+            currency={row.currency}
+          />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-3">
-            <AssetLink ticker={row.ticker} className="font-medium" />
+            {isCash ? (
+              <span className="font-medium">
+                <Trans id="assetClass.cash">Cash</Trans>
+              </span>
+            ) : (
+              <AssetLink ticker={row.ticker} className="font-medium" />
+            )}
             <span className="font-medium tabular-nums">
               {formatMoney(order.amount, displayCurrency)}
             </span>
@@ -79,6 +100,12 @@ function OrderRow({
                   {formatMoney(row.marketPrice, row.currency)}
                 </Trans>
               </span>
+            ) : isCash ? (
+              <span className="text-right">
+                <Trans id="contribute.cashHint">
+                  Balance or daily-liquidity fixed income
+                </Trans>
+              </span>
             ) : null}
           </div>
           <div className="mt-2">
@@ -90,18 +117,15 @@ function OrderRow({
   );
 }
 
-/** The orders of a plan, largest first, and what stays in cash. */
+/** The orders of a plan, largest first; cash is one of them. */
 export function OrderList({
   plan,
   rowByTicker,
   displayCurrency,
-  reserveGoal,
 }: {
   plan: ContributionPlan;
   rowByTicker: ReadonlyMap<string, AllocationRow>;
   displayCurrency: Currency;
-  /** Goal shown next to the refill, `null` when unset. */
-  reserveGoal: string | null;
 }) {
   const { i18n } = useLingui();
   const [expanded, setExpanded] = useState(false);
@@ -123,32 +147,6 @@ export function OrderList({
             />
           ) : null;
         })}
-        {Number(plan.reserve) > 0 && reserveGoal !== null ? (
-          <li className="flex items-start gap-3 py-3.5 last:pb-0">
-            <span className="flex size-7 shrink-0 items-center justify-center rounded-md border bg-background">
-              <Wallet
-                className="size-3.5 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="font-medium">
-                  <Trans id="contribute.reserveRow">Cash reserve</Trans>
-                </span>
-                <span className="font-medium tabular-nums">
-                  {formatMoney(plan.reserve, displayCurrency)}
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs text-muted-foreground tabular-nums">
-                <Trans id="contribute.reserveRowHint">
-                  Refills your goal of{" "}
-                  {formatMoney(reserveGoal, displayCurrency)}
-                </Trans>
-              </p>
-            </div>
-          </li>
-        ) : null}
       </ul>
       {hidden > 0 ? (
         <Button
