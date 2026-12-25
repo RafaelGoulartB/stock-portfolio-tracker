@@ -177,6 +177,27 @@ export type UpsertAllocationAssetInput = z.input<
 >;
 
 /**
+ * Replaces many targets at once, all or nothing. Moving weight between two
+ * assets one cell at a time would have to pass through a total above 100% or
+ * leave the difference in cash in between. Assets left out keep theirs.
+ */
+export const setTargetsInput = z.object({
+  targets: z
+    .array(
+      z.object({ ticker: tickerSchema, targetWeight: weightRatio.nullable() }),
+    )
+    .min(1)
+    .max(500)
+    .refine(
+      (targets) =>
+        new Set(targets.map((target) => target.ticker)).size === targets.length,
+      "Each asset can appear only once",
+    ),
+});
+
+export type SetTargetsInput = z.input<typeof setTargetsInput>;
+
+/**
  * Sets or clears the stored market value of an unquoted position. The API
  * turns the display-currency amount into a native per-unit price
  * (`value / quantity`) and stores that as the manual quote fallback.
@@ -201,6 +222,34 @@ export const setCashBalanceInput = z.object({
 });
 
 export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
+
+/**
+ * How much the user wants to keep in cash: money, or a share of the whole
+ * portfolio. `null` means they have not decided, and then no contribution is
+ * diverted to cash.
+ */
+export const setReserveInput = z.object({
+  goal: z
+    .discriminatedUnion("kind", [
+      z.object({
+        kind: z.literal("amount"),
+        amount: nonNegativeDecimal,
+        displayCurrency: currencySchema,
+        /** Required when the amount is in USD; the goal is stored in BRL. */
+        usdBrlRate: positiveDecimal.optional(),
+      }),
+      z.object({
+        kind: z.literal("percent"),
+        percent: weightRatio.refine(
+          (value) => Number(value) < 1,
+          "Leave part of the portfolio to invest",
+        ),
+      }),
+    ])
+    .nullable(),
+});
+
+export type SetReserveInput = z.input<typeof setReserveInput>;
 
 /**
  * Drops the analysis metadata of a ticker. Transactions and quarterly

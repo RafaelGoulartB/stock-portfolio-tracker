@@ -17,7 +17,7 @@ import { z } from "zod";
 import { formatDecimal, sub, toDecimal, ZERO } from "./decimal";
 
 export const BACKUP_FORMAT = "portifolio-tracker-backup";
-export const BACKUP_VERSION = 14;
+export const BACKUP_VERSION = 15;
 export const BACKUP_MEDIA_TYPE = "application/x-portifolio-backup+gzip";
 
 /**
@@ -121,6 +121,7 @@ export const manifestSchema = z.object({
     z.literal(12),
     z.literal(13),
     z.literal(14),
+    z.literal(15),
   ]),
   exportedAt: timestamp,
   counts: backupCountsSchema,
@@ -161,10 +162,25 @@ const allocationAssetRecord = z.strictObject({
 const cashBalanceRecord = z.strictObject({
   type: z.literal("record"),
   entity: z.literal("cashBalances"),
-  data: z.strictObject({
-    amount: signedDecimal,
-    updatedAt: databaseTimestamp,
-  }),
+  data: z
+    .strictObject({
+      amount: signedDecimal,
+      // Added in v15. Older backups had no reserve goal to carry over.
+      reserveAmount: nullableDecimal.default(null),
+      reservePercent: nullableDecimal.default(null),
+      updatedAt: databaseTimestamp,
+    })
+    .refine(
+      (row) => row.reserveAmount === null || row.reservePercent === null,
+      "A reserve goal is an amount or a percentage, not both",
+    )
+    .refine(
+      (row) =>
+        Number(row.reserveAmount ?? 0) >= 0 &&
+        Number(row.reservePercent ?? 0) >= 0 &&
+        Number(row.reservePercent ?? 0) < 1,
+      "The reserve goal is out of range",
+    ),
 });
 
 const assetReviewRecord = z.strictObject({

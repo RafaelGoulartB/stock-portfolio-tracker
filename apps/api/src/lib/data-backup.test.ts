@@ -54,7 +54,7 @@ describe("portable data backups", () => {
       },
     });
 
-    expect(manifest.version).toBe(14);
+    expect(manifest.version).toBe(BACKUP_VERSION);
     if (record.entity !== "transactions") {
       throw new Error("expected transaction record");
     }
@@ -632,6 +632,31 @@ describe("portable data backups", () => {
       throw new Error("expected cash balance record");
     }
     expect(record.data.amount).toBe("12345.67890000");
+  });
+
+  it("restores a v14 cash balance without a reserve goal and keeps a v15 one", () => {
+    const cash = (data: Record<string, unknown>) => {
+      const record = backupRecordSchema.parse({
+        type: "record",
+        entity: "cashBalances",
+        data: { amount: "100", updatedAt: "2026-12-24T12:00:00.000Z", ...data },
+      });
+
+      return record.entity === "cashBalances" ? record.data : null;
+    };
+
+    expect(cash({})).toMatchObject({
+      reserveAmount: null,
+      reservePercent: null,
+    });
+    expect(
+      cash({ reserveAmount: "30000.00000000", reservePercent: null }),
+    ).toMatchObject({ reserveAmount: "30000.00000000" });
+    expect(() =>
+      cash({ reserveAmount: "30000", reservePercent: "0.1" }),
+    ).toThrow();
+    expect(() => cash({ reservePercent: "1" })).toThrow();
+    expect(() => cash({ reserveAmount: "-1" })).toThrow();
   });
 
   it("rejects decimal numbers that would lose database precision", () => {

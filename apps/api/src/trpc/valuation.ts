@@ -109,15 +109,27 @@ async function loadStoredManualPricesUncached(
  * first query wave and passes it in, so valuation adds no round trip after
  * the ledger.
  */
-export function loadCashAmount(userId: string): Promise<string | null> {
+export function loadCash(userId: string): Promise<{
+  amount: string;
+  reserveAmount: string | null;
+  reservePercent: string | null;
+} | null> {
   return memoizeRequest(`cash:${userId}`, async () => {
     const [row] = await db
-      .select({ amount: cashBalances.amount })
+      .select({
+        amount: cashBalances.amount,
+        reserveAmount: cashBalances.reserveAmount,
+        reservePercent: cashBalances.reservePercent,
+      })
       .from(cashBalances)
       .where(eq(cashBalances.userId, userId))
       .limit(1);
-    return row?.amount ?? null;
+    return row ?? null;
   });
+}
+
+export async function loadCashAmount(userId: string): Promise<string | null> {
+  return (await loadCash(userId))?.amount ?? null;
 }
 
 /**

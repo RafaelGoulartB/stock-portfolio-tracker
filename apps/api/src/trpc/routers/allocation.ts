@@ -12,11 +12,13 @@ import {
   reorderAllocationInput,
   setCashBalanceInput,
   setManualValueInput,
+  setReserveInput,
+  setTargetsInput,
   upsertAllocationAssetInput,
   upsertAssetReviewInput,
 } from "@portifolio-tracker/shared";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db";
 import {
   allocationAssets,
@@ -37,6 +39,7 @@ import { usdBrlExecutionRate } from "../../domain/fx-execution";
 import { consolidatePositions, isOpenQuantity } from "../../domain/positions";
 import { loadScoreConfig } from "../../domain/score-config";
 import { exemptSalesInMonth } from "../../domain/sell-plan";
+import { sumWeights } from "../../domain/targets";
 import { fairValueReviews } from "../../domain/valuation-skill";
 import {
   add,
@@ -443,6 +446,112 @@ export const allocationRouter = router({
     }),
 
   /**
+   * Replaces the targets of several assets in one transaction, so a plan can
+   * be reshaped without passing through an invalid or half-applied total.
+   */
+  setTargets: protectedProcedure
+    .input(setTargetsInput)
+    .mutation(async ({ ctx, input }) => {
+      if (input.targets.some((target) => target.ticker === CASH_TICKER)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Cash is managed by its dedicated allocation row",
+        });
+      }
+
+      const tickers = input.targets.map((target) => target.ticker);
+
+      await db.transaction(async (tx) => {
+        // Holds the account's plan still while its total is checked.
+        const stored = await tx
+          .select({
+            ticker: allocationAssets.ticker,
+            targetWeight: allocationAssets.targetWeight,
+          })
+          .from(allocationAssets)
+          .where(eq(allocationAssets.userId, ctx.user.id))
+          .orderBy(asc(allocationAssets.ticker))
+          .for("update");
+        const changed = new Set(tickers);
+        const total = sumWeights([
+          ...stored
+            .filter((row) => !changed.has(row.ticker))
+            .map((row) => row.targetWeight),
+          ...input.targets.map((target) => target.targetWeight),
+        ]);
+
+        if (total > toDecimal("1")) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Allocation targets cannot exceed 100%",
+          });
+        }
+
+        // A holding traded before it had metadata gets its row here; any
+        // other unknown ticker has no identity to store.
+        const known = new Set(stored.map((row) => row.ticker));
+        const unknown = tickers.filter((ticker) => !known.has(ticker));
+        const traded =
+          unknown.length === 0
+            ? []
+            : await tx
+                .selectDistinctOn([transactions.ticker], {
+                  ticker: transactions.ticker,
+                  assetClass: transactions.assetClass,
+                  currency: transactions.currency,
+                })
+                .from(transactions)
+                .where(
+                  and(
+                    eq(transactions.userId, ctx.user.id),
+                    inArray(transactions.ticker, unknown),
+                  ),
+                )
+                .orderBy(transactions.ticker, desc(transactions.tradedAt));
+        const identities = new Map(traded.map((row) => [row.ticker, row]));
+        const missing = unknown.find((ticker) => !identities.has(ticker));
+
+        if (missing) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: `Asset not found: ${missing}`,
+          });
+        }
+
+        let sortOrder = await nextSortOrder(ctx.user.id, tx);
+        const updatedAt = new Date();
+
+        for (const { ticker, targetWeight } of input.targets) {
+          const identity = identities.get(ticker);
+
+          if (identity) {
+            await tx.insert(allocationAssets).values({
+              userId: ctx.user.id,
+              ticker,
+              assetClass: normalizeAssetClass(identity.assetClass),
+              currency: identity.currency,
+              sortOrder: sortOrder++,
+              targetWeight,
+            });
+            continue;
+          }
+
+          await tx
+            .update(allocationAssets)
+            .set({ targetWeight, updatedAt })
+            .where(
+              and(
+                eq(allocationAssets.userId, ctx.user.id),
+                eq(allocationAssets.ticker, ticker),
+              ),
+            );
+        }
+      });
+
+      return { updated: input.targets.length };
+    }),
+
+  /**
    * Stores a display-currency market value as a native per-unit price, used
    * when the live quote provider cannot price the ticker. Clearing removes
    * the override so the row goes back to an unquoted state.
@@ -550,6 +659,51 @@ export const allocationRouter = router({
         .returning({ amount: cashBalances.amount });
 
       return { amount: row?.amount ?? amount, currency: "BRL" as const };
+    }),
+
+  /** Sets or clears the reserve goal without touching the cash balance. */
+  setReserve: protectedProcedure
+    .input(setReserveInput)
+    .mutation(async ({ ctx, input }) => {
+      const { goal } = input;
+
+      if (
+        goal?.kind === "amount" &&
+        goal.displayCurrency === "USD" &&
+        !goal.usdBrlRate
+      ) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "An USD/BRL rate is required to consolidate mixed currencies",
+        });
+      }
+
+      const values = {
+        reserveAmount:
+          goal?.kind === "amount"
+            ? formatDecimal(
+                goal.displayCurrency === "USD"
+                  ? mul(
+                      toDecimal(goal.amount),
+                      toDecimal(goal.usdBrlRate ?? "1"),
+                    )
+                  : toDecimal(goal.amount),
+                8,
+              )
+            : null,
+        reservePercent: goal?.kind === "percent" ? goal.percent : null,
+      };
+
+      await db
+        .insert(cashBalances)
+        .values({ userId: ctx.user.id, ...values })
+        .onConflictDoUpdate({
+          target: cashBalances.userId,
+          set: { ...values, updatedAt: new Date() },
+        });
+
+      return values;
     }),
 
   /**
