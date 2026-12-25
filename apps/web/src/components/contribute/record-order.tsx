@@ -78,6 +78,7 @@ export function RecordOrder({
     if (quantity === null || price === null || create.isPending) return;
 
     create.mutate({
+      id: order.id,
       ticker: order.ticker,
       assetClass: order.assetClass,
       currency: order.currency,
@@ -122,7 +123,24 @@ export function RecordOrder({
           </span>
         ) : null}
       </div>
-      {order.status === "pending" ? (
+      {order.status === "pending" && order.units === null ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">
+            <Trans id="contribute.byValueHint">
+              Fixed income has no unit price. After investing, update its value
+              in Allocation, or register a new balance in Transactions.
+            </Trans>
+          </p>
+          <div className="flex items-center gap-1">
+            <Button type="button" variant="ghost" size="sm" onClick={onSkip}>
+              <Trans id="contribute.skip">Skip</Trans>
+            </Button>
+            <Button type="button" size="sm" onClick={() => void onRecorded()}>
+              <Trans id="contribute.byValueDone">Done</Trans>
+            </Button>
+          </div>
+        </div>
+      ) : order.status === "pending" ? (
         <form
           onSubmit={submit}
           className="mt-3 grid grid-cols-2 items-end gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]"

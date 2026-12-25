@@ -1,11 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import {
-  CASH_TICKER,
-  CONTRIBUTION_POLICY,
-  type Currency,
-} from "@portifolio-tracker/shared";
+import { CONTRIBUTION_POLICY, type Currency } from "@portifolio-tracker/shared";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
@@ -15,6 +11,7 @@ import {
 import { ContributionChecklist } from "@/components/contribute/checklist";
 import {
   type ContributionDraft,
+  newId,
   useContributionDraft,
 } from "@/components/contribute/draft";
 import { fillPercent, OrderList } from "@/components/contribute/order-list";
@@ -22,6 +19,7 @@ import { PlanSummary } from "@/components/contribute/plan-summary";
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
+  onHoldRows,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
 import {
@@ -64,7 +62,7 @@ function ContributePage() {
   const input = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const allocation = trpc.allocation.list.useQuery(input);
-  const [draft, setDraft] = useContributionDraft(user.id);
+  const { draft, store, setStatus, isPending } = useContributionDraft(user.id);
   const data = allocation.data;
 
   return (
@@ -84,13 +82,10 @@ function ContributePage() {
       {draft ? (
         <ContributionChecklist
           draft={draft}
-          cashValue={
-            data?.rows.find((row) => row.ticker === CASH_TICKER)?.marketValue ??
-            null
-          }
           queryInput={input}
-          onChange={setDraft}
-          onClose={() => setDraft(null)}
+          isPending={isPending}
+          onStatus={setStatus}
+          onClose={() => store(null)}
         />
       ) : allocation.isPending ? (
         <PerformanceSkeleton />
@@ -100,9 +95,7 @@ function ContributePage() {
         <Planner
           data={data}
           onRefresh={() => utils.allocation.list.invalidate()}
-          onStart={(next) =>
-            setDraft({ ...next, userId: user.id, createdAt: ledgerToday() })
-          }
+          onStart={(next) => store({ ...next, createdAt: ledgerToday() })}
         />
       ) : null}
     </div>
@@ -116,7 +109,7 @@ function Planner({
 }: {
   data: NonNullable<Parameters<typeof useContributionPlan>[0]>;
   onRefresh: () => Promise<void>;
-  onStart: (draft: Omit<ContributionDraft, "userId" | "createdAt">) => void;
+  onStart: (draft: Omit<ContributionDraft, "createdAt">) => void;
 }) {
   const { i18n } = useLingui();
   const input = usePortfolioQueryInput();
@@ -145,11 +138,8 @@ function Planner({
     [data.rows],
   );
   const onHold = useMemo(
-    () =>
-      data.rows
-        .filter((row) => row.plan.pause !== null && row.plan.status === "below")
-        .sort((a, b) => Number(a.plan.fill ?? 0) - Number(b.plan.fill ?? 0)),
-    [data.rows],
+    () => onHoldRows(data, { amount, maxOrders, reserveShare, included }),
+    [data, amount, maxOrders, reserveShare, included],
   );
   const planned = Number(goals.data?.plannedMonthlyContribution ?? 0);
   const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
@@ -183,6 +173,7 @@ function Planner({
 
         return [
           {
+            id: newId(),
             ticker: order.ticker,
             assetClass: row.assetClass,
             currency: order.currency,

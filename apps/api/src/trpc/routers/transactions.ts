@@ -453,6 +453,22 @@ export const transactionsRouter = router({
         // Serialize writes for one account/ticker so simultaneous sales do
         // not both validate against the same available quantity.
         await lockTickers(tx, ctx.user.id, [trade.ticker]);
+
+        if (trade.id) {
+          // The lock makes a simultaneous repeat wait for the first one.
+          const [recorded] = await tx
+            .select(displayColumns)
+            .from(transactions)
+            .where(
+              and(
+                eq(transactions.userId, ctx.user.id),
+                eq(transactions.id, trade.id),
+              ),
+            );
+
+          if (recorded) return recorded;
+        }
+
         const history = await readTickerHistory(tx, ctx.user.id, [
           trade.ticker,
         ]);
@@ -496,6 +512,7 @@ export const transactionsRouter = router({
         const [created] = await tx
           .insert(transactions)
           .values({
+            id: trade.id,
             userId: ctx.user.id,
             ticker: trade.ticker,
             assetClass: trade.assetClass,

@@ -80,6 +80,11 @@ const optionalPositiveDecimal = z
 
 export const createTransactionInput = z
   .object({
+    /**
+     * Chosen by the client to make a repeated request record one trade: a
+     * retry, a second tab. Omitted, the API creates the id. Edits ignore it.
+     */
+    id: z.uuid().optional(),
     ticker: tickerSchema,
     assetClass: assetClassSchema,
     currency: currencySchema.default(DEFAULT_CURRENCY),

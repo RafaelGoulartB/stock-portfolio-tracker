@@ -311,4 +311,51 @@ describeIntegration("allocation router (Postgres integration)", () => {
       });
     });
   });
+
+  it("adds to the cash balance that is there, in reais", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+
+      await caller.addCash({ amount: "1000", displayCurrency: "BRL" });
+      const result = await caller.addCash({
+        amount: "20",
+        displayCurrency: "USD",
+        usdBrlRate: "5",
+      });
+
+      expect(result.amount).toBe("1100.00000000");
+      await expect(
+        caller.addCash({ amount: "20", displayCurrency: "USD" }),
+      ).rejects.toThrow("USD/BRL rate");
+    });
+  });
+
+  it("prices a first purchase abroad while everything held is in reais", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      await caller.upsertAsset({
+        ticker: "INTGVOO",
+        assetClass: "stock_us",
+        currency: "USD",
+        targetWeight: "1",
+      });
+      const input = {
+        displayCurrency: "BRL",
+        quoteSource: "manual",
+        fxSource: "manual",
+        manualPrices: { INTGVOO: "100" },
+      } as const;
+
+      const priced = await caller.list({ ...input, manualRate: "5" });
+      expect(
+        priced.rows.find((row) => row.ticker === "INTGVOO")?.executionPrice,
+      ).toBe("513.08250000");
+
+      // Without any rate the table still loads; only that price is missing.
+      const unpriced = await caller.list(input);
+      expect(
+        unpriced.rows.find((row) => row.ticker === "INTGVOO")?.executionPrice,
+      ).toBeNull();
+    });
+  });
 });

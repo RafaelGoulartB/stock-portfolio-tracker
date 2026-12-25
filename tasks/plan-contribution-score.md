@@ -16,9 +16,9 @@ answer is a forecast.
    lowest `fill = weight / target` until they reach a common level. Weights
    and targets divide the *invested* money, and targets are scaled to add up
    to 100%, so an incomplete plan is read as proportions.
-3. **Few real orders.** About five orders, none below R$ 250 or one unit. The
-   limit is a preference: when keeping it would push an asset past its target,
-   more orders open. Brazilian assets round to whole units, foreign ones pay
+3. **Few real orders.** About five orders of at least R$ 250. Both are
+   preferences: when keeping them would push an asset past its target, more or
+   smaller orders open, and a small contribution is a single small order. Brazilian assets round to whole units, foreign ones pay
    the exchange cost, and what does not complete a unit stays in cash.
 4. **Checkpoints.** New money waits, and the user can include the asset for
    that contribution with one click, when:
@@ -41,8 +41,12 @@ decides what waits, `plan-position.ts` compares holdings with targets,
 app calls the same functions, so the preview and the API cannot disagree.
 
 Using a plan freezes it as a checklist in the browser (`localStorage`, per
-user). Each line becomes a transaction only when the user records the executed
-quantity and price, and the reason is saved as the trade note.
+user, shared by tabs). Each line becomes a transaction only when the user
+records the executed quantity and price, and the reason is saved as the trade
+note. The line's id is the trade's id, which makes recording idempotent. The
+reserve is added to the balance by the API, never written from a balance read
+earlier. Fixed income is planned as money: the app does not register it as a
+trade, so its line only points to where its value is kept.
 
 ## Evidence
 
@@ -103,11 +107,18 @@ contribution plan does not make a stock portfolio safe.
 ## Acceptance criteria
 
 - Reserve, orders, change and undeployed money add up to the contribution.
-- Every order costs at most what is available and is at least one unit.
-- Adding money never lowers the common fill level.
+- Every order costs at most what is available and is at least one unit, or
+  one ten-thousandth of a unit where fractions trade.
+- Before the order limit, adding money never lowers the common fill level. The
+  limit drops the smallest order, so near a tie more money can change which
+  asset is left for next time.
 - Equal fills receive money in proportion to their targets.
 - Missing data never changes the order of assets.
 - No order pushes an asset past its target while another eligible one is
-  below it, except for unit rounding.
-- A trim never passes the exemption left this month minus its margin, and
-  never applies to units, BDRs, funds or foreign assets.
+  below it, except for unit rounding, or when so much is on hold that nothing
+  can stay within its target.
+- Trims of Brazilian shares never pass the exemption left this month minus its
+  margin, measured in reais. Units, BDRs, funds and foreign assets never use
+  the exemption and are shown as taxed.
+- Recording a line of the checklist twice, by a retry or from a second tab,
+  makes one trade.

@@ -224,6 +224,16 @@ export const setCashBalanceInput = z.object({
 
 export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
 
+/** Adds money to the cash balance, whatever it is by the time this arrives. */
+export const addCashInput = z.object({
+  amount: positiveDecimal,
+  displayCurrency: currencySchema,
+  /** Required when the amount is in USD; the balance is stored in BRL. */
+  usdBrlRate: positiveDecimal.optional(),
+});
+
+export type AddCashInput = z.input<typeof addCashInput>;
+
 /**
  * How much the user wants to keep in cash: money, or a share of the whole
  * portfolio. `null` means they have not decided, and then no contribution is

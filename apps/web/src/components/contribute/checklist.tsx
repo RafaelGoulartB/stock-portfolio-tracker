@@ -2,6 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Check, CircleCheck, Wallet } from "lucide-react";
+import { useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,15 +28,15 @@ import { RecordOrder } from "./record-order";
 function ReserveLine({
   reserve,
   displayCurrency,
-  cashValue,
   queryInput,
+  isPending,
   onStatus,
 }: {
   reserve: NonNullable<ContributionDraft["reserve"]>;
   displayCurrency: "BRL" | "USD";
-  /** Today's cash in the display currency, `null` while it is loading. */
-  cashValue: string | null;
   queryInput: ReturnType<typeof usePortfolioQueryInput>;
+  /** False once another tab recorded it. */
+  isPending: () => boolean;
   onStatus: (status: DraftStatus) => void;
 }) {
   const { i18n } = useLingui();
@@ -43,7 +44,10 @@ function ReserveLine({
   const fx = trpc.allocation.list.useQuery(queryInput, {
     select: (data) => data.fx.usdBrlRate,
   });
-  const setCash = trpc.allocation.setCashBalance.useMutation({
+  // Cash has no ledger to tell a repeat apart, and `isPending` only disables
+  // the button on the next render.
+  const sending = useRef(false);
+  const addCash = trpc.allocation.addCash.useMutation({
     onSuccess: async () => {
       toast.success(
         i18n._(
@@ -87,7 +91,7 @@ function ReserveLine({
             type="button"
             variant="ghost"
             size="sm"
-            disabled={setCash.isPending}
+            disabled={addCash.isPending}
             onClick={() => onStatus("skipped")}
           >
             <Trans id="contribute.skip">Skip</Trans>
@@ -95,14 +99,24 @@ function ReserveLine({
           <Button
             type="button"
             size="sm"
-            disabled={setCash.isPending || cashValue === null}
+            disabled={
+              addCash.isPending || (displayCurrency === "USD" && !fx.data)
+            }
             onClick={() => {
-              if (cashValue === null) return;
-              setCash.mutate({
-                marketValue: addMoney(cashValue, reserve.amount),
-                displayCurrency,
-                usdBrlRate: fx.data ?? undefined,
-              });
+              if (sending.current || !isPending()) return;
+              sending.current = true;
+              addCash.mutate(
+                {
+                  amount: reserve.amount,
+                  displayCurrency,
+                  usdBrlRate: fx.data ?? undefined,
+                },
+                {
+                  onSettled: () => {
+                    sending.current = false;
+                  },
+                },
+              );
             }}
           >
             <Trans id="contribute.reserveAction">Add to cash</Trans>
@@ -113,29 +127,19 @@ function ReserveLine({
   );
 }
 
-/** Exact sum of two cent-precision amounts. */
-export function addMoney(a: string, b: string): string {
-  const cents = (value: string) => {
-    const [whole = "0", fraction = ""] = value.split(".");
-    return BigInt(whole) * 100n + BigInt(fraction.padEnd(2, "0").slice(0, 2));
-  };
-  const total = cents(a) + cents(b);
-
-  return `${total / 100n}.${String(total % 100n).padStart(2, "0")}`;
-}
-
 /** The frozen plan, ticked off as each order is filled at the broker. */
 export function ContributionChecklist({
   draft,
-  cashValue,
   queryInput,
-  onChange,
+  isPending,
+  onStatus,
   onClose,
 }: {
   draft: ContributionDraft;
-  cashValue: string | null;
   queryInput: ReturnType<typeof usePortfolioQueryInput>;
-  onChange: (draft: ContributionDraft) => void;
+  isPending: (line: string) => boolean;
+  /** `line` is an order id, or `reserve`. */
+  onStatus: (line: string, status: DraftStatus) => void;
   onClose: () => void;
 }) {
   const refresh = usePortfolioRefresh();
@@ -145,15 +149,6 @@ export function ContributionChecklist({
     draft.orders.filter((order) => order.status === "pending").length +
     (draft.reserve?.status === "pending" ? 1 : 0);
   const doneCount = total - pending;
-
-  function setOrder(ticker: string, status: DraftStatus) {
-    onChange({
-      ...draft,
-      orders: draft.orders.map((order) =>
-        order.ticker === ticker ? { ...order, status } : order,
-      ),
-    });
-  }
 
   return (
     <Card>
@@ -190,12 +185,12 @@ export function ContributionChecklist({
         <ul className="divide-y">
           {draft.orders.map((order) => (
             <RecordOrder
-              key={order.ticker}
+              key={order.id}
               order={order}
               displayCurrency={draft.displayCurrency}
-              onSkip={() => setOrder(order.ticker, "skipped")}
+              onSkip={() => onStatus(order.id, "skipped")}
               onRecorded={async () => {
-                setOrder(order.ticker, "recorded");
+                onStatus(order.id, "recorded");
                 await refresh();
               }}
             />
@@ -204,16 +199,9 @@ export function ContributionChecklist({
             <ReserveLine
               reserve={draft.reserve}
               displayCurrency={draft.displayCurrency}
-              cashValue={cashValue}
               queryInput={queryInput}
-              onStatus={(status) => {
-                if (draft.reserve) {
-                  onChange({
-                    ...draft,
-                    reserve: { ...draft.reserve, status },
-                  });
-                }
-              }}
+              isPending={() => isPending("reserve")}
+              onStatus={(status) => onStatus("reserve", status)}
             />
           ) : null}
         </ul>

@@ -1,4 +1,5 @@
 import {
+  addCashInput,
   allocationFinderInput,
   allocationHistoryInput,
   allocationListInput,
@@ -51,6 +52,7 @@ import {
 } from "../../lib/decimal";
 import { getQuoteProvider, QuoteUnavailableError } from "../../lib/quotes";
 import { getNextResults } from "../../lib/results";
+import { resolveUsdBrlRate } from "../fx-rate";
 import { protectedProcedure, router } from "../trpc";
 import { loadCash, loadValuedPortfolio } from "../valuation";
 import {
@@ -165,7 +167,14 @@ export const allocationRouter = router({
           quoteSource: input.quoteSource,
         }),
       ]);
-      const usdBrlRate = portfolio.usdBrlRate;
+      // The portfolio only asks for a rate when something held needs it. A
+      // first purchase abroad needs one too, but its absence must not take
+      // down a table that can be shown without it.
+      const usdBrlRate =
+        portfolio.usdBrlRate ??
+        (assets.some((asset) => asset.currency !== input.displayCurrency)
+          ? ((await resolveUsdBrlRate(input)) ?? null)
+          : null);
       const manualValuedTickers = new Set([
         ...portfolio.manual,
         ...watch.manual,
@@ -658,6 +667,42 @@ export const allocationRouter = router({
         .onConflictDoUpdate({
           target: cashBalances.userId,
           set: { amount, updatedAt: new Date() },
+        })
+        .returning({ amount: cashBalances.amount });
+
+      return { amount: row?.amount ?? amount, currency: "BRL" as const };
+    }),
+
+  /**
+   * Adds to the balance in the database, so an amount planned in one currency
+   * or tab never overwrites a balance read in another.
+   */
+  addCash: protectedProcedure
+    .input(addCashInput)
+    .mutation(async ({ ctx, input }) => {
+      if (input.displayCurrency === "USD" && input.usdBrlRate === undefined) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "An USD/BRL rate is required to add USD to the cash balance",
+        });
+      }
+
+      const amount = formatDecimal(
+        input.displayCurrency === "USD"
+          ? mul(toDecimal(input.amount), toDecimal(input.usdBrlRate ?? "1"))
+          : toDecimal(input.amount),
+        8,
+      );
+
+      const [row] = await db
+        .insert(cashBalances)
+        .values({ userId: ctx.user.id, amount })
+        .onConflictDoUpdate({
+          target: cashBalances.userId,
+          set: {
+            amount: sql`${cashBalances.amount} + ${amount}::numeric`,
+            updatedAt: new Date(),
+          },
         })
         .returning({ amount: cashBalances.amount });
 
