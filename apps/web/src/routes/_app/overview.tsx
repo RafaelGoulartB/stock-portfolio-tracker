@@ -6,6 +6,7 @@ import { Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AgendaCard } from "@/components/overview/agenda-card";
+import { ContributeCard } from "@/components/overview/contribute-card";
 import { ExposureCard } from "@/components/overview/exposure-card";
 import { HeadlineStrip } from "@/components/overview/headline-strip";
 import { MoversCard } from "@/components/overview/movers-card";
@@ -204,12 +205,13 @@ function OverviewPage() {
             goals={goals.data}
             goalsFailed={goals.isError}
           />
+          <ContributeCard currency={data.summary.displayCurrency} />
           <NextStepsCard
             steps={steps}
             incomplete={goals.isError || results.isError}
           />
           <div className="grid items-stretch gap-5 lg:grid-cols-3">
-            <ExposureCard rows={data.rows} />
+            <ExposureCard rows={data.rows} reserve={data.reserve} />
             <AgendaCard
               rows={data.rows}
               results={results.data?.results ?? null}

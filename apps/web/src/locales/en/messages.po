@@ -2335,6 +2335,11 @@ msgstr ""
 #~ msgstr "Your valuation track record is computed from the allocation."
 
 #. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:82
+#~ msgid "overview.exposureDescription"
+#~ msgstr "The bar is today's weight; the mark is your target."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -2861,12 +2866,12 @@ msgid "goals.projectionDescription"
 msgstr "{planned} a month on top of today's portfolio. Returns are real (above inflation), so every amount is in today's money."
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:147
+#: src/components/overview/exposure-card.tsx:148
 msgid "overview.exposureAbove"
 msgstr "{points} p.p. above the target"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:151
+#: src/components/overview/exposure-card.tsx:152
 msgid "overview.exposureBelow"
 msgstr "{points} p.p. below the target"
 
@@ -3041,13 +3046,13 @@ msgid "incomeTax.holdings.brazil"
 msgstr "105 – Brazil"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-detail-page.tsx:275
-msgid "allocation.detailYear"
+#: src/components/dividends/by-asset-table.tsx:127
+msgid "dividends.trailing12mShort"
 msgstr "12 months"
 
 #. js-lingui-explicit-id
-#: src/components/dividends/by-asset-table.tsx:127
-msgid "dividends.trailing12mShort"
+#: src/components/allocation/asset-detail-page.tsx:275
+msgid "allocation.detailYear"
 msgstr "12 months"
 
 #. js-lingui-explicit-id
@@ -3118,6 +3123,7 @@ msgid "deepFinder.short.3m"
 msgstr "3M"
 
 #. js-lingui-explicit-id
+#: src/components/overview/contribute-card.tsx:59
 #: src/routes/_app/contribute.tsx:287
 msgid "contribute.amountPlaceholder"
 msgstr "5,000"
@@ -3188,13 +3194,13 @@ msgid "plan.reasonAbove"
 msgstr "Above the plan: {weight} against a target of {target}. New contributions dilute it."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:60
-msgid "contribute.toAbroad"
+#: src/components/income-tax/report-sections.tsx:1417
+msgid "incomeTax.holdings.groupAbroad"
 msgstr "Abroad"
 
 #. js-lingui-explicit-id
-#: src/components/income-tax/report-sections.tsx:1417
-msgid "incomeTax.holdings.groupAbroad"
+#: src/components/contribute/plan-summary.tsx:60
+msgid "contribute.toAbroad"
 msgstr "Abroad"
 
 #. js-lingui-explicit-id
@@ -3993,7 +3999,6 @@ msgstr "Cannot be calculated for these trades"
 #. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:39
 #: src/components/asset-labels.tsx:79
-#: src/components/overview/exposure-card.tsx:62
 msgid "assetClass.cash"
 msgstr "Cash"
 
@@ -4011,6 +4016,19 @@ msgstr "Cash and fixed income are not part of this comparison. No side discounts
 #: src/components/documentation-dialog-body.tsx:390
 msgid "documentation.performance.cashFlowsTitle"
 msgstr "Cash flows and timing"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatWeight(cash.currentWeight)
+#. placeholder {1}: formatWeight(reserve.share)
+#: src/components/overview/exposure-card.tsx:164
+msgid "overview.exposureCashReserve"
+msgstr "Cash is {0} of the whole portfolio; you want {1}."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatWeight(cash.currentWeight)
+#: src/components/overview/exposure-card.tsx:169
+msgid "overview.exposureCash"
+msgstr "Cash is {0} of the whole portfolio."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-table.tsx:693
@@ -4070,7 +4088,7 @@ msgid "performance.colCategory"
 msgstr "Category"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:100
+#: src/components/overview/exposure-card.tsx:101
 msgid "overview.exposureByCategory"
 msgstr "Category"
 
@@ -4652,7 +4670,7 @@ msgid "positions.allocByCurrency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:103
+#: src/components/overview/exposure-card.tsx:104
 msgid "overview.exposureByCurrency"
 msgstr "Currency"
 
@@ -4792,11 +4810,6 @@ msgid "settings.section.data"
 msgstr "Data"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:158
-msgid "contribute.date"
-msgstr "Date"
-
-#. js-lingui-explicit-id
 #: src/components/allocation/asset-movements.tsx:167
 #: src/components/transactions/transaction-history.tsx:341
 #: src/components/transactions/transaction-history.tsx:450
@@ -4806,6 +4819,11 @@ msgstr "Date"
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:760
 msgid "incomeTax.sales.date"
+msgstr "Date"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:158
+msgid "contribute.date"
 msgstr "Date"
 
 #. js-lingui-explicit-id
@@ -5878,7 +5896,7 @@ msgid "positions.allocGroupBy"
 msgstr "Group by"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:96
+#: src/components/overview/exposure-card.tsx:97
 msgid "overview.exposureGroupBy"
 msgstr "Group by"
 
@@ -5969,6 +5987,11 @@ msgstr "How much are you investing?"
 #: src/components/positions/allocation-card.tsx:520
 msgid "positions.concentrationHint"
 msgstr "How much of the invested value depends on a few positions. Cash is left out."
+
+#. js-lingui-explicit-id
+#: src/components/overview/exposure-card.tsx:83
+msgid "overview.exposureDescriptionV4"
+msgstr "How the invested money is divided. The mark is your target."
 
 #. js-lingui-explicit-id
 #: src/components/performance/categories-card.tsx:52
@@ -6586,6 +6609,11 @@ msgid "contribute.distanceLabel"
 msgstr "Money in the wrong place"
 
 #. js-lingui-explicit-id
+#: src/components/overview/contribute-card.tsx:40
+msgid "overview.payday"
+msgstr "Money to invest?"
+
+#. js-lingui-explicit-id
 #: src/components/performance/monthly-returns-card.tsx:233
 msgid "performance.colMonth"
 msgstr "Month"
@@ -6936,7 +6964,7 @@ msgid "categories.empty"
 msgstr "No categories yet. Add one to start grouping tickers."
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:65
+#: src/components/overview/exposure-card.tsx:66
 msgid "overview.exposureNoCategory"
 msgstr "No category"
 
@@ -7287,7 +7315,7 @@ msgstr "Numeric or the new alphanumeric format; check digits are verified."
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeight(group.target)
 #. placeholder {0}: formatWeight(row.targetWeight)
-#: src/components/overview/exposure-card.tsx:121
+#: src/components/overview/exposure-card.tsx:122
 #: src/components/reviews/review-desk.tsx:111
 msgid "overview.exposureOfTarget"
 msgstr "of {0}"
@@ -7323,7 +7351,7 @@ msgid "allocation.statusRadar"
 msgstr "On radar"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:145
+#: src/components/overview/exposure-card.tsx:146
 msgid "overview.exposureOnTarget"
 msgstr "on target"
 
@@ -7489,7 +7517,7 @@ msgid "sizeCheck.open"
 msgstr "Oversized"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:134
+#: src/routes/_app/overview.tsx:135
 msgid "overview.title"
 msgstr "Overview"
 
@@ -7639,7 +7667,7 @@ msgid "goals.planLine"
 msgstr "Plan"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:78
+#: src/components/overview/exposure-card.tsx:79
 msgid "overview.exposureTitle"
 msgstr "Plan and reality"
 
@@ -8149,7 +8177,7 @@ msgstr "Refresh all"
 #: src/routes/_app/daily.tsx:82
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:202
-#: src/routes/_app/overview.tsx:157
+#: src/routes/_app/overview.tsx:158
 #: src/routes/_app/positions.tsx:150
 msgid "quotes.refresh"
 msgstr "Refresh quotes"
@@ -8163,7 +8191,7 @@ msgstr "Refresh rate"
 #: src/components/allocation/asset-movements.tsx:264
 #: src/components/positions/states.tsx:23
 #: src/routes/_app/detailed-positions.tsx:207
-#: src/routes/_app/overview.tsx:191
+#: src/routes/_app/overview.tsx:192
 #: src/routes/_app/positions.tsx:155
 msgid "positions.registerTrade"
 msgstr "Register a trade"
@@ -8215,7 +8243,7 @@ msgid "performance.empty"
 msgstr "Register trades to build a performance history."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:182
+#: src/routes/_app/overview.tsx:183
 msgid "overview.emptyDescription"
 msgstr "Register your trades or import a broker note. Then set a target for each asset and this page tells you what to do next."
 
@@ -8651,7 +8679,7 @@ msgid "brokerNotes.colSecurity"
 msgstr "Security"
 
 #. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:166
+#: src/components/overview/exposure-card.tsx:182
 msgid "overview.exposureLink"
 msgstr "See every asset"
 
@@ -8659,6 +8687,11 @@ msgstr "See every asset"
 #: src/routes/_app/reviews.tsx:215
 msgid "reviews.allDoneAction"
 msgstr "See the allocation"
+
+#. js-lingui-explicit-id
+#: src/components/overview/contribute-card.tsx:67
+msgid "overview.paydayAction"
+msgstr "See the split"
 
 #. js-lingui-explicit-id
 #: src/components/overview/movers-card.tsx:117
@@ -8745,7 +8778,7 @@ msgstr "Set a goal"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:110
-#: src/routes/_app/overview.tsx:165
+#: src/routes/_app/overview.tsx:166
 msgid "goals.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate the portfolio."
 
@@ -9119,7 +9152,7 @@ msgid "overview.gradeAction"
 msgstr "Start grading"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:179
+#: src/routes/_app/overview.tsx:180
 msgid "overview.emptyTitle"
 msgstr "Start with what you own"
 
@@ -9176,13 +9209,13 @@ msgid "incomeTax.holdings.subtotal"
 msgstr "Subtotal"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:48
-msgid "contribute.summaryTitle"
+#: src/routes/_app/income-tax.tsx:164
+msgid "incomeTax.nav.summary"
 msgstr "Summary"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/income-tax.tsx:164
-msgid "incomeTax.nav.summary"
+#: src/components/contribute/plan-summary.tsx:48
+msgid "contribute.summaryTitle"
 msgstr "Summary"
 
 #. js-lingui-explicit-id
@@ -9198,14 +9231,14 @@ msgid "theme.system"
 msgstr "System"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:337
-msgid "targets.colTarget"
-msgstr "Target"
-
-#. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-page.tsx:229
 #: src/components/allocation/table/columns.ts:38
 msgid "allocation.colTarget"
+msgstr "Target"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/targets-editor.tsx:337
+msgid "targets.colTarget"
 msgstr "Target"
 
 #. js-lingui-explicit-id
@@ -9278,11 +9311,6 @@ msgstr "The amounts bring each position back to {back} times its target. Sales o
 #: src/components/documentation-dialog-body.tsx:602
 msgid "documentation.comparisons.periodViewsDescription"
 msgstr "The app compares today's open quantity at today's price with that same quantity at the baseline close. This isolates price movement and is not the realized performance of trades made during the period."
-
-#. js-lingui-explicit-id
-#: src/components/overview/exposure-card.tsx:82
-msgid "overview.exposureDescription"
-msgstr "The bar is today's weight; the mark is your target."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:615
@@ -9697,11 +9725,6 @@ msgid "reviews.queueDue"
 msgstr "To grade"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:334
-msgid "targets.colToday"
-msgstr "Today"
-
-#. js-lingui-explicit-id
 #: src/components/performance/categories-card.tsx:61
 msgid "performance.tabToday"
 msgstr "Today"
@@ -9709,6 +9732,11 @@ msgstr "Today"
 #. js-lingui-explicit-id
 #: src/components/overview/headline-strip.tsx:67
 msgid "overview.today"
+msgstr "Today"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/targets-editor.tsx:334
+msgid "targets.colToday"
 msgstr "Today"
 
 #. js-lingui-explicit-id
@@ -9902,6 +9930,11 @@ msgstr "Type DELETE below to confirm."
 #: src/routes/_app/contribute.tsx:74
 msgid "contribute.subtitle"
 msgstr "Type how much you are investing and see what to buy. The money goes to the assets furthest below your targets."
+
+#. js-lingui-explicit-id
+#: src/components/overview/contribute-card.tsx:43
+msgid "overview.paydayHint"
+msgstr "Type the amount and see what to buy."
 
 #. js-lingui-explicit-id
 #: src/components/overview/headline-strip.tsx:21
@@ -10643,7 +10676,7 @@ msgstr "Your portfolio is level with the {name} in this window"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
-#: src/routes/_app/overview.tsx:137
+#: src/routes/_app/overview.tsx:138
 msgid "overview.subtitle"
 msgstr "Your portfolio on {0} and what deserves your attention."
 

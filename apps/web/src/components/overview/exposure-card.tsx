@@ -17,10 +17,10 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { trpc } from "@/lib/api";
 import { formatWeight, formatWeightPoints } from "@/lib/format";
 import { groupExposure } from "../../../../api/src/domain/exposure";
+import type { Reserve } from "../../../../api/src/domain/reserve";
 
 type Grouping = "category" | "currency";
 
-const CASH_GROUP = "cash";
 const NO_CATEGORY = "none";
 
 /**
@@ -28,7 +28,13 @@ const NO_CATEGORY = "none";
  * The bar is today's weight and the mark is the target, so a bar short of
  * its mark reads as "still to buy" without any color coding.
  */
-export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
+export function ExposureCard({
+  rows,
+  reserve,
+}: {
+  rows: AllocationRow[];
+  reserve: Reserve | null;
+}) {
   const { i18n } = useLingui();
   const categories = trpc.categories.list.useQuery();
   const [grouping, setGrouping] = useState<Grouping>("category");
@@ -46,11 +52,9 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
   const groups = useMemo(
     () =>
       groupExposure(rows, (row) =>
-        row.ticker === CASH_TICKER
-          ? CASH_GROUP
-          : grouping === "currency"
-            ? row.currency
-            : (categoryByTicker.get(row.ticker) ?? NO_CATEGORY),
+        grouping === "currency"
+          ? row.currency
+          : (categoryByTicker.get(row.ticker) ?? NO_CATEGORY),
       ),
     [rows, grouping, categoryByTicker],
   );
@@ -58,13 +62,10 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
     categories.data?.categories.map((category) => [category.id, category.name]),
   );
   const label = (key: string) =>
-    key === CASH_GROUP
-      ? i18n._(t({ id: "assetClass.cash", message: "Cash" }))
-      : key === NO_CATEGORY
-        ? i18n._(
-            t({ id: "overview.exposureNoCategory", message: "No category" }),
-          )
-        : (nameByCategory.get(key) ?? key);
+    key === NO_CATEGORY
+      ? i18n._(t({ id: "overview.exposureNoCategory", message: "No category" }))
+      : (nameByCategory.get(key) ?? key);
+  const cash = rows.find((row) => row.ticker === CASH_TICKER);
   const scale = Math.max(
     0.01,
     ...groups.flatMap((group) => [Number(group.current), Number(group.target)]),
@@ -79,8 +80,8 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
           </h2>
         </CardTitle>
         <CardDescription>
-          <Trans id="overview.exposureDescription">
-            The bar is today&apos;s weight; the mark is your target.
+          <Trans id="overview.exposureDescriptionV4">
+            How the invested money is divided. The mark is your target.
           </Trans>
         </CardDescription>
         <CardAction>
@@ -96,10 +97,10 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
               t({ id: "overview.exposureGroupBy", message: "Group by" }),
             )}
           >
-            <ToggleGroupItem value="category">
+            <ToggleGroupItem value="category" className="flex-none px-2.5">
               <Trans id="overview.exposureByCategory">Category</Trans>
             </ToggleGroupItem>
-            <ToggleGroupItem value="currency">
+            <ToggleGroupItem value="currency" className="flex-none px-2.5">
               <Trans id="overview.exposureByCurrency">Currency</Trans>
             </ToggleGroupItem>
           </ToggleGroup>
@@ -157,6 +158,21 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
             );
           })}
         </ul>
+        {cash ? (
+          <p className="mt-5 border-t pt-4 text-sm text-muted-foreground tabular-nums">
+            {reserve ? (
+              <Trans id="overview.exposureCashReserve">
+                Cash is {formatWeight(cash.currentWeight)} of the whole
+                portfolio; you want {formatWeight(reserve.share)}.
+              </Trans>
+            ) : (
+              <Trans id="overview.exposureCash">
+                Cash is {formatWeight(cash.currentWeight)} of the whole
+                portfolio.
+              </Trans>
+            )}
+          </p>
+        ) : null}
       </CardContent>
       <CardFooter>
         <Link

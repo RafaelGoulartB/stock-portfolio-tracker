@@ -1,13 +1,13 @@
-import type { AllocationRow } from "@portifolio-tracker/shared";
+import { type AllocationRow, CASH_TICKER } from "@portifolio-tracker/shared";
 import { describe, expect, it } from "vitest";
 import { groupExposure } from "./exposure";
 
 const row = (
   ticker: string,
-  currentWeight: string,
-  targetWeight: string | null,
+  weight: string | null,
+  target: string | null,
   hasPosition = true,
-) => ({ ticker, currentWeight, targetWeight, hasPosition }) as AllocationRow;
+) => ({ ticker, hasPosition, plan: { weight, target } }) as AllocationRow;
 
 const group = (rows: AllocationRow[]) =>
   groupExposure(rows, (entry) => (entry.ticker.endsWith("3") ? "br" : "us"));
@@ -33,6 +33,32 @@ describe("groupExposure", () => {
         current: "0.30000003",
         target: "0.30000000",
         gap: "-0.00000003",
+        held: 2,
+      },
+    ]);
+  });
+
+  it("leaves cash out, because it follows the reserve and not a target", () => {
+    expect(
+      group([row("MU", "1", "1"), row(CASH_TICKER, "0.25", null)]),
+    ).toEqual([
+      {
+        key: "us",
+        current: "1.00000000",
+        target: "1.00000000",
+        gap: "0.00000000",
+        held: 1,
+      },
+    ]);
+  });
+
+  it("counts an unpriced holding without inventing a weight for it", () => {
+    expect(group([row("AAA3", null, "0.4"), row("BBB3", "1", "0.6")])).toEqual([
+      {
+        key: "br",
+        current: "1.00000000",
+        target: "1.00000000",
+        gap: "0.00000000",
         held: 2,
       },
     ]);
