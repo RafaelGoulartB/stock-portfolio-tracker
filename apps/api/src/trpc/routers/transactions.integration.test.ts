@@ -425,6 +425,16 @@ describeIntegration("transactions router (Postgres integration)", () => {
           .from(transactions)
           .where(eq(transactions.userId, userId)),
       ).toEqual([{ id: trade.id }]);
+
+      // The same id for something else must not look like a success.
+      await expect(
+        caller.create({ ...trade, quantity: "12" }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+      await withUser(async (otherId) => {
+        await expect(callerFor(otherId).create(trade)).rejects.toMatchObject({
+          code: "CONFLICT",
+        });
+      });
     });
   });
 });

@@ -286,6 +286,8 @@ export const cashBalances = pgTable("cash_balances", {
   amount: numeric("amount", DECIMAL).notNull().default("0"),
   reserveAmount: numeric("reserve_amount", DECIMAL),
   reservePercent: numeric("reserve_percent", DECIMAL),
+  /** Id of the latest addition, so a retry or second tab adds it once. */
+  lastAdditionId: uuid("last_addition_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

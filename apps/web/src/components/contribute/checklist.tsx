@@ -44,8 +44,7 @@ function ReserveLine({
   const fx = trpc.allocation.list.useQuery(queryInput, {
     select: (data) => data.fx.usdBrlRate,
   });
-  // Cash has no ledger to tell a repeat apart, and `isPending` only disables
-  // the button on the next render.
+  // `isPending` only disables the button on the next render.
   const sending = useRef(false);
   const addCash = trpc.allocation.addCash.useMutation({
     onSuccess: async () => {
@@ -107,6 +106,7 @@ function ReserveLine({
               sending.current = true;
               addCash.mutate(
                 {
+                  id: reserve.id,
                   amount: reserve.amount,
                   displayCurrency,
                   usdBrlRate: fx.data ?? undefined,

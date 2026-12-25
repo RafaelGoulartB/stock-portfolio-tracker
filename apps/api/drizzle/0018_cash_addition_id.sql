@@ -1,0 +1,1 @@
+ALTER TABLE "cash_balances" ADD COLUMN "last_addition_id" uuid;

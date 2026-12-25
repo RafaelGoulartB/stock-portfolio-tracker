@@ -2419,7 +2419,7 @@ msgstr "{0} carried"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
-#: src/routes/_app/contribute.tsx:400
+#: src/routes/_app/contribute.tsx:402
 msgid "contribute.change"
 msgstr "{0} do not complete another share and stay in cash."
 
@@ -2612,6 +2612,12 @@ msgstr "{0} trades, {1} allocation rows, {2} reviews added"
 #: src/components/allocation/size-check.tsx:124
 msgid "sizeCheck.units"
 msgstr "{0} units · {1}"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: order.ticker
+#: src/components/contribute/record-order.tsx:78
+msgid "contribute.alreadyRecorded"
+msgstr "{0} was already recorded with other values. Check it in Transactions."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: page * data.pageSize + 1
@@ -3150,7 +3156,7 @@ msgstr "3M"
 
 #. js-lingui-explicit-id
 #: src/components/overview/contribute-card.tsx:59
-#: src/routes/_app/contribute.tsx:246
+#: src/routes/_app/contribute.tsx:248
 msgid "contribute.amountPlaceholder"
 msgstr "5,000"
 
@@ -3210,7 +3216,7 @@ msgid "splits.formHint"
 msgstr "A split of 1 into 2 doubles the shares; a reverse split of 10 into 1 divides them by ten."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:237
+#: src/lib/trpcErrors.ts:242
 msgid "splits.exists"
 msgstr "A split on this date is already recorded."
 
@@ -3357,7 +3363,7 @@ msgid "targets.open"
 msgstr "Adjust targets"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:313
+#: src/routes/_app/contribute.tsx:315
 msgid "contribute.allOrders"
 msgstr "All"
 
@@ -3821,7 +3827,7 @@ msgid "splits.bonusRecorded"
 msgstr "Bonus of {shares} shares recorded"
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:270
+#: src/lib/trpcErrors.ts:275
 msgid "splits.bonusUnsupported"
 msgstr "Bonus shares can only be recorded for B3 share-based assets."
 
@@ -3907,7 +3913,7 @@ msgid "brokerNotes.detailTitle"
 msgstr "Broker note"
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:355
+#: src/lib/trpcErrors.ts:360
 msgid "brokerNotes.notFound"
 msgstr "Broker note not found."
 
@@ -4100,7 +4106,7 @@ msgid "targets.reserveTitle"
 msgstr "Cash reserve"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:54
+#: src/components/contribute/checklist.tsx:53
 msgid "contribute.reserveRecorded"
 msgstr "Cash updated"
 
@@ -4453,7 +4459,7 @@ msgid "goals.range"
 msgstr "Conservative to optimistic"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:72
+#: src/routes/_app/contribute.tsx:73
 msgid "contribute.title"
 msgstr "Contribute"
 
@@ -4882,7 +4888,7 @@ msgid "incomeTax.sales.date"
 msgstr "Date"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:176
+#: src/components/contribute/record-order.tsx:190
 msgid "contribute.date"
 msgstr "Date"
 
@@ -5035,7 +5041,7 @@ msgid "brokerNotes.listHint"
 msgstr "Deleting a note removes every trade imported from it."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:360
+#: src/lib/trpcErrors.ts:365
 msgid "brokerNotes.removeOversells"
 msgstr "Deleting this note would leave a later sale without enough shares. Delete the later note or sale first."
 
@@ -5190,7 +5196,7 @@ msgid "login.noAccount"
 msgstr "Don't have an account yet?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:139
+#: src/components/contribute/record-order.tsx:153
 msgid "contribute.byValueDone"
 msgstr "Done"
 
@@ -5455,7 +5461,7 @@ msgid "splits.modeLegend"
 msgstr "Event type"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:379
+#: src/routes/_app/contribute.tsx:381
 msgid "contribute.nothingEligible"
 msgstr "Every asset with a target is on hold or without a price. Include one below, or keep the money in cash for now."
 
@@ -5741,7 +5747,7 @@ msgid "deepFinder.subtitleShort"
 msgstr "Find which holdings are rising or falling, over any period, and how much money each one moved."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:351
+#: src/routes/_app/contribute.tsx:353
 msgid "contribute.reserveFirst"
 msgstr "First"
 
@@ -5778,7 +5784,7 @@ msgid "validation.fixedIncomeNoSell"
 msgstr "Fixed income cannot be sold as a trade"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:129
+#: src/components/contribute/record-order.tsx:143
 msgid "contribute.byValueHint"
 msgstr "Fixed income has no unit price. After investing, update its value in Allocation, or register a new balance in Transactions."
 
@@ -5895,7 +5901,7 @@ msgid "settings.section.general"
 msgstr "General"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:210
+#: src/routes/_app/contribute.tsx:212
 msgid "contribute.noTargetsBody"
 msgstr "Give each asset a target share. From then on every contribution is split for you."
 
@@ -6105,7 +6111,7 @@ msgid "allocation.quarterWindowHelp"
 msgstr "How many quarters the review grid shows, ending at {0}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:232
+#: src/routes/_app/contribute.tsx:234
 msgid "contribute.amount"
 msgstr "How much are you investing?"
 
@@ -6472,7 +6478,7 @@ msgid "performance.colBenchmarkReturn"
 msgstr "Its return"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:71
+#: src/components/contribute/checklist.tsx:70
 msgid "contribute.reserveTitle"
 msgstr "Keep in cash"
 
@@ -6552,7 +6558,7 @@ msgstr "Latest quotes from {asOf}."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining.toFixed(2), currency)
-#: src/routes/_app/contribute.tsx:271
+#: src/routes/_app/contribute.tsx:273
 msgid "contribute.usePlanned"
 msgstr "Left of this month's plan: {0}"
 
@@ -7360,7 +7366,7 @@ msgid "overview.agendaEmpty"
 msgstr "No scheduled results for the companies you hold."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:265
+#: src/lib/trpcErrors.ts:270
 msgid "splits.bonusNoHolding"
 msgstr "No shares of this ticker were held the day before that date."
 
@@ -7436,7 +7442,7 @@ msgid "performance.noReturnYet"
 msgstr "Not enough history yet: a return needs a month that starts with a position."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:349
+#: src/routes/_app/contribute.tsx:351
 msgid "contribute.reserveNow"
 msgstr "Not now"
 
@@ -7669,7 +7675,7 @@ msgid "transactions.notesHint"
 msgstr "Optional"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:294
+#: src/routes/_app/contribute.tsx:296
 msgid "contribute.maxOrders"
 msgstr "Orders, at most"
 
@@ -7917,12 +7923,12 @@ msgstr "Planned: {0}"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(order.units)
 #. placeholder {1}: formatMoney(order.amount, displayCurrency)
-#: src/components/contribute/record-order.tsx:108
+#: src/components/contribute/record-order.tsx:122
 msgid "contribute.plannedOrder"
 msgstr "Planned: {0} for about {1}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:74
+#: src/components/contribute/checklist.tsx:73
 msgid "contribute.reservePlanned"
 msgstr "Planned: {amount} added to your cash balance"
 
@@ -8069,7 +8075,7 @@ msgstr "Price"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: order.currency
-#: src/components/contribute/record-order.tsx:163
+#: src/components/contribute/record-order.tsx:177
 msgid "contribute.price"
 msgstr "Price in {0}"
 
@@ -8194,7 +8200,7 @@ msgid "allocation.valueQuotedTooltip"
 msgstr "Quantity × market price"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:150
+#: src/components/contribute/record-order.tsx:164
 msgid "contribute.quantity"
 msgstr "Quantity bought"
 
@@ -8320,7 +8326,7 @@ msgid "documentation.formula.realizedPnl"
 msgstr "realized P&L = quantity × sale price - fees - released cost"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:203
+#: src/components/contribute/record-order.tsx:217
 msgid "contribute.record"
 msgstr "Record"
 
@@ -8350,8 +8356,8 @@ msgid "splits.record"
 msgstr "Record split"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:82
-#: src/components/contribute/record-order.tsx:118
+#: src/components/contribute/checklist.tsx:81
+#: src/components/contribute/record-order.tsx:132
 msgid "contribute.statusRecorded"
 msgstr "Recorded"
 
@@ -8361,8 +8367,8 @@ msgid "allocation.reviewFairValueRef"
 msgstr "Reference link"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: formatMoney(data.reserve.missing, currency)
-#: src/routes/_app/contribute.tsx:327
+#. placeholder {0}: formatMoney(missing, currency)
+#: src/routes/_app/contribute.tsx:329
 msgid "contribute.reserveSpeed"
 msgstr "Refill the reserve ({0} missing)"
 
@@ -8867,7 +8873,7 @@ msgid "goals.emptyDescription"
 msgstr "Say what the portfolio should pay you each month, or the value you want to reach, and how much you plan to add monthly. The projection shows when you get there."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:205
+#: src/routes/_app/contribute.tsx:207
 msgid "contribute.noTargetsTitle"
 msgstr "Say what you want to own first"
 
@@ -8976,7 +8982,7 @@ msgid "brokerNotes.selectNone"
 msgstr "Select none"
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:338
+#: src/lib/trpcErrors.ts:343
 msgid "brokerNotes.filesInvalid"
 msgstr "Select PDF files of up to 5 MB each, at most 500 at once."
 
@@ -9248,9 +9254,9 @@ msgid "allocation.columnsSizing"
 msgstr "Sizing and holdings"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:97
-#: src/components/contribute/record-order.tsx:136
-#: src/components/contribute/record-order.tsx:196
+#: src/components/contribute/checklist.tsx:96
+#: src/components/contribute/record-order.tsx:150
+#: src/components/contribute/record-order.tsx:210
 msgid "contribute.skip"
 msgstr "Skip"
 
@@ -9265,8 +9271,8 @@ msgid "a11y.skipToContent"
 msgstr "Skip to main content"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:86
-#: src/components/contribute/record-order.tsx:122
+#: src/components/contribute/checklist.tsx:85
+#: src/components/contribute/record-order.tsx:136
 msgid "contribute.statusSkipped"
 msgstr "Skipped"
 
@@ -9308,7 +9314,7 @@ msgid "overview.nextStepsIncomplete"
 msgstr "Some data could not be loaded, so this list may be missing items."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:366
+#: src/lib/trpcErrors.ts:371
 msgid "brokerNotes.readFailed"
 msgstr "Some files could not be sent. You can try them again."
 
@@ -9318,7 +9324,7 @@ msgid "brokerNotes.fileErrorsTitle"
 msgstr "Some files were not read"
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:343
+#: src/lib/trpcErrors.ts:348
 msgid "brokerNotes.importStale"
 msgstr "Some selected notes can no longer be imported. They were checked again; review them before importing."
 
@@ -9376,7 +9382,7 @@ msgid "splits.recorded"
 msgstr "Split {ratio} recorded"
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:248
+#: src/lib/trpcErrors.ts:253
 msgid "splits.notFound"
 msgstr "Split not found."
 
@@ -9775,7 +9781,7 @@ msgid "goals.contributionsCaveat"
 msgstr "There is no cash ledger, so a sale reinvested in a later month shows as money taken out and then put back, and reinvested dividends count as new money. Cash balance changes are not trades and do not count."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:232
+#: src/lib/trpcErrors.ts:237
 msgid "splits.noHolding"
 msgstr "There is no trade of this ticker before that date."
 
@@ -9785,7 +9791,7 @@ msgid "sizeCheck.description"
 msgstr "These hold more than {above} times their target. One bad surprise here weighs more than you planned. Selling is optional: it lowers that risk, and it also cuts what has been going up."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:349
+#: src/lib/trpcErrors.ts:354
 msgid "brokerNotes.importConflict"
 msgstr "These notes or their tickers changed meanwhile. They were checked again; review them before importing."
 
@@ -9805,7 +9811,7 @@ msgid "overview.missingQuotesBody"
 msgstr "They are left out of the total and of every weight until a quote arrives or you type a value."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:384
+#: src/routes/_app/contribute.tsx:386
 msgid "contribute.tooSmall"
 msgstr "This amount does not buy a whole share of the assets furthest from their target. Add it to the next one."
 
@@ -9915,7 +9921,7 @@ msgid "transactions.fixedIncomeValueHint"
 msgstr "This value is maintained by you. Update it later from the Allocation page; no return is calculated for fixed income."
 
 #. js-lingui-explicit-id
-#: src/lib/trpcErrors.ts:242
+#: src/lib/trpcErrors.ts:247
 msgid "splits.oversells"
 msgstr "This would leave a later sale without enough shares in the new units."
 
@@ -10146,7 +10152,7 @@ msgstr "Total {0}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(multiplyToCents(quantity, price), order.currency)
-#: src/components/contribute/record-order.tsx:208
+#: src/components/contribute/record-order.tsx:222
 msgid "contribute.orderTotal"
 msgstr "Total {0}, without brokerage. Import the broker note instead if you have it."
 
@@ -10246,7 +10252,7 @@ msgid "incomeTax.exempt.stockGain"
 msgstr "Type 20 – stock sales up to R$ 20,000 a month"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:421
+#: src/routes/_app/contribute.tsx:423
 msgid "contribute.waiting"
 msgstr "Type an amount to see the split."
 
@@ -10256,7 +10262,7 @@ msgid "settings.data.deleteInstruction"
 msgstr "Type DELETE below to confirm."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:75
+#: src/routes/_app/contribute.tsx:76
 msgid "contribute.subtitle"
 msgstr "Type how much you are investing and see what to buy. The money goes to the assets furthest below your targets."
 
@@ -10326,7 +10332,7 @@ msgstr "Unit price is required"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(speed)
-#: src/routes/_app/contribute.tsx:353
+#: src/routes/_app/contribute.tsx:355
 msgid "contribute.reserveUpTo"
 msgstr "Up to {0}"
 
@@ -10727,7 +10733,7 @@ msgid "performance.returnBasis"
 msgstr "What the portfolio return counts"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:371
+#: src/routes/_app/contribute.tsx:373
 msgid "contribute.ordersTitle"
 msgstr "What to buy"
 
@@ -10951,7 +10957,7 @@ msgstr "Yield on cost"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(surplus, currency)
-#: src/routes/_app/contribute.tsx:279
+#: src/routes/_app/contribute.tsx:281
 msgid "contribute.surplus"
 msgstr "You also hold {0} in cash above your reserve goal."
 

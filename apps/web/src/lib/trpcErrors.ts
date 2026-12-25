@@ -135,6 +135,11 @@ export function authErrorMessage(
   return i18n._(unknownError);
 }
 
+/** The trade id already recorded something else, maybe from another tab. */
+export function isAlreadyRecorded(error: unknown): boolean {
+  return codeOf(error) === "CONFLICT";
+}
+
 export function createTradeErrorMessage(error: unknown): string {
   if (codeOf(error) === "CONFLICT") {
     return i18n._(fixedIncomeExists);

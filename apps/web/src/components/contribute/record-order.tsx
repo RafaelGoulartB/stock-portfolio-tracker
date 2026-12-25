@@ -18,7 +18,7 @@ import {
   multiplyToCents,
   parseDecimalInput,
 } from "@/lib/numeric-input";
-import { createTradeErrorMessage } from "@/lib/trpcErrors";
+import { createTradeErrorMessage, isAlreadyRecorded } from "@/lib/trpcErrors";
 import type { DraftOrder } from "./draft";
 
 /** Longest note a trade stores. */
@@ -68,7 +68,21 @@ export function RecordOrder({
       );
       await onRecorded();
     },
-    onError: (error) => toast.error(createTradeErrorMessage(error)),
+    onError: async (error) => {
+      if (!isAlreadyRecorded(error)) {
+        toast.error(createTradeErrorMessage(error));
+        return;
+      }
+      toast.error(
+        i18n._(
+          t({
+            id: "contribute.alreadyRecorded",
+            message: `${order.ticker} was already recorded with other values. Check it in Transactions.`,
+          }),
+        ),
+      );
+      await onRecorded();
+    },
   });
   const quantity = positive(quantityText);
   const price = positive(priceText);

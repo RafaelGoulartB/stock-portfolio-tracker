@@ -107,8 +107,10 @@ contribution plan does not make a stock portfolio safe.
 ## Acceptance criteria
 
 - Reserve, orders, change and undeployed money add up to the contribution.
-- Every order costs at most what is available and is at least one unit, or
-  one ten-thousandth of a unit where fractions trade.
+- Orders cost at most what is available, with each one charged up to the next
+  cent. Units are whole on B3, have four decimals abroad and eight in crypto.
+- Prices reach the plan as quoted. Rounding one to cents before multiplying it
+  by the units would overspend.
 - Before the order limit, adding money never lowers the common fill level. The
   limit drops the smallest order, so near a tie more money can change which
   asset is left for next time.
@@ -121,4 +123,5 @@ contribution plan does not make a stock portfolio safe.
   margin, measured in reais. Units, BDRs, funds and foreign assets never use
   the exemption and are shown as taxed.
 - Recording a line of the checklist twice, by a retry or from a second tab,
-  makes one trade.
+  makes one trade, and adds the reserve once. The same id with other values is
+  a conflict, never a silent success.

@@ -34,7 +34,12 @@ const draftSchema = z.object({
   orders: z.array(draftOrderSchema),
   /** Money the plan keeps in cash, `null` when it keeps none. */
   reserve: z
-    .object({ amount: positiveDecimal, status: statusSchema })
+    .object({
+      /** Sent with the addition, so repeating it adds the money once. */
+      id: z.uuid(),
+      amount: positiveDecimal,
+      status: statusSchema,
+    })
     .nullable(),
 });
 

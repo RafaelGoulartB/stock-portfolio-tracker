@@ -20,6 +20,7 @@ import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
   onHoldRows,
+  reserveMissing,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
 import {
@@ -145,8 +146,7 @@ function Planner({
   const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
   const remaining = planned - done;
   const hasTargets = Number(data.summary.totalTargetWeight) > 0;
-  const reserveMissing =
-    data.reserve !== null && Number(data.reserve.missing) > 0;
+  const missing = reserveMissing(data, amount);
   const surplus =
     data.reserve !== null && Number(data.reserve.surplus) > 0
       ? data.reserve.surplus
@@ -190,7 +190,9 @@ function Planner({
           },
         ];
       }),
-      reserve: reserve ? { amount: reserve, status: "pending" } : null,
+      reserve: reserve
+        ? { id: newId(), amount: reserve, status: "pending" }
+        : null,
     });
   }
 
@@ -318,15 +320,15 @@ function Planner({
                     ))}
                   </ToggleGroup>
                 </div>
-                {reserveMissing && data.reserve ? (
+                {Number(missing) > 0 ? (
                   <div className="space-y-1.5">
                     <p
                       id="contribute-reserve"
                       className="text-xs text-muted-foreground"
                     >
                       <Trans id="contribute.reserveSpeed">
-                        Refill the reserve (
-                        {formatMoney(data.reserve.missing, currency)} missing)
+                        Refill the reserve ({formatMoney(missing, currency)}{" "}
+                        missing)
                       </Trans>
                     </p>
                     <ToggleGroup
@@ -395,7 +397,7 @@ function Planner({
                     reserveGoal={data.reserve?.goal ?? null}
                   />
                 )}
-                {Number(plan.change) >= 0.01 && plan.orders.length > 0 ? (
+                {Number(plan.change) >= 1 && plan.orders.length > 0 ? (
                   <p className="mt-4 text-xs text-muted-foreground">
                     <Trans id="contribute.change">
                       {formatMoney(plan.change, currency)} do not complete

@@ -16,6 +16,11 @@ stored next to the balance as either `reserve_amount` (BRL) or
 - above it, the surplus is shown as available and never spent silently;
 - a BRL goal without a USD/BRL rate is unknown in a USD display, not zero.
 
+A contribution adds to the balance in the database (`allocation.addCash`)
+instead of writing a total. With no cash ledger to compare with, the row keeps
+the id of its latest addition, which makes a repeated request harmless. That id
+is transport state: it is not part of the backup.
+
 Until 2026-12 the target was the residual `100% - sum of targets`. That made
 an unfinished plan look like a wish for cash and sent whole contributions
 there. Allocation targets now divide the invested money only.

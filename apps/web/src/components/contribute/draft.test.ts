@@ -25,7 +25,7 @@ const draft: ContributionDraft = {
   displayCurrency: "BRL",
   amount: "700",
   orders: [order(first), order(second)],
-  reserve: { amount: "100", status: "pending" },
+  reserve: { id: newId(), amount: "100", status: "pending" },
 };
 
 describe("contribution draft", () => {

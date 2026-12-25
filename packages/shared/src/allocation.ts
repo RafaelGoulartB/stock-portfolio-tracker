@@ -226,6 +226,8 @@ export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
 
 /** Adds money to the cash balance, whatever it is by the time this arrives. */
 export const addCashInput = z.object({
+  /** Chosen by the client; repeating the latest addition changes nothing. */
+  id: z.uuid(),
   amount: positiveDecimal,
   displayCurrency: currencySchema,
   /** Required when the amount is in USD; the balance is stored in BRL. */

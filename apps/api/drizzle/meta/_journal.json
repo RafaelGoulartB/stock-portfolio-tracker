@@ -127,6 +127,13 @@
       "when": 1798156723355,
       "tag": "0017_cash_reserve_goal",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798162652141,
+      "tag": "0018_cash_addition_id",
+      "breakpoints": true
     }
   ]
 }

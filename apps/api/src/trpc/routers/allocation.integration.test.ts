@@ -316,16 +316,33 @@ describeIntegration("allocation router (Postgres integration)", () => {
     await withUser(async (userId) => {
       const caller = callerFor(userId);
 
-      await caller.addCash({ amount: "1000", displayCurrency: "BRL" });
-      const result = await caller.addCash({
-        amount: "20",
-        displayCurrency: "USD",
-        usdBrlRate: "5",
+      await caller.addCash({
+        id: randomUUID(),
+        amount: "1000",
+        displayCurrency: "BRL",
       });
+      const addition = {
+        id: randomUUID(),
+        amount: "20",
+        displayCurrency: "USD" as const,
+        usdBrlRate: "5",
+      };
+      // Two tabs, or a retry after a lost answer: the money comes in once.
+      const results = await Promise.all([
+        caller.addCash(addition),
+        caller.addCash(addition),
+      ]);
 
-      expect(result.amount).toBe("1100.00000000");
+      expect(results.map((result) => result.amount)).toEqual([
+        "1100.00000000",
+        "1100.00000000",
+      ]);
       await expect(
-        caller.addCash({ amount: "20", displayCurrency: "USD" }),
+        caller.addCash({
+          id: randomUUID(),
+          amount: "20",
+          displayCurrency: "USD",
+        }),
       ).rejects.toThrow("USD/BRL rate");
     });
   });

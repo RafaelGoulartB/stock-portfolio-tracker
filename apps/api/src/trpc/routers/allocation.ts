@@ -675,7 +675,8 @@ export const allocationRouter = router({
 
   /**
    * Adds to the balance in the database, so an amount planned in one currency
-   * or tab never overwrites a balance read in another.
+   * or tab never overwrites a balance read in another. The balance has no
+   * ledger, so it remembers the id of its latest addition instead.
    */
   addCash: protectedProcedure
     .input(addCashInput)
@@ -696,17 +697,22 @@ export const allocationRouter = router({
 
       const [row] = await db
         .insert(cashBalances)
-        .values({ userId: ctx.user.id, amount })
+        .values({ userId: ctx.user.id, amount, lastAdditionId: input.id })
         .onConflictDoUpdate({
           target: cashBalances.userId,
           set: {
             amount: sql`${cashBalances.amount} + ${amount}::numeric`,
+            lastAdditionId: input.id,
             updatedAt: new Date(),
           },
+          setWhere: sql`${cashBalances.lastAdditionId} is distinct from ${input.id}::uuid`,
         })
         .returning({ amount: cashBalances.amount });
 
-      return { amount: row?.amount ?? amount, currency: "BRL" as const };
+      // No row back means this id was already added.
+      const balance = row ?? (await loadCash(ctx.user.id));
+
+      return { amount: balance?.amount ?? amount, currency: "BRL" as const };
     }),
 
   /** Sets or clears the reserve goal without touching the cash balance. */
