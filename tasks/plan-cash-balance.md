@@ -6,9 +6,19 @@ Cash is an account-owned BRL balance, separate from transactions and fixed
 income. It is represented virtually when no database row exists, so every
 account always has exactly one cash allocation/position with a zero default.
 
-Its allocation target is derived, never stored:
+Cash has no allocation target. It answers to an optional **reserve goal**,
+stored next to the balance as either `reserve_amount` (BRL) or
+`reserve_percent` (share of the whole portfolio, cash included), never both:
 
-`cash target = max(0, 100% - sum of non-cash allocation targets)`
+- unset is not zero: the app says nothing is set aside and asks;
+- below the goal, part of each contribution refills it
+  (`tasks/plan-contribution-score.md`);
+- above it, the surplus is shown as available and never spent silently;
+- a BRL goal without a USD/BRL rate is unknown in a USD display, not zero.
+
+Until 2026-12 the target was the residual `100% - sum of targets`. That made
+an unfinished plan look like a wish for cash and sent whole contributions
+there. Allocation targets now divide the invested money only.
 
 The cash amount is stored as `numeric(22, 8)`. Editing it in USD converts the
 display amount back to BRL with the explicit USD/BRL rate. Live portfolio
@@ -30,12 +40,14 @@ that zero contribution; it still has no market quote or historical return.
 ## Acceptance criteria
 
 - Allocation always returns one non-removable cash row.
-- The cash target fills the unassigned portion up to 100%.
+- An account that never set a reserve has none, and its cash is unchanged.
+- A reserve is an amount or a percentage, never both, and can be removed.
 - Cash value is editable from Allocation and survives reloads.
 - Cash is included in live Positions with equal cost and market value, yielding
   zero open result while participating in the portfolio return base.
 - Cash is excluded from quote-provider calls and historical snapshots.
-- Backup/export/import/delete-all include the account-owned cash balance.
+- Backup/export/import/delete-all include the account-owned cash balance and
+  its reserve goal.
 - English and Brazilian Portuguese UI catalogs contain the new copy.
-- Domain/API tests cover the residual target, value conversion, totals, account
+- Domain/API tests cover the reserve goal, value conversion, totals, account
   scoping contract, and backup compatibility.

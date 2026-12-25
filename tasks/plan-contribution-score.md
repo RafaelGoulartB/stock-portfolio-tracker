@@ -1,168 +1,113 @@
-# Contribution score
+# Contribution plan
 
-The current engine is v3 (`DEFAULT_SCORE_CONFIG.version` `2026-09-27-v3`).
-v2 replaced the v1 buckets with a gap score and a water-filling planner; v3
-keeps that structure and changes how the target is tilted.
+The engine is v4 (`CONTRIBUTION_POLICY.version` `2026-12-24-v4`, in
+`packages/shared/src/contribution.ts`). It replaces the score of v1 to v3.
 
 ## Decision
 
-The score and the planner answer three separate questions, each from one
-input:
+The user decides what to own and how much of each. The app answers one
+question: where does the next money close the largest gap? Nothing in the
+answer is a forecast.
 
-1. **Where to go.** The user's target, tilted twice:
-   - *Valuation*: `vTilt = clamp(exp(strength × c × s), tiltMin, tiltMax)`,
-     with `s = ln(fairValue / price)` (no dead zone by default), a positive
-     signal reduced by the FX spread and IOF of a USD asset, and
-     `c = min(grade multiplier, 1) × 0.5 ^ (age / fairValueHalfLifeQuarters)`.
-     Renormalized only among assets with a fair value, so a costly asset's
-     weight moves to other valued assets, never away from ETFs or anything
-     without a valuation.
-   - *Momentum*: `mTilt = exp(momentumWeight × z)`, where `z` is the
-     cross-sectional z-score of the 12-1 month log return, capped at
-     `±momentumZCap`, renormalized across the book. With `0.10` and `±2` the
-     raw factor stays within ×0.82–×1.22: a tie-breaker between buying dips
-     and following trends, not a strategy. Renormalization divides by the
-     target-weighted mean factor, so a small target can land slightly outside
-     that range, and an asset without a year of prices (`z = null`) still
-     moves by the rebalance alone; the UI labels that "book rebalance", not
-     trend.
-   The residual `CASH` target is never tilted. Tilted targets keep the sum of
-   the original targets.
-2. **How much is missing.** `relativeGap = 1 - weight / tiltedTarget`.
-3. **How urgently.** `priority = gradeMultiplier × recencyMultiplier`, as in
-   v2 (interpolated grade knots, recency-weighted evidence shrunk toward the
-   ungraded multiplier, cooldown ramp).
+1. **Reserve.** A missing reserve takes up to `reserveShare` (30%) of the
+   contribution. The user can choose none or all of it per contribution. Cash
+   never competes with assets: see `plan-cash-balance.md`.
+2. **Emptiest target first.** The rest is poured into the assets with the
+   lowest `fill = weight / target` until they reach a common level. Weights
+   and targets divide the *invested* money, and targets are scaled to add up
+   to 100%, so an incomplete plan is read as proportions.
+3. **Few real orders.** About five orders, none below R$ 250 or one unit. The
+   limit is a preference: when keeping it would push an asset past its target,
+   more orders open. Brazilian assets round to whole units, foreign ones pay
+   the exchange cost, and what does not complete a unit stays in cash.
+4. **Checkpoints.** New money waits, and the user can include the asset for
+   that contribution with one click, when:
+   - the price fell by `deepFall` (50%) or more in 12 months;
+   - the newest grade, at most four quarters old, is below `gradePause` (5);
+   - the price is `pricePause` (1.25) times a fair value at most two quarters
+     old, or more.
+5. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
+   The app shows the sale that brings it back to `trimTo` (1.5×), limited for
+   Brazilian shares to what is left of the monthly exemption minus a R$ 1,000
+   margin. It is information. The app never recommends the sale.
 
-`score = max(relativeGap, 0) × priority`. Trims require an expensive tilt and
-a weight past the 5/25 tolerance band of the **trim target**:
-`max(tiltedTarget, target × own valuation tilt)`. Renormalization shrinks a
-fairly priced asset's target whenever another valued asset is cheap; that
-alone must never make it a trim or sale candidate.
+Missing data is no opinion: no grade, no fair value or less than a year of
+prices neither helps nor holds an asset. A held asset without a price is left
+out and disclosed, never valued at zero.
 
-### Learned valuation strength
+`apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
+decides what waits, `plan-position.ts` compares holdings with targets,
+`reserve.ts` resolves the reserve and `sell-plan.ts` sizes the trims. The web
+app calls the same functions, so the preview and the API cannot disagree.
 
-`strength = valuationSensitivity × confidence`, where confidence comes from
-the investor's own track record (`apps/api/src/domain/valuation-skill.ts`):
-
-- each fair value is anchored on the day it was known: the later of its
-  quarter end and the review's last edit (America/Sao_Paulo). Reviews are
-  written after the quarter's results, so the quarter-end close would credit
-  price moves the investor had already seen. Any edit re-anchors the review,
-  which delays evidence but never inflates it;
-- fair values are rescaled by every recorded split after that day, because
-  provider histories are split adjusted;
-- each fair value is paired with `ln(price 12 months after the anchor /
-  price on the anchor)`; reviews whose outcome is still in the future are
-  pending, never guessed, and due reviews whose prices could not be loaded
-  are counted as `missing`;
-- the series starts ten days before the oldest anchor, so an anchor on a
-  weekend or holiday still finds its prior close;
-- the information coefficient is the pooled correlation of
-  `ln(fairValue / anchor price)` and that outcome, demeaned within each
-  review quarter (market-wide moves never count as skill) and using only
-  quarters with at least three assets;
-- `shrunkIC = (pairs × IC + icPriorPairs × icPrior) / (pairs + icPriorPairs)`
-  and `confidence = clamp(shrunkIC / icReference, 0, 1)`.
-
-With no history the prior gives confidence `0.5`, so strength is `1.5` of a
-possible `3`. A track record with no skill drives strength to `0`, which
-turns the score into plain gap filling.
-
-Back-filling old quarters with today's knowledge would inflate the IC; the
-edit-day anchor treats such a review as written today.
-
-### Review nudge
-
-`reviewSuggested` when `|price / reference − 1| ≥ reviewDrift` (25%), where
-the reference is the close on the fair value's anchor day. The UI asks for a
-fresh valuation; the score itself is unchanged.
-
-### Sales
-
-`apps/api/src/domain/sell-plan.ts` lists, separately from contributions,
-positions priced above their fair value whose weight exceeds
-`trimTarget × (1 + sellBand)`, trimmed toward the trim target:
-
-- Brazilian stocks (`stock_br`, BRL) are fitted inside what is left of the
-  R$ 20,000 monthly exemption after this month's gross sales, scaled by one
-  common share and rounded to whole units; once the exemption is used up
-  they are listed as taxable like every other class;
-- every other class is listed as taxable information only;
-- sales are *recommended* only once confidence reaches `sellConfidence`
-  (0.8) over a complete track record (`missing = 0`). Before that they are
-  informational: in the study, selling on biased fair values lost money,
-  while simply not contributing did not.
-
-Nothing is saved until the user registers a sale.
-
-### Ceilings and planner
-
-The planner is unchanged from v2: contribution-only rebalancing solved by one
-water level over `priority × (held + x − target)² / target`, with room
-bounded by the need, the weight ceilings, the share cap and the starter
-fraction. v3 raises `overweightBlockFactor` from `1.3` to `2` so a generous
-tilt can actually be reached; targets up to the absolute cap (5%) still stop
-at the cap.
-
-### Market data
-
-Momentum and reference prices come from the quote provider's daily series in
-the same request as quotes. They are not persisted. When a series is missing
-the asset gets no momentum tilt and no review nudge, the response lists it
-under `marketSignals.unavailable`, and the Allocation screen says so. Manual
-quotes have no real history (the manual provider returns a flat line), so
-with them the signals are off (`marketSignals.available = false`) instead of
-computed from it.
+Using a plan freezes it as a checklist in the browser (`localStorage`, per
+user). Each line becomes a transaction only when the user records the executed
+quantity and price, and the reason is saved as the trade note.
 
 ## Evidence
 
-A throwaway Monte Carlo (8 market regimes × 6 valuation qualities × 3,000
-ten-year scenarios, R$ 280k book plus R$ 5k a month) compared v1, v2 and v3:
+Two studies were written independently, by different models, from the same
+brief and the same book, each with its own simulator. Neither harness is part
+of the repository.
 
-- a fixed valuation strength either wastes accurate fair values or amplifies
-  biased ones; strength scaled by a shrunk IC captured most of the upside
-  with good valuations and fell back to gap filling with bad ones;
-- momentum stronger than `0.10` lost in fast mean-reverting markets; `0.10`
-  helped in trending markets and cost little elsewhere;
-- selling expensive positions only paid off once the valuation IC was high,
-  hence the `sellConfidence` bar.
+| | Study A | Study B |
+|---|---|---|
+| Horizon and paths | 20 years, 2,400 scenarios | 10 years, 600 seeds × 3 price laws |
+| v4-like plan against v3 without cash | +2.2% ± 0.2 mean wealth, +8.0% ± 1.0 at the 5th percentile | about even: v3 ahead by 0.4 ± 0.3 points with no valuation skill, ahead by 2.7 with good skill, behind by 0.5 with biased skill |
+| Valuation tilt | skilled +2.3%, biased −0.7% | skilled +2.0% to +5.4%, zero −0.1% to +0.5%, biased −1.0% to −1.3% |
+| Momentum | +0.1% | −0.8% when prices revert, +1.6% when they trend |
+| Automatic trims | +0.5% wealth, +2.4% risk-adjusted | +0.5% when prices revert, −3.5% when they trend |
+| Volatility or risk-contribution rules | small or never bind | small or never bind |
+| Three to eight orders, R$ 100 to 500 minimum | under 0.1% | under 0.2 points |
 
-The harness is not part of the repository.
+The studies disagree on small effects and agree on the shape: keep the reserve
+out of the ranking, follow the targets, leave no money without a destination,
+drop the signals. That agreement is the reason for v4, more than any figure in
+the table. Study B tested a close relative of v4 without the 50% checkpoint and
+the reserve pace, which is where study A found most of its gain. Most of the result comes from the market and from the targets.
+
+Reading the disagreements:
+
+- **Valuation** pays for a skilled investor and costs a biased one. Skill is
+  unknown until fair values have a year of outcomes, so it moves no money.
+  `valuation-skill.ts` stays as a scoreboard. Reconsider once more than half
+  of the targeted stocks carry fair values and non-overlapping 12-month
+  outcomes show a correlation clearly above zero.
+- **Trims** depend on whether winners keep winning, which nobody knows. Hence
+  an alert with the numbers instead of a recommendation.
+- **The 50% checkpoint** was tested only in study A: +1.3% to +3.5% when some
+  companies collapse slowly, −0.3% to −0.9% when none do or falls revert. It
+  is insurance with a cost, so the user can always override it. It reads the
+  native price of any asset. A broad fund that halved would also wait: funds
+  cannot be told apart from companies by asset class.
+- **Grade and fair-value checkpoints** had no measurable value. They stay so
+  that the app does not contradict what the user just wrote.
+- **The reserve share** made no difference between 20% and 100%. 30% keeps
+  most of a contribution invested while the reserve fills.
+
+What the studies cannot settle: the user's real risk tolerance and expenses,
+how often Brazilian companies collapse, and whether targets themselves are
+good. Study B saw drawdowns of 70% at the 95th percentile with this book. A
+contribution plan does not make a stock portfolio safe.
 
 ## Compatibility
 
-- Migration `0012` adds the v3 policy fields, backfills existing custom
-  policies with the v3 defaults and makes the columns `NOT NULL`. Custom
-  policies keep their saved `valuationSensitivity`, so strength remains
-  `sensitivity × confidence` for them.
-- Backup format v10 exports the v3 fields. v1 and v2 score records import
-  with the v3 defaults for fields they lack; migrations 0010/0012 instead
-  kept the v2 values of policies already stored. Every imported policy must
-  pass `scoreConfigUpdateSchema`, so a restore can never leave the account
-  with a policy the engine rejects.
-- The update schema bounds the new knobs (`momentumWeight ≤ 1`,
-  `momentumZCap ≤ 5`, `icReference ≤ 1`, `|icPrior| ≤ 1`, integer knobs
-  within their columns); the engine also bounds the momentum exponent so a
-  stored extreme value cannot overflow decimals.
-
-## Not implemented
-
-- Rolling a fair value forward by cost of equity between reviews.
-- Currency- or category-level targets.
-- Persisted price history for the IC: recomputed from the provider series on
-  each request until a measured need appears.
-- Tax-aware sales outside the Brazilian stock exemption.
+- `user_score_configs` and `user_contribution_plan_configs` keep their rows
+  and stay in the backup, but nothing reads them. Dropping them is a separate,
+  explicit decision.
+- `ScoreConfig` and the old planner schemas remain only to validate those
+  rows and old backups.
+- Targets are never rewritten. Scaling to 100% happens in memory, and the
+  targets editor offers it as an action.
 
 ## Acceptance criteria
 
-- Tilted targets sum to the original targets; a single-asset book returns its
-  target exactly.
-- A cheaper price never lowers a score; grades one hundredth apart never move
-  a multiplier by more than the curve slope.
-- No fair value outcome is used before 12 months after the day it was known.
-- Raw momentum factors stay within `exp(±momentumWeight × momentumZCap)`.
-- A trim or sale never takes an asset below `target × own valuation tilt`.
-- Exempt sale suggestions never exceed what is left of the monthly
-  exemption, and are not marked recommended below `sellConfidence` or with a
-  partial track record.
-- The planner conserves money and never exceeds a need or a weight ceiling.
+- Reserve, orders, change and undeployed money add up to the contribution.
+- Every order costs at most what is available and is at least one unit.
+- Adding money never lowers the common fill level.
+- Equal fills receive money in proportion to their targets.
+- Missing data never changes the order of assets.
+- No order pushes an asset past its target while another eligible one is
+  below it, except for unit rounding.
+- A trim never passes the exemption left this month minus its margin, and
+  never applies to units, BDRs, funds or foreign assets.
