@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { planContribution } from "./contribution";
 import { type PlanPositionInput, planPositions } from "./plan-position";
 
 const input = (
@@ -54,8 +55,49 @@ describe("planPositions", () => {
       input(null, "100"),
     ]);
 
-    expect(unpriced).toMatchObject({ status: "no-price", fill: null });
-    expect(empty).toMatchObject({ status: "below", fill: "0.00000000" });
+    expect(unpriced).toMatchObject({
+      status: "no-price",
+      fill: null,
+      target: null,
+    });
+    expect(empty).toMatchObject({
+      status: "below",
+      fill: "0.00000000",
+      target: "1.00000000",
+    });
+  });
+
+  it("reads the same fill the contribution plan starts from", () => {
+    const book: [string, string | null][] = [
+      ["0.3", "100"],
+      ["0.5", "400"],
+      ["0.24", null],
+    ];
+    const orders = planContribution({
+      assets: book.map(([targetWeight, marketValue], index) => ({
+        ticker: String(index),
+        currency: "BRL",
+        targetWeight,
+        marketValue,
+        executionPrice: "1",
+        executionFxApplied: false,
+        wholeUnits: false,
+        byValue: false,
+        paused: false,
+      })),
+      amount: "1000",
+      cash: "0",
+      reserveGoal: null,
+      reserveShare: "0",
+      maxOrders: 5,
+      minOrder: "0",
+    }).orders;
+    const positions = planPositions(book.map((row) => input(...row)));
+
+    expect(orders).toHaveLength(2);
+    for (const order of orders) {
+      expect(order.fillBefore).toBe(positions[Number(order.ticker)]?.fill);
+    }
   });
 
   it("pauses only what the plan could buy", () => {

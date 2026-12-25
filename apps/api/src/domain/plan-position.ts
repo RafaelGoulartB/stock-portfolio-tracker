@@ -44,6 +44,9 @@ function statusOf(fill: Decimal): PlanStatus {
  * Compares every asset with its share of the invested money. Assets are read
  * together because both sides of the ratio depend on the whole book: cash is
  * left out of the weights, and the targets are scaled to add up to 100%.
+ *
+ * A holding nobody could price is left out of both sides. Keeping its target
+ * while its value is missing would make every other asset look fuller.
  */
 export function planPositions(
   inputs: readonly PlanPositionInput[],
@@ -53,7 +56,10 @@ export function planPositions(
     ZERO,
   );
   const planned = inputs.reduce(
-    (sum, input) => add(sum, toDecimal(input.targetWeight ?? "0")),
+    (sum, input) =>
+      input.marketValue === null
+        ? sum
+        : add(sum, toDecimal(input.targetWeight ?? "0")),
     ZERO,
   );
   const drift = toDecimal(CONTRIBUTION_POLICY.reviewDrift);
@@ -68,7 +74,11 @@ export function planPositions(
     const own =
       input.targetWeight === null ? null : toDecimal(input.targetWeight);
     const target =
-      own === null ? null : planned > ZERO ? div(own, planned) : ZERO;
+      own === null || weight === null
+        ? null
+        : planned > ZERO
+          ? div(own, planned)
+          : ZERO;
     const fill =
       weight === null || target === null || target <= ZERO
         ? null
@@ -85,9 +95,9 @@ export function planPositions(
 
     return {
       status:
-        target === null
+        own === null
           ? "no-target"
-          : weight === null
+          : weight === null || target === null
             ? "no-price"
             : fill === null
               ? // A target of zero: anything still held is on its way out.
@@ -100,7 +110,7 @@ export function planPositions(
       fill: fill === null ? null : ratio(fill),
       gap:
         weight === null || target === null ? null : ratio(sub(target, weight)),
-      pause: target === null ? null : input.pause,
+      pause: own === null ? null : input.pause,
       yearChange: input.yearChange,
       priceSinceFairValue: moved === null ? null : ratio(moved),
       reviewSuggested:

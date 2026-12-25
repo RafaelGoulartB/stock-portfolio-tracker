@@ -80,7 +80,10 @@ export const planPositionSchema = z.object({
   status: planStatusSchema,
   /** Share of the invested money, `null` for an unpriced holding. */
   weight: z.string().nullable(),
-  /** Target once all targets are scaled to add up to 100%. */
+  /**
+   * Target once those of every priced asset are scaled to add up to 100%;
+   * `null` without a target or for an unpriced holding.
+   */
   target: z.string().nullable(),
   /** `weight / target`: `1` is on plan, `0.5` is half of what it should be. */
   fill: z.string().nullable(),
