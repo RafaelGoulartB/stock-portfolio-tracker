@@ -163,7 +163,7 @@ export function RecordOrder({
           assetClass={order.assetClass}
           currency={order.currency}
         />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-44">
           <AssetLink ticker={order.ticker} className="text-sm font-medium" />
           <p className="text-xs text-muted-foreground tabular-nums">
             {order.units === null ? (
@@ -182,12 +182,20 @@ export function RecordOrder({
           ) : null}
         </div>
         {order.status === "recorded" ? (
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
             <Check className="size-4 text-gain" aria-hidden="true" />
             {order.receipt ? (
               <span>
-                {formatMoney(order.receipt.amount, order.currency)} ·{" "}
-                {formatTradeDate(order.receipt.date)}
+                {formatMoney(order.receipt.amount, order.currency)}
+                {displayCurrency !== order.currency &&
+                order.receipt.displayAmount ? (
+                  <>
+                    {" "}
+                    ·{" "}
+                    {formatMoney(order.receipt.displayAmount, displayCurrency)}
+                  </>
+                ) : null}{" "}
+                · {formatTradeDate(order.receipt.date)}
               </span>
             ) : (
               <Trans id="contribute.statusRecorded">Recorded</Trans>

@@ -73,6 +73,11 @@ Each purchase is recorded only on confirmation. The line ID makes retries
 idempotent. The checklist compares actual quantities, prices, fees and FX
 with the estimate. Only a complete set of receipts permits a suggestion for
 the cash movement. A higher cost never authorizes an increased withdrawal.
+A settled list compares confirmed purchases including fees plus the signed
+cash movement with the planned new money. Skipped or separately handled
+items, or a missing conversion, leave that total unknown. These local
+receipts are a snapshot. Later edits and reversals change the ledger only.
+Discarding an unfinished list needs confirmation and never reverses a trade.
 Fixed income is managed through its own balance. For bank deposits that
 differ from the estimate see [statement reconciliation](plan-goals.md).
 

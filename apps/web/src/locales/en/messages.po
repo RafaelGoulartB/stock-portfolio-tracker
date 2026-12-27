@@ -3414,7 +3414,7 @@ msgid "brokerNotes.importSelected"
 msgstr "{count, plural, one {Import # note} other {Import # notes}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:214
+#: src/routes/_app/performance.tsx:234
 msgid "performance.windowMonths"
 msgstr "{count, plural, one {Last # month} other {Last # months}}"
 
@@ -3479,7 +3479,7 @@ msgid "brokerNotes.fileTooLargeToast"
 msgstr "{name} is larger than 5 MB."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:223
+#: src/routes/_app/performance.tsx:243
 msgid "performance.windowShort"
 msgstr "{option}M"
 
@@ -3591,7 +3591,7 @@ msgid "analysis.flat"
 msgstr "{unchanged} flat"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:125
+#: src/components/performance/measurement-period.tsx:123
 msgid "performance.fromValue"
 msgstr "{value} on {start} · Price changes through {end}"
 
@@ -3826,6 +3826,11 @@ msgstr "A single manual price applied throughout the period for {manual}."
 #: src/components/risk/fall-card.tsx:78
 msgid "risk.dominantWeek"
 msgstr "A single week, the one ending on {week}, accounts for {share} of all the swings measured on this page."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:108
+msgid "contribute.incompleteReceipts"
+msgstr "A skipped item, a separate update or missing exchange rate leaves this total unknown. Check the month against your statement."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:421
@@ -4933,6 +4938,11 @@ msgid "validation.cashFromAllocation"
 msgstr "Cash is maintained from Allocation"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:64
+msgid "contribute.cashDelta"
+msgstr "Cash movement"
+
+#. js-lingui-explicit-id
 #: src/components/goals/cash-history.tsx:33
 msgid "cashHistory.success"
 msgstr "Cash movement reversed"
@@ -5074,7 +5084,7 @@ msgid "statement.open"
 msgstr "Check against statement"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:71
+#: src/components/contribute/checklist.tsx:95
 msgid "contribute.checklistReview"
 msgstr "Check and record your investments"
 
@@ -5145,7 +5155,7 @@ msgid "brokerNotes.checking"
 msgstr "Checking the notes against your trades…"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:68
+#: src/components/contribute/checklist.tsx:92
 #: src/components/overview/contribute-card.tsx:64
 msgid "contribute.finished"
 msgstr "Checklist complete"
@@ -5166,7 +5176,7 @@ msgid "trial.noDate"
 msgstr "Choose a future month to find the contribution needed after a pause. Each scenario assumes a constant real annual return and deposits at month-end."
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:174
+#: src/components/performance/measurement-period.tsx:172
 msgid "performance.waitClose"
 msgstr "Choose a starting point once that month ends."
 
@@ -5414,7 +5424,7 @@ msgid "decision.intro"
 msgstr "Compare two choices at the same prices. This exercise does not place or save a trade."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:326
+#: src/routes/_app/performance.tsx:346
 msgid "performance.showEstimated"
 msgstr "Compare with estimated prices"
 
@@ -6180,6 +6190,12 @@ msgid "guidedGrade.growth"
 msgstr "Did revenue and profit grow against the same quarter last year?"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatSignedMoney(funds.difference, currency)
+#: src/components/contribute/funding-receipt.tsx:90
+msgid "contribute.receiptsDiffer"
+msgstr "Difference from the plan {0}. Check the receipts and cash movement before making another deposit."
+
+#. js-lingui-explicit-id
 #: src/components/risk/together-card.tsx:34
 msgid "risk.togetherDescription"
 msgstr "Different names that rose and fell in the same weeks. In a bad week, each group tends to act like one larger holding."
@@ -6195,7 +6211,17 @@ msgid "reviews.discard"
 msgstr "Discard changes"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:143
+#: src/components/contribute/checklist.tsx:208
+msgid "contribute.discardOnly"
+msgstr "Discard checklist"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/checklist.tsx:184
+msgid "contribute.discardTitle"
+msgstr "Discard the unfinished checklist?"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/checklist.tsx:178
 msgid "contribute.abandon"
 msgstr "Discard this plan"
 
@@ -6321,7 +6347,7 @@ msgid "documentation.performance.drawdown"
 msgstr "Drawdown"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:114
+#: src/components/performance/return-cards.tsx:124
 msgid "performance.drawdown"
 msgstr "Drawdown"
 
@@ -6704,7 +6730,7 @@ msgid "positions.fxSource"
 msgstr "Exchange-rate source"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:189
+#: src/components/performance/measurement-period.tsx:187
 msgid "performance.skipImport"
 msgstr "Exclude the first month"
 
@@ -6969,7 +6995,7 @@ msgid "splits.effectiveAt"
 msgstr "First day in new units"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:129
+#: src/components/performance/measurement-period.tsx:127
 msgid "performance.fromFirst"
 msgstr "First purchase on {first} · Price changes through {end}"
 
@@ -7087,12 +7113,12 @@ msgid "contribute.existing"
 msgstr "From existing cash"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:172
+#: src/components/performance/return-cards.tsx:182
 msgid "performance.drawdownFromPeak"
 msgstr "From the peak"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:147
+#: src/components/performance/measurement-period.tsx:145
 msgid "performance.full"
 msgstr "Full window"
 
@@ -7273,7 +7299,7 @@ msgid "guidedGrade.open"
 msgstr "Help me choose the grade"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:322
+#: src/routes/_app/performance.tsx:342
 msgid "performance.hideEstimated"
 msgstr "Hide estimated comparison"
 
@@ -7304,7 +7330,7 @@ msgid "dividends.windowLabel"
 msgstr "History window"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:205
+#: src/routes/_app/performance.tsx:225
 msgid "performance.window"
 msgstr "History window"
 
@@ -7803,6 +7829,11 @@ msgid "decision.keepCash"
 msgstr "Keep cash"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/checklist.tsx:199
+msgid "contribute.keep"
+msgstr "Keep checklist"
+
+#. js-lingui-explicit-id
 #: src/components/reviews/review-desk.tsx:134
 msgid "reviews.keepEditing"
 msgstr "Keep editing"
@@ -8243,7 +8274,7 @@ msgid "positions.subtitle"
 msgstr "Month snapshots valued at each period close using the moving average cost of every trade you registered."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:187
+#: src/routes/_app/performance.tsx:207
 msgid "performance.subtitle"
 msgstr "Month-end history of what the portfolio was worth, how much of it is result, and where that result comes from."
 
@@ -8310,8 +8341,8 @@ msgid "performance.monthlyTitle"
 msgstr "Monthly return"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:268
-#: src/components/performance/return-cards.tsx:316
+#: src/components/performance/return-cards.tsx:278
+#: src/components/performance/return-cards.tsx:326
 msgid "performance.monthlyReturn"
 msgstr "Monthly return"
 
@@ -8518,6 +8549,11 @@ msgstr "Needs six months of cash flows and a solution."
 #: src/components/transactions/broker-note-list.tsx:403
 msgid "brokerNotes.net"
 msgstr "Net"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:74
+msgid "contribute.confirmedNet"
+msgstr "Net confirmed"
 
 #. js-lingui-explicit-id
 #: src/components/goals/contributions-card.tsx:268
@@ -9285,7 +9321,7 @@ msgid "incomeTax.opening.saved"
 msgstr "Opening balances saved"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:117
+#: src/components/performance/measurement-period.tsx:115
 msgid "performance.startLabel"
 msgstr "Opening close"
 
@@ -9462,7 +9498,7 @@ msgid "dividends.perShare"
 msgstr "Per share"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:184
+#: src/routes/_app/performance.tsx:204
 msgid "performance.title"
 msgstr "Performance"
 
@@ -9518,7 +9554,7 @@ msgid "overview.exposureTitle"
 msgstr "Plan and reality"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:141
+#: src/components/contribute/checklist.tsx:167
 msgid "contribute.finish"
 msgstr "Plan another contribution"
 
@@ -9536,7 +9572,7 @@ msgstr "Plan deposit"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(draft.createdAt)
 #. placeholder {1}: formatMoney(draft.amount, draft.displayCurrency)
-#: src/components/contribute/checklist.tsx:84
+#: src/components/contribute/checklist.tsx:108
 msgid "contribute.planProgress"
 msgstr "Plan from {0} with {1} in new money. Confirm only completed transactions. {doneCount} of {total} items reviewed."
 
@@ -9561,6 +9597,11 @@ msgstr "Planned deposit of {planned}"
 #: src/components/goals/goal-dialog.tsx:295
 msgid "goals.monthlyContribution"
 msgstr "Planned monthly contribution"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:48
+msgid "contribute.freshPlan"
+msgstr "Planned new money"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:121
@@ -9872,6 +9913,11 @@ msgid "limit.purchases"
 msgstr "Purchases"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:56
+msgid "contribute.paidTotal"
+msgstr "Purchases with fees"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:369
 #: src/components/transactions/book-holdings-panel.tsx:580
 #: src/routes/_app/transactions.tsx:653
@@ -10053,7 +10099,7 @@ msgid "decision.rebalance"
 msgstr "Rebalancing"
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:121
+#: src/components/performance/measurement-period.tsx:119
 msgid "performance.changing"
 msgstr "Recalculating this period…"
 
@@ -10116,7 +10162,7 @@ msgstr "Recorded in {currency}. In the display currency, the total is {0}."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(funds.shortfall, draft.displayCurrency)
-#: src/components/contribute/checklist.tsx:126
+#: src/components/contribute/checklist.tsx:157
 msgid "contribute.shortfall"
 msgstr "Recorded purchases exceed the available amount by {0}. Check the amounts and how you funded the difference."
 
@@ -10146,7 +10192,7 @@ msgid "goals.refresh"
 msgstr "Refresh"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:241
+#: src/routes/_app/performance.tsx:261
 #: src/routes/_app/risk.tsx:79
 msgid "performance.refresh"
 msgstr "Refresh"
@@ -10434,7 +10480,7 @@ msgstr "Restore pause"
 
 #. js-lingui-explicit-id
 #: src/components/performance/monthly-returns-card.tsx:242
-#: src/components/performance/return-cards.tsx:327
+#: src/components/performance/return-cards.tsx:337
 msgid "performance.monthResult"
 msgstr "Result"
 
@@ -10491,7 +10537,7 @@ msgid "performance.cumulativeHint"
 msgstr "Time-weighted return since the start of the window, so contributions never inflate it."
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:196
+#: src/components/performance/measurement-period.tsx:194
 msgid "performance.keepsBasis"
 msgstr "Returns and benchmarks start at the selected close. Open gains still use the original purchase cost. Cash and fixed income only count in today’s totals."
 
@@ -10933,7 +10979,7 @@ msgid "goals.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate the portfolio."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:261
+#: src/routes/_app/performance.tsx:281
 msgid "performance.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate this history."
 
@@ -11630,9 +11676,14 @@ msgid "guide.reconcile"
 msgstr "The checklist records only what you confirm. Enter the broker’s actual units, price, fees and exchange rate. Skip a purchase if you import the same trade from a broker note. Check the monthly estimate against your statement when sales, transfers or imports distort it."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:304
+#: src/routes/_app/performance.tsx:324
 msgid "performance.mismatch"
 msgstr "The comparison and the history use different dates or prices. Refresh both before comparing."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:86
+msgid "contribute.receiptsMatch"
+msgstr "The confirmations add up to the planned amount."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:522
@@ -11886,6 +11937,11 @@ msgid "sizeCheck.compare"
 msgstr "These positions exceed {above} times their target. Compare two ways to approach {back} times the target. Consider the risk of waiting as well as the cost of selling."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:99
+msgid "contribute.multiMonth"
+msgstr "These receipts span several months. Each month counts only its own entries."
+
+#. js-lingui-explicit-id
 #: src/components/contribution-documentation.tsx:252
 msgid "guide.uncertainty"
 msgstr "These studies did not test this planner. A high grade, a fair value estimate or a recent price gain never earns an asset extra money."
@@ -11931,7 +11987,12 @@ msgid "cashHistory.conflict"
 msgstr "This cash operation was reversed or recorded with different values. Check cash movements in Goals."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:271
+#: src/components/contribute/funding-receipt.tsx:39
+msgid "contribute.receiptTitle"
+msgstr "This checklist’s receipts"
+
+#. js-lingui-explicit-id
+#: src/routes/_app/performance.tsx:291
 msgid "performance.startUnavailable"
 msgstr "This closing month is no longer available."
 
@@ -12066,9 +12127,19 @@ msgid "contribute.untrackedCash"
 msgstr "This remainder counts as cash in the estimate. The checklist will leave it out as requested."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/checklist.tsx:189
+msgid "contribute.discardHint"
+msgstr "This removes the pending list and unsaved entries in this browser. Confirmed purchases and cash movements stay in your portfolio."
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:468
 msgid "goals.removeDescription"
 msgstr "This removes your savings plan and projections. Your investments, cash balance and statement adjustments stay in your account."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/funding-receipt.tsx:115
+msgid "contribute.receiptScope"
+msgstr "This summary uses the amounts confirmed here. It does not reflect later edits, reversals or other transactions."
 
 #. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:44
@@ -12706,7 +12777,7 @@ msgid "validation.decimalDigits"
 msgstr "Use digits with up to 8 decimal places"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/performance.tsx:285
+#: src/routes/_app/performance.tsx:305
 msgid "performance.reset"
 msgstr "Use full window"
 
@@ -13358,7 +13429,7 @@ msgid "contribute.pausedDescription"
 msgstr "You can leave these out and continue. An exception applies only to this contribution and respects the asset and class limits."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:79
+#: src/components/contribute/checklist.tsx:103
 msgid "contribute.finishedCounts"
 msgstr "You confirmed {recorded} and skipped {skipped}. Skipped items did not change your portfolio."
 
@@ -13386,7 +13457,7 @@ msgid "reviews.unsavedText"
 msgstr "You have unsaved changes for {0}. Leaving now will discard them."
 
 #. js-lingui-explicit-id
-#: src/components/performance/measurement-period.tsx:166
+#: src/components/performance/measurement-period.tsx:164
 msgid "performance.firstBatch"
 msgstr "You recorded {count} assets on your first day. If this was an opening balance, the first month may include earlier gains or losses."
 
@@ -13439,7 +13510,7 @@ msgid "performance.colBenchmarkGap"
 msgstr "Your portfolio"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:110
+#: src/components/performance/return-cards.tsx:120
 #: src/components/performance/return-chart-controls.tsx:60
 msgid "performance.portfolioLine"
 msgstr "Your portfolio"
@@ -13476,12 +13547,12 @@ msgid "overview.subtitle"
 msgstr "Your portfolio on {0} and what deserves your attention."
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:191
+#: src/components/performance/return-cards.tsx:201
 msgid "performance.portfolioPriceOnly"
 msgstr "Your portfolio, prices only"
 
 #. js-lingui-explicit-id
-#: src/components/performance/return-cards.tsx:187
+#: src/components/performance/return-cards.tsx:197
 msgid "performance.portfolioWithDividends"
 msgstr "Your portfolio, with dividends"
 

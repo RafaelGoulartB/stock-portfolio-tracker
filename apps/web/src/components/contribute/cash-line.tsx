@@ -108,7 +108,7 @@ export function CashLine({
             aria-hidden="true"
           />
         </span>
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-44">
           <p className="text-sm font-medium">
             {debit ? (
               <Trans id="contribute.existing">From existing cash</Trans>
@@ -129,7 +129,7 @@ export function CashLine({
           </p>
         </div>
         {cash.status === "recorded" ? (
-          <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className="inline-flex max-w-full items-center gap-1.5 text-sm text-muted-foreground tabular-nums">
             <Check className="size-4 text-gain" aria-hidden="true" />
             {cash.receipt ? (
               <span>

@@ -1,5 +1,8 @@
 import { Trans } from "@lingui/react/macro";
+import { useIsMutating } from "@tanstack/react-query";
+import { getMutationKey } from "@trpc/react-query";
 import { CircleCheck } from "lucide-react";
+import { StatementDialog } from "@/components/goals/statement-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -8,7 +11,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { usePortfolioQueryInput } from "@/lib/allocation-query";
+import { trpc } from "@/lib/api";
 import { formatMoney, formatTradeDate } from "@/lib/format";
 import { usePortfolioRefresh } from "@/lib/use-portfolio-refresh";
 import { reconcileCash } from "../../../../api/src/domain/contribution";
@@ -19,6 +33,7 @@ import {
   type DraftStatus,
   isDraftSettled,
 } from "./draft";
+import { FundingReceipt } from "./funding-receipt";
 import { RecordOrder } from "./record-order";
 
 /** The frozen plan, ticked off as each order is filled at the broker. */
@@ -37,6 +52,16 @@ export function ContributionChecklist({
 }) {
   const refresh = usePortfolioRefresh();
   const settled = isDraftSettled(draft);
+  const saving =
+    useIsMutating({ mutationKey: getMutationKey(trpc.transactions.create) }) +
+      useIsMutating({ mutationKey: getMutationKey(trpc.allocation.addCash) }) +
+      useIsMutating({
+        mutationKey: getMutationKey(trpc.allocation.reuseCash),
+      }) >
+    0;
+  const goals = trpc.goals.overview.useQuery(queryInput, {
+    enabled: settled && !saving,
+  });
   const total = draft.orders.length + (draft.cash ? 1 : 0);
   const pending =
     draft.orders.filter((order) => order.status === "pending").length +
@@ -47,13 +72,12 @@ export function ContributionChecklist({
     (draft.cash?.status === "skipped" ? 1 : 0);
   const recorded = doneCount - skipped;
   const cash = draft.cash;
+  const receipts = draft.orders.map((order) =>
+    order.status === "recorded" ? (order.receipt?.displayAmount ?? null) : null,
+  );
   const funds = reconcileCash(
     draft.amount,
-    draft.orders.map((order) =>
-      order.status === "recorded"
-        ? (order.receipt?.displayAmount ?? null)
-        : null,
-    ),
+    receipts,
     cash?.expectedBalanceBrl !== undefined ? cash.amount : null,
   );
 
@@ -91,6 +115,13 @@ export function ContributionChecklist({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        {settled ? (
+          <FundingReceipt draft={draft} receipts={receipts}>
+            {!saving && goals.data && !goals.isError && !goals.isFetching ? (
+              <StatementDialog overview={goals.data} />
+            ) : null}
+          </FundingReceipt>
+        ) : null}
         <ul className="divide-y">
           {draft.orders.map((order) => (
             <RecordOrder
@@ -118,7 +149,7 @@ export function ContributionChecklist({
             />
           ) : null}
         </ul>
-        {funds && Number(funds.shortfall) > 0 ? (
+        {!settled && funds && Number(funds.shortfall) > 0 ? (
           <p
             role="alert"
             className="rounded-lg border border-caution/40 p-3 text-sm"
@@ -131,18 +162,55 @@ export function ContributionChecklist({
           </p>
         ) : null}
         <div className="flex justify-end border-t pt-4">
-          <Button
-            type="button"
-            size="sm"
-            variant={settled ? "default" : "ghost"}
-            onClick={onClose}
-          >
-            {settled ? (
+          {settled ? (
+            <Button type="button" size="sm" disabled={saving} onClick={onClose}>
               <Trans id="contribute.finish">Plan another contribution</Trans>
-            ) : (
-              <Trans id="contribute.abandon">Discard this plan</Trans>
-            )}
-          </Button>
+            </Button>
+          ) : (
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  disabled={saving}
+                >
+                  <Trans id="contribute.abandon">Discard this plan</Trans>
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>
+                    <Trans id="contribute.discardTitle">
+                      Discard the unfinished checklist?
+                    </Trans>
+                  </DialogTitle>
+                  <DialogDescription>
+                    <Trans id="contribute.discardHint">
+                      This removes the pending list and unsaved entries in this
+                      browser. Confirmed purchases and cash movements stay in
+                      your portfolio.
+                    </Trans>
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button type="button" variant="outline">
+                      <Trans id="contribute.keep">Keep checklist</Trans>
+                    </Button>
+                  </DialogClose>
+                  <Button
+                    type="button"
+                    disabled={saving}
+                    variant="destructive"
+                    onClick={onClose}
+                  >
+                    <Trans id="contribute.discardOnly">Discard checklist</Trans>
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          )}
         </div>
       </CardContent>
     </Card>
