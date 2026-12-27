@@ -9,6 +9,7 @@ import {
   DEFAULT_SCORE_CONFIG,
   GOAL_TARGET_KINDS,
   goalSettingsInput,
+  isoDate,
   normalizeCnpj,
   scoreConfigUpdateSchema,
   TRANSACTION_SIDES,
@@ -17,7 +18,7 @@ import { z } from "zod";
 import { formatDecimal, sub, toDecimal, ZERO } from "./decimal";
 
 export const BACKUP_FORMAT = "portifolio-tracker-backup";
-export const BACKUP_VERSION = 14;
+export const BACKUP_VERSION = 15;
 export const BACKUP_MEDIA_TYPE = "application/x-portifolio-backup+gzip";
 
 /**
@@ -42,6 +43,7 @@ export const BACKUP_ENTITIES = [
   "categories",
   "allocationAssets",
   "cashBalances",
+  "cashMovements",
   "assetReviews",
   "brokerNotes",
   "transactions",
@@ -88,6 +90,7 @@ const backupCountsSchema = z.strictObject({
   categories: z.number().int().nonnegative(),
   allocationAssets: z.number().int().nonnegative(),
   cashBalances: z.number().int().nonnegative().default(0),
+  cashMovements: z.number().int().nonnegative().default(0),
   assetReviews: z.number().int().nonnegative(),
   brokerNotes: z.number().int().nonnegative().default(0),
   transactions: z.number().int().nonnegative(),
@@ -121,6 +124,7 @@ export const manifestSchema = z.object({
     z.literal(12),
     z.literal(13),
     z.literal(14),
+    z.literal(15),
   ]),
   exportedAt: timestamp,
   counts: backupCountsSchema,
@@ -164,6 +168,19 @@ const cashBalanceRecord = z.strictObject({
   data: z.strictObject({
     amount: signedDecimal,
     updatedAt: databaseTimestamp,
+  }),
+});
+
+const cashMovementRecord = z.strictObject({
+  type: z.literal("record"),
+  entity: z.literal("cashMovements"),
+  data: z.strictObject({
+    operationId: z.uuid(),
+    amountBrl: signedDecimal.refine((value) => toDecimal(value) !== ZERO),
+    usdBrlRate: positiveDecimal.nullable(),
+    appliedOn: isoDate,
+    reversedAt: databaseTimestamp.nullable(),
+    createdAt: databaseTimestamp,
   }),
 });
 
@@ -547,6 +564,7 @@ export const backupRecordSchema = z.discriminatedUnion("entity", [
   categoryRecord,
   allocationAssetRecord,
   cashBalanceRecord,
+  cashMovementRecord,
   assetReviewRecord,
   brokerNoteRecord,
   transactionRecord,
@@ -583,6 +601,7 @@ export function emptyBackupCounts(): BackupCounts {
     categories: 0,
     allocationAssets: 0,
     cashBalances: 0,
+    cashMovements: 0,
     assetReviews: 0,
     brokerNotes: 0,
     transactions: 0,

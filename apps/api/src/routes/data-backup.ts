@@ -11,6 +11,7 @@ import {
   brokerNotes,
   brokerSecurityAliases,
   cashBalances,
+  cashMovements,
   categories,
   corporateActions,
   darfPayments,
@@ -114,7 +115,8 @@ function serializeRow(row: Record<string, unknown>) {
   return Object.fromEntries(
     Object.entries(row).map(([key, value]) => [
       key,
-      key === "createdAt" || key === "updatedAt"
+      value !== null &&
+      (key === "createdAt" || key === "updatedAt" || key === "reversedAt")
         ? new Date(value as string | Date).toISOString()
         : value,
     ]),
@@ -125,6 +127,7 @@ const BACKUP_TABLES: Record<BackupEntity, string> = {
   categories: "categories",
   allocationAssets: "allocation_assets",
   cashBalances: "cash_balances",
+  cashMovements: "cash_movements",
   assetReviews: "asset_reviews",
   brokerNotes: "broker_notes",
   transactions: "transactions",
@@ -213,6 +216,21 @@ async function* exportBackup(userId: string): AsyncGenerator<string> {
         yield emit({
           type: "record",
           entity: "cashBalances",
+          data: serializeRow(data),
+        });
+      }
+    }
+
+    for await (const rows of connection`
+      select operation_id as "operationId", amount_brl as "amountBrl",
+        usd_brl_rate as "usdBrlRate", applied_on::text as "appliedOn",
+        reversed_at as "reversedAt", created_at as "createdAt"
+      from cash_movements where user_id = ${userId} order by operation_id
+    `.cursor(BATCH_SIZE)) {
+      for (const data of rows) {
+        yield emit({
+          type: "record",
+          entity: "cashMovements",
           data: serializeRow(data),
         });
       }
@@ -467,6 +485,7 @@ type ParsedBackup = {
   categories: RecordData<"categories">[];
   allocationAssets: RecordData<"allocationAssets">[];
   cashBalances: RecordData<"cashBalances">[];
+  cashMovements: RecordData<"cashMovements">[];
   assetReviews: RecordData<"assetReviews">[];
   brokerNotes: RecordData<"brokerNotes">[];
   transactions: RecordData<"transactions">[];
@@ -518,6 +537,7 @@ async function parseBackup(
     categories: [],
     allocationAssets: [],
     cashBalances: [],
+    cashMovements: [],
     assetReviews: [],
     brokerNotes: [],
     transactions: [],
@@ -590,6 +610,11 @@ async function parseBackup(
       case "cashBalances":
         parsed.cashBalances.push(record.data);
         break;
+      case "cashMovements":
+        if (manifest.version < 15)
+          throw new Error("Cash movements require backup v15");
+        parsed.cashMovements.push(record.data);
+        break;
       case "assetReviews":
         parsed.assetReviews.push(record.data);
         break;
@@ -653,6 +678,13 @@ async function parseBackup(
       throw new Error(`Backup repeats ${what}`);
     }
   };
+  if (parsed.cashMovements.length && !parsed.cashBalances.length) {
+    throw new Error("Cash movements require a cash balance");
+  }
+  unique(
+    parsed.cashMovements.map((row) => row.operationId),
+    "a cash operation",
+  );
   unique(
     parsed.darfPayments.map((row) => row.month),
     "a DARF payment month",
@@ -689,6 +721,7 @@ async function replaceAccountData(parsed: ParsedBackup, userId: string) {
     await tx
       .delete(allocationAssets)
       .where(eq(allocationAssets.userId, userId));
+    await tx.delete(cashMovements).where(eq(cashMovements.userId, userId));
     await tx.delete(cashBalances).where(eq(cashBalances.userId, userId));
     await tx.delete(transactions).where(eq(transactions.userId, userId));
     await tx.delete(brokerNotes).where(eq(brokerNotes.userId, userId));
@@ -747,6 +780,20 @@ async function replaceAccountData(parsed: ParsedBackup, userId: string) {
       await tx
         .insert(cashBalances)
         .values(parsed.cashBalances.map((row) => ({ ...row, userId })));
+    }
+    // The exported balance already reflects the flows. Restore without replay.
+    for (
+      let index = 0;
+      index < parsed.cashMovements.length;
+      index += BATCH_SIZE
+    ) {
+      await tx
+        .insert(cashMovements)
+        .values(
+          parsed.cashMovements
+            .slice(index, index + BATCH_SIZE)
+            .map((row) => ({ ...row, userId })),
+        );
     }
 
     for (

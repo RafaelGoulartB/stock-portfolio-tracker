@@ -54,7 +54,7 @@ describe("portable data backups", () => {
       },
     });
 
-    expect(manifest.version).toBe(14);
+    expect(manifest.version).toBe(15);
     if (record.entity !== "transactions") {
       throw new Error("expected transaction record");
     }
@@ -118,6 +118,42 @@ describe("portable data backups", () => {
       assetTaxProfiles: 0,
       foreignCashBalances: 0,
     });
+  });
+
+  it("round-trips signed cash movements and recognizes older manifests", () => {
+    const data = {
+      operationId: "d92ccdb5-3fb8-4a1b-a820-d8be7a94219a",
+      amountBrl: "-18.50000000",
+      usdBrlRate: "5",
+      appliedOn: "2026-12-01",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      reversedAt: null,
+    };
+    const parse = (values: Record<string, unknown>) =>
+      backupRecordSchema.parse({
+        type: "record",
+        entity: "cashMovements",
+        data: { ...data, ...values },
+      });
+    expect(parse({}).entity).toBe("cashMovements");
+    for (const bad of [
+      { amountBrl: "0" },
+      { amountBrl: "1.123456789" },
+      { userId: data.operationId },
+      { appliedOn: "2026-02-30" },
+      { usdBrlRate: "0" },
+    ])
+      expect(() => parse(bad)).toThrow();
+    const { cashMovements: _, ...counts } = emptyBackupCounts();
+    expect(
+      manifestSchema.parse({
+        type: "manifest",
+        format: BACKUP_FORMAT,
+        version: 14,
+        exportedAt: data.createdAt,
+        counts,
+      }).counts.cashMovements,
+    ).toBe(0);
   });
 
   it("accepts v13 tax records and rejects malformed ones", () => {

@@ -15,6 +15,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -288,6 +289,29 @@ export const cashBalances = pgTable("cash_balances", {
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * Only explicit changes made through a contribution checklist. A manual
+ * balance edit can be interest or a correction and never creates a flow.
+ * The client operation ID survives backup and prevents delayed retries.
+ */
+export const cashMovements = pgTable(
+  "cash_movements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    operationId: uuid("operation_id").notNull(),
+    amountBrl: numeric("amount_brl", DECIMAL).notNull(),
+    usdBrlRate: numeric("usd_brl_rate", DECIMAL),
+    appliedOn: date("applied_on").notNull(),
+    reversedAt: timestamp("reversed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.operationId] })],
+);
 
 /**
  * Opening balances of the income tax assessment: the first assessed year and

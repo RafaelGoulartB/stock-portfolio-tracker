@@ -141,6 +141,13 @@
       "when": 1798164970232,
       "tag": "0019_drop_cash_reserve_goal",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798345266525,
+      "tag": "0020_cash_movements",
+      "breakpoints": true
     }
   ]
 }

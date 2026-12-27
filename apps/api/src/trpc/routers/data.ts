@@ -9,6 +9,7 @@ import {
   brokerNotes,
   brokerSecurityAliases,
   cashBalances,
+  cashMovements,
   categories,
   corporateActions,
   darfPayments,
@@ -29,6 +30,7 @@ async function countForUser(
     | typeof assetReviews
     | typeof categories
     | typeof cashBalances
+    | typeof cashMovements
     | typeof assetCategories
     | typeof userScoreConfigs
     | typeof userContributionPlanConfigs
@@ -59,6 +61,7 @@ export const dataRouter = router({
       scoreConfigCount,
       contributionPlanConfigCount,
       cashBalanceCount,
+      cashMovementCount,
       corporateActionCount,
       brokerNoteCount,
       brokerSecurityAliasCount,
@@ -76,6 +79,7 @@ export const dataRouter = router({
       countForUser(userScoreConfigs, ctx.user.id),
       countForUser(userContributionPlanConfigs, ctx.user.id),
       countForUser(cashBalances, ctx.user.id),
+      countForUser(cashMovements, ctx.user.id),
       countForUser(corporateActions, ctx.user.id),
       countForUser(brokerNotes, ctx.user.id),
       countForUser(brokerSecurityAliases, ctx.user.id),
@@ -95,6 +99,7 @@ export const dataRouter = router({
       scoreConfigs: scoreConfigCount,
       contributionPlanConfigs: contributionPlanConfigCount,
       cashBalances: cashBalanceCount,
+      cashMovements: cashMovementCount,
       corporateActions: corporateActionCount,
       brokerNotes: brokerNoteCount,
       brokerSecurityAliases: brokerSecurityAliasCount,
@@ -119,6 +124,9 @@ export const dataRouter = router({
         await tx
           .delete(allocationAssets)
           .where(eq(allocationAssets.userId, ctx.user.id));
+        await tx
+          .delete(cashMovements)
+          .where(eq(cashMovements.userId, ctx.user.id));
         await tx
           .delete(cashBalances)
           .where(eq(cashBalances.userId, ctx.user.id));

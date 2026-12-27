@@ -59,3 +59,14 @@ version-to-version transformations without changing stored v1 backups.
 - Unit-test the backup envelope/parser and checksum behavior.
 - Typecheck API and web, run API tests, compile translations, and build the web
   app.
+
+## Cash movements in v15
+
+The export includes the current balance and the checklist movements that
+explain part of it. A movement keeps its operation ID, signed BRL amount,
+conversion rate if known, effective day and creation and reversal times.
+The ID identifies an operation within an account. The destination account
+always comes from the session. A restore inserts the movements without
+applying them to the restored balance again. The parser rejects a repeated
+operation ID and movements without a balance. Backups through v14 have
+zero movements. There is no inference of past deposits from a balance.
