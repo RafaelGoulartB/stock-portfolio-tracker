@@ -44,6 +44,7 @@ import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
 import { useReviewMutations } from "@/lib/use-review-mutations";
 import { cn } from "@/lib/utils";
+import { TradeComparison } from "./trade-comparison";
 
 export function AssetDetailPage() {
   const { i18n } = useLingui();
@@ -160,6 +161,9 @@ export function AssetDetailPage() {
                 <AssetClassLabel assetClass={row.assetClass} />
               </Badge>
               <CurrencyBadge currency={row.currency} />
+              {allocation.data && !allocation.error ? (
+                <TradeComparison data={allocation.data} row={row} />
+              ) : null}
             </div>
             <p className="max-w-3xl text-sm text-muted-foreground">
               {planReason(row, i18n)}

@@ -7,6 +7,8 @@ import {
 import { useMemo } from "react";
 import type { RouterOutputs } from "@/lib/api";
 import {
+  assignedTargets,
+  type ContributionInput,
   type ContributionPlan,
   planContribution,
 } from "../../../../api/src/domain/contribution";
@@ -26,9 +28,7 @@ export const ALL_ORDERS = 500;
 
 /** A deliberate 100% cash plan has explicit zeroes, unlike an unset plan. */
 export function hasAssignedTargets(data: AllocationData) {
-  return data.rows.some(
-    (row) => row.ticker !== CASH_TICKER && row.targetWeight !== null,
-  );
+  return assignedTargets(data.rows);
 }
 
 export type PlanOptions = {
@@ -80,11 +80,11 @@ function minOrder(data: AllocationData): string {
     : formatDecimal(div(toDecimal(brl), toDecimal(data.fx.usdBrlRate)), 2);
 }
 
-export function buildContributionPlan(
+export function contributionInput(
   data: AllocationData,
   options: PlanOptions,
-): ContributionPlan {
-  return planContribution({
+): ContributionInput {
+  return {
     assets: data.rows.map((row) => ({
       ticker: row.ticker,
       assetClass: row.assetClass,
@@ -118,7 +118,14 @@ export function buildContributionPlan(
     maxOrders: options.maxOrders,
     enforceOrderLimit: options.enforceOrderLimit,
     minOrder: minOrder(data),
-  });
+  };
+}
+
+export function buildContributionPlan(
+  data: AllocationData,
+  options: PlanOptions,
+): ContributionPlan {
+  return planContribution(contributionInput(data, options));
 }
 
 /** Cash above its target, in the display currency; `null` when there is none. */

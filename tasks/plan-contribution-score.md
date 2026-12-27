@@ -67,6 +67,16 @@ the cash movement. A higher cost never authorizes an increased withdrawal.
 Fixed income is managed through its own balance. For bank deposits that
 differ from the estimate see [statement reconciliation](plan-goals.md).
 
+## Reviewing a discretionary trade
+
+The asset page uses the same executable lots, spend ceilings and allocation
+distance as the planner. Compare investing the same new amount in one ticker
+with the default plan. If no targets were assigned the reference leaves the
+deposit in cash. A hypothetical sale moves a proportional share of the marked
+value to cash before costs and taxes. Compare with continuing to hold. The
+two price shocks vary only the selected ticker and keep FX constant. The
+exercise cannot send an order, lift a pause, save a trade or edit a target.
+
 ## Evidence and limits
 
 - [Barber and Odean (2008)](https://doi.org/10.1093/rfs/hhm079) found that
@@ -78,6 +88,11 @@ differ from the estimate see [statement reconciliation](plan-goals.md).
   found lower net returns among the most active traders in their sample.
   Offer dilution before a sale and display modeled costs. Neither finding
   establishes the right decision on an individual security.
+- [Elkind et al.](https://dspace.mit.edu/entities/publication/1503d6f7-5a75-4c09-b891-5525e11b4311)
+  found that abrupt reductions in equity holdings clustered in market
+  downturns. The comparison offers a separate prompt for liquidity needs
+  because a planned withdrawal and a reaction to recent prices can have
+  very different motives.
 - [Lord, Lepper and Preston (1984)](https://pubmed.ncbi.nlm.nih.gov/6527215/)
   studied considering opposing evidence in judgment tasks. The optional
   review prompts and the request to justify a one-time exception adapt this
