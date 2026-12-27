@@ -105,3 +105,14 @@ export const contributionAdjustmentSchema = z.strictObject({
 export type ContributionAdjustment = z.infer<
   typeof contributionAdjustmentSchema
 >;
+export const adjustContributionInput = contributionAdjustmentSchema
+  .omit({ amount: true, revision: true })
+  .extend({
+    /** The signed net amount read from the statement. */
+    actualNet: signedMoney,
+    expectedEstimate: signedMoney,
+    expectedRevision: z.uuid().nullable(),
+  });
+
+export const removeContributionAdjustmentInput =
+  contributionAdjustmentSchema.pick({ month: true, revision: true });

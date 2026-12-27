@@ -28,8 +28,19 @@
   movements use their own exchange rate, then the current rate if missing.
   Imported balances, currency conversion costs, reinvested dividends and
   transactions across month boundaries can differ from bank deposits.
-  Editing a cash balance directly does not count. A missing rate is disclosed.
+  Editing a cash or fixed-income balance directly does not count. A missing rate is disclosed.
   The last twelve months include only complete months.
+- **Statement reconciliation.** The investor may supply actual net external
+  funding in the display currency for a month. Store the difference from
+  the unadjusted, cent-rounded estimate. A subsequent buy is still counted.
+  The editor displays the original estimate and the active correction.
+  Saving rechecks the month's trades and unreversed cash flows and the
+  previous revision, so an old preview cannot replace a concurrent edit.
+  Undo deletes just that revision. A correction is a user assertion about
+  funding. It never affects balances, positions, performance, tax, prices
+  or cost basis. When switching currencies the recorded rate is preferred.
+  A fallback is flagged. A month with missing conversions cannot suggest a
+  deposit. Review corrections after backfilling FX or importing more trades.
 - **Money-weighted return (XIRR)** sits next to the time-weighted return on
   Performance, over the same flows and values: the baseline month-end value as
   a contribution on the baseline day, every non-fixed-income trade on its day,
@@ -41,7 +52,9 @@
 
 `financial_goals` is in backup v14 (record validated against the live
 `goalSettingsInput`, at most one row), export/import ordering, manifest
-counts, `data.summary` and delete-all.
+counts, `data.summary` and delete-all. Checklist cash movements first
+appear in v15. Monthly corrections in `contribution_adjustments` are
+account-scoped, independent of goal deletion and included from backup v16.
 
 ## Not done
 

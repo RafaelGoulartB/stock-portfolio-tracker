@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 import { sql as client, db } from "../../db";
-import { cashBalances, transactions, users } from "../../db/schema";
+import {
+  cashBalances,
+  cashMovements,
+  transactions,
+  users,
+} from "../../db/schema";
+import { apiToday } from "../../domain/performance";
 import type { Context } from "../context";
 import { goalsRouter } from "./goals";
 
@@ -90,6 +96,154 @@ describeIntegration("goals router", () => {
 
       await caller.remove();
       expect(await caller.get()).toBeNull();
+    });
+  });
+
+  it("only corrects the owner's savings, reports later activity and blocks stale edits", async () => {
+    await withUsers(2, async ([owner, other]) => {
+      if (!owner || !other) throw new Error("Expected two users");
+      const caller = callerFor(owner);
+      const outsider = callerFor(other);
+      const today = apiToday();
+      const month = today.slice(0, 7);
+      const overview = () => caller.overview({ displayCurrency: "BRL" });
+      await caller.save(goal);
+      await db.insert(cashBalances).values({ userId: owner, amount: "50000" });
+      await db.insert(cashMovements).values([
+        {
+          userId: owner,
+          operationId: randomUUID(),
+          amountBrl: "50000",
+          appliedOn: today,
+        },
+        {
+          userId: owner,
+          operationId: randomUUID(),
+          amountBrl: "500",
+          appliedOn: today,
+          reversedAt: new Date(),
+        },
+        {
+          userId: other,
+          operationId: randomUUID(),
+          amountBrl: "900",
+          appliedOn: today,
+        },
+      ]);
+      const input = {
+        month,
+        currency: "BRL" as const,
+        usdBrlRate: "5.5",
+        expectedEstimate: "50000.00",
+        actualNet: "0",
+        expectedRevision: null,
+        note: "Opening balance",
+      };
+      const attempts = await Promise.allSettled([
+        caller.adjustContribution(input),
+        caller.adjustContribution(input),
+      ]);
+      expect(attempts.filter((row) => row.status === "fulfilled")).toHaveLength(
+        1,
+      );
+      const initial = await overview();
+      const adjustment = initial.contributions.adjustments[0];
+      if (!adjustment) throw new Error("Missing correction");
+      expect(initial).toMatchObject({
+        currentValue: "50000.00",
+        remainingMonthlyContribution: "2000.00",
+        contributions: { currentMonth: "0.00" },
+      });
+      expect(
+        (await outsider.overview({ displayCurrency: "BRL" })).contributions
+          .adjustments,
+      ).toEqual([]);
+      const undo = { month, revision: adjustment.revision };
+      await expect(outsider.removeAdjustment(undo)).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      const update = {
+        ...input,
+        expectedRevision: adjustment.revision,
+        actualNet: "27.10",
+      };
+      await expect(
+        outsider.adjustContribution({ ...update, expectedEstimate: "900" }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+      const changed = await caller.adjustContribution(update);
+      await expect(caller.removeAdjustment(undo)).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      await expect(caller.adjustContribution(update)).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+      await db
+        .insert(cashMovements)
+        .values({
+          userId: owner,
+          operationId: randomUUID(),
+          amountBrl: "100",
+          appliedOn: today,
+        });
+      await expect(
+        caller.adjustContribution({
+          ...update,
+          expectedRevision: changed.revision,
+        }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+      expect(await overview()).toMatchObject({
+        currentValue: "50000.00",
+        remainingMonthlyContribution: "1872.90",
+        contributions: { currentMonth: "127.10" },
+      });
+      await caller.removeAdjustment({ month, revision: changed.revision });
+      expect((await overview()).contributions.currentMonth).toBe("50100.00");
+    });
+  });
+
+  it("uses only the chosen month's transactions and rejects missing rates and invalid differences", async () => {
+    await withUsers(1, async ([owner]) => {
+      if (!owner) throw new Error("Expected user");
+      const caller = callerFor(owner);
+      const buy = {
+        userId: owner,
+        ticker: "DEMO",
+        currency: "USD" as const,
+        assetClass: "stock_us" as const,
+        side: "buy" as const,
+        quantity: "1",
+        price: "5",
+        fees: "1",
+      };
+      await db.insert(transactions).values([
+        { ...buy, tradedAt: "2025-11-20" },
+        { ...buy, tradedAt: "2025-12-31" },
+      ]);
+      const input = {
+        month: "2025-12",
+        currency: "BRL" as const,
+        usdBrlRate: "5",
+        actualNet: "20",
+        expectedEstimate: "30",
+        expectedRevision: null,
+        note: null,
+      };
+      await expect(
+        caller.adjustContribution({ ...input, usdBrlRate: null }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+      for (const patch of [
+        { month: "9999-12" },
+        { actualNet: "0.001" },
+        { actualNet: "30" },
+        { note: "x".repeat(161) },
+      ]) {
+        await expect(
+          caller.adjustContribution({ ...input, ...patch }),
+        ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      }
+      await expect(caller.adjustContribution(input)).resolves.toHaveProperty(
+        "revision",
+      );
     });
   });
 

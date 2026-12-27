@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { toDecimal } from "../lib/decimal";
 import {
   addMonths,
+  contributionDifference,
+  contributionEstimate,
   contributionHistory,
   goalTargetValue,
   monthlyRate,
@@ -61,6 +63,111 @@ describe("remainingMonthlyContribution", () => {
     expect(remaining(null, "0")).toBeNull();
     expect(remaining("0", "0")).toBeNull();
     expect(remaining("1000", "500", true)).toBeNull();
+  });
+});
+
+describe("statement reconciliation", () => {
+  const input = {
+    today: "2026-04-20",
+    transactions: [tx({ side: "buy", tradedAt: "2026-04-05", price: "5000" })],
+    displayCurrency: "BRL" as const,
+    usdBrlRate: "5",
+  };
+  const adjustment = {
+    month: "2026-04",
+    currency: "BRL" as const,
+    revision: "test",
+    note: "Imported balance",
+    usdBrlRate: null,
+    amount: "-49800",
+  };
+
+  it("removes an opening balance from the budget without hiding later contributions", () => {
+    const estimate = contributionEstimate(input, "2026-04");
+    expect(estimate).toBe("50000.00");
+    expect(contributionDifference("200", "50000")).toBe("-49800.00");
+    const result = contributionHistory({
+      ...input,
+      adjustments: [adjustment],
+      transactions: [
+        ...input.transactions,
+        tx({
+          side: "buy",
+          tradedAt: "2026-04-09",
+          quantity: "2",
+          fees: "1.25",
+        }),
+      ],
+    });
+    expect(result.currentMonth).toBe("401.25");
+    expect(result.adjustments[0]).toMatchObject({
+      estimate: "50201.25",
+      converted: "-49800.00",
+    });
+    expect(remainingMonthlyContribution("2000", result)).toBe("1598.75");
+  });
+
+  it("counts corrections on otherwise empty months, in completed totals and not before their date", () => {
+    const result = contributionHistory({
+      ...input,
+      adjustments: [
+        { ...adjustment, month: "2026-01", amount: "1500" },
+        { ...adjustment, month: "2026-02", amount: "-100" },
+        { ...adjustment, month: "2026-05", amount: "500" },
+      ],
+    });
+    expect(result.years).toEqual([{ year: 2026, amount: "51400.00" }]);
+    expect(result.recent).toEqual({
+      months: 3,
+      total: "1400.00",
+      monthlyAverage: "466.67",
+      monthsWithContribution: 1,
+    });
+    expect(result.adjustments).toHaveLength(2);
+  });
+
+  it("uses the saved rate, then a flagged fallback, and withholds a partial amount", () => {
+    const usd = { ...adjustment, amount: "-120", currency: "USD" as const };
+    const withRate = contributionHistory({
+      ...input,
+      adjustments: [{ ...usd, usdBrlRate: "6.1" }],
+    });
+    expect(withRate.currentMonth).toBe("49268.00");
+    expect(withRate.estimatedMonths).toEqual([]);
+    const fallback = contributionHistory({ ...input, adjustments: [usd] });
+    expect(fallback.currentMonth).toBe("49400.00");
+    expect(fallback.estimatedMonths).toEqual(["2026-04"]);
+    const missing = contributionHistory({
+      ...input,
+      usdBrlRate: null,
+      adjustments: [usd],
+    });
+    expect(missing.adjustments[0]?.converted).toBeNull();
+    expect(missing.currentMonthIncomplete).toBe(true);
+    expect(remainingMonthlyContribution("100000", missing)).toBeNull();
+    expect(
+      contributionEstimate(
+        { ...input, usdBrlRate: null, displayCurrency: "USD" },
+        "2026-04",
+      ),
+    ).toBeNull();
+  });
+
+  it("uses the shown cent subtotal even when a partly converted cent changes sign", () => {
+    const result = contributionHistory({
+      ...input,
+      transactions: [],
+      displayCurrency: "USD",
+      cashMovements: [
+        { amountBrl: "0.01", appliedOn: "2026-04-02", usdBrlRate: "2" },
+      ],
+      adjustments: [{ ...adjustment, currency: "USD", amount: "-0.01" }],
+    });
+    expect(result.currentMonth).toBe("0.00");
+    expect(result.adjustments[0]?.estimate).toBe("0.01");
+    expect(
+      contributionDifference("90071992547409.91", "90071992547409.90"),
+    ).toBe("0.01");
   });
 });
 
