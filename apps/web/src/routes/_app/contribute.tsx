@@ -16,6 +16,7 @@ import {
   TargetsEditorButton,
   TargetsNotice,
 } from "@/components/allocation/targets-editor";
+import { CashReuse } from "@/components/contribute/cash-reuse";
 import { ContributionChecklist } from "@/components/contribute/checklist";
 import { ConversionCost } from "@/components/contribute/conversion-cost";
 import {
@@ -34,12 +35,14 @@ import {
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
+  type CashChoice,
   cashAboveTarget,
   hasAssignedTargets,
   includedTickers,
   onHoldRows,
   type PauseReview,
   pauseKey,
+  readCashChoice,
   useContributionPlan,
   withExecutionCost,
 } from "@/components/contribute/use-contribution-plan";
@@ -237,20 +240,15 @@ function Planner({
     () => includedTickers(data.rows, reviews),
     [data.rows, reviews],
   );
-  const [reuseText, setReuseText] = useState<string | null>(null);
-  const limit =
-    reuseText === null ? null : parseMoneyInput(reuseText, currency);
-  const reuseCash =
-    limit && /^\d{1,14}(\.\d{1,2})?$/.test(limit) && Number(limit) > 0
-      ? limit
-      : undefined;
-  function changeReuse(value: string | null) {
-    setReuseText(value);
+  const [cashChoice, setCashChoice] = useState<CashChoice | null>(null);
+  const { reuseCash, issue: cashIssue } = readCashChoice(data, cashChoice);
+  function changeReuse(value: CashChoice | null) {
+    setCashChoice(value);
     setReviews(new Map());
   }
   function changeAmount(value: string) {
     setAmountText(value);
-    setReuseText(null);
+    setCashChoice(null);
     setIgnoreCash(false);
     setReviews(new Map());
   }
@@ -310,8 +308,12 @@ function Planner({
     () => (!plan && !unpriced.length ? cashAboveTarget(data) : null),
     [plan, data, unpriced.length],
   );
-  const canReuse = plan && Number(plan.cashAvailable) > 0 && !ignoreCash;
-  const invalidLimit = !!canReuse && reuseText !== null && !reuseCash;
+  const canReuse =
+    plan &&
+    !!data.cashBalanceBrl &&
+    Number(plan.cashAvailable) > 0 &&
+    !ignoreCash;
+  const invalidLimit = !!canReuse && cashIssue !== null;
 
   function reviewPause(row: (typeof data.rows)[number], note: string | null) {
     setReviews((current) => {
@@ -515,76 +517,15 @@ function Planner({
                   <StatementDialog overview={goals.data} compact />
                 ) : null}
               </div>
-              {canReuse ? (
-                <div className="space-y-2 rounded-lg border px-3 py-3">
-                  <div className="flex items-start gap-2">
-                    <Checkbox
-                      id="contribute-reuse"
-                      className="mt-0.5"
-                      checked={reuseText !== null}
-                      onCheckedChange={(checked) =>
-                        changeReuse(
-                          checked === true
-                            ? formatMoneyInput(plan.cashAvailable, i18n.locale)
-                            : null,
-                        )
-                      }
-                    />
-                    <Label
-                      htmlFor="contribute-reuse"
-                      className="text-sm leading-5"
-                    >
-                      <Trans id="contribute.reuse">
-                        Use part of the{" "}
-                        {formatMoney(plan.cashAvailable, currency)} above the
-                        cash target
-                      </Trans>
-                    </Label>
-                  </div>
-                  <p className="pl-6 text-xs text-muted-foreground">
-                    <Trans id="contribute.reuseHint">
-                      Calculated after this deposit. Leave emergency funds and
-                      upcoming expenses untouched.
-                    </Trans>
-                  </p>
-                  {reuseText !== null ? (
-                    <div className="space-y-2 pl-6">
-                      <Label htmlFor="reuse-limit" className="text-xs">
-                        <Trans id="contribute.limit">
-                          Maximum to use in {currency}
-                        </Trans>
-                      </Label>
-                      <Input
-                        id="reuse-limit"
-                        className="max-w-48 tabular-nums"
-                        autoComplete="off"
-                        inputMode="decimal"
-                        value={reuseText}
-                        aria-invalid={invalidLimit}
-                        onChange={(e) => changeReuse(e.target.value)}
-                      />
-                      {invalidLimit ? (
-                        <p role="alert" className="text-xs text-destructive">
-                          <Trans id="contribute.invalidCurrencyAmount">
-                            Enter a positive amount in {currency} with up to two
-                            decimal places.
-                          </Trans>
-                        </p>
-                      ) : (
-                        <p
-                          className="text-xs text-muted-foreground"
-                          aria-live="polite"
-                        >
-                          <Trans id="contribute.needed">
-                            Only {formatMoney(plan.cashUsed, currency)} of
-                            existing cash is needed for these orders. Nothing is
-                            withdrawn here.
-                          </Trans>
-                        </p>
-                      )}
-                    </div>
-                  ) : null}
-                </div>
+              {canReuse && cash?.marketValue ? (
+                <CashReuse
+                  currency={currency}
+                  balance={cash.marketValue}
+                  plan={plan}
+                  choice={cashChoice}
+                  issue={cashIssue}
+                  onChange={changeReuse}
+                />
               ) : null}
               <details>
                 <summary className="cursor-pointer rounded-sm text-sm text-muted-foreground focus-visible:outline-ring">

@@ -6,10 +6,12 @@ import {
 } from "@portifolio-tracker/shared";
 import { useMemo } from "react";
 import type { RouterOutputs } from "@/lib/api";
+import { parseMoneyInput } from "@/lib/numeric-input";
 import {
   assignedTargets,
   type ContributionInput,
   type ContributionPlan,
+  maximumCashUse,
   planContribution,
 } from "../../../../api/src/domain/contribution";
 import {
@@ -63,6 +65,36 @@ export function withExecutionCost(
       };
     }),
   };
+}
+
+export type CashChoice = { mode: "use" | "keep"; text: string };
+export type CashIssue = "empty" | "invalid" | { maximum: string | null } | null;
+
+function cashBalance(data: AllocationData) {
+  return {
+    brl: data.cashBalanceBrl,
+    displayCurrency: data.summary.displayCurrency,
+    usdBrlRate: data.fx.usdBrlRate,
+  };
+}
+
+/** Editing a limit cannot authorize cash use until there is a valid amount. */
+export function readCashChoice(
+  data: AllocationData,
+  choice: CashChoice | null,
+): { reuseCash?: string; issue: CashIssue } {
+  if (!choice) return { issue: null };
+  if (!choice.text.trim()) return { issue: "empty" };
+  const value = parseMoneyInput(choice.text, data.summary.displayCurrency);
+  if (!value || !/^\d{1,14}(\.\d{1,2})?$/.test(value) || toDecimal(value) <= 0n)
+    return { issue: "invalid" };
+  if (!data.cashBalanceBrl) return { issue: { maximum: null } };
+  if (choice.mode === "use") return { reuseCash: value, issue: null };
+  const source = cashBalance(data);
+  const cap = maximumCashUse(source, value);
+  return cap === null
+    ? { issue: { maximum: maximumCashUse(source, "0") } }
+    : { reuseCash: cap, issue: null };
 }
 
 export type PlanOptions = {
@@ -145,13 +177,7 @@ export function contributionInput(
     })),
     amount: options.amount,
     reuseCash: options.reuseCash,
-    cashBalance: data.cashBalanceBrl
-      ? {
-          brl: data.cashBalanceBrl,
-          displayCurrency: data.summary.displayCurrency,
-          usdBrlRate: data.fx.usdBrlRate,
-        }
-      : undefined,
+    cashBalance: data.cashBalanceBrl ? cashBalance(data) : undefined,
     maxOrders: options.maxOrders,
     enforceOrderLimit: options.enforceOrderLimit,
     minOrder: minOrder(data),

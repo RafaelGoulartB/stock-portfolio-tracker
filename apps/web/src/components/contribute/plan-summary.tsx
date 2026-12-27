@@ -155,12 +155,22 @@ export function PlanSummary({
           {cash > 0 ? (
             <Line
               mark="bg-muted-foreground/50"
-              label={<Trans id="contribute.toCash">Stays in cash</Trans>}
+              label={<Trans id="limit.cash">Added to cash</Trans>}
             >
               {formatMoney(plan.cashTotal, displayCurrency)}
             </Line>
           ) : null}
         </dl>
+        {!ignoreCash &&
+        (cash > 0 || Number(plan.cashUsed) > 0) &&
+        plan.cashAfter !== null ? (
+          <p className="flex flex-wrap items-baseline justify-between gap-x-2 text-xs text-muted-foreground">
+            <Trans id="reuse.left">Estimated cash after the plan</Trans>
+            <span className="tabular-nums">
+              {formatMoney(plan.cashAfter, displayCurrency)}
+            </span>
+          </p>
+        ) : null}
         {ignoreCash && cash > 0 ? (
           <p className="text-xs text-muted-foreground">
             <Trans id="contribute.untrackedCash">

@@ -8,6 +8,7 @@ import {
   onHoldRows,
   type PlanOptions,
   pauseKey,
+  readCashChoice,
   withExecutionCost,
 } from "./use-contribution-plan";
 
@@ -218,6 +219,62 @@ describe("cash", () => {
       row.ticker === "CASH" ? row : { ...row, marketValue: null },
     );
     expect(cashAboveTarget(input)).toBeNull();
+  });
+
+  it("never authorizes an empty or malformed reuse limit in either mode", () => {
+    const input = book("-0.3");
+    expect(readCashChoice(input, null)).toEqual({ issue: null });
+    for (const mode of ["use", "keep"] as const) {
+      expect(readCashChoice(input, { mode, text: " " })).toEqual({
+        issue: "empty",
+      });
+      for (const text of ["-5", "0", "US$ 12", "1,2345", "1.00,00", "1e3"])
+        expect(readCashChoice(input, { mode, text })).toEqual({
+          issue: "invalid",
+        });
+    }
+  });
+
+  it("resolves a minimum cash balance and a spending cap with different meanings", () => {
+    const input = book("-0.3");
+    input.cashBalanceBrl = "500.00000000";
+    input.rows = input.rows.map((row) => ({ ...row, marketValue: "500" }));
+    const text = "R$ 100,01";
+    const cap = readCashChoice(input, { mode: "use", text });
+    const keep = readCashChoice(input, { mode: "keep", text });
+    expect(cap).toEqual({ reuseCash: "100.01", issue: null });
+    expect(keep).toEqual({ reuseCash: "399.99", issue: null });
+    const forecast = (mode: "keep" | "use", text: string) =>
+      buildContributionPlan(
+        input,
+        options({
+          amount: "100",
+          reuseCash: readCashChoice(input, { mode, text }).reuseCash,
+        }),
+      );
+    expect(forecast("keep", "350,01")).toMatchObject({
+      cashUsed: "140.00",
+      cashAfter: "360.00",
+    });
+    expect(forecast("keep", text)).toMatchObject({
+      cashUsed: "280.00",
+      cashAfter: "220.00",
+    });
+    expect(forecast("use", text)).toMatchObject({
+      cashUsed: "100.00",
+      cashAfter: "400.00",
+    });
+    input.summary.displayCurrency = "USD";
+    input.cashBalanceBrl = "2499.99";
+    expect(readCashChoice(input, { mode: "keep", text: "$500" })).toEqual({
+      issue: { maximum: "499.99" },
+    });
+    expect(readCashChoice(input, { mode: "keep", text: "$400" })).toEqual({
+      reuseCash: "99.99",
+      issue: null,
+    });
+    input.fx.usdBrlRate = null;
+    expect(forecast("keep", "$400").cashUsed).toBe("0.00");
   });
 
   it("offers only post-deposit surplus and uses it by explicit request", () => {
