@@ -8,6 +8,7 @@ import {
 } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   TargetsEditorButton,
   TargetsNotice,
@@ -93,7 +94,19 @@ function ContributePage() {
   const input = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const allocation = trpc.allocation.list.useQuery(input);
-  const { draft, store, setStatus, isPending } = useContributionDraft(user.id);
+  const { draft, store, setStatus, isPending, temporary } =
+    useContributionDraft(user.id);
+  const replaceDraft = (next: ContributionDraft | null) => {
+    if (store(next)) return true;
+    toast.info(
+      t({
+        id: "contribute.draftChanged",
+        message:
+          "The checklist changed in another tab. Check the latest version before continuing.",
+      }),
+    );
+    return false;
+  };
   const data = allocation.data;
   const refresh = () => utils.allocation.list.invalidate();
 
@@ -116,13 +129,26 @@ function ContributePage() {
         )}
       </header>
 
+      {draft && temporary ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-caution/50 p-3 text-sm"
+        >
+          <Trans id="contribute.draftTemporary">
+            This browser could not save the checklist. Keep this tab open until
+            you finish. Confirmed trades and cash movements remain in your
+            account.
+          </Trans>
+        </p>
+      ) : null}
       {draft ? (
         <ContributionChecklist
+          key={draft.cash?.id ?? draft.orders[0]?.id}
           draft={draft}
           queryInput={input}
           isPending={isPending}
           onStatus={setStatus}
-          onClose={() => store(null)}
+          onClose={() => replaceDraft(null)}
         />
       ) : allocation.isPending ? (
         <PerformanceSkeleton />
@@ -135,7 +161,7 @@ function ContributePage() {
           fetching={allocation.isFetching}
           onRefresh={refresh}
           onStart={(next) => {
-            store({ ...next, createdAt: ledgerToday() });
+            if (!replaceDraft({ ...next, createdAt: ledgerToday() })) return;
             // Finishing this checklist should not preload the same deposit again.
             void navigate({ search: {}, replace: true });
           }}

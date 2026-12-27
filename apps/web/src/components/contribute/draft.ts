@@ -6,7 +6,7 @@ import {
   positiveDecimal,
   quoteObservationSchema,
 } from "@portifolio-tracker/shared";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 
 const DRAFT_KEY_PREFIX = "portfolio.contribution.draft.v2.";
@@ -131,68 +131,103 @@ export function newId(): string {
  * instead of being recalculated under the user's feet. It is a checklist for
  * this browser, not a record: what counts is each trade in the ledger.
  *
- * Tabs share it. Each change starts from what is stored, not from what this
- * tab last drew, so two tabs never undo each other.
+ * Check storage before an action, since a storage event may still be queued.
+ * The API uses the line id to serialize retries of each confirmation.
  */
 export function useContributionDraft(userId: string) {
   const key = `${DRAFT_KEY_PREFIX}${userId}`;
-  const [draft, setDraft] = useState(() => read(key));
+  const [seen, setSeen] = useState(() => ({
+    key,
+    text: read(key),
+    temporary: false,
+  }));
+  // When storage is unavailable, this tab can still finish its own plan.
+  const memory = useRef<{ key: string; text: string | null } | null>(null);
+  const text = seen.key === key ? seen.text : read(key);
+  const draft = useMemo(() => parseDraft(text), [text]);
 
   useEffect(() => {
-    const sync = (event: StorageEvent) => {
-      if (event.key === key || event.key === null) setDraft(read(key));
+    const sync = (event?: StorageEvent) => {
+      if (event && event.key !== key && event.key !== null) return;
+      memory.current = null;
+      setSeen({ key, text: read(key), temporary: false });
     };
+    sync();
     window.addEventListener("storage", sync);
-
     return () => window.removeEventListener("storage", sync);
   }, [key]);
 
+  const latest = useCallback(
+    () => (memory.current?.key === key ? memory.current.text : read(key)),
+    [key],
+  );
+
+  const write = useCallback(
+    (next: ContributionDraft | null) => {
+      const text = next ? JSON.stringify(next) : null;
+      try {
+        if (text === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, text);
+        memory.current = null;
+      } catch {
+        memory.current = { key, text };
+      }
+      setSeen({ key, text, temporary: memory.current !== null });
+    },
+    [key],
+  );
+
   const store = useCallback(
     (next: ContributionDraft | null) => {
-      setDraft(next);
-      try {
-        if (next) localStorage.setItem(key, JSON.stringify(next));
-        else localStorage.removeItem(key);
-      } catch {
-        // The checklist still works until this page is closed.
+      // Do not overwrite a plan just started elsewhere, or discard an unseen receipt.
+      const current = latest();
+      if (current !== text) {
+        setSeen({ key, text: current, temporary: false });
+        return false;
       }
+      write(next);
+      return true;
     },
-    [key],
+    [key, latest, text, write],
   );
+
   const setStatus = useCallback(
     (line: string, status: DraftStatus, receipt?: DraftReceipt) => {
-      const current = read(key);
-      if (current) store(withStatus(current, line, status, receipt));
-      // Without storage there is a single tab, and its state is the truth.
-      else
-        setDraft((drawn) => drawn && withStatus(drawn, line, status, receipt));
+      const current = parseDraft(latest());
+      if (!current) return;
+      const updated = withStatus(current, line, status, receipt);
+      if (updated !== current) write(updated);
     },
-    [key, store],
+    [latest, write],
   );
-  /** The stored status, for a last look before something is added twice. */
+
   const isPending = useCallback(
     (line: string) => {
-      const current = read(key);
-      if (!current) return true;
+      const raw = latest();
+      if (raw !== text) setSeen({ key, text: raw, temporary: false });
+      const current = parseDraft(raw);
+      if (!current) return false;
       const status =
         line === current.cash?.id
-          ? current.cash?.status
+          ? current.cash.status
           : current.orders.find((order) => order.id === line)?.status;
-
       return status === "pending";
     },
-    [key],
+    [key, text, latest],
   );
 
-  return useMemo(
-    () => ({ draft, store, setStatus, isPending }),
-    [draft, store, setStatus, isPending],
-  );
+  return {
+    draft,
+    store,
+    setStatus,
+    isPending,
+    temporary: seen.key === key && seen.temporary,
+  };
 }
 
-function read(key: string): ContributionDraft | null {
+function read(key: string): string | null {
   try {
-    return parseDraft(localStorage.getItem(key));
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
