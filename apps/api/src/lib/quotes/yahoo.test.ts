@@ -450,6 +450,30 @@ describe("YahooProvider", () => {
     expect(upstream(fetchMock)).toHaveLength(1);
   });
 
+  it("marks only expired snapshots while a fresh quote replaces them", async () => {
+    const fixture = quoteFixture([{ symbol: "PETR4.SA", price: 47.11 }]);
+    const fetchMock = stubYahoo({ quote: fixture, chart: {} });
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new YahooProvider();
+    const request = {
+      ticker: "PETR4",
+      assetClass: "stock_br",
+      currency: "BRL",
+    } as const;
+    const first = await provider.getQuote(request);
+    vi.setSystemTime(new Date("2026-09-10T15:16:00Z"));
+    fixture.quoteResponse.result[0].regularMarketPrice = 48.25;
+    const cached = await provider.getQuote(request);
+    expect(cached).toMatchObject({ stale: true, price: "47.11000000" });
+    expect(first.stale).toBeUndefined();
+    await vi.waitFor(async () => {
+      const current = await provider.getQuote(request);
+      expect(current.price).toBe("48.25000000");
+      expect(current.stale).toBeUndefined();
+    });
+    expect(upstream(fetchMock)).toHaveLength(2);
+  });
+
   it("replaces a cached spot quote when refresh is forced", async () => {
     let price = 47.11;
     const fetchMock = vi.fn(async (url: string | URL) => {

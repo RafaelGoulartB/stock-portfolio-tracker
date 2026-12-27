@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   getQuoteWithManualFallback,
   getSeriesWithManualFallback,
+  ManualQuoteProvider,
   QuoteUnavailableError,
 } from ".";
 import type {
@@ -36,11 +37,29 @@ describe("manual quote fallback", () => {
     );
 
     expect(result.manual).toBe(true);
+    expect(result.observation).toEqual({
+      source: "manual",
+      asOf: null,
+      stale: false,
+    });
     expect(result.quote).toMatchObject({
       ticker: request.ticker,
       price: request.manualPrice,
       currency: "BRL",
       source: "manual",
+    });
+  });
+
+  it("does not imply a daily update for explicitly selected manual prices", async () => {
+    const result = await getQuoteWithManualFallback(
+      new ManualQuoteProvider(),
+      request,
+    );
+    expect(result.manual).toBe(true);
+    expect(result.observation).toEqual({
+      source: "manual",
+      asOf: null,
+      stale: false,
     });
   });
 

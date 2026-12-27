@@ -1,5 +1,6 @@
 import {
   QUOTE_SOURCE_LABELS,
+  type QuoteObservation,
   type QuoteSource,
 } from "@portifolio-tracker/shared";
 import { ManualQuoteProvider } from "./manual";
@@ -55,16 +56,31 @@ const manualFallback = new ManualQuoteProvider();
 export async function getQuoteWithManualFallback(
   provider: QuoteProvider,
   request: QuoteRequest,
-): Promise<{ quote: MarketQuote; manual: boolean }> {
+): Promise<{
+  quote: MarketQuote;
+  manual: boolean;
+  observation: QuoteObservation;
+}> {
+  let quote: MarketQuote;
   try {
-    return { quote: await provider.getQuote(request), manual: false };
+    quote = await provider.getQuote(request);
   } catch (error) {
     if (!(error instanceof QuoteUnavailableError) || !request.manualPrice) {
       throw error;
     }
 
-    return { quote: await manualFallback.getQuote(request), manual: true };
+    quote = await manualFallback.getQuote(request);
   }
+  const manual = quote.source === "manual";
+  return {
+    quote,
+    manual,
+    observation: {
+      source: quote.source,
+      asOf: manual ? null : quote.asOf,
+      stale: !!quote.stale,
+    },
+  };
 }
 
 /** Historical-series counterpart to `getQuoteWithManualFallback`. */

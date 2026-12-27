@@ -237,6 +237,7 @@ async function loadValuedPortfolioUncached(
             ticker: resolved.quote.ticker,
             price: resolved.quote.price,
             asOf: resolved.quote.asOf,
+            observation: resolved.observation,
             previousClose: resolved.quote.previousClose,
             previousCloseAsOf: resolved.quote.previousCloseAsOf,
           });

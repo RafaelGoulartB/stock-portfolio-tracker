@@ -9,7 +9,7 @@ import {
   signedDecimal,
 } from "./decimal";
 import { fxResolutionFields } from "./fx";
-import { quoteSourceSchema } from "./quotes";
+import { quoteObservationSchema, quoteSourceSchema } from "./quotes";
 import { gradeSchema } from "./score";
 import { assetClassSchema, tickerSchema } from "./transactions";
 
@@ -324,6 +324,7 @@ export const allocationRowSchema = z.object({
   averagePrice: z.string(),
   /** Native-currency market price, `null` when no quote resolved. */
   marketPrice: z.string().nullable(),
+  quoteObservation: quoteObservationSchema.optional(),
   /** Same price in the display currency, `null` without a quote or rate. */
   convertedMarketPrice: z.string().nullable(),
   /** Position value in the display currency, `null` without a quote. */

@@ -17,6 +17,8 @@ export type MarketQuote = {
   /** Calendar day of `previousClose`, when it can be resolved. */
   previousCloseAsOf?: string;
   source: QuoteSource;
+  /** Served from an expired cache entry during background refresh. */
+  stale?: boolean;
 };
 
 export type QuoteRequest = {

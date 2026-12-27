@@ -6,6 +6,7 @@ import type {
   AssetClass,
   AssetReview,
   Currency,
+  QuoteObservation,
   ValuedPosition,
 } from "@portifolio-tracker/shared";
 import { CASH_TICKER, quarterEndDate } from "@portifolio-tracker/shared";
@@ -25,6 +26,7 @@ import {
   type ConsolidationInput,
   convertMoney,
   isOpenQuantity,
+  type ValuationQuote,
 } from "./positions";
 
 /** Analysis metadata stored per ticker, as read from `allocation_assets`. */
@@ -48,7 +50,11 @@ export type StoredReview = AssetReview & {
 };
 
 /** A quote resolved for a ticker with no open position (watch-only). */
-export type WatchQuote = { price: string; currency: Currency };
+export type WatchQuote = {
+  price: string;
+  currency: Currency;
+  observation?: QuoteObservation;
+};
 
 const WEIGHT_PLACES = 8;
 const ONE = toDecimal("1");
@@ -302,10 +308,12 @@ export type AllocationInput = {
   lastContributionByTicker: ReadonlyMap<string, string>;
   /** Prices for watch-only tickers, which carry no position to value. */
   watchQuotes?: ReadonlyMap<string, WatchQuote>;
+  /** Use the exact quote that valued the holding, even during a cache refresh. */
+  heldQuotes?: ReadonlyMap<string, ValuationQuote>;
   displayCurrency: Currency;
   /** BRL per 1 USD, needed to price an asset in a foreign currency. */
   usdBrlRate?: string | null;
-  /** Tickers valued from a stored manual price after the live quote failed. */
+  /** Tickers valued from a manual price, including provider fallbacks. */
   manualValuedTickers?: ReadonlySet<string>;
   /** Reference day for the age of reviews, `YYYY-MM-DD`. */
   today: string;
@@ -471,6 +479,11 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
       quantity: position?.quantity ?? "0",
       averagePrice: position?.averagePrice ?? "0",
       marketPrice,
+      quoteObservation:
+        marketPrice === null
+          ? undefined
+          : (position ? input.heldQuotes?.get(ticker) : watchQuote)
+              ?.observation,
       convertedMarketPrice: convertPrice(
         marketPrice,
         currency,

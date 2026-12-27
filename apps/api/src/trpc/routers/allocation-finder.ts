@@ -45,6 +45,7 @@ export async function quoteWatchOnly(
         quotes.set(asset.ticker, {
           price: resolved.quote.price,
           currency: resolved.quote.currency,
+          observation: resolved.observation,
         });
         if (resolved.manual) manual.push(asset.ticker);
       } catch {

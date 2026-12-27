@@ -5,6 +5,7 @@ import type {
   CurrencyTotal,
   PortfolioSummary,
   Position,
+  QuoteObservation,
   TransactionSide,
   ValuedPosition,
 } from "@portifolio-tracker/shared";
@@ -1005,6 +1006,7 @@ export type ValuationQuote = {
   price: string;
   /** Calendar day the quote refers to, `YYYY-MM-DD`. */
   asOf: string;
+  observation?: QuoteObservation;
   previousClose?: string;
   previousCloseAsOf?: string;
 };

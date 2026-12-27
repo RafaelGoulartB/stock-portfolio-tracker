@@ -184,6 +184,7 @@ export const allocationRouter = router({
         reviews,
         lastContributionByTicker: lastContributions(portfolio.transactions),
         watchQuotes: watch.quotes,
+        heldQuotes: portfolio.quotes,
         displayCurrency: input.displayCurrency,
         usdBrlRate,
         manualValuedTickers,

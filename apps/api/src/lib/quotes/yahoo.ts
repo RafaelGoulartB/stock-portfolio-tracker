@@ -811,7 +811,7 @@ export class YahooProvider implements QuoteProvider {
           refreshingSpots.delete(symbol);
         });
       }
-      return hit.quote;
+      return { ...hit.quote, stale: true };
     }
 
     const remembered = request.forceRefresh ? null : cachedFailure(symbol);
