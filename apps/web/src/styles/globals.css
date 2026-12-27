@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./theme-palettes.css";
 
+/* The component test build starts in playwright/ instead of the app root.
+   Generate the same utilities for the application components in both. */
+@source "../**/*.{ts,tsx}";
+
 @custom-variant dark (&:is(.dark *));
 
 :root,
