@@ -67,7 +67,7 @@ function AppLayout() {
 
             <nav
               aria-label={i18n._(msg({ id: "nav.main", message: "Main" }))}
-              className="order-3 grid w-full auto-cols-fr grid-flow-col gap-1 lg:order-none lg:flex lg:w-auto lg:items-center"
+              className="order-3 grid w-full auto-cols-auto grid-flow-col gap-0.5 sm:auto-cols-fr sm:gap-1 lg:order-none lg:flex lg:w-auto lg:items-center"
             >
               <AppNav />
             </nav>
