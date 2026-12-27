@@ -270,6 +270,7 @@ export const reorderAllocationInput = z.object({
 
 export type ReorderAllocationInput = z.input<typeof reorderAllocationInput>;
 
+export const REVIEW_NOTES_MAX = 2000;
 export const upsertAssetReviewInput = z.object({
   ticker: tickerSchema,
   period: reviewPeriodSchema,
@@ -277,7 +278,7 @@ export const upsertAssetReviewInput = z.object({
   notes: z
     .string()
     .trim()
-    .max(2000, "Use at most 2000 characters")
+    .max(REVIEW_NOTES_MAX, "Use at most 2000 characters")
     .nullable()
     .optional(),
   fairValue: fairValueSchema.nullable().optional(),

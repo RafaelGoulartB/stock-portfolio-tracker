@@ -6,6 +6,7 @@ import {
   fairValueRefSchema,
   fairValueSchema,
   gradeSchema,
+  REVIEW_NOTES_MAX,
 } from "@portifolio-tracker/shared";
 import { ExternalLink } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
@@ -82,10 +83,31 @@ export function ReviewEditorForm({
   const [invalidFairValue, setInvalidFairValue] = useState(false);
   const [invalidFairValueRef, setInvalidFairValueRef] = useState(false);
 
+  const [contrary, setContrary] = useState("");
+  const [nextCheck, setNextCheck] = useState("");
+  const counter = contrary.trim();
+  const check = nextCheck.trim();
+  const trimmedNotes = [
+    notes.trim(),
+    counter
+      ? i18n._(
+          t({
+            id: "reviews.counterNote",
+            message: `Contrary evidence — ${counter}`,
+          }),
+        )
+      : "",
+    check
+      ? i18n._(t({ id: "reviews.nextNote", message: `Next check — ${check}` }))
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  const overLimit = trimmedNotes.length > REVIEW_NOTES_MAX;
   const [confirmClear, setConfirmClear] = useState(false);
   const empty = !(
     grade.trim() ||
-    notes.trim() ||
+    trimmedNotes ||
     fairValue.trim() ||
     fairValueRef.trim() ||
     watchNext
@@ -95,13 +117,15 @@ export function ReviewEditorForm({
   const dirty =
     grade !== formatDecimalInput(review?.grade ?? null, i18n.locale) ||
     notes !== (review?.notes ?? "") ||
+    counter !== "" ||
+    check !== "" ||
     fairValue !== formatDecimalInput(review?.fairValue ?? null, i18n.locale) ||
     fairValueRef !== (review?.fairValueRef ?? "") ||
     watchNext !== (review?.watchNext ?? false);
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   function save() {
-    if (empty || saving) return;
+    if (empty || saving || overLimit) return;
     const parsedGrade =
       grade.trim().length === 0 ? null : parseDecimalInput(grade);
     const parsedFairValue =
@@ -140,8 +164,6 @@ export function ReviewEditorForm({
       return;
     }
 
-    const trimmedNotes = notes.trim();
-
     onSave({
       ticker,
       period,
@@ -164,7 +186,7 @@ export function ReviewEditorForm({
           value={grade}
           inputMode="decimal"
           aria-invalid={invalidGrade}
-          placeholder="8"
+          placeholder="—"
           className="h-8"
           onChange={(event) => {
             setGrade(event.target.value);
@@ -197,7 +219,7 @@ export function ReviewEditorForm({
           value={fairValue}
           inputMode="decimal"
           aria-invalid={invalidFairValue}
-          placeholder="45,50"
+          placeholder="—"
           className="h-8"
           onChange={(event) => {
             setFairValue(event.target.value);
@@ -253,23 +275,75 @@ export function ReviewEditorForm({
   );
 
   const notesField = (
-    <div className={cn("space-y-1.5", wide && "flex min-h-0 flex-col")}>
+    <div className={cn("min-w-0 space-y-1.5", wide && "flex min-h-0 flex-col")}>
       <Label htmlFor={`notes-${fieldId}`} className="text-xs">
         <Trans id="allocation.reviewNotes">Notes</Trans>
       </Label>
       <Textarea
         id={`notes-${fieldId}`}
         value={notes}
-        rows={wide ? 8 : 4}
+        rows={wide ? 5 : 4}
+        maxLength={REVIEW_NOTES_MAX}
+        aria-invalid={overLimit}
         placeholder={i18n._(
           t({
-            id: "allocation.reviewNotesPlaceholder",
-            message: "What happened in the quarter?",
+            id: "reviews.reportPrompt",
+            message:
+              "Which facts in the report changed your view? What supports your assessment?",
           }),
         )}
-        className={cn("text-sm", wide ? "min-h-40 flex-1" : "max-h-56")}
+        className={cn(
+          "text-sm",
+          wide ? "min-h-28 max-h-72 flex-1" : "max-h-56",
+        )}
         onChange={(event) => setNotes(event.target.value)}
       />
+      <details className="min-w-0 space-y-2 pt-1 text-xs">
+        <summary className="cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
+          <Trans id="reviews.opposite">Consider the opposite case</Trans>
+        </summary>
+        <Label htmlFor={`risk-${fieldId}`} className="text-xs">
+          <Trans id="reviews.counterQuestion">
+            What evidence weakens your assessment?
+          </Trans>
+        </Label>
+        <Textarea
+          id={`risk-${fieldId}`}
+          rows={2}
+          className="max-h-32 min-h-14 text-sm"
+          value={contrary}
+          maxLength={REVIEW_NOTES_MAX}
+          aria-invalid={overLimit}
+          onChange={(event) => setContrary(event.target.value)}
+        />
+        <Label htmlFor={`next-${fieldId}`} className="text-xs">
+          <Trans id="reviews.checkQuestion">
+            What will you check in the next report?
+          </Trans>
+        </Label>
+        <Textarea
+          id={`next-${fieldId}`}
+          rows={2}
+          className="max-h-32 min-h-14 text-sm"
+          value={nextCheck}
+          maxLength={REVIEW_NOTES_MAX}
+          aria-invalid={overLimit}
+          onChange={(event) => setNextCheck(event.target.value)}
+        />
+        <p className="text-muted-foreground">
+          <Trans id="reviews.appendNote">
+            Answers are added to your notes when saved.
+          </Trans>
+        </p>
+      </details>
+      {overLimit ? (
+        <p role="alert" className="text-xs text-destructive">
+          <Trans id="reviews.notesOver">
+            Notes and answers total {trimmedNotes.length} characters. Use at
+            most {REVIEW_NOTES_MAX}.
+          </Trans>
+        </p>
+      ) : null}
     </div>
   );
 
@@ -286,7 +360,7 @@ export function ReviewEditorForm({
       ) : null}
 
       {wide ? (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-3">{fields}</div>
           {notesField}
         </div>
@@ -371,10 +445,14 @@ export function ReviewEditorForm({
             <Button
               type="button"
               size="sm"
-              disabled={saving || empty}
+              disabled={saving || empty || overLimit}
               onClick={save}
             >
-              {saveLabel ?? <Trans id="allocation.reviewSave">Save</Trans>}
+              {grade.trim() && saveLabel ? (
+                saveLabel
+              ) : (
+                <Trans id="allocation.reviewSave">Save</Trans>
+              )}
             </Button>
           </div>
         </div>

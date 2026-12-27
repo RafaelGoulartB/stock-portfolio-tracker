@@ -41,7 +41,7 @@ import {
   pnlClassName,
 } from "@/lib/format";
 import { formatDecimalInput } from "@/lib/numeric-input";
-import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
+import { formatQuarterTitle, shiftQuarter, toQuarter } from "@/lib/quarters";
 import { cn } from "@/lib/utils";
 import type { selectReview } from "./queue";
 import { ReviewDate } from "./review-date";
@@ -100,6 +100,11 @@ export function ReviewDesk({
     .filter((review) => review.period < period)
     .sort((a, b) => b.period.localeCompare(a.period))
     .slice(0, HISTORY);
+  const reminder = history.find(
+    (review) =>
+      review.period === shiftQuarter(toQuarter(period), -1).key &&
+      review.watchNext,
+  );
 
   return (
     <Card>
@@ -175,7 +180,7 @@ export function ReviewDesk({
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent className="space-y-6 px-3 sm:px-6">
+      <CardContent className="space-y-4 px-3 sm:px-6">
         <div className="flex flex-wrap items-center gap-2">
           <Label htmlFor="reviews-quarter">
             <Trans id="reviews.quarter">Review quarter</Trans>
@@ -202,9 +207,9 @@ export function ReviewDesk({
             </span>
           ) : null}
         </div>
-        <dl className="grid grid-cols-2 gap-x-2 gap-y-4 rounded-lg border bg-muted/30 px-2.5 py-3 sm:grid-cols-4 sm:gap-x-4 sm:px-4">
-          {row.hasPosition ? (
-            <>
+        <div className="space-y-3 rounded-lg border bg-muted/30 px-3 py-3">
+          <dl className="grid grid-cols-2 gap-3">
+            {row.hasPosition ? (
               <Fact
                 label={<Trans id="reviews.factWeight">Weight and target</Trans>}
               >
@@ -217,47 +222,72 @@ export function ReviewDesk({
                   </span>
                 )}
               </Fact>
-              <Fact label={<Trans id="reviews.factResult">Open result</Trans>}>
-                {row.unrealizedPnlPercent === null ? (
-                  "—"
-                ) : (
-                  <span className={pnlClassName(row.unrealizedPnlPercent)}>
-                    <span className="text-[color-mix(in_oklab,currentColor_75%,var(--foreground))]">
-                      {formatSignedPercent(row.unrealizedPnlPercent)}
-                    </span>
+            ) : (
+              <Fact label={<Trans id="reviews.factPosition">Position</Trans>}>
+                <Trans id="reviews.watch">Watch only</Trans>
+                {row.targetWeight === null ? null : (
+                  <span className="ml-2 font-normal text-muted-foreground">
+                    <Trans id="reviews.watchTarget">
+                      Target {formatWeight(row.targetWeight)}
+                    </Trans>
                   </span>
                 )}
               </Fact>
-            </>
-          ) : (
-            <Fact
-              className="col-span-2"
-              label={<Trans id="reviews.factPosition">Position</Trans>}
-            >
-              <Trans id="reviews.watch">Watch only</Trans>
-              {row.targetWeight === null ? null : (
-                <span className="ml-2 font-normal text-muted-foreground">
-                  <Trans id="reviews.watchTarget">
-                    Target {formatWeight(row.targetWeight)}
-                  </Trans>
-                </span>
+            )}
+            <Fact label={<Trans id="reviews.factNext">Next results</Trans>}>
+              {cycle.nextResultDate ? (
+                <ReviewDate cycle={cycle} />
+              ) : (
+                <Trans id="reviews.noDate">No date available</Trans>
               )}
             </Fact>
-          )}
-          <Fact label={<Trans id="reviews.factPrice">Price now</Trans>}>
-            {row.marketPrice === null
-              ? "—"
-              : formatMoney(row.marketPrice, row.currency)}
-          </Fact>
-          <Fact label={<Trans id="reviews.factNext">Next results</Trans>}>
-            {cycle.nextResultDate ? (
-              <ReviewDate cycle={cycle} />
-            ) : (
-              <Trans id="reviews.noDate">No date available</Trans>
-            )}
-          </Fact>
-        </dl>
-
+          </dl>
+          <details className="text-xs text-muted-foreground">
+            <summary className="w-fit cursor-pointer rounded-sm font-medium focus-visible:outline-ring">
+              {row.hasPosition ? (
+                <Trans id="reviews.marketContext">
+                  See price and open result
+                </Trans>
+              ) : (
+                <Trans id="reviews.watchPrice">See current price</Trans>
+              )}
+            </summary>
+            <dl className="mt-3 grid grid-cols-2 gap-3 text-foreground">
+              <Fact label={<Trans id="reviews.factPrice">Price now</Trans>}>
+                {row.marketPrice === null
+                  ? "—"
+                  : formatMoney(row.marketPrice, row.currency)}
+              </Fact>
+              {row.hasPosition ? (
+                <Fact
+                  label={<Trans id="reviews.factResult">Open result</Trans>}
+                >
+                  {row.unrealizedPnlPercent === null ? (
+                    "—"
+                  ) : (
+                    <span className={pnlClassName(row.unrealizedPnlPercent)}>
+                      {formatSignedPercent(row.unrealizedPnlPercent)}
+                    </span>
+                  )}
+                </Fact>
+              ) : null}
+            </dl>
+          </details>
+        </div>
+        {reminder ? (
+          <details className="rounded-lg border border-caution/40 p-3 text-sm">
+            <summary className="cursor-pointer font-medium">
+              <Trans id="reviews.reminder">
+                You flagged this quarter last time. Read your notes
+              </Trans>
+            </summary>
+            <p className="mt-2 whitespace-pre-wrap wrap-anywhere text-muted-foreground">
+              {reminder.notes ?? (
+                <Trans id="reviews.historyNoNotes">No notes.</Trans>
+              )}
+            </p>
+          </details>
+        ) : null}
         <ReviewEditorForm
           onDirtyChange={setDirty}
           ticker={row.ticker}
@@ -276,17 +306,11 @@ export function ReviewDesk({
           onRemove={onRemove}
         />
 
-        <section className="space-y-3 border-t pt-5">
-          <h3 className="text-sm font-medium">
-            <Trans id="reviews.historyTitle">What you wrote before</Trans>
-          </h3>
-          {history.length === 0 ? (
-            <p className="text-sm text-muted-foreground">
-              <Trans id="reviews.historyEmpty">
-                This is the first review of this company.
-              </Trans>
-            </p>
-          ) : (
+        {history.length ? (
+          <details className="space-y-3 border-t pt-4">
+            <summary className="w-fit cursor-pointer rounded-sm text-sm font-medium focus-visible:outline-ring">
+              <Trans id="reviews.historyTitle">What you wrote before</Trans>
+            </summary>
             <ul className="space-y-3">
               {history.map((review) => (
                 <li key={review.period} className="flex gap-3 text-sm">
@@ -323,8 +347,8 @@ export function ReviewDesk({
                 </li>
               ))}
             </ul>
-          )}
-        </section>
+          </details>
+        ) : null}
       </CardContent>
     </Card>
   );

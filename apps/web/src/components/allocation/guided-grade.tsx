@@ -34,43 +34,35 @@ const QUESTIONS: { id: string; label: ReactNode }[] = [
   {
     id: "cash",
     label: (
-      <Trans id="guidedGrade.cash">
-        Does the profit turn into cash, enough to pay dividends?
+      <Trans id="guidedGrade.funding">
+        Can the company fund its operations and planned investments?
       </Trans>
     ),
   },
   {
     id: "thesis",
     label: (
-      <Trans id="guidedGrade.thesis">
-        Is the reason you own it still true?
+      <Trans id="guidedGrade.thesisEvidence">
+        After considering contrary evidence, does the investment case still
+        hold?
       </Trans>
     ),
   },
 ];
 
-/**
- * Five plain questions that add up to a starting grade. Asking the same
- * things every quarter is what makes one company's 8 comparable to
- * another's; the answers themselves are not stored, only the grade is.
- */
+/** An optional, subjective rubric. Applying it is a separate decision. */
 export function GuidedGrade({ onGrade }: { onGrade: (grade: string) => void }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [answers, setAnswers] = useState<Record<string, Answer>>({});
 
-  function answer(question: string, value: Answer) {
-    const next = { ...answers, [question]: value };
-    setAnswers(next);
-
-    if (QUESTIONS.every((entry) => next[entry.id] !== undefined)) {
-      onGrade(
-        String(
-          Object.values(next).reduce((sum, entry) => sum + ANSWERS[entry], 0),
-        ),
-      );
-    }
-  }
+  const complete = QUESTIONS.every(
+    (question) => answers[question.id] !== undefined,
+  );
+  const suggested = Object.values(answers).reduce(
+    (sum, answer) => sum + ANSWERS[answer],
+    0,
+  );
 
   return (
     <div>
@@ -91,6 +83,12 @@ export function GuidedGrade({ onGrade }: { onGrade: (grade: string) => void }) {
           id={id}
           className="mt-2 space-y-3 rounded-lg border bg-muted/30 p-3"
         >
+          <p className="text-xs text-muted-foreground">
+            <Trans id="guidedGrade.scoreHint">
+              Yes adds 2 points, partly 1 and no 0. Use your own grade if any
+              question does not fit this business.
+            </Trans>
+          </p>
           {QUESTIONS.map((question) => (
             <div key={question.id} className="space-y-1.5">
               <p id={`${id}-${question.id}`} className="text-xs">
@@ -103,7 +101,12 @@ export function GuidedGrade({ onGrade }: { onGrade: (grade: string) => void }) {
                 value={answers[question.id] ?? ""}
                 aria-labelledby={`${id}-${question.id}`}
                 onValueChange={(value) => {
-                  if (value) answer(question.id, value as Answer);
+                  setAnswers((current) => {
+                    const next = { ...current };
+                    if (value) next[question.id] = value as Answer;
+                    else delete next[question.id];
+                    return next;
+                  });
                 }}
               >
                 <ToggleGroupItem value="yes" className="px-3 text-xs">
@@ -118,11 +121,30 @@ export function GuidedGrade({ onGrade }: { onGrade: (grade: string) => void }) {
               </ToggleGroup>
             </div>
           ))}
-          <p className="text-xs text-muted-foreground">
-            <Trans id="guidedGrade.hint">
-              Answer all five to fill in the grade. You can still change it.
-            </Trans>
-          </p>
+          <div className="flex flex-wrap items-center gap-2" aria-live="polite">
+            {complete ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  onGrade(String(suggested));
+                  setOpen(false);
+                }}
+              >
+                <Trans id="guidedGrade.apply">Use grade {suggested}</Trans>
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              disabled={!Object.keys(answers).length}
+              onClick={() => setAnswers({})}
+            >
+              <Trans id="guidedGrade.reset">Clear answers</Trans>
+            </Button>
+          </div>
         </div>
       ) : null}
     </div>
