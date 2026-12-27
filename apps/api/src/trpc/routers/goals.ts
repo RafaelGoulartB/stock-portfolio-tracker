@@ -330,23 +330,34 @@ export const goalsRouter = router({
         );
       const plannedMonthlyContribution = convert(goal.monthlyContribution);
       const budget = monthlyBudget(historyInput, contributions, goal);
-      const projection = projectGoal({
-        currentValue: summary.totalMarketValue,
-        monthlyContribution: plannedMonthlyContribution,
-        targetValue: goalTargetValue(
+      // Convert the full target once. Rounding monthly income in a second
+      // currency first would multiply that rounding error across years.
+      const targetValue = convert(
+        goalTargetValue(
           goal.targetKind,
-          convert(goal.targetAmount),
+          goal.targetAmount,
           goal.withdrawalRate,
         ),
-        withdrawalRate: goal.withdrawalRate,
-        scenarios: [
-          { scenario: "conservative", annualReturn: goal.conservativeReturn },
-          { scenario: "base", annualReturn: goal.baseReturn },
-          { scenario: "optimistic", annualReturn: goal.optimisticReturn },
-        ],
-        targetMonth: goal.targetMonth,
-        currentMonth: monthOf(today),
-      });
+      );
+      const projection =
+        summary.unquotedPositions > 0 || toDecimal(targetValue) <= 0n
+          ? null
+          : projectGoal({
+              currentValue: summary.totalMarketValue,
+              monthlyContribution: plannedMonthlyContribution,
+              targetValue,
+              withdrawalRate: goal.withdrawalRate,
+              scenarios: [
+                {
+                  scenario: "conservative",
+                  annualReturn: goal.conservativeReturn,
+                },
+                { scenario: "base", annualReturn: goal.baseReturn },
+                { scenario: "optimistic", annualReturn: goal.optimisticReturn },
+              ],
+              targetMonth: goal.targetMonth,
+              currentMonth: monthOf(today),
+            });
 
       return {
         goal,

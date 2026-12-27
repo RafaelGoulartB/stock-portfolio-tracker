@@ -25,8 +25,8 @@ export const GOAL_MAX_YEARS = 60;
 
 /**
  * Defaults for a new goal. Returns are real (above inflation) yearly rates, so
- * every projected amount is in today's money; 4% is the classic sustainable
- * withdrawal rate.
+ * every projected amount is in today's money. The withdrawal rate is an
+ * editable example with no guarantee of funding a particular lifespan.
  */
 export const DEFAULT_GOAL_RATES = {
   withdrawalRate: "0.04",

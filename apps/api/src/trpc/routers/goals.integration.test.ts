@@ -177,14 +177,12 @@ describeIntegration("goals router", () => {
       await expect(caller.adjustContribution(update)).rejects.toMatchObject({
         code: "CONFLICT",
       });
-      await db
-        .insert(cashMovements)
-        .values({
-          userId: owner,
-          operationId: randomUUID(),
-          amountBrl: "100",
-          appliedOn: today,
-        });
+      await db.insert(cashMovements).values({
+        userId: owner,
+        operationId: randomUUID(),
+        amountBrl: "100",
+        appliedOn: today,
+      });
       await expect(
         caller.adjustContribution({
           ...update,
@@ -247,6 +245,60 @@ describeIntegration("goals router", () => {
     });
   });
 
+  it("keeps the monthly budget usable and withholds projections while a price is missing", async () => {
+    await withUsers(1, async ([owner]) => {
+      const userId = owner as string;
+      const caller = callerFor(userId);
+      await caller.save(goal);
+      await db.insert(transactions).values({
+        userId,
+        ticker: "GOAL3",
+        assetClass: "stock_br",
+        currency: "BRL",
+        side: "buy",
+        quantity: "10",
+        price: "100",
+        fees: "0",
+        tradedAt: "2026-01-10",
+      });
+      const options = {
+        displayCurrency: "BRL",
+        quoteSource: "manual",
+      } as const;
+      expect(
+        await caller.overview({ ...options, manualPrices: {} }),
+      ).toMatchObject({
+        unquotedPositions: 1,
+        projection: null,
+        plannedMonthlyContribution: "2000.00",
+      });
+      expect(
+        await caller.overview({ ...options, manualPrices: { GOAL3: "123" } }),
+      ).toMatchObject({
+        unquotedPositions: 0,
+        projection: { targetValue: "300000.00" },
+        currentValue: "1230.00",
+      });
+    });
+  });
+
+  it("converts the full retirement target before rounding and handles sub-cent goals", async () => {
+    await withUsers(1, async ([owner]) => {
+      const caller = callerFor(owner as string);
+      const options = {
+        displayCurrency: "USD",
+        fxSource: "manual",
+        manualRate: "5",
+      } as const;
+      await caller.save({ ...goal, targetAmount: "1000.01" });
+      expect((await caller.overview(options)).projection?.targetValue).toBe(
+        "60000.60",
+      );
+      await caller.save({ ...goal, targetAmount: "0.01", targetKind: "value" });
+      expect((await caller.overview(options)).projection).toBeNull();
+    });
+  });
+
   it("projects from today's value and derives contributions", async () => {
     await withUsers(1, async ([owner]) => {
       const userId = owner as string;
@@ -294,7 +346,7 @@ describeIntegration("goals router", () => {
       // R$ 1,000 a month at 4% a year needs R$ 300,000.
       expect(overview.projection).toMatchObject({
         targetValue: "300000.00",
-        sustainableMonthlyIncome: "500.00",
+        currentMonthlyWithdrawal: "500.00",
         progress: "0.500000",
       });
       expect(overview.plannedMonthlyContribution).toBe("2000.00");

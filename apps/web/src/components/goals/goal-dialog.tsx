@@ -170,8 +170,8 @@ export function GoalDialog({
             </DialogTitle>
             <DialogDescription>
               <Trans id="goals.dialogDescription">
-                State the goal in today&apos;s money. Returns are real (above
-                inflation), so the projection needs no inflation guess.
+                Use today&apos;s money. Enter annual returns after inflation,
+                fees and taxes. Actual returns can be negative.
               </Trans>
             </DialogDescription>
           </DialogHeader>
@@ -296,8 +296,8 @@ export function GoalDialog({
               className="text-xs text-muted-foreground"
             >
               <Trans id="goals.withdrawalHint">
-                Share of the portfolio you would live on each year. 4% is a
-                common rule of thumb for decades of withdrawals.
+                Share of your starting balance for the first year. The default
+                of 4% is an example. The money can run out.
               </Trans>
             </p>
           </div>

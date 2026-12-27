@@ -218,7 +218,7 @@ export function HeadlineStrip({
       <Stat
         label={<Trans id="overview.goal">Goal</Trans>}
         value={
-          partialBook && goals?.goal ? (
+          goals?.goal && !projection ? (
             <Unavailable />
           ) : goals ? (
             projection ? (
@@ -238,10 +238,10 @@ export function HeadlineStrip({
           )
         }
         hint={
-          partialBook && goals?.goal ? (
-            <Trans id="overview.fixBook">
-              Complete the prices to track the goal.
-            </Trans>
+          goals?.goal && !projection ? (
+            <Link to="/goals" className="underline-offset-4 hover:underline">
+              <Trans id="overview.reviewGoal">Check the goal and prices</Trans>
+            </Link>
           ) : projection ? (
             base?.monthsToTarget != null ? (
               <Trans id="overview.goalEta">
@@ -249,9 +249,7 @@ export function HeadlineStrip({
                 scenario
               </Trans>
             ) : (
-              <Trans id="overview.goalFar">
-                Not reached with the current plan
-              </Trans>
+              <Trans id="overview.goalFar">Beyond the 60-year projection</Trans>
             )
           ) : goals ? (
             <Trans id="overview.goalNone">

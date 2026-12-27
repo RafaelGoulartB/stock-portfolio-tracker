@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import type { GoalScenario } from "@portifolio-tracker/shared";
+import { GOAL_MAX_YEARS, type GoalScenario } from "@portifolio-tracker/shared";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
 import {
@@ -46,8 +46,7 @@ import { durationLabel, type GoalOverview, monthKeyLabel } from "./types";
 
 type ProjectionRow = {
   month: string;
-  /** Calendar year of the point; one point per year. */
-  label: string;
+  elapsed: number;
   conservative: number;
   base: number;
   optimistic: number;
@@ -117,7 +116,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
 
       return {
         month: point.month,
-        label: point.month.slice(0, 4),
+        elapsed: index * 12,
         conservative,
         base: Number(point.value),
         optimistic,
@@ -131,7 +130,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
   }
 
   const target = Number(projection.targetValue);
-  const targetYear = goal.targetMonth?.slice(0, 4) ?? null;
+  const firstYear = Number(overview.contributions.currentMonthKey.slice(0, 4));
   const targetMonth = goal.targetMonth
     ? monthKeyLabel(goal.targetMonth, i18n.locale)
     : null;
@@ -140,7 +139,8 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
     : formatMoney("0", currency);
   const dated =
     projection.monthsToTargetMonth !== null &&
-    projection.monthsToTargetMonth > 0;
+    projection.monthsToTargetMonth > 0 &&
+    projection.monthsToTargetMonth <= projection.horizonMonths;
 
   const config: ChartConfig = {
     base: {
@@ -161,8 +161,9 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
         </CardTitle>
         <CardDescription>
           <Trans id="goals.projectionDescription">
-            {planned} a month on top of today&apos;s portfolio. Returns are real
-            (above inflation), so every amount is in today&apos;s money.
+            {planned} at each month-end in today&apos;s money. The three annual
+            returns stay constant. The band shows these assumptions, with no
+            probabilities attached.
           </Trans>
         </CardDescription>
       </CardHeader>
@@ -197,7 +198,13 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
           <ComposedChart data={rows} margin={{ left: 4, right: 12, top: 12 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
-              dataKey="label"
+              dataKey="elapsed"
+              type="number"
+              domain={[0, projection.horizonMonths]}
+              ticks={rows.map((row) => row.elapsed)}
+              tickFormatter={(months: number) =>
+                String(firstYear + months / 12)
+              }
               tickLine={false}
               axisLine={false}
               tickMargin={8}
@@ -237,14 +244,18 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
               strokeWidth={1.5}
               ifOverflow="extendDomain"
             />
-            {targetYear && rows.some((row) => row.label === targetYear) ? (
+            {dated && projection.monthsToTargetMonth !== null ? (
               <ReferenceLine
-                x={targetYear}
+                x={projection.monthsToTargetMonth}
                 stroke="var(--muted-foreground)"
                 strokeOpacity={0.6}
                 label={{
                   value: targetMonth ?? "",
-                  position: "insideTopLeft",
+                  position:
+                    projection.monthsToTargetMonth <
+                    projection.horizonMonths / 2
+                      ? "insideTopRight"
+                      : "insideTopLeft",
                   fill: "var(--muted-foreground)",
                   fontSize: 11,
                 }}
@@ -388,11 +399,19 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
           </Table>
         </div>
         {projection.monthsToTargetMonth !== null &&
-        projection.monthsToTargetMonth < 0 ? (
+        projection.monthsToTargetMonth > GOAL_MAX_YEARS * 12 ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="goals.targetTooFar">
+              Choose a target month within the next 60 years to calculate a
+              monthly amount.
+            </Trans>
+          </p>
+        ) : projection.monthsToTargetMonth !== null &&
+          projection.monthsToTargetMonth <= 0 ? (
           <p className="text-xs text-muted-foreground">
             <Trans id="goals.targetPast">
-              The target month {targetMonth} has passed; set a new one to see
-              what it takes to get there.
+              Your target month is {targetMonth}. Choose a future month to
+              calculate a monthly amount.
             </Trans>
           </p>
         ) : null}

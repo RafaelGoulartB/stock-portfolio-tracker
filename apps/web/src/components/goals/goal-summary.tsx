@@ -1,4 +1,4 @@
-import { plural, t } from "@lingui/core/macro";
+import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { CircleAlert, CircleCheck } from "lucide-react";
@@ -12,14 +12,32 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
   const projection = overview.projection;
   const goal = overview.goal;
 
-  if (!projection || !goal) {
-    return null;
+  if (!goal) return null;
+  if (!projection) {
+    return (
+      <p
+        role="status"
+        className="rounded-xl border p-4 text-sm text-muted-foreground"
+      >
+        {overview.unquotedPositions > 0 ? (
+          <Trans id="goals.incomplete">
+            Some holdings have no price. Complete the quotes to see progress and
+            projections. Your contribution history is still available.
+          </Trans>
+        ) : (
+          <Trans id="goals.tooSmall">
+            The goal rounds to zero in this currency. Change the display
+            currency or review the target.
+          </Trans>
+        )}
+      </p>
+    );
   }
 
   const currency = overview.displayCurrency;
   const progress = Math.min(1, Math.max(0, Number(projection.progress)));
   const withdrawal = formatPercentAxis(Number(goal.withdrawalRate));
-  const income = formatMoney(projection.targetMonthlyIncome, currency);
+  const income = formatMoney(projection.targetMonthlyWithdrawal, currency);
   const base = projection.scenarios.find((entry) => entry.scenario === "base");
   const baseReturn = base ? formatPercentAxis(Number(base.annualReturn)) : "";
   const targetMonth = goal.targetMonth
@@ -27,32 +45,13 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
     : null;
 
   return (
-    <StatStrip
-      className="sm:grid-cols-2 xl:grid-cols-4"
-      footer={
-        overview.unquotedPositions > 0
-          ? i18n._(
-              t({
-                id: "goals.unquoted",
-                message: plural(
-                  { count: overview.unquotedPositions },
-                  {
-                    one: "# asset without a quote is left out of today's value.",
-                    other:
-                      "# assets without a quote are left out of today's value.",
-                  },
-                ),
-              }),
-            )
-          : undefined
-      }
-    >
+    <StatStrip className="sm:grid-cols-2 xl:grid-cols-4">
       <Stat
         label={<Trans id="goals.target">Goal</Trans>}
         value={formatMoney(projection.targetValue, currency)}
         hint={
           <Trans id="goals.targetHint">
-            Pays {income} a month at a {withdrawal} yearly withdrawal.
+            {income} per month at an initial annual withdrawal of {withdrawal}.
           </Trans>
         }
       />
@@ -82,20 +81,22 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
         </div>
       </Stat>
       <Stat
-        label={<Trans id="goals.incomeToday">Income it pays today</Trans>}
+        label={
+          <Trans id="goals.incomeToday">Hypothetical withdrawal today</Trans>
+        }
         value={
           <Trans id="goals.perMonthValue">
-            {formatMoney(projection.sustainableMonthlyIncome, currency)}/mo
+            {formatMoney(projection.currentMonthlyWithdrawal, currency)}/mo
           </Trans>
         }
         hint={
           <Trans id="goals.incomeTodayHint">
-            At the same {withdrawal} withdrawal, of {income} wanted.
+            At {withdrawal} a year. Actual income and future returns may differ.
           </Trans>
         }
       />
       <Stat
-        label={<Trans id="goals.baseReach">Base scenario reaches it</Trans>}
+        label={<Trans id="goals.baseReach">Base scenario</Trans>}
         value={
           base?.monthsToTarget === 0 ? (
             <Trans id="goals.reached">Reached</Trans>

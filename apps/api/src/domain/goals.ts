@@ -10,7 +10,6 @@ import {
   type Decimal,
   div,
   formatDecimal,
-  isZero,
   mul,
   sub,
   toDecimal,
@@ -25,6 +24,7 @@ import {
 const MONEY_PLACES = 2;
 const RATE_PLACES = 6;
 const ONE = toDecimal("1");
+const CENT = toDecimal("0.01");
 const TWELVE = toDecimal("12");
 const MONTHS_PER_YEAR = 12;
 /** Shortest chart, so a goal already in reach still shows a trajectory. */
@@ -451,16 +451,23 @@ export function goalTargetValue(
   );
 }
 
-/**
- * Monthly rate equivalent to a yearly one, `(1 + yearly)^(1/12) - 1`. The
- * twelfth root has no exact decimal form, so it is taken on a float and
- * rounded to the ledger's 8 places; over the longest projection the error
- * stays below a millionth of the value.
- */
+/** Round the twelfth root of yearly growth once, at ledger precision. */
 export function monthlyRate(yearly: string): Decimal {
-  const rate = (1 + Number(yearly)) ** (1 / MONTHS_PER_YEAR) - 1;
+  const annual = toDecimal(yearly);
+  if (annual < ZERO)
+    throw new RangeError("Expected a non-negative real return");
 
-  return toDecimal(rate.toFixed(8));
+  // Compare midpoint powers as integers. Multiplying by 2^12 keeps the
+  // half-unit used for rounding exact even for very small annual returns.
+  const scaledGrowth = (ONE + annual) * ONE ** 11n * 2n ** 12n;
+  let low = ONE;
+  let high = ONE + annual;
+  while (low < high) {
+    const middle = (low + high) / 2n;
+    if ((2n * middle + 1n) ** 12n <= scaledGrowth) low = middle + 1n;
+    else high = middle;
+  }
+  return low - ONE;
 }
 
 export type GoalProjectionPoint = {
@@ -479,7 +486,7 @@ export type GoalScenarioProjection = {
   reachMonth: string | null;
   /** Value at the target month with the planned contribution. */
   valueAtTargetMonth: string | null;
-  /** Monthly contribution that reaches the goal exactly at the target month. */
+  /** Least whole-cent payment that funds the goal by the deadline, after any pause. */
   requiredMonthlyContribution: string | null;
   /** Whether the planned contribution reaches the goal by the target month. */
   onTrack: boolean | null;
@@ -489,10 +496,10 @@ export type GoalScenarioProjection = {
 
 export type GoalProjection = {
   targetValue: string;
-  /** Monthly income the target value pays at the withdrawal rate. */
-  targetMonthlyIncome: string;
-  /** Monthly income today's value would pay at the withdrawal rate. */
-  sustainableMonthlyIncome: string;
+  /** Initial monthly withdrawal at the target balance. */
+  targetMonthlyWithdrawal: string;
+  /** Initial monthly withdrawal at the current balance, not earned income. */
+  currentMonthlyWithdrawal: string;
   /** Current value over the target value, not capped at 1. */
   progress: string;
   /** Months from now until the target month, `null` without one. */
@@ -510,6 +517,8 @@ export type GoalProjectionInput = {
   scenarios: readonly { scenario: GoalScenario; annualReturn: string }[];
   /** `YYYY-MM`, optional. */
   targetMonth: string | null;
+  /** Number of initial months with no contributions, for a what-if run. */
+  pauseMonths?: number;
   /** `YYYY-MM` the projection starts from. */
   currentMonth: string;
 };
@@ -531,6 +540,7 @@ function simulate(
   rate: Decimal,
   target: Decimal,
   months: number,
+  pauseMonths: number,
 ): Simulation {
   const growth = add(ONE, rate);
   const values: Decimal[] = [start];
@@ -538,7 +548,7 @@ function simulate(
   let value = start;
 
   for (let month = 1; month <= months; month += 1) {
-    value = add(mul(value, growth), contribution);
+    value = add(mul(value, growth), month <= pauseMonths ? ZERO : contribution);
     values.push(value);
 
     if (monthsToTarget === null && value >= target) {
@@ -550,34 +560,46 @@ function simulate(
 }
 
 /**
- * Contribution per month that turns `start` into `target` in `months`
- * months at `rate`: `(target - start * g) * rate / (g - 1)` with
- * `g = (1 + rate)^months`, or the straight split at a zero rate. Never
- * negative: a goal growth alone reaches needs nothing more.
+ * Solve the ordinary annuity in ledger units with the very same monthly
+ * rate as the chart. Keep both powers exact until the final division.
+ * Rounding each month's growth is equivalent to adding at most half a
+ * ledger unit to each payment. This bounds the first possible cent from
+ * below. Replay it once. One more cent exceeds the entire rounding interval.
  */
 function requiredContribution(
   start: Decimal,
   target: Decimal,
   rate: Decimal,
   months: number,
-): Decimal {
-  let compounded = ONE;
+): string | null {
+  if (start >= target) return "0.00";
+  if (months === 0) return null;
 
-  for (let month = 0; month < months; month += 1) {
-    compounded = mul(compounded, add(ONE, rate));
+  const growth = add(ONE, rate);
+  const n = BigInt(months);
+  if (rate === ZERO) {
+    const divisor = n * CENT;
+    return formatDecimal(
+      ((target - start + divisor - 1n) / divisor) * CENT,
+      MONEY_PLACES,
+    );
   }
-
-  const gap = sub(target, mul(start, compounded));
-
-  if (gap <= ZERO) {
-    return ZERO;
+  const numerator = growth ** n;
+  const denominator = ONE ** n;
+  // Payment before rounding = (target - start * g^n) * (g - 1) / (g^n - 1).
+  const gap = (target * denominator - start * numerator) * rate;
+  const factor = (numerator - denominator) * ONE;
+  const lower = gap - factor / 2n;
+  const step = CENT * factor;
+  const payment = lower <= ZERO ? ZERO : ((lower + step - 1n) / step) * CENT;
+  let balance = start;
+  for (let month = 0; month < months && balance < target; month += 1) {
+    balance = add(mul(balance, growth), payment);
   }
-
-  if (isZero(rate)) {
-    return div(gap, toDecimal(String(months)));
-  }
-
-  return div(mul(gap, rate), sub(compounded, ONE));
+  return formatDecimal(
+    balance >= target ? payment : payment + CENT,
+    MONEY_PLACES,
+  );
 }
 
 /**
@@ -591,6 +613,11 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
   const contribution = toDecimal(input.monthlyContribution);
   const target = toDecimal(input.targetValue);
   const withdrawal = toDecimal(input.withdrawalRate);
+  const pause = input.pauseMonths ?? 0;
+  if (!Number.isInteger(pause) || pause < 0 || pause > MAX_MONTHS) {
+    throw new RangeError("Invalid contribution pause");
+  }
+  if (target <= ZERO) throw new RangeError("Expected a positive goal");
   const toTargetMonth =
     input.targetMonth === null
       ? null
@@ -602,7 +629,7 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
     return {
       scenario,
       rate,
-      run: simulate(current, contribution, rate, target, MAX_MONTHS),
+      run: simulate(current, contribution, rate, target, MAX_MONTHS, pause),
     };
   });
 
@@ -652,13 +679,15 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
           ? formatDecimal(run.values[toTargetMonth], MONEY_PLACES)
           : null,
         requiredMonthlyContribution: datedTarget
-          ? formatDecimal(
-              requiredContribution(current, target, rate, toTargetMonth),
-              MONEY_PLACES,
+          ? requiredContribution(
+              run.values[Math.min(pause, toTargetMonth)],
+              target,
+              rate,
+              Math.max(0, toTargetMonth - pause),
             )
           : null,
         onTrack:
-          toTargetMonth === null
+          toTargetMonth === null || toTargetMonth > MAX_MONTHS
             ? null
             : run.monthsToTarget !== null &&
               run.monthsToTarget <= Math.max(0, toTargetMonth),
@@ -669,11 +698,11 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
 
   return {
     targetValue: formatDecimal(target, MONEY_PLACES),
-    targetMonthlyIncome: formatDecimal(
+    targetMonthlyWithdrawal: formatDecimal(
       div(mul(target, withdrawal), TWELVE),
       MONEY_PLACES,
     ),
-    sustainableMonthlyIncome: formatDecimal(
+    currentMonthlyWithdrawal: formatDecimal(
       div(mul(current, withdrawal), TWELVE),
       MONEY_PLACES,
     ),

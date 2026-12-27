@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toDecimal } from "../lib/decimal";
+import { formatDecimal, mul, toDecimal } from "../lib/decimal";
 import {
   addMonths,
   contributionDifference,
@@ -484,7 +484,7 @@ describe("projectGoal", () => {
     expect(projection.progress).toBe("0.000000");
   });
 
-  it("derives today's sustainable income and the progress", () => {
+  it("derives today's hypothetical withdrawal and the progress", () => {
     const projection = projectGoal({
       currentValue: "1500000",
       monthlyContribution: "0",
@@ -495,8 +495,8 @@ describe("projectGoal", () => {
       currentMonth: "2026-10",
     });
 
-    expect(projection.targetMonthlyIncome).toBe("10000.00");
-    expect(projection.sustainableMonthlyIncome).toBe("5000.00");
+    expect(projection.targetMonthlyWithdrawal).toBe("10000.00");
+    expect(projection.currentMonthlyWithdrawal).toBe("5000.00");
     expect(projection.progress).toBe("0.500000");
     expect(projection.monthsToTargetMonth).toBeNull();
     expect(projection.scenarios[0].monthsToTarget).toBeNull();
@@ -534,6 +534,113 @@ describe("projectGoal", () => {
 
     // Rounded to cents per month, so it lands within a few reais.
     expect(Math.abs(value - 1_000_000)).toBeLessThan(5);
+  });
+
+  const smallGoal = {
+    currentValue: "0",
+    monthlyContribution: "33.33",
+    targetValue: "100",
+    withdrawalRate: "0.04",
+    scenarios,
+    targetMonth: "2027-01",
+    currentMonth: "2026-10",
+  };
+
+  it("rounds payments up to the first affordable cent and replays the full pause", () => {
+    expect(projectGoal(smallGoal).scenarios[0]).toMatchObject({
+      requiredMonthlyContribution: "33.34",
+      valueAtTargetMonth: "99.99",
+      onTrack: false,
+    });
+    const paused = projectGoal({ ...smallGoal, pauseMonths: 2 });
+    expect(paused.scenarios[0]).toMatchObject({
+      requiredMonthlyContribution: "100.00",
+      valueAtTargetMonth: "33.33",
+      reachMonth: "2027-04",
+      monthsToTarget: 6,
+    });
+    expect(
+      projectGoal({ ...smallGoal, pauseMonths: 4 }).scenarios[0],
+    ).toMatchObject({
+      requiredMonthlyContribution: null,
+      valueAtTargetMonth: "0.00",
+      onTrack: false,
+    });
+    expect(
+      projectGoal({ ...smallGoal, currentValue: "99.50", pauseMonths: 3 })
+        .scenarios[1],
+    ).toMatchObject({ requiredMonthlyContribution: "0.00", onTrack: true });
+  });
+
+  it.each([
+    [0, "0.00000007", "2031-01", "1500.17"],
+    [7, "0.04", "2046-10", "1800000"],
+    [11, "0.2", "2086-10", "98765432100000.97"],
+  ] as const)(
+    "finds the minimum payment after a %i month pause at %s",
+    (pauseMonths, annualReturn, targetMonth, targetValue) => {
+      const input = {
+        ...smallGoal,
+        currentValue: "12.99",
+        pauseMonths,
+        targetMonth,
+        targetValue,
+        scenarios: [{ scenario: "base" as const, annualReturn }],
+      };
+      const needed =
+        projectGoal(input).scenarios[0].requiredMonthlyContribution;
+      expect(needed).not.toBeNull();
+      const replay = (payment: string) =>
+        projectGoal({ ...input, monthlyContribution: payment }).scenarios[0]
+          .onTrack;
+      expect(replay(needed as string)).toBe(true);
+      expect(
+        replay(
+          formatDecimal(toDecimal(needed as string) - toDecimal("0.01"), 2),
+        ),
+      ).toBe(false);
+    },
+  );
+
+  it("replays cent boundaries at every horizon, including targets within one ledger unit", () => {
+    for (const months of [1, 2, 7, 12, 36, 121, 240, 480, 719, 720]) {
+      for (const annualReturn of ["0", "0.00000007", "0.03999", "0.2"]) {
+        const input = {
+          ...smallGoal,
+          currentValue: "0.01",
+          monthlyContribution: "5.00",
+          targetMonth: addMonths(smallGoal.currentMonth, months),
+          scenarios: [{ scenario: "base" as const, annualReturn }],
+        };
+        const rate = monthlyRate(annualReturn);
+        let balance = toDecimal(input.currentValue);
+        for (let month = 0; month < months; month += 1) {
+          balance += mul(balance, rate) + toDecimal(input.monthlyContribution);
+        }
+        const atBoundary = (offset: bigint) =>
+          projectGoal({
+            ...input,
+            targetValue: formatDecimal(balance + offset),
+          }).scenarios[0].requiredMonthlyContribution;
+        expect(atBoundary(0n)).toBe("5.00");
+        expect(atBoundary(1n)).toBe("5.01");
+      }
+    }
+  });
+
+  it("does not classify dates beyond the model horizon or accept invalid pauses", () => {
+    expect(
+      projectGoal({ ...smallGoal, targetMonth: "2086-11" }).scenarios[0],
+    ).toMatchObject({
+      onTrack: null,
+      valueAtTargetMonth: null,
+      requiredMonthlyContribution: null,
+    });
+    for (const pauseMonths of [-1, 1.5, 721]) {
+      expect(() => projectGoal({ ...smallGoal, pauseMonths })).toThrow(
+        RangeError,
+      );
+    }
   });
 
   it("needs nothing more once growth alone reaches the goal", () => {
