@@ -900,6 +900,39 @@ export function compareOrderCost(input: {
   };
 }
 
+function receiptTotal(receipts: readonly (string | null)[]) {
+  let total = ZERO;
+  for (const value of receipts) {
+    if (value === null) return null;
+    total = add(total, toDecimal(value));
+  }
+  return total;
+}
+
+/**
+ * Only this checklist's confirmations, expressed in its frozen currency.
+ * A missing receipt may be a trade recorded elsewhere. It is never zero.
+ * The net can be negative if more cash was withdrawn than was spent.
+ */
+export function settledFunding(
+  fresh: string,
+  receipts: readonly (string | null)[],
+  cash: { amount: string | null; withdrawal: boolean } | null,
+) {
+  if (!receipts.length && !cash) return null;
+  const purchases = receiptTotal(receipts);
+  if (purchases === null || cash?.amount === null) return null;
+  const movement = toDecimal(cash?.amount ?? "0");
+  const signedCash = cash?.withdrawal ? -movement : movement;
+  const net = add(purchases, signedCash);
+  return {
+    purchases: formatDecimal(purchases, MONEY_PLACES),
+    cash: formatDecimal(signedCash, MONEY_PLACES),
+    net: formatDecimal(net, MONEY_PLACES),
+    difference: formatDecimal(sub(net, toDecimal(fresh)), MONEY_PLACES),
+  };
+}
+
 /**
  * Compare actual purchases to the fresh deposit. A skipped order may have
  * been imported elsewhere, so do not guess when any receipt is absent.
@@ -910,9 +943,9 @@ export function reconcileCash(
   receipts: readonly (string | null)[],
   withdrawalLimit: string | null,
 ) {
-  if (!receipts.length || receipts.some((value) => value === null)) return null;
-  const left =
-    toDecimal(fresh) - sum(receipts.map((amount) => toDecimal(amount ?? "0")));
+  const purchases = receiptTotal(receipts);
+  if (!receipts.length || purchases === null) return null;
+  const left = sub(toDecimal(fresh), purchases);
   const result = formatDecimal(left, MONEY_PLACES);
   const withdrawal = withdrawalLimit !== null;
   const shortfall = max(ZERO, -left - toDecimal(withdrawalLimit ?? "0"));

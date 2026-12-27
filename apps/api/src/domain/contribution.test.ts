@@ -7,6 +7,7 @@ import {
   planContribution,
   purchaseFunding,
   reconcileCash,
+  settledFunding,
 } from "./contribution";
 
 function asset(
@@ -884,5 +885,52 @@ describe("remaining cash after fills", () => {
       remaining: "-40.00",
     });
     expect(reconcileCash("100", ["90"], "50")?.suggested).toBeNull();
+  });
+});
+
+describe("funding confirmed in a checklist", () => {
+  it("uses actual purchases plus deposits and subtracts reused cash only once", () => {
+    expect(
+      settledFunding("5000", ["2539.63", "150.12"], {
+        amount: "2310.25",
+        withdrawal: false,
+      }),
+    ).toEqual({
+      purchases: "2689.75",
+      cash: "2310.25",
+      net: "5000.00",
+      difference: "0.00",
+    });
+    expect(
+      settledFunding("5000", ["5500.01"], { amount: "500", withdrawal: true }),
+    ).toEqual({
+      purchases: "5500.01",
+      cash: "-500.00",
+      net: "5000.01",
+      difference: "0.01",
+    });
+    expect(
+      settledFunding("200", ["50"], { amount: "75", withdrawal: true }),
+    ).toMatchObject({ net: "-25.00", difference: "-225.00" });
+  });
+  it("reconciles all-cash deposits and all-purchase plans without counting a gap as savings", () => {
+    expect(
+      settledFunding("150", [], { amount: "130", withdrawal: false }),
+    ).toMatchObject({ net: "130.00", difference: "-20.00" });
+    expect(settledFunding("100", ["50.13", "49.86"], null)).toMatchObject({
+      net: "99.99",
+      difference: "-0.01",
+    });
+    expect(
+      settledFunding("999999999999.99", ["999999999999.97", "0.02"], null)
+        ?.difference,
+    ).toBe("0.00");
+  });
+  it("withholds the total for skipped, external and unconverted lines", () => {
+    expect(settledFunding("350", ["100", null], null)).toBeNull();
+    expect(
+      settledFunding("350", ["100"], { amount: null, withdrawal: false }),
+    ).toBeNull();
+    expect(settledFunding("350", [], null)).toBeNull();
   });
 });
