@@ -202,3 +202,68 @@ describe("hypothetical losses", () => {
     });
   });
 });
+
+describe("concentration in stocks and BDRs", () => {
+  it("keeps the entire book in the denominator and ranks current holdings and targets separately", () => {
+    const list = [
+      ...book,
+      {
+        ticker: "BDR",
+        assetClass: "bdr" as const,
+        marketValue: "30000",
+        targetWeight: "0.20",
+      },
+      {
+        ticker: "ETF",
+        assetClass: "etf" as const,
+        marketValue: "70000",
+        targetWeight: "0.05",
+      },
+    ];
+    const result = targetClasses(list).stocks;
+    expect(result.today).toEqual({
+      tickers: ["BDR", "D", "A"],
+      largest: "0.15000000",
+      combined: "0.37500000",
+    });
+    expect(result.target).toEqual({
+      tickers: ["B", "D", "BDR"],
+      largest: "0.30000000",
+      combined: "0.75000000",
+    });
+    expect(targetClasses(list.slice().reverse()).stocks).toEqual(result);
+  });
+  it("includes holdings without an assigned target and breaks ties by ticker", () => {
+    const priced = book.map((row) =>
+      row.ticker === "B" ? { ...row, targetWeight: null } : row,
+    );
+    expect(targetClasses(priced).stocks.today?.tickers).toEqual([
+      "D",
+      "A",
+      "B",
+    ]);
+    expect(targetClasses(priced).stocks.target?.tickers).toEqual(["D", "A"]);
+    const unpriced = priced.map((row) =>
+      row.ticker === "C" ? { ...row, marketValue: null } : row,
+    );
+    expect(targetClasses(unpriced).stocks.today).toBeNull();
+    expect(targetClasses(unpriced).stocks.target?.combined).toBe("0.40000000");
+  });
+  it("distinguishes no holding in the selected classes from an unknown total or an invalid draft", () => {
+    const fund = [
+      {
+        ticker: "ETF",
+        assetClass: "etf" as const,
+        targetWeight: "0.9",
+        marketValue: "500",
+      },
+    ];
+    expect(targetClasses(fund).stocks.today).toEqual({
+      tickers: [],
+      largest: "0.00000000",
+      combined: "0.00000000",
+    });
+    expect(targetClasses([...book, ...fund]).stocks.target).toBeNull();
+    expect(targetClasses([]).stocks.today).toBeNull();
+  });
+});

@@ -14,6 +14,7 @@ import {
   toDecimal,
   ZERO,
 } from "../lib/decimal";
+import { type StockComparison, stockExposure } from "./exposure";
 import { targetFill } from "./plan-position";
 import { convertMoney, tradeCashTotal } from "./positions";
 
@@ -119,6 +120,7 @@ export type ContributionPlan = {
   orders: ContributionOrder[];
   /** A missing holding prevents a reliable portfolio weight and order list. */
   unpriced: string[];
+  stocks: StockComparison | null;
   mix: {
     assetClass: AssetClass;
     before: string | null;
@@ -474,6 +476,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
   if (unpriced.length) {
     return {
       unpriced,
+      stocks: null,
       mix: [],
       orders: [],
       skipped: unpriced.map((ticker) => ({
@@ -814,6 +817,11 @@ export function planContribution(input: ContributionInput): ContributionPlan {
   return {
     orders,
     unpriced,
+    stocks: {
+      today: stockExposure(book, bookValue, (_, index) => heldBefore[index]),
+      after: stockExposure(book, bookAfter, (_, index) => heldAfter[index]),
+      target: stockExposure(book, plan, (_, index) => targets[index]),
+    },
     mix,
     cashTotal: formatDecimal(cashTotal, MONEY_PLACES),
     cashUsed: formatDecimal(cashUsed, MONEY_PLACES),

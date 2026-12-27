@@ -212,6 +212,36 @@ function simulate(
       assert(cash.held * ONE >= gross * toDecimal(cash.targetWeight));
     const final = sum(book.map((row) => row.held));
     assert(final <= gross && cash.held >= ZERO);
+    // Rank the full book independently of the running selection in the planner.
+    const leaders = book
+      .filter(
+        (row) =>
+          row.held > ZERO &&
+          (row.assetClass === "stock_br" || row.assetClass === "stock_us"),
+      )
+      .sort((a, b) =>
+        a.held === b.held
+          ? a.ticker < b.ticker
+            ? -1
+            : 1
+          : a.held > b.held
+            ? -1
+            : 1,
+      )
+      .slice(0, 3);
+    const projected = plan.stocks?.after;
+    assert(projected);
+    assert.deepEqual(
+      projected.tickers,
+      leaders.map((row) => row.ticker),
+    );
+    const weight = (value: Decimal) =>
+      formatDecimal((value * ONE + final / 2n) / final);
+    assert.equal(projected.largest, weight(leaders[0]?.held ?? ZERO));
+    assert.equal(
+      projected.combined,
+      weight(sum(leaders.map((row) => row.held))),
+    );
     // Independent total variation distance with just one final division.
     const distance =
       sum(

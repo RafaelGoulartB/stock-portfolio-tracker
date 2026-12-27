@@ -29,7 +29,11 @@ ranking nor a change in distance predicts returns.
    The order breakdown distinguishes today's weight, the lower weight with
    new money still unassigned, and the final weight. It shows each ceiling
    alongside total purchases in the class. Class labels do not reveal overlap
-   within funds.
+   within funds. The concentration comparison separately ranks direct stocks
+   and BDRs today, after purchases and at target weights. It shows the largest
+   position and up to three leaders as shares of the whole portfolio, including
+   cash. Multiple tickers for an issuer remain distinct. Missing holding
+   prices prevent a reliable current ranking.
 4. **Executable orders.** The preferences are five orders and a BRL 250
    minimum, converted at spot when needed. The engine can relax either to
    avoid abandoning feasible purchases. Whole units, currency costs and
@@ -116,6 +120,11 @@ exercise cannot send an order, lift a pause, save a trade or edit a target.
   downturns. The comparison offers a separate prompt for liquidity needs
   because a planned withdrawal and a reaction to recent prices can have
   very different motives.
+- [Goetzmann and Kumar (2008)](https://doi.org/10.1093/rof/rfn005)
+  observed underdiversification in US brokerage accounts, including among
+  investors who followed trends. Showing the leading tickers helps users
+  decide what to stress test. Three is a display choice. The study establishes
+  neither a safe portfolio weight nor a causal effect of this interface.
 - [Lord, Lepper and Preston (1984)](https://pubmed.ncbi.nlm.nih.gov/6527215/)
   studied considering opposing evidence in judgment tasks. The optional
   review prompts and the request to justify a one-time exception adapt this
@@ -180,9 +189,10 @@ may need the cash for expenses. Keep that decision explicit.
   cent. Units are whole on B3, have four decimals abroad and eight in crypto.
 - Prices reach the plan as quoted. Rounding one to cents before multiplying it
   by the units would overspend.
-- Before the order limit, adding money never lowers the common fill level. The
-  limit drops the smallest order, so near a tie more money can change which
-  asset is left for next time.
+- Before the order limit, adding money never lowers the common fill level.
+  The flexible limit removes small orders only when the budget still fits.
+  An explicit hard cap instead prioritizes lower fills. Near a tie, more
+  money can change which asset is left for next time.
 - Equal fills receive proportional amounts before limits and lot rounding.
 - A missing holding value stops the plan. Missing price history alone never
   favors a purchase.

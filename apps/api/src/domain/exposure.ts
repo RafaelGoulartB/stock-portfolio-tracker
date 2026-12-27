@@ -2,6 +2,7 @@ import type { AllocationRow } from "@portifolio-tracker/shared";
 import {
   add,
   type Decimal,
+  div,
   formatDecimal,
   sub,
   toDecimal,
@@ -70,4 +71,60 @@ export function groupExposure(
       gap: formatDecimal(sub(group.target, group.current), WEIGHT_PLACES),
       held: group.held,
     }));
+}
+
+export type StockExposure = {
+  /** The three largest positive positions in order of value, or fewer. */
+  tickers: string[];
+  largest: string;
+  combined: string;
+};
+
+export type StockComparison = {
+  today: StockExposure | null;
+  after?: StockExposure | null;
+  target: StockExposure | null;
+};
+
+/**
+ * Measures direct stock and BDR weights against the whole portfolio. The
+ * leaders can change between snapshots. Asset labels give no reliable way to
+ * consolidate issuers or look through a fund, so this is a ticker comparison.
+ */
+export function stockExposure<
+  T extends Pick<AllocationRow, "ticker" | "assetClass">,
+>(
+  assets: readonly T[],
+  total: Decimal | null,
+  exposureOf: (asset: T, index: number) => Decimal,
+): StockExposure | null {
+  if (total === null || total <= ZERO) return null;
+  const leaders: { ticker: string; value: Decimal }[] = [];
+  for (const [index, asset] of assets.entries()) {
+    const { assetClass, ticker } = asset;
+    if (
+      assetClass !== "stock_br" &&
+      assetClass !== "stock_us" &&
+      assetClass !== "bdr"
+    )
+      continue;
+    const value = exposureOf(asset, index);
+    if (value <= ZERO) continue;
+    const rank = leaders.findIndex(
+      (other) =>
+        value > other.value || (value === other.value && ticker < other.ticker),
+    );
+    if (rank < 0 && leaders.length === 3) continue;
+    leaders.splice(rank < 0 ? leaders.length : rank, 0, { ticker, value });
+    if (leaders.length > 3) leaders.pop();
+  }
+  const sum = leaders.reduce((acc, item) => add(acc, item.value), ZERO);
+  return {
+    tickers: leaders.map((item) => item.ticker),
+    largest: formatDecimal(
+      div(leaders[0]?.value ?? ZERO, total),
+      WEIGHT_PLACES,
+    ),
+    combined: formatDecimal(div(sum, total), WEIGHT_PLACES),
+  };
 }

@@ -934,3 +934,44 @@ describe("funding confirmed in a checklist", () => {
     expect(settledFunding("350", [], null)).toBeNull();
   });
 });
+
+describe("stock exposure on the funded book", () => {
+  it("compares the largest holdings at spot after costs, even when the previous leader has no order", () => {
+    const result = plan(
+      [
+        asset("OLD", "0.1", "100"),
+        asset("NEW", "0.9", "0", { executionPrice: "125", spotPrice: "100" }),
+      ],
+      { amount: "400" },
+    );
+    expect(amounts(result)).toEqual({ NEW: "400.00" });
+    expect(result.stocks).toEqual({
+      today: {
+        tickers: ["OLD"],
+        largest: "1.00000000",
+        combined: "1.00000000",
+      },
+      after: {
+        tickers: ["NEW", "OLD"],
+        largest: "0.76190476",
+        combined: "1.00000000",
+      },
+      target: {
+        tickers: ["NEW", "OLD"],
+        largest: "0.90000000",
+        combined: "1.00000000",
+      },
+    });
+  });
+  it("counts unallocated funds and never reports exposure with a missing held price", () => {
+    const result = plan([
+      asset("A", "0.6", "0"),
+      asset("HOLD", "0.6", "0", { paused: true }),
+    ]);
+    expect(result.cashTotal).toBe("500.00");
+    expect(result.stocks?.today).toBeNull();
+    expect(result.stocks?.after?.largest).toBe("0.50000000");
+    expect(result.stocks?.target?.combined).toBe("1.00000000");
+    expect(plan([asset("A", "0.8", null)]).stocks).toBeNull();
+  });
+});

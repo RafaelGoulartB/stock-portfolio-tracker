@@ -8,6 +8,7 @@ import {
   toDecimal,
   ZERO,
 } from "../lib/decimal";
+import { stockExposure } from "./exposure";
 
 const WEIGHT_PLACES = 8;
 /** Targets are edited in hundredths of a percent (`0.0001`). */
@@ -155,6 +156,14 @@ export function targetClasses(rows: readonly TargetRow[]) {
     cash: formatDecimal(cash.target),
     over: assigned > ONE,
     complete: total !== null,
+    stocks: {
+      today: stockExposure(rows, total, (row) =>
+        toDecimal(row.marketValue ?? "0"),
+      ),
+      target: stockExposure(rows, assigned > ONE ? null : ONE, (row) =>
+        toDecimal(row.targetWeight ?? "0"),
+      ),
+    },
     groups: [...groups].map(([assetClass, entry]) => ({
       assetClass,
       members: entry.members,
