@@ -14,6 +14,11 @@
   visible when the form opened, even across background refreshes. The API
   uses the existing account timestamp at JavaScript millisecond precision
   and advances it on every change.
+- **Commitment.** A new plan has no suggested monthly amount. Bulk imports
+  and reinvestments can inflate past purchases. The monthly amount comes
+  from the user, with blank meaning zero. The form keeps separate drafts
+  per currency and target kind, and previews both the capital target and
+  the monthly budget before saving.
 - **Real terms.** Enter constant annual returns after inflation, fees and
   taxes. Amounts are in today's money. An income goal implies a capital
   target of `income × 12 / withdrawal rate`. Multiplying a balance by the

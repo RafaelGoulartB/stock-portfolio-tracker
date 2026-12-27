@@ -32,17 +32,6 @@ export const Route = createFileRoute("/_app/goals")({
   component: GoalsPage,
 });
 
-/** Whole currency units of a decimal string, for a friendlier suggestion. */
-function wholeUnits(value: string | null): string | null {
-  if (value === null || value.startsWith("-")) {
-    return null;
-  }
-
-  const whole = value.split(".")[0] ?? "0";
-
-  return whole === "0" ? null : whole;
-}
-
 function GoalsPage() {
   const portfolioInput = usePortfolioQueryInput();
   const utils = trpc.useUtils();
@@ -172,9 +161,6 @@ function GoalsPage() {
         <GoalDialog
           goal={data.goal}
           displayCurrency={data.displayCurrency}
-          suggestedContribution={wholeUnits(
-            data.contributions.recent.monthlyAverage,
-          )}
           onClose={() => setEditing(false)}
           onSaved={async () => {
             await Promise.all([

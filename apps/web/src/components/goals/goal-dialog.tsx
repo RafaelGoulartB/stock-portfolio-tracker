@@ -33,13 +33,15 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { trpc } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 import {
   formatDecimalInput,
   formatPercentInput,
-  parseMoneyInput,
   parsePercentInput,
 } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
+import { goalTargetValue } from "../../../../api/src/domain/goals";
+import { trialAmount } from "./types";
 
 type RateField =
   | "withdrawalRate"
@@ -64,22 +66,15 @@ function returnLabel(field: (typeof RETURN_FIELDS)[number]) {
   }
 }
 
-/**
- * Creates, edits or removes the account's goal. A new goal starts from the
- * display currency, the recent average contribution and the default real
- * returns.
- */
+/** Imported positions are not evidence of how much a user can afford. */
 export function GoalDialog({
   goal: initialGoal,
   displayCurrency,
-  suggestedContribution,
   onClose,
   onSaved,
 }: {
   goal: GoalSettings | null;
   displayCurrency: Currency;
-  /** Recent average monthly contribution, offered for a new goal. */
-  suggestedContribution: string | null;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
@@ -92,12 +87,21 @@ export function GoalDialog({
   const [targetKind, setTargetKind] = useState<GoalTargetKind>(
     goal?.targetKind ?? "income",
   );
-  const [targetAmount, setTargetAmount] = useState(
-    formatDecimalInput(goal?.targetAmount ?? null),
-  );
-  const [monthlyContribution, setMonthlyContribution] = useState(
-    formatDecimalInput(goal?.monthlyContribution ?? suggestedContribution),
-  );
+  // Switching units never reinterprets income as capital, or reais as dollars.
+  // Keeping the typed drafts separate also makes a switch reversible.
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const targetKey = `${currency}-${targetKind}`;
+  const savedTarget =
+    goal?.currency === currency && goal.targetKind === targetKind
+      ? goal.targetAmount
+      : null;
+  const savedMonthly =
+    goal?.currency === currency ? goal.monthlyContribution : null;
+  const targetAmount = amounts[targetKey] ?? formatDecimalInput(savedTarget);
+  const monthlyContribution =
+    amounts[currency] ?? formatDecimalInput(savedMonthly);
+  const changeAmount = (key: string, value: string) =>
+    setAmounts((current) => ({ ...current, [key]: value }));
   const [targetMonth, setTargetMonth] = useState(goal?.targetMonth ?? "");
   const [rates, setRates] = useState<Record<RateField, string>>(() => ({
     withdrawalRate: formatPercentInput(
@@ -143,11 +147,16 @@ export function GoalDialog({
   const parsed = goalSettingsInput.safeParse({
     currency,
     targetKind,
-    targetAmount: parseMoneyInput(targetAmount) ?? "",
+    targetAmount:
+      (amounts[targetKey] === undefined
+        ? savedTarget
+        : trialAmount(targetAmount)) ?? "",
     monthlyContribution:
       monthlyContribution.trim() === ""
         ? "0"
-        : (parseMoneyInput(monthlyContribution) ?? ""),
+        : ((amounts[currency] === undefined
+            ? savedMonthly
+            : trialAmount(monthlyContribution)) ?? ""),
     withdrawalRate: parsePercentInput(rates.withdrawalRate) ?? "",
     conservativeReturn: parsePercentInput(rates.conservativeReturn) ?? "",
     baseReturn: parsePercentInput(rates.baseReturn) ?? "",
@@ -206,7 +215,7 @@ export function GoalDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="text-sm font-medium">
               <Trans id="goals.targetKind">The goal is</Trans>
             </legend>
@@ -214,6 +223,7 @@ export function GoalDialog({
               type="single"
               variant="outline"
               size="sm"
+              aria-label={t({ id: "goals.targetKind", message: "The goal is" })}
               value={targetKind}
               onValueChange={(value) =>
                 value && setTargetKind(value as GoalTargetKind)
@@ -247,8 +257,13 @@ export function GoalDialog({
                 id="goal-target-amount"
                 inputMode="decimal"
                 value={targetAmount}
-                onChange={(event) => setTargetAmount(event.target.value)}
-                aria-invalid={invalid.has("targetAmount") || undefined}
+                onChange={(event) =>
+                  changeAmount(targetKey, event.target.value)
+                }
+                aria-invalid={
+                  (targetAmount !== "" && invalid.has("targetAmount")) ||
+                  undefined
+                }
                 autoFocus
               />
             </div>
@@ -286,7 +301,8 @@ export function GoalDialog({
                 inputMode="decimal"
                 placeholder="0"
                 value={monthlyContribution}
-                onChange={(event) => setMonthlyContribution(event.target.value)}
+                onChange={(event) => changeAmount(currency, event.target.value)}
+                aria-describedby="goal-budget-hint"
                 aria-invalid={invalid.has("monthlyContribution") || undefined}
               />
             </div>
@@ -302,6 +318,34 @@ export function GoalDialog({
                 aria-invalid={invalid.has("targetMonth") || undefined}
               />
             </div>
+          </div>
+
+          <div className="-mt-2 space-y-1.5 text-xs text-muted-foreground">
+            <p id="goal-budget-hint">
+              <Trans id="goals.budgetHint">
+                Use what you can set aside each month after expenses and
+                reserves. Leave blank for zero. Imported purchases can distort
+                the historical average.
+              </Trans>
+            </p>
+            {currency !== (goal?.currency ?? displayCurrency) ||
+            targetKind !== (goal?.targetKind ?? "income") ? (
+              <p role="status">
+                <Trans id="goals.amountUnits">
+                  Enter amounts for the selected goal and currency. Switch back
+                  to recover what you typed earlier.
+                </Trans>
+              </p>
+            ) : null}
+            {(targetAmount && invalid.has("targetAmount")) ||
+            invalid.has("monthlyContribution") ? (
+              <p role="alert" className="text-destructive">
+                <Trans id="goals.invalidMoney">
+                  Enter a positive target and a monthly contribution of zero or
+                  more in {currency}, with up to two decimal places.
+                </Trans>
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -365,6 +409,26 @@ export function GoalDialog({
             ) : null}
           </fieldset>
 
+          {parsed.success ? (
+            <p
+              className="rounded-lg bg-muted/60 px-3 py-2 text-sm tabular-nums"
+              role="status"
+            >
+              <Trans id="goals.confirmBudget">
+                Portfolio target{" "}
+                {formatMoney(
+                  goalTargetValue(
+                    targetKind,
+                    parsed.data.targetAmount,
+                    parsed.data.withdrawalRate,
+                  ),
+                  currency,
+                )}{" "}
+                · Monthly contribution{" "}
+                {formatMoney(parsed.data.monthlyContribution, currency)}
+              </Trans>
+            </p>
+          ) : null}
           {stale ? (
             <p
               role="alert"

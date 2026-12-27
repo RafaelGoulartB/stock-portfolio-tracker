@@ -3718,7 +3718,7 @@ msgid "risk.methodTogether"
 msgstr "Um grupo só se forma quando todos os pares dele têm ligação forte no conjunto das semanas (correlação de postos de {link} ou mais), então uma única semana ruim não basta. Ativos na outra moeda também compartilham as oscilações do câmbio."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:226
+#: src/components/goals/goal-dialog.tsx:236
 msgid "goals.kindIncome"
 msgstr "Uma renda mensal"
 
@@ -3728,7 +3728,7 @@ msgid "incomeTax.cash.dialogDescription"
 msgstr "Saldo não remunerado na sua corretora no exterior (Bens e Direitos, grupo 06, código 01). A variação cambial dele não é tributada. Informe o valor em reais como ele consta na sua declaração."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:232
+#: src/components/goals/goal-dialog.tsx:242
 msgid "goals.kindValue"
 msgstr "Um patrimônio"
 
@@ -4395,7 +4395,7 @@ msgid "contribute.cashHint"
 msgstr "Saldo ou renda fixa com liquidez diária"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:61
+#: src/components/goals/goal-dialog.tsx:63
 #: src/components/goals/projection-card.tsx:62
 #: src/components/goals/projection-card.tsx:147
 msgid "goals.scenario.base"
@@ -4757,7 +4757,7 @@ msgid "incomeTax.dialog.cancel"
 msgstr "Cancelar"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:440
+#: src/components/goals/goal-dialog.tsx:504
 msgid "goals.cancel"
 msgstr "Cancelar"
 
@@ -5379,7 +5379,7 @@ msgid "prices.verify"
 msgstr "Confira os preços na corretora antes de comprar. A atualização das cotações mantém os preços manuais como foram informados."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:59
+#: src/components/goals/goal-dialog.tsx:61
 #: src/components/goals/projection-card.tsx:60
 msgid "goals.scenario.conservative"
 msgstr "Conservador"
@@ -5708,7 +5708,7 @@ msgid "positions.allocByCurrency"
 msgstr "Moeda"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:257
+#: src/components/goals/goal-dialog.tsx:272
 msgid "goals.currency"
 msgstr "Moeda"
 
@@ -6271,12 +6271,12 @@ msgid "transactions.editLabel"
 msgstr "Editar operação de {ticker} de {date}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:93
+#: src/routes/_app/goals.tsx:82
 msgid "goals.edit"
 msgstr "Editar meta"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:196
+#: src/components/goals/goal-dialog.tsx:205
 msgid "goals.editTitle"
 msgstr "Editar meta"
 
@@ -6382,6 +6382,11 @@ msgid "contribute.invalidAmount"
 msgstr "Digite um valor positivo com até duas casas decimais."
 
 #. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:343
+msgid "goals.invalidMoney"
+msgstr "Informe uma meta positiva e um aporte mensal a partir de zero em {currency}, com até duas casas decimais."
+
+#. js-lingui-explicit-id
 #: src/lib/validation-messages.ts:248
 msgid "positions.manualPriceInvalid"
 msgstr "Informe um preço acima de zero usando dígitos e até 8 casas decimais."
@@ -6405,6 +6410,11 @@ msgstr "Informe uma quantidade válida para o lote, até o saldo da posição."
 #: src/routes/_app/positions.tsx:166
 msgid "positions.fxManualRateRequired"
 msgstr "Informe uma taxa USD/BRL válida nas Configurações para consolidar esta carteira."
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:334
+msgid "goals.amountUnits"
+msgstr "Digite os valores para a meta e a moeda selecionadas. Volte à opção anterior para recuperar o que já digitou."
 
 #. js-lingui-explicit-id
 #: src/components/overview/contribute-card.tsx:127
@@ -7033,17 +7043,17 @@ msgid "trial.target"
 msgstr "Meta · {0}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:136
+#: src/components/goals/goal-dialog.tsx:140
 msgid "goals.removed"
 msgstr "Meta removida"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:128
+#: src/components/goals/goal-dialog.tsx:132
 msgid "goals.saved"
 msgstr "Meta salva"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:65
+#: src/routes/_app/goals.tsx:54
 msgid "goals.title"
 msgstr "Metas"
 
@@ -7659,7 +7669,7 @@ msgid "reviews.keepEditing"
 msgstr "Continuar editando"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:414
+#: src/components/goals/goal-dialog.tsx:478
 msgid "goals.keep"
 msgstr "Manter meta"
 
@@ -8135,7 +8145,7 @@ msgid "sizeCheck.deposits"
 msgstr "Aportes mensais necessários · {0}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:241
+#: src/components/goals/goal-dialog.tsx:251
 msgid "goals.targetIncome"
 msgstr "Renda mensal desejada"
 
@@ -8633,7 +8643,7 @@ msgid "overview.noRush"
 msgstr "Você já atingiu o valor previsto para o mês. Ainda pode simular um aporte extra."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:149
+#: src/routes/_app/goals.tsx:138
 msgid "goals.emptyTitle"
 msgstr "Nenhuma meta ainda"
 
@@ -9148,7 +9158,7 @@ msgid "contribute.startHint"
 msgstr "Abre uma lista para registrar cada compra. Nada é comprado nem salvo antes disso."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:63
+#: src/components/goals/goal-dialog.tsx:65
 #: src/components/goals/projection-card.tsx:64
 msgid "goals.scenario.optimistic"
 msgstr "Otimista"
@@ -9411,7 +9421,7 @@ msgid "contribute.creditPlanned"
 msgstr "Depósito planejado de {planned}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:280
+#: src/components/goals/goal-dialog.tsx:295
 msgid "goals.monthlyContribution"
 msgstr "Aporte mensal planejado"
 
@@ -9474,6 +9484,13 @@ msgid "detailedPositions.colWeight"
 msgstr "% do patrimônio"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatMoney( goalTargetValue( targetKind, parsed.data.targetAmount, parsed.data.withdrawalRate, ), currency, )
+#. placeholder {1}: formatMoney(parsed.data.monthlyContribution, currency)
+#: src/components/goals/goal-dialog.tsx:417
+msgid "goals.confirmBudget"
+msgstr "Patrimônio desejado de {0} · Aporte mensal de {1}"
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-summary.tsx:59
 msgid "goals.today"
 msgstr "Carteira hoje"
@@ -9511,7 +9528,7 @@ msgid "daily.portfolioValue"
 msgstr "Valor do patrimônio"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:243
+#: src/components/goals/goal-dialog.tsx:253
 msgid "goals.targetValue"
 msgstr "Patrimônio desejado"
 
@@ -9809,7 +9826,7 @@ msgstr "Em dinheiro, não em porcentagem. Um dia diz pouco sobre uma tese."
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:155
-#: src/components/goals/goal-dialog.tsx:295
+#: src/components/goals/goal-dialog.tsx:311
 msgid "goals.targetMonth"
 msgstr "Atingir até (opcional)"
 
@@ -9853,7 +9870,7 @@ msgid "goals.table.return"
 msgstr "Retorno real"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:337
+#: src/components/goals/goal-dialog.tsx:381
 msgid "goals.returns"
 msgstr "Retorno real anual (%)"
 
@@ -9977,7 +9994,7 @@ msgid "dividends.refresh"
 msgstr "Atualizar"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:86
+#: src/routes/_app/goals.tsx:75
 msgid "goals.refresh"
 msgstr "Atualizar"
 
@@ -10119,8 +10136,8 @@ msgid "allocation.removeFilter"
 msgstr "Remover filtro: {label}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:395
-#: src/components/goals/goal-dialog.tsx:425
+#: src/components/goals/goal-dialog.tsx:459
+#: src/components/goals/goal-dialog.tsx:489
 msgid "goals.remove"
 msgstr "Remover meta"
 
@@ -10172,7 +10189,7 @@ msgid "theme.deletePrompt"
 msgstr "Remover este tema personalizado?"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:401
+#: src/components/goals/goal-dialog.tsx:465
 msgid "goals.removeTitle"
 msgstr "Remover a meta?"
 
@@ -10555,7 +10572,7 @@ msgid "transactions.saveEdit"
 msgstr "Salvar alterações"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:446
+#: src/components/goals/goal-dialog.tsx:510
 msgid "goals.save"
 msgstr "Salvar meta"
 
@@ -10595,7 +10612,7 @@ msgid "overview.setGoalBody"
 msgstr "Diga a renda que você quer e quanto pretende aportar por mês. O app passa a acompanhar o mês e mostra quando você chega lá."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:152
+#: src/routes/_app/goals.tsx:141
 msgid "goals.emptyDescription"
 msgstr "Diga quanto a carteira deve te pagar por mês, ou o patrimônio que você quer atingir, e quanto pretende aportar por mês. A projeção mostra quando você chega lá."
 
@@ -10741,8 +10758,8 @@ msgid "allocation.discountEmptyTooltip"
 msgstr "Defina um fair value em uma revisão trimestral"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:98
-#: src/routes/_app/goals.tsx:161
+#: src/routes/_app/goals.tsx:87
+#: src/routes/_app/goals.tsx:150
 msgid "goals.create"
 msgstr "Definir meta"
 
@@ -10752,12 +10769,12 @@ msgid "overview.goalSet"
 msgstr "Definir meta"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:198
+#: src/components/goals/goal-dialog.tsx:207
 msgid "goals.createTitle"
 msgstr "Definir meta"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:110
+#: src/routes/_app/goals.tsx:99
 #: src/routes/_app/overview.tsx:182
 #: src/routes/_app/risk.tsx:87
 msgid "goals.manualRateMissing"
@@ -10840,7 +10857,7 @@ msgid "contribute.distanceHintV5"
 msgstr "Parte da carteira que não está onde as suas metas pedem."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:328
+#: src/components/goals/goal-dialog.tsx:372
 msgid "goals.withdrawalHint"
 msgstr "Parcela do saldo inicial para o primeiro ano. A taxa de 4% é um exemplo. O dinheiro pode acabar."
 
@@ -11510,7 +11527,8 @@ msgid "performance.valueHint"
 msgstr "A distância entre as duas linhas é o resultado em aberto: valor acima do custo é ganho, abaixo é perda. Em {currency}."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:211
+#: src/components/goals/goal-dialog.tsx:220
+#: src/components/goals/goal-dialog.tsx:226
 msgid "goals.targetKind"
 msgstr "A meta é"
 
@@ -11881,7 +11899,7 @@ msgid "contribute.untrackedCash"
 msgstr "A estimativa inclui a sobra no caixa. Como você pediu, ela ficará fora da lista de execução."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:404
+#: src/components/goals/goal-dialog.tsx:468
 msgid "goals.removeDescription"
 msgstr "Você vai remover o plano de aportes e as projeções. Seus investimentos, saldo em caixa e ajustes do extrato continuam na conta."
 
@@ -12547,7 +12565,7 @@ msgid "contribute.reuse"
 msgstr "Usar parte dos {0} acima da meta de caixa"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:360
+#: src/components/goals/goal-dialog.tsx:404
 msgid "goals.returnsInvalid"
 msgstr "Use retornos de 0% a 20%, em ordem do conservador ao otimista."
 
@@ -12583,9 +12601,14 @@ msgid "contribute.start"
 msgstr "Usar este plano"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:202
+#: src/components/goals/goal-dialog.tsx:211
 msgid "goals.dialogDescription"
 msgstr "Use valores de hoje. Informe retornos anuais descontando inflação, custos e impostos. O retorno pode ser negativo na prática."
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:325
+msgid "goals.budgetHint"
+msgstr "Use quanto consegue guardar por mês após as despesas e a reserva. Em branco vale zero. Compras importadas podem distorcer a média histórica."
 
 #. js-lingui-explicit-id
 #: src/routes/login.tsx:113
@@ -12909,7 +12932,7 @@ msgid "deepFinder.moversTitle"
 msgstr "Para onde foi o dinheiro"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/goals.tsx:68
+#: src/routes/_app/goals.tsx:57
 msgid "goals.subtitle"
 msgstr "Para onde seus aportes estão levando a carteira, em dinheiro de hoje, e com que regularidade você tem aportado."
 
@@ -13126,7 +13149,7 @@ msgid "incomeTax.warning.beforeStart.title"
 msgstr "Ano anterior à apuração"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:309
+#: src/components/goals/goal-dialog.tsx:353
 msgid "goals.withdrawalRate"
 msgstr "Taxa de retirada anual (%)"
 
@@ -13209,7 +13232,7 @@ msgid "orders.empty"
 msgstr "A primeira divisão do aporte parte de uma carteira vazia."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:373
+#: src/components/goals/goal-dialog.tsx:437
 msgid "goals.stale"
 msgstr "A meta mudou em outra aba ou dispositivo. Feche este rascunho e reabra a meta atualizada para editar."
 
