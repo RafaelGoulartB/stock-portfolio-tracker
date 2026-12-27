@@ -477,32 +477,33 @@ export const performanceRouter = router({
         requireManualRate(input);
       }
 
-      const [rates, { priceAt }, payouts, ...series] = await Promise.all([
-        // Without foreign assets a missing rate only costs the benchmarks
-        // that need converting, not the whole comparison.
-        resolveRates(input, start, end).catch((error: unknown) => {
-          if (needsFx) {
-            throw error;
-          }
+      const [rates, { priceAt, coverage }, payouts, ...series] =
+        await Promise.all([
+          // Without foreign assets a missing rate only costs the benchmarks
+          // that need converting, not the whole comparison.
+          resolveRates(input, start, end).catch((error: unknown) => {
+            if (needsFx) {
+              throw error;
+            }
 
-          return (() => null) satisfies PerformanceRateLookup;
-        }),
-        loadPrices(input, manualPricesOf(storedManualPrices, input), window),
-        loadPayouts(transactions, window),
-        ...BENCHMARK_IDS.map((id) =>
-          BENCHMARK_PROVIDERS[id]
-            .getSeries({ start, end })
-            .catch((error: unknown) =>
-              error instanceof BenchmarkUnavailableError
-                ? error
-                : new BenchmarkUnavailableError(
-                    id,
-                    "provider",
-                    error instanceof Error ? error.message : "Failed",
-                  ),
-            ),
-        ),
-      ]);
+            return (() => null) satisfies PerformanceRateLookup;
+          }),
+          loadPrices(input, manualPricesOf(storedManualPrices, input), window),
+          loadPayouts(transactions, window),
+          ...BENCHMARK_IDS.map((id) =>
+            BENCHMARK_PROVIDERS[id]
+              .getSeries({ start, end })
+              .catch((error: unknown) =>
+                error instanceof BenchmarkUnavailableError
+                  ? error
+                  : new BenchmarkUnavailableError(
+                      id,
+                      "provider",
+                      error instanceof Error ? error.message : "Failed",
+                    ),
+              ),
+          ),
+        ]);
 
       try {
         const build = {
@@ -535,6 +536,7 @@ export const performanceRouter = router({
           displayCurrency: input.displayCurrency,
           baselineAsOf,
           asOf: end,
+          quotes: coverage(),
           /** Which portfolio return the benchmarks are measured against. */
           basis: total ? ("total" as const) : ("price" as const),
           price: serializeCurve(price),

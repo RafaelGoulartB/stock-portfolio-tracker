@@ -171,6 +171,8 @@ describeIntegration("performance.benchmarks", () => {
       );
       expect(compared.price.return).toBe(history.summary.cumulativeReturn);
       expect(history.quotes.manual).toEqual([]);
+      expect(history.summary.openingValue).toBe("1000.00");
+      expect(history.quotes).toMatchObject(compared.quotes);
       await expect(callerFor(other as string).history(input)).rejects.toThrow(
         "INVALID_OPENING_MONTH",
       );
@@ -194,6 +196,12 @@ describeIntegration("performance.benchmarks", () => {
         missing: [],
         carried: [],
       });
+      const comparison = await caller.benchmarks({
+        months: 6,
+        quoteSource: "manual",
+        manualPrices: { ACME3: "12" },
+      });
+      expect(comparison.quotes.manual).toEqual(["ACME3"]);
       const missing = await caller.history({
         months: 6,
         quoteSource: "manual",
@@ -203,6 +211,8 @@ describeIntegration("performance.benchmarks", () => {
         missing: ["ACME3"],
         carried: [],
       });
+      // The dividend query may have populated the same Yahoo chart cache.
+      clearQuoteCache();
       const stale = chart(10);
       stale.chart.result[0].timestamp = [
         Date.parse(`${performanceSnapshots(6)[0].asOf}T15:00:00Z`) / 1000,

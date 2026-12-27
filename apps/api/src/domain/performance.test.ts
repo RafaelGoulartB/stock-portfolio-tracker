@@ -134,6 +134,7 @@ describe("performance after a bulk opening balance", () => {
     if (!measured) throw new Error("Missing period");
     const result = build(entries, prices, { snapshots: measured.snapshots });
     expect(result.summary).toMatchObject({
+      openingValue: "1000.00",
       currentValue: "1200.00",
       investedCost: "300.00",
       netInvested: "0.00",

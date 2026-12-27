@@ -263,6 +263,8 @@ export type PerformanceSummary = {
   asOf: string;
   months: number;
   monthsWithReturn: number;
+  /** Market value at the opening close, excluding balances without history. */
+  openingValue: string;
   currentValue: string;
   investedCost: string;
   /** Net cash invested inside the window. */
@@ -294,7 +296,7 @@ export type PerformanceSummary = {
   usdBrlRate: string | null;
   /**
    * Live cash included in today's totals, in the display currency. The
-   * monthly series never includes it: only the current balance is stored.
+   * monthly series excludes it because deposits do not measure interest.
    */
   cashValue: string;
   /** Current fixed-income balances included in today's value, same rule. */
@@ -1108,6 +1110,7 @@ export function buildPerformanceHistory(
       asOf: lastMonth.asOf,
       months: window.length,
       monthsWithReturn,
+      openingValue: formatDecimal(baselineValuation.marketValue, MONEY_PLACES),
       currentValue: formatDecimal(last.marketValue, MONEY_PLACES),
       investedCost: formatDecimal(last.investedCost, MONEY_PLACES),
       netInvested: formatDecimal(cumulativeFlow, MONEY_PLACES),
