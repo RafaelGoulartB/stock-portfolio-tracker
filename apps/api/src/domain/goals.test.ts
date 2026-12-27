@@ -572,7 +572,45 @@ describe("projectGoal", () => {
     ).toMatchObject({ requiredMonthlyContribution: "0.00", onTrack: true });
   });
 
+  it("can reach a goal today and fall short at the deadline", () => {
+    const assumptions = {
+      ...smallGoal,
+      currentValue: "100",
+      monthlyContribution: "0",
+      targetMonth: "2027-10",
+      scenarios: [{ scenario: "base" as const, annualReturn: "-0.12" }],
+    };
+    const path = projectGoal(assumptions).scenarios[0];
+    expect(path).toMatchObject({
+      reachMonth: assumptions.currentMonth,
+      monthsToTarget: 0,
+      onTrack: false,
+      valueAtTargetMonth: "88.00",
+      requiredMonthlyContribution: "1.06",
+    });
+    expect(
+      projectGoal({ ...assumptions, monthlyContribution: "1.06" }).scenarios[0]
+        .onTrack,
+    ).toBe(true);
+    expect(
+      projectGoal({ ...assumptions, monthlyContribution: "1.05" }).scenarios[0]
+        .onTrack,
+    ).toBe(false);
+    expect(
+      projectGoal({ ...assumptions, pauseMonths: 12 }).scenarios[0]
+        .requiredMonthlyContribution,
+    ).toBeNull();
+    expect(
+      projectGoal({ ...assumptions, currentValue: "120" }).scenarios[0]
+        .requiredMonthlyContribution,
+    ).toBe("0.00");
+  });
+
   it.each([
+    [0, "-0.00000007", "2031-01", "1500.17"],
+    [7, "-0.03", "2046-10", "1800000"],
+    [11, "-0.2", "2086-10", "98765432100000.97"],
+    [0, "-1", "2027-10", "300.03"],
     [0, "0.00000007", "2031-01", "1500.17"],
     [7, "0.04", "2046-10", "1800000"],
     [11, "0.2", "2086-10", "98765432100000.97"],
@@ -604,7 +642,15 @@ describe("projectGoal", () => {
 
   it("replays cent boundaries at every horizon, including targets within one ledger unit", () => {
     for (const months of [1, 2, 7, 12, 36, 121, 240, 480, 719, 720]) {
-      for (const annualReturn of ["0", "0.00000007", "0.03999", "0.2"]) {
+      for (const annualReturn of [
+        "-1",
+        "-0.21",
+        "-0.00000007",
+        "0",
+        "0.00000007",
+        "0.03999",
+        "0.2",
+      ]) {
         const input = {
           ...smallGoal,
           currentValue: "0.01",
@@ -615,7 +661,9 @@ describe("projectGoal", () => {
         const rate = monthlyRate(annualReturn);
         let balance = toDecimal(input.currentValue);
         for (let month = 0; month < months; month += 1) {
-          balance += mul(balance, rate) + toDecimal(input.monthlyContribution);
+          balance =
+            mul(balance, toDecimal("1") + rate) +
+            toDecimal(input.monthlyContribution);
         }
         const atBoundary = (offset: bigint) =>
           projectGoal({

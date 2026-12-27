@@ -35,10 +35,10 @@ export const DEFAULT_GOAL_RATES = {
   optimisticReturn: "0.06",
 } as const;
 
-/** Real yearly return, `0`–`20%`. */
-const realReturn = nonNegativeDecimal.refine(
-  (value) => Number(value) <= 0.2,
-  "Use a yearly real return up to 20%",
+/** Real yearly return in either accumulation or withdrawal scenarios. */
+export const goalAnnualReturn = signedDecimal.refine(
+  (value) => Number(value) >= -1 && Number(value) <= 0.2,
+  "Use a yearly real return from -100% to 20%",
 );
 
 /** `YYYY-MM`. */
@@ -61,9 +61,9 @@ export const goalSettingsInput = z
       (value) => Number(value) <= 0.2,
       "Use a withdrawal rate up to 20%",
     ),
-    conservativeReturn: realReturn,
-    baseReturn: realReturn,
-    optimisticReturn: realReturn,
+    conservativeReturn: goalAnnualReturn,
+    baseReturn: goalAnnualReturn,
+    optimisticReturn: goalAnnualReturn,
     /** Month the goal should be reached by, optional. */
     targetMonth: goalMonthSchema.nullable(),
   })

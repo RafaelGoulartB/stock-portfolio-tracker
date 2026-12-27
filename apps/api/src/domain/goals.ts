@@ -480,7 +480,7 @@ export type GoalScenarioProjection = {
   scenario: GoalScenario;
   /** Real yearly return assumed. */
   annualReturn: string;
-  /** Months from now until the goal is reached, `0` if it already is. */
+  /** Months to the first crossing, `0` if the balance already reaches the goal. */
   monthsToTarget: number | null;
   /** `YYYY-MM` the goal is reached, `null` past the longest projection. */
   reachMonth: string | null;
@@ -488,7 +488,7 @@ export type GoalScenarioProjection = {
   valueAtTargetMonth: string | null;
   /** Least whole-cent payment that funds the goal by the deadline, after any pause. */
   requiredMonthlyContribution: string | null;
-  /** Whether the planned contribution reaches the goal by the target month. */
+  /** Whether the balance covers the goal at the deadline, even after an earlier crossing. */
   onTrack: boolean | null;
   /** Yearly points from now to the horizon. */
   points: GoalProjectionPoint[];
@@ -572,8 +572,8 @@ function requiredContribution(
   rate: Decimal,
   months: number,
 ): string | null {
-  if (start >= target) return "0.00";
-  if (months === 0) return null;
+  if (months === 0) return start >= target ? "0.00" : null;
+  if (rate >= ZERO && start >= target) return "0.00";
 
   const growth = add(ONE, rate);
   const n = BigInt(months);
@@ -587,13 +587,17 @@ function requiredContribution(
   const numerator = growth ** n;
   const denominator = ONE ** n;
   // Payment before rounding = (target - start * g^n) * (g - 1) / (g^n - 1).
-  const gap = (target * denominator - start * numerator) * rate;
-  const factor = (numerator - denominator) * ONE;
+  // With negative growth both rate and power difference change sign.
+  // Keep the divisor positive for the lower bound and its ceiling in cents.
+  const gap =
+    (target * denominator - start * numerator) * (rate < ZERO ? -rate : rate);
+  const factor =
+    (rate < ZERO ? denominator - numerator : numerator - denominator) * ONE;
   const lower = gap - factor / 2n;
   const step = CENT * factor;
   const payment = lower <= ZERO ? ZERO : ((lower + step - 1n) / step) * CENT;
   let balance = start;
-  for (let month = 0; month < months && balance < target; month += 1) {
+  for (let month = 0; month < months; month += 1) {
     balance = add(mul(balance, growth), payment);
   }
   return formatDecimal(
@@ -625,8 +629,6 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
 
   const simulations = input.scenarios.map((scenario) => {
     const rate = monthlyRate(scenario.annualReturn);
-    if (rate < ZERO)
-      throw new RangeError("Accumulation scenarios need non-negative returns");
 
     return {
       scenario,
@@ -691,8 +693,7 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
         onTrack:
           toTargetMonth === null || toTargetMonth > MAX_MONTHS
             ? null
-            : run.monthsToTarget !== null &&
-              run.monthsToTarget <= Math.max(0, toTargetMonth),
+            : run.values[Math.max(0, toTargetMonth)] >= target,
         points,
       };
     },

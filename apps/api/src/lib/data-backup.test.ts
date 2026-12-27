@@ -272,6 +272,15 @@ describe("portable data backups", () => {
       });
 
     expect(goal({}).entity).toBe("financialGoals");
+    expect(
+      goal({
+        conservativeReturn: "-0.02500000",
+        baseReturn: "-0.01000000",
+        optimisticReturn: "0",
+      }).entity,
+    ).toBe("financialGoals");
+    expect(() => goal({ conservativeReturn: "-1.00000001" })).toThrow();
+    expect(() => goal({ monthlyContribution: "-1" })).toThrow();
     expect(goal({ targetMonth: null }).entity).toBe("financialGoals");
     expect(() => goal({ targetKind: "dream" })).toThrow();
     expect(() => goal({ targetAmount: "0" })).toThrow();

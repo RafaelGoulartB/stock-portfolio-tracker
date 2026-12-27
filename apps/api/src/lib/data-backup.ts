@@ -556,9 +556,9 @@ const financialGoalRecord = z.strictObject({
       targetKind: z.enum(GOAL_TARGET_KINDS),
       targetAmount: positiveDecimal,
       withdrawalRate: positiveDecimal,
-      conservativeReturn: decimal,
-      baseReturn: decimal,
-      optimisticReturn: decimal,
+      conservativeReturn: signedDecimal,
+      baseReturn: signedDecimal,
+      optimisticReturn: signedDecimal,
       targetMonth: monthKey.nullable(),
       updatedAt: databaseTimestamp,
     })

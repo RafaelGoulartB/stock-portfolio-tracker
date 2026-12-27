@@ -5,7 +5,7 @@
 - **One goal per account** (`financial_goals`, keyed by user, cascade). It
   stores the planned monthly contribution, the target as a monthly income or a
   portfolio value (`target_kind` + `target_amount`), the yearly withdrawal
-  rate, three real yearly returns (conservative ≤ base ≤ optimistic, 0–20%)
+  rate, three real yearly returns (conservative ≤ base ≤ optimistic, −100% to 20%)
   and an optional `YYYY-MM` target month. Convert the whole capital target
   into the display currency at today's exchange rate. This avoids amplifying
   rounding errors on monthly income. The editable examples are a 4% initial
@@ -31,7 +31,12 @@
   solver starts at the lowest whole cent that could reach the target given
   monthly rounding. It replays that amount and increases it a cent if needed.
   Rounding can change each effective payment by at most half a ledger unit.
-  Zero is a valid answer if growth alone suffices. A deadline before payments
+  The first crossing and the deadline test answer different questions.
+  With a negative real return even a balance that covers today's goal may
+  fall short on the chosen date. Check the actual ending balance, replay
+  every month, and keep the annuity divisor positive for either sign of
+  growth. The −100% endpoint erases the previous balance every month and
+  leaves only the final payment. Zero is a valid answer if growth alone suffices. A deadline before payments
   restart has no required amount if growth falls short.
 - **Incomplete valuation.** The live book includes quoted holdings, fixed
   income and cash. A missing holding price or a target below the display

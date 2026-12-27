@@ -105,6 +105,59 @@ describeIntegration("goals router", () => {
     });
   });
 
+  it("keeps negative real returns and distinguishes reaching the goal from funding its date", async () => {
+    await withUsers(1, async ([owner]) => {
+      if (!owner) throw new Error("Expected an account");
+      const caller = callerFor(owner);
+      const today = apiToday();
+      const targetMonth =
+        String(Number(today.slice(0, 4)) + 1) + today.slice(4, 7);
+      await db.insert(cashBalances).values({ userId: owner, amount: "100" });
+      await caller.save({
+        ...goal,
+        targetKind: "value",
+        targetAmount: "100",
+        monthlyContribution: "0",
+        targetMonth,
+        conservativeReturn: "-1",
+        baseReturn: "-0.12",
+        optimisticReturn: "0",
+      });
+      const { goal: saved, projection } = await caller.overview({
+        displayCurrency: "BRL",
+      });
+      if (!saved) throw new Error("Missing goal");
+      expect(saved.baseReturn).toBe("-0.12");
+      expect(projection?.scenarios).toMatchObject([
+        {
+          monthsToTarget: 0,
+          onTrack: false,
+          valueAtTargetMonth: "0.00",
+          requiredMonthlyContribution: "100.00",
+        },
+        {
+          monthsToTarget: 0,
+          onTrack: false,
+          valueAtTargetMonth: "88.00",
+          requiredMonthlyContribution: "1.06",
+        },
+        {
+          monthsToTarget: 0,
+          onTrack: true,
+          valueAtTargetMonth: "100.00",
+          requiredMonthlyContribution: "0.00",
+        },
+      ]);
+      await expect(
+        caller.save({
+          ...goal,
+          expectedUpdatedAt: saved.updatedAt,
+          conservativeReturn: "-1.00000001",
+        }),
+      ).rejects.toThrow();
+    });
+  });
+
   it("prevents an old tab from replacing or deleting a newer savings plan", async () => {
     await withUsers(1, async ([owner]) => {
       const caller = callerFor(owner as string);
