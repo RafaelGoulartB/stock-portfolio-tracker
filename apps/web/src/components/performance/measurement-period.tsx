@@ -78,10 +78,8 @@ export function MeasurementPeriod({
   pending,
 }: {
   data: Pick<PerformanceData, "measurement"> & {
-    summary: Pick<
-      PerformanceData["summary"],
-      "asOf" | "openingValue" | "displayCurrency"
-    >;
+    opening: Pick<PerformanceData["opening"], "marketValue">;
+    summary: Pick<PerformanceData["summary"], "asOf" | "displayCurrency">;
   };
   afterMonth: string | undefined;
   onChange: (month: string | undefined) => void;
@@ -101,7 +99,7 @@ export function MeasurementPeriod({
   const first = firstDay && formatTradeDate(firstDay);
   const start = formatTradeDate(baselineAsOf);
   const end = formatTradeDate(summary.asOf);
-  const value = formatMoney(summary.openingValue, summary.displayCurrency);
+  const value = formatMoney(data.opening.marketValue, summary.displayCurrency);
   const batch =
     !afterMonth && count > 1 && firstDay && firstDay > windowBaseline;
   if (!firstDay) return null;

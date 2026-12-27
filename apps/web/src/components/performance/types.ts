@@ -17,6 +17,8 @@ export type PerformanceYear = PerformanceData["years"][number];
 export const MONTH_HEAT_CAP = 0.06;
 
 export type MonthRow = {
+  /** Valuation on the preceding close, excluded from statements and calendars. */
+  opening?: boolean;
   key: string;
   /** Axis label: short month, with the year on every January. */
   label: string;

@@ -31,6 +31,8 @@ import {
   type Category,
   fullMonthLabel,
   type MonthRow,
+  type PerformanceData,
+  type PerformanceMonth,
 } from "@/components/performance/types";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -114,40 +116,58 @@ function PerformancePage() {
       ),
     );
 
-  const rows = useMemo<MonthRow[]>(
+  const closes = useMemo<(PerformanceData["opening"] | PerformanceMonth)[]>(
     () =>
-      (data?.months ?? []).map((month) => ({
-        key: month.key,
-        label: axisMonthLabel(month.key, i18n.locale),
-        fullLabel: fullMonthLabel(month.key, i18n.locale),
-        marketValue: Number(month.marketValue),
-        investedCost: Number(month.investedCost),
-        netFlow: Number(month.netFlow),
-        cumulativeNetFlow: Number(month.cumulativeNetFlow),
-        unrealizedPnl: Number(month.unrealizedPnl),
-        result: month.result == null ? null : Number(month.result),
-        monthlyReturn:
-          month.monthlyReturn == null ? null : Number(month.monthlyReturn),
-        cumulativeReturn:
-          month.cumulativeReturn == null
-            ? null
-            : Number(month.cumulativeReturn),
-        drawdown: month.drawdown == null ? null : Number(month.drawdown),
-        ...Object.fromEntries(
-          month.byAssetClass.map((entry) => [
-            entry.assetClass,
-            Number(entry.marketValue),
-          ]),
-        ),
-      })),
-    [data?.months, i18n.locale],
+      data?.opening.openPositions
+        ? [data.opening, ...data.months]
+        : (data?.months ?? []),
+    [data?.months, data?.opening],
+  );
+  const chartRows = useMemo<MonthRow[]>(
+    () =>
+      closes.map((month) => {
+        const movement = "netFlow" in month ? month : undefined;
+        return {
+          opening: !movement,
+          key: month.key,
+          label: axisMonthLabel(month.key, i18n.locale),
+          fullLabel: fullMonthLabel(month.key, i18n.locale),
+          marketValue: Number(month.marketValue),
+          investedCost: Number(month.investedCost),
+          netFlow: Number(movement?.netFlow ?? 0),
+          cumulativeNetFlow: Number(movement?.cumulativeNetFlow ?? 0),
+          unrealizedPnl: Number(month.unrealizedPnl),
+          result: movement?.result == null ? null : Number(movement.result),
+          monthlyReturn:
+            movement?.monthlyReturn == null
+              ? null
+              : Number(movement.monthlyReturn),
+          cumulativeReturn:
+            movement?.cumulativeReturn == null
+              ? null
+              : Number(movement.cumulativeReturn),
+          drawdown:
+            movement?.drawdown == null ? null : Number(movement.drawdown),
+          ...Object.fromEntries(
+            month.byAssetClass.map((entry) => [
+              entry.assetClass,
+              Number(entry.marketValue),
+            ]),
+          ),
+        };
+      }),
+    [closes, i18n.locale],
+  );
+  const rows = useMemo(
+    () => (chartRows[0]?.opening ? chartRows.slice(1) : chartRows),
+    [chartRows],
   );
 
   /** Categories ordered by their largest value, so stacking stays stable. */
   const categories = useMemo<Category[]>(() => {
     const peaks = new Map<AssetClass, number>();
 
-    for (const month of data?.months ?? []) {
+    for (const month of closes) {
       for (const entry of month.byAssetClass) {
         const value = Number(entry.marketValue);
 
@@ -164,7 +184,7 @@ function PerformancePage() {
         assetClass,
         color: CATEGORY_COLORS[index % CATEGORY_COLORS.length],
       }));
-  }, [data?.months]);
+  }, [closes]);
 
   const empty =
     !!data &&
@@ -343,7 +363,7 @@ function PerformancePage() {
           )}
 
           <EvolutionCard
-            rows={rows}
+            rows={chartRows}
             currency={data.summary.displayCurrency}
             comparison={compare ? comparison : undefined}
           />
@@ -355,7 +375,7 @@ function PerformancePage() {
           />
 
           <CategoriesCard
-            rows={rows}
+            rows={chartRows}
             breakdown={data.byAssetClass}
             summary={data.summary}
             categories={categories}

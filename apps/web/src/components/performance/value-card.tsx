@@ -137,7 +137,7 @@ export function ValueChart({
           stroke="var(--chart-primary)"
           strokeWidth={2}
           fill="url(#performanceValue)"
-          dot={false}
+          dot={rows.length === 1 ? { r: 3 } : false}
           activeDot={{ r: 3 }}
         />
         <Area
@@ -147,7 +147,7 @@ export function ValueChart({
           strokeWidth={1.5}
           strokeDasharray="5 4"
           fill="none"
-          dot={false}
+          dot={rows.length === 1 ? { r: 3 } : false}
           activeDot={{ r: 3 }}
         />
       </AreaChart>

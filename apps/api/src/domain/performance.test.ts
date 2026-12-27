@@ -133,8 +133,16 @@ describe("performance after a bulk opening balance", () => {
     const measured = performancePeriod(entries, 6, "2026-01", now);
     if (!measured) throw new Error("Missing period");
     const result = build(entries, prices, { snapshots: measured.snapshots });
+    expect(result.opening).toMatchObject({
+      key: "2026-01",
+      marketValue: "1000.00",
+      investedCost: "300.00",
+      unrealizedPnl: "700.00",
+      openPositions: 1,
+      byAssetClass: [{ marketValue: "1000.00" }],
+    });
+    expect(result.opening).not.toHaveProperty("netFlow");
     expect(result.summary).toMatchObject({
-      openingValue: "1000.00",
       currentValue: "1200.00",
       investedCost: "300.00",
       netInvested: "0.00",

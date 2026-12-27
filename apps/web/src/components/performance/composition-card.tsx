@@ -104,7 +104,7 @@ export function CompositionChart({
                   strokeWidth={1.5}
                   fill={category.color}
                   fillOpacity={0.28}
-                  dot={false}
+                  dot={rows.length === 1 ? { r: 3 } : false}
                 />
               ))}
             </AreaChart>

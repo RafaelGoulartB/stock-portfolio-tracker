@@ -37,10 +37,10 @@ export function PeriodFixture({
                     ? "2026-02-28"
                     : windowBaseline,
             },
+            opening: { marketValue: afterMonth ? "1000.00" : "0.00" },
             summary: {
               asOf: "2026-03-26",
               displayCurrency: "BRL",
-              openingValue: afterMonth ? "1000.00" : "0.00",
             },
           }}
           afterMonth={afterMonth}

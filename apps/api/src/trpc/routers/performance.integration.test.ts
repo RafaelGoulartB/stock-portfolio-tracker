@@ -171,7 +171,7 @@ describeIntegration("performance.benchmarks", () => {
       );
       expect(compared.price.return).toBe(history.summary.cumulativeReturn);
       expect(history.quotes.manual).toEqual([]);
-      expect(history.summary.openingValue).toBe("1000.00");
+      expect(history.opening.marketValue).toBe("1000.00");
       expect(history.quotes).toMatchObject(compared.quotes);
       await expect(callerFor(other as string).history(input)).rejects.toThrow(
         "INVALID_OPENING_MONTH",
