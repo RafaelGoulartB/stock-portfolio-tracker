@@ -24,7 +24,7 @@ export function ContributeCard({ currency }: { currency: Currency }) {
     if (invalid) return;
     void navigate({
       to: "/contribute",
-      search: amount === null ? {} : { amount },
+      search: amount === null ? {} : { amount, currency },
     });
   }
 

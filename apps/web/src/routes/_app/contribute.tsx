@@ -48,9 +48,17 @@ import { queryErrorMessage } from "@/lib/trpcErrors";
 
 export const Route = createFileRoute("/_app/contribute")({
   // The overview hands over the amount typed there, as a plain decimal.
-  validateSearch: (search: Record<string, unknown>): { amount?: string } =>
-    /^\d{1,12}(\.\d{1,8})?$/.test(String(search.amount ?? ""))
-      ? { amount: String(search.amount) }
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { amount?: string; currency?: Currency } =>
+    /^\d{1,12}(\.\d{1,2})?$/.test(String(search.amount ?? ""))
+      ? {
+          amount: String(search.amount),
+          currency:
+            search.currency === "USD" || search.currency === "BRL"
+              ? search.currency
+              : undefined,
+        }
       : {},
   loader: ({ preload }) =>
     prefetchPortfolio(preload, (input) => [
@@ -106,6 +114,7 @@ function ContributePage() {
         <ErrorCard>{queryErrorMessage(allocation.error)}</ErrorCard>
       ) : data ? (
         <Planner
+          key={data.summary.displayCurrency}
           data={data}
           onRefresh={refresh}
           onStart={(next) => store({ ...next, createdAt: ledgerToday() })}
@@ -130,7 +139,9 @@ function Planner({
   const currency: Currency = data.summary.displayCurrency;
   const search = Route.useSearch();
   const [amountText, setAmountText] = useState(() =>
-    search.amount ? formatMoneyInput(search.amount, i18n.locale) : "",
+    search.amount && (!search.currency || search.currency === currency)
+      ? formatMoneyInput(search.amount, i18n.locale)
+      : "",
   );
   const [maxOrders, setMaxOrders] = useState<number>(
     CONTRIBUTION_POLICY.maxOrders,
@@ -139,6 +150,18 @@ function Planner({
   // left out without anyone noticing.
   const [ignoreCash, setIgnoreCash] = useState(false);
   const [included, setIncluded] = useState<ReadonlySet<string>>(new Set());
+  const [reuseText, setReuseText] = useState<string | null>(null);
+  const limit = reuseText === null ? null : parseMoneyInput(reuseText);
+  const reuseCash =
+    limit && /^\d{1,14}(\.\d{1,2})?$/.test(limit) && Number(limit) > 0
+      ? limit
+      : undefined;
+  function changeAmount(value: string) {
+    setAmountText(value);
+    setReuseText(null);
+    setIgnoreCash(false);
+    setIncluded(new Set());
+  }
   const parsed = parseMoneyInput(amountText);
   const valid =
     parsed !== null &&
@@ -147,6 +170,7 @@ function Planner({
   const amount = valid ? parsed : "0";
   const plan = useContributionPlan(data, {
     amount,
+    reuseCash,
     maxOrders,
     ignoreCash,
     included,
@@ -156,15 +180,18 @@ function Planner({
     [data.rows],
   );
   const onHold = useMemo(
-    () => onHoldRows(data, { amount, maxOrders, ignoreCash, included }),
-    [data, amount, maxOrders, ignoreCash, included],
+    () =>
+      onHoldRows(data, { amount, maxOrders, ignoreCash, included, reuseCash }),
+    [data, amount, maxOrders, ignoreCash, included, reuseCash],
   );
   const planned = Number(goals.data?.plannedMonthlyContribution ?? 0);
   const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
   const remaining = planned - done;
   const hasTargets = Number(data.summary.totalTargetWeight) > 0;
   const cash = rowByTicker.get(CASH_TICKER);
-  const surplus = cashAboveTarget(data);
+  const surplus = !plan ? cashAboveTarget(data) : null;
+  const canReuse = plan && Number(plan.cashAvailable) > 0 && !ignoreCash;
+  const invalidLimit = !!canReuse && reuseText !== null && !reuseCash;
 
   function toggle(ticker: string) {
     setIncluded((current) => {
@@ -175,7 +202,8 @@ function Planner({
   }
 
   function start() {
-    if (!plan || plan.unpriced.length) return;
+    if (!plan || plan.unpriced.length || invalidLimit) return;
+    const debit = Number(plan.cashUsed) > 0;
 
     onStart({
       displayCurrency: currency,
@@ -204,8 +232,14 @@ function Planner({
         ];
       }),
       cash:
-        Number(plan.cashTotal) > 0 && !ignoreCash
-          ? { id: newId(), amount: plan.cashTotal, status: "pending" }
+        (debit || Number(plan.cashTotal) > 0) && !ignoreCash
+          ? {
+              id: newId(),
+              amount: debit ? plan.cashUsed : plan.cashTotal,
+              status: "pending",
+              expectedBalanceBrl: debit ? data.cashBalanceBrl : undefined,
+              usdBrlRate: data.fx.usdBrlRate ?? undefined,
+            }
           : null,
     });
   }
@@ -264,7 +298,7 @@ function Planner({
                     )}
                     aria-invalid={amountText !== "" && !valid}
                     className="h-14 pl-14 text-2xl font-semibold tabular-nums md:text-2xl"
-                    onChange={(event) => setAmountText(event.target.value)}
+                    onChange={(event) => changeAmount(event.target.value)}
                   />
                 </div>
                 {amountText !== "" && !valid ? (
@@ -282,7 +316,7 @@ function Planner({
                         variant="outline"
                         size="sm"
                         onClick={() =>
-                          setAmountText(
+                          changeAmount(
                             formatMoneyInput(remaining.toFixed(2), i18n.locale),
                           )
                         }
@@ -304,6 +338,77 @@ function Planner({
                   </div>
                 ) : null}
               </div>
+              {canReuse ? (
+                <div className="space-y-2 rounded-lg border px-3 py-3">
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="contribute-reuse"
+                      className="mt-0.5"
+                      checked={reuseText !== null}
+                      onCheckedChange={(checked) =>
+                        setReuseText(
+                          checked === true
+                            ? formatMoneyInput(plan.cashAvailable, i18n.locale)
+                            : null,
+                        )
+                      }
+                    />
+                    <Label
+                      htmlFor="contribute-reuse"
+                      className="text-sm leading-5"
+                    >
+                      <Trans id="contribute.reuse">
+                        Use part of the{" "}
+                        {formatMoney(plan.cashAvailable, currency)} above the
+                        cash target
+                      </Trans>
+                    </Label>
+                  </div>
+                  <p className="pl-6 text-xs text-muted-foreground">
+                    <Trans id="contribute.reuseHint">
+                      Calculated after this deposit. Leave emergency funds and
+                      upcoming expenses untouched.
+                    </Trans>
+                  </p>
+                  {reuseText !== null ? (
+                    <div className="space-y-2 pl-6">
+                      <Label htmlFor="reuse-limit" className="text-xs">
+                        <Trans id="contribute.limit">
+                          Maximum to use in {currency}
+                        </Trans>
+                      </Label>
+                      <Input
+                        id="reuse-limit"
+                        className="max-w-48 tabular-nums"
+                        autoComplete="off"
+                        inputMode="decimal"
+                        value={reuseText}
+                        aria-invalid={invalidLimit}
+                        onChange={(e) => setReuseText(e.target.value)}
+                      />
+                      {invalidLimit ? (
+                        <p role="alert" className="text-xs text-destructive">
+                          <Trans id="contribute.invalidAmount">
+                            Enter a positive amount with up to two decimal
+                            places.
+                          </Trans>
+                        </p>
+                      ) : (
+                        <p
+                          className="text-xs text-muted-foreground"
+                          aria-live="polite"
+                        >
+                          <Trans id="contribute.needed">
+                            Only {formatMoney(plan.cashUsed, currency)} of
+                            existing cash is needed for these orders. Nothing is
+                            withdrawn here.
+                          </Trans>
+                        </p>
+                      )}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
               <details>
                 <summary className="cursor-pointer rounded-sm text-sm text-muted-foreground focus-visible:outline-ring">
                   {ignoreCash ? (
@@ -360,9 +465,10 @@ function Planner({
                       <Checkbox
                         id="contribute-ignore-cash"
                         checked={ignoreCash}
-                        onCheckedChange={(checked) =>
-                          setIgnoreCash(checked === true)
-                        }
+                        onCheckedChange={(checked) => {
+                          setIgnoreCash(checked === true);
+                          setReuseText(null);
+                        }}
                       />
                       <Label
                         htmlFor="contribute-ignore-cash"
@@ -462,6 +568,8 @@ function Planner({
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
           {plan?.unpriced.length ? null : plan ? (
             <PlanSummary
+              freshAmount={amount}
+              disabled={invalidLimit}
               ignoreCash={ignoreCash}
               plan={plan}
               fx={data.fx}

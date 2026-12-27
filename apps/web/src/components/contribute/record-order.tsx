@@ -41,11 +41,15 @@ export function RecordOrder({
   displayCurrency,
   onRecorded,
   onSkip,
+  onUndoSkip,
+  isPending,
 }: {
   order: DraftOrder;
   displayCurrency: "BRL" | "USD";
   onRecorded: () => Promise<void>;
   onSkip: () => void;
+  onUndoSkip: () => void;
+  isPending: () => boolean;
 }) {
   const { i18n } = useLingui();
   const id = useId();
@@ -89,7 +93,8 @@ export function RecordOrder({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (quantity === null || price === null || create.isPending) return;
+    if (!isPending() || quantity === null || price === null || create.isPending)
+      return;
 
     create.mutate({
       id: order.id,
@@ -132,9 +137,14 @@ export function RecordOrder({
             <Trans id="contribute.statusRecorded">Recorded</Trans>
           </span>
         ) : order.status === "skipped" ? (
-          <span className="text-sm text-muted-foreground">
-            <Trans id="contribute.statusSkipped">Skipped</Trans>
-          </span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onUndoSkip}
+          >
+            <Trans id="contribute.undoSkip">Undo skip</Trans>
+          </Button>
         ) : null}
       </div>
       {order.status === "pending" && order.units === null ? (

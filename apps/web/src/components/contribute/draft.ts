@@ -1,6 +1,8 @@
 import {
   assetClassSchema,
   currencySchema,
+  isoDate,
+  nonNegativeDecimal,
   positiveDecimal,
 } from "@portifolio-tracker/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -9,6 +11,9 @@ import { z } from "zod";
 const DRAFT_KEY_PREFIX = "portfolio.contribution.draft.v2.";
 
 const statusSchema = z.enum(["pending", "recorded", "skipped"]);
+
+const receiptSchema = z.object({ amount: positiveDecimal, date: isoDate });
+export type DraftReceipt = z.infer<typeof receiptSchema>;
 
 const draftOrderSchema = z.object({
   /** Becomes the trade's id, so recording a line twice makes one trade. */
@@ -25,6 +30,7 @@ const draftOrderSchema = z.object({
   /** Why the plan chose it, saved with the trade as its note. */
   reason: z.string(),
   status: statusSchema,
+  receipt: receiptSchema.optional(),
 });
 
 const draftSchema = z.object({
@@ -32,13 +38,15 @@ const draftSchema = z.object({
   displayCurrency: currencySchema,
   amount: positiveDecimal,
   orders: z.array(draftOrderSchema),
-  /** Money the plan puts in cash, `null` when it puts none. */
+  /** A deposit by default. A debit always carries the frozen BRL balance. */
   cash: z
     .object({
-      /** Sent with the addition, so repeating it adds the money once. */
       id: z.uuid(),
       amount: positiveDecimal,
+      expectedBalanceBrl: nonNegativeDecimal.optional(),
+      usdBrlRate: positiveDecimal.optional(),
       status: statusSchema,
+      receipt: receiptSchema.optional(),
     })
     .nullable(),
 });
@@ -60,18 +68,27 @@ export function parseDraft(text: string | null): ContributionDraft | null {
 /** One line's new status over whatever the others are by now. */
 export function withStatus(
   draft: ContributionDraft,
-  /** An order id, or `cash`. */
+  /** The UUID also keeps delayed cash responses out of a newer plan. */
   line: string,
   status: DraftStatus,
+  receipt?: DraftReceipt,
 ): ContributionDraft {
-  return line === "cash"
-    ? { ...draft, cash: draft.cash && { ...draft.cash, status } }
-    : {
-        ...draft,
-        orders: draft.orders.map((order) =>
-          order.id === line ? { ...order, status } : order,
-        ),
-      };
+  if (draft.cash?.id === line) {
+    if (draft.cash.status === "recorded") return draft;
+    return { ...draft, cash: { ...draft.cash, status, receipt } };
+  }
+  if (
+    !draft.orders.some(
+      (order) => order.id === line && order.status !== "recorded",
+    )
+  )
+    return draft;
+  return {
+    ...draft,
+    orders: draft.orders.map((order) =>
+      order.id === line ? { ...order, status, receipt } : order,
+    ),
+  };
 }
 
 /** Whether every line was recorded or skipped. */
@@ -135,11 +152,12 @@ export function useContributionDraft(userId: string) {
     [key],
   );
   const setStatus = useCallback(
-    (line: string, status: DraftStatus) => {
+    (line: string, status: DraftStatus, receipt?: DraftReceipt) => {
       const current = read(key);
-      if (current) store(withStatus(current, line, status));
+      if (current) store(withStatus(current, line, status, receipt));
       // Without storage there is a single tab, and its state is the truth.
-      else setDraft((drawn) => drawn && withStatus(drawn, line, status));
+      else
+        setDraft((drawn) => drawn && withStatus(drawn, line, status, receipt));
     },
     [key, store],
   );
@@ -149,7 +167,7 @@ export function useContributionDraft(userId: string) {
       const current = read(key);
       if (!current) return true;
       const status =
-        line === "cash"
+        line === current.cash?.id
           ? current.cash?.status
           : current.orders.find((order) => order.id === line)?.status;
 

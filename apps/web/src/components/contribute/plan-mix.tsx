@@ -2,7 +2,7 @@ import { Trans } from "@lingui/react/macro";
 import type { Currency } from "@portifolio-tracker/shared";
 import { AssetClassLabel } from "@/components/asset-labels";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatMoney, formatWeight } from "@/lib/format";
+import { formatSignedMoney, formatWeight } from "@/lib/format";
 import type { ContributionPlan } from "../../../../api/src/domain/contribution";
 
 export function PlanMix({
@@ -56,9 +56,9 @@ export function PlanMix({
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 sm:pr-6">
                     <AssetClassLabel assetClass={assetClass} />
-                    {Number(amount) > 0 ? (
+                    {Number(amount) !== 0 ? (
                       <span className="break-all text-xs font-normal text-muted-foreground">
-                        +{formatMoney(amount, currency)}
+                        {formatSignedMoney(amount, currency)}
                       </span>
                     ) : null}
                   </div>

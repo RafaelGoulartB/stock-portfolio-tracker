@@ -33,12 +33,16 @@ function Line({
 /** Totals to move at each broker, and what the contribution changes. */
 export function PlanSummary({
   plan,
+  freshAmount,
+  disabled,
   ignoreCash,
   fx,
   displayCurrency,
   onStart,
 }: {
   plan: ContributionPlan;
+  freshAmount: string;
+  disabled: boolean;
   ignoreCash: boolean;
   fx: AllocationData["fx"];
   displayCurrency: Currency;
@@ -68,6 +72,26 @@ export function PlanSummary({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5 text-sm">
+        {Number(plan.cashUsed) > 0 ? (
+          <dl className="space-y-2 border-b pb-4">
+            <div className="flex flex-wrap justify-between gap-1">
+              <dt className="text-muted-foreground">
+                <Trans id="contribute.fresh">New money</Trans>
+              </dt>
+              <dd className="font-medium tabular-nums">
+                {formatMoney(freshAmount, displayCurrency)}
+              </dd>
+            </div>
+            <div className="flex flex-wrap justify-between gap-1">
+              <dt className="text-muted-foreground">
+                <Trans id="contribute.existing">From existing cash</Trans>
+              </dt>
+              <dd className="font-medium tabular-nums">
+                {formatMoney(plan.cashUsed, displayCurrency)}
+              </dd>
+            </div>
+          </dl>
+        ) : null}
         <div
           className="flex h-2 gap-px overflow-hidden rounded-full"
           aria-hidden="true"
@@ -141,7 +165,12 @@ export function PlanSummary({
         ) : null}
         {canStart ? (
           <div className="space-y-2 border-t pt-4">
-            <Button type="button" className="w-full" onClick={onStart}>
+            <Button
+              type="button"
+              className="w-full"
+              onClick={onStart}
+              disabled={disabled}
+            >
               <Trans id="contribute.start">Use this plan</Trans>
             </Button>
             <p className="text-xs text-muted-foreground">
