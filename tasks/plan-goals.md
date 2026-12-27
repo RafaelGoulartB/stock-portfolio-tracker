@@ -94,7 +94,7 @@ found that the assumptions used to present retirement projections affected
 saving decisions. Keep the assumptions and the saved plan visible next to
 the alternatives. The retirement trial illustrates [sequence risk](https://doi.org/10.2469/faj.v73.n4.5)
 by holding the shock size fixed and changing its timing. [International
-evidence on withdrawal rates](https://www.cambridge.org/core/journals/journal-of-pension-economics-and-finance/article/abs/safe-withdrawal-rate-evidence-from-a-broad-sample-of-developed-markets/5D6C1EBBAFE135FC27D236C9F46E677F)
+evidence on withdrawal rates](https://doi.org/10.1017/S1474747225000010)
 depends on market history, lifespan and spending rules. None of these
 papers establishes a safe rate for a specific Brazilian investor. The
 default values illustrate the mechanics. No path is assigned a probability.

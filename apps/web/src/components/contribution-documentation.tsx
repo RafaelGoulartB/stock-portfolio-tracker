@@ -95,6 +95,13 @@ export function ContributionDocumentation() {
             once. Reusing existing cash is off by default and can only draw on
             the surplus above the target after the deposit.
           </Trans>
+          <p className="mt-2">
+            <Trans id="guide.keep">
+              Enter a maximum to use or the balance you want to keep for this
+              deposit. Check the estimated cash left after the purchases.
+              Changing this limit leaves future targets alone.
+            </Trans>
+          </p>
         </Definition>
         <Definition
           term={
@@ -189,6 +196,14 @@ export function ContributionDocumentation() {
         }
       >
         <p>
+          <Trans id="guide.leaders">
+            The summary compares your largest direct stock or BDR and up to
+            three leading tickers across current, projected and target weights.
+            Each code counts separately. Use Adjust targets to test a drop in a
+            leading position.
+          </Trans>
+        </p>
+        <p>
           <Trans id="guide.size">
             Above {trimAbove} times the target, compare how regular deposits
             could dilute a position with a hypothetical sale to {trimTo} times
@@ -208,6 +223,14 @@ export function ContributionDocumentation() {
             That motivates reviewing evidence before price changes and avoiding
             automatic sales. Rebalancing can control exposure without improving
             returns.
+          </Trans>
+        </p>
+        <p>
+          <Trans id="guide.defaults">
+            Studies of US investors have documented concentrated portfolios and
+            a tendency to keep preset choices. The planner shows leading
+            positions and leaves cash reuse blank. It sets no universal
+            concentration limit.
           </Trans>
         </p>
         <ul className="list-disc space-y-1 pl-5 text-foreground [&_a]:underline [&_a]:underline-offset-4">
@@ -245,6 +268,24 @@ export function ContributionDocumentation() {
               rel="noreferrer"
             >
               Horn &amp; Oehler (2020) · Journal of Asset Management
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1093/rof/rfn005"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Goetzmann &amp; Kumar (2008) · Review of Finance
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1162/003355301753265543"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Madrian &amp; Shea (2001) · The Quarterly Journal of Economics
             </a>
           </li>
         </ul>

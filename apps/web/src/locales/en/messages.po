@@ -3730,7 +3730,7 @@ msgid "deepFinder.short.1y"
 msgstr "1Y"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:101
+#: src/components/contribution-documentation.tsx:108
 msgid "documentation.plan.fillTerm"
 msgstr "2. Emptiest target first"
 
@@ -3747,7 +3747,7 @@ msgid "deepFinder.window3m"
 msgstr "3 months"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:119
+#: src/components/contribution-documentation.tsx:126
 msgid "guide.boundsTitle"
 msgstr "3. Check the asset and its class"
 
@@ -3767,7 +3767,7 @@ msgid "deepFinder.short.3m"
 msgstr "3M"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:133
+#: src/components/contribution-documentation.tsx:140
 msgid "guide.ordersTitle"
 msgstr "4. Check what you can place"
 
@@ -3777,7 +3777,7 @@ msgid "contribute.amountPlaceholder"
 msgstr "5,000"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:270
+#: src/components/documentation-dialog-body.tsx:347
 msgid "documentation.positions.buysDescription"
 msgstr "A buy adds its gross value and fees to the cost still held. Average price is always the remaining cost basis divided by the remaining quantity."
 
@@ -3824,12 +3824,12 @@ msgid "scenario.unavailable"
 msgstr "A positive, fully priced portfolio is needed for amounts."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:320
+#: src/components/documentation-dialog-body.tsx:397
 msgid "documentation.positions.splits"
 msgstr "A recorded split or reverse split restates every earlier trade in today's share units, the same units the quote provider uses for historical prices and dividends. The money of each trade never changes, so the cost basis stays what you paid and the average price follows the new units. The asset page suggests splits Yahoo published, but nothing is applied until you record it."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:296
+#: src/components/documentation-dialog-body.tsx:373
 msgid "documentation.positions.salesDescription"
 msgstr "A sale releases cost at the moving average that existed immediately before that sale. Fees reduce the proceeds. Selling does not reprice the units that remain."
 
@@ -3852,6 +3852,11 @@ msgstr "A single week, the one ending on {week}, accounts for {share} of all the
 #: src/components/contribute/funding-receipt.tsx:108
 msgid "contribute.incompleteReceipts"
 msgstr "A skipped item, a separate update or missing exchange rate leaves this total unknown. Check the month against your statement."
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:68
+msgid "guideRisk.swings"
+msgstr "A small position can drive a large share of weekly fluctuations. A negative share means it softened them in this window. Several tickers that moved together may provide less diversification than their count suggests."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:423
@@ -3885,7 +3890,7 @@ msgid "performance.sideAbove"
 msgstr "above"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:192
+#: src/components/contribution-documentation.tsx:207
 msgid "guide.size"
 msgstr "Above {trimAbove} times the target, compare how regular deposits could dilute a position with a hypothetical sale to {trimTo} times the target. The first estimate holds prices and FX constant. The second does not establish what taxes you owe."
 
@@ -4198,7 +4203,7 @@ msgid "contribute.mix"
 msgstr "Allocation after this contribution"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:358
+#: src/components/documentation-dialog-body.tsx:435
 msgid "documentation.positions.missingQuoteV6"
 msgstr "Allocation weights use quoted market values. If a holding lacks a live or manual quote, its value is unknown. Complete the prices to resume contribution planning and goal projections."
 
@@ -4238,14 +4243,19 @@ msgid "incomeTax.darf.amount"
 msgstr "Amount paid (R$)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:650
+#: src/components/documentation-dialog-body.tsx:727
 msgid "documentation.comparisons.dividendStatus"
 msgstr "Amounts are gross estimates: withholding, broker adjustments, and confirmed settlement are not modeled. Future ex-dates are announced; a past ex-date with a future payment date is scheduled; otherwise the event is labeled estimated paid. That last status is an inference, not payment confirmation."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:106
+#: src/components/contribution-documentation.tsx:113
 msgid "guide.fill"
 msgstr "An asset at 3% with a target of 6% is halfway there. It gets priority over one at 8% with a target of 10%. When both reach the same fraction of their targets they share new money proportionally."
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:86
+msgid "guideGoals.income"
+msgstr "An income goal assumes an initial withdrawal from the portfolio. It can require selling assets. The example rate is editable and does not establish how much you can safely withdraw."
 
 #. js-lingui-explicit-id
 #: src/components/app-nav.tsx:107
@@ -4279,7 +4289,7 @@ msgid "trial.real"
 msgstr "Annual real return (%)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:435
+#: src/components/documentation-dialog-body.tsx:512
 msgid "documentation.performance.annualizedReturn"
 msgstr "Annualized return"
 
@@ -4430,7 +4440,7 @@ msgid "allocation.gradeTooltip"
 msgstr "Average of {0} graded quarters"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:282
+#: src/components/documentation-dialog-body.tsx:359
 msgid "documentation.formula.averagePrice"
 msgstr "average price = remaining cost basis / remaining quantity"
 
@@ -4749,7 +4759,7 @@ msgid "incomeTax.holdings.descBroker"
 msgstr "Broker: {broker}."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:205
+#: src/components/contribution-documentation.tsx:220
 msgid "guide.evidence"
 msgstr "Brokerage studies document purchases driven by attention, reluctance to realize losses and lower net returns among very active traders. That motivates reviewing evidence before price changes and avoiding automatic sales. Rebalancing can control exposure without improving returns."
 
@@ -4765,7 +4775,7 @@ msgid "decision.buy"
 msgstr "Buy"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:277
+#: src/components/documentation-dialog-body.tsx:354
 msgid "documentation.formula.buyCost"
 msgstr "buy cost = quantity × price + fees"
 
@@ -4780,7 +4790,7 @@ msgid "transactions.sideBuys"
 msgstr "Buys"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:264
+#: src/components/documentation-dialog-body.tsx:341
 msgid "documentation.positions.buysTitle"
 msgstr "Buys and average price"
 
@@ -4790,7 +4800,7 @@ msgid "incomeTax.subtitle"
 msgstr "Buys and sells assessed from your broker notes and trades, to help fill in the IRPF. Dividends and other income are not included. Check it against your documents before filing."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:395
+#: src/components/documentation-dialog-body.tsx:472
 msgid "documentation.performance.cashFlowsDescription"
 msgstr "Buys are positive invested cash, including fees. Sales are negative invested cash, using proceeds after fees. Each flow is weighted by the fraction of calendar days left in that month, so a contribution on the last day barely affects the month's return base."
 
@@ -4893,6 +4903,11 @@ msgid "limit.choose"
 msgstr "Cap purchases at {limit} this time"
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:81
+msgid "guideGoals.incomeFormula"
+msgstr "capital target = monthly income × 12 ÷ annual withdrawal rate"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/targets-editor.tsx:370
 #: src/components/asset-labels.tsx:39
 #: src/components/asset-labels.tsx:79
@@ -4933,7 +4948,7 @@ msgid "contribute.cashConverted"
 msgstr "Cash balance changes by {0} at {1} BRL per USD."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:389
+#: src/components/documentation-dialog-body.tsx:466
 msgid "documentation.performance.cashFlowsTitle"
 msgstr "Cash flows and timing"
 
@@ -5095,7 +5110,7 @@ msgid "categories.changeColor"
 msgstr "Change color"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:596
+#: src/components/documentation-dialog-body.tsx:673
 msgid "documentation.comparisons.costViewDescription"
 msgstr "Change is the open position's market value minus moving-average cost."
 
@@ -5155,6 +5170,11 @@ msgstr "Check quantity and average price for {0}."
 #: src/components/allocation/size-check.tsx:239
 msgid "sizeCheck.reviewTax"
 msgstr "Check tax on any gain"
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:34
+msgid "guideRisk.measureTitle"
+msgstr "Check the amount measured first"
 
 #. js-lingui-explicit-id
 #: src/components/overview/next-steps-card.tsx:253
@@ -5451,6 +5471,11 @@ msgid "statement.scope"
 msgstr "Compare the estimate with your statement. Correcting a month only changes contribution tracking and the remaining monthly budget."
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:93
+msgid "guideGoals.sequence"
+msgstr "Compare the same loss at the start of the first or last year. Early withdrawals can leave less invested for recovery. Each trial pays a fixed real amount at month-end and stops at the first shortfall. A balance of zero at the end counts as completing the trial."
+
+#. js-lingui-explicit-id
 #: src/components/contribute/purchase-limit.tsx:85
 msgid "limit.caption"
 msgstr "Compare the two purchase lists"
@@ -5459,6 +5484,11 @@ msgstr "Compare the two purchase lists"
 #: src/components/allocation/trade-comparison.tsx:135
 msgid "decision.intro"
 msgstr "Compare two choices at the same prices. This exercise does not place or save a trade."
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:78
+msgid "guideRisk.shocksTitle"
+msgstr "Compare two kinds of stress test"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/performance.tsx:346
@@ -5491,12 +5521,12 @@ msgid "performance.estimatedComparison"
 msgstr "Comparison with estimated prices"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:201
+#: src/components/documentation-dialog-body.tsx:265
 msgid "documentation.section.comparisons"
 msgstr "Comparisons and income"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:541
+#: src/components/documentation-dialog-body.tsx:618
 msgid "documentation.comparisons.missingDataTitle"
 msgstr "Comparisons preserve missing data"
 
@@ -5506,7 +5536,7 @@ msgid "decision.missing"
 msgstr "Complete the prices and exchange rates for this asset and all holdings to compare choices."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:417
+#: src/components/documentation-dialog-body.tsx:494
 msgid "documentation.performance.compoundingTitle"
 msgstr "Compounding, annualization, and drawdown"
 
@@ -5585,7 +5615,7 @@ msgid "performance.categoryTableHint"
 msgstr "Contribution is how many percentage points of the portfolio result come from each category."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:187
+#: src/components/documentation-dialog-body.tsx:245
 msgid "documentation.section.contributionPlan"
 msgstr "Contribution plan"
 
@@ -5661,7 +5691,7 @@ msgid "performance.cost"
 msgstr "Cost basis"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:193
+#: src/components/documentation-dialog-body.tsx:257
 msgid "documentation.section.positions"
 msgstr "Cost basis and P&L"
 
@@ -5686,7 +5716,7 @@ msgid "performance.gapCost"
 msgstr "Cost used in place of a missing close at least once for {missing}."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:593
+#: src/components/documentation-dialog-body.tsx:670
 msgid "documentation.comparisons.costView"
 msgstr "Cost view"
 
@@ -5832,7 +5862,7 @@ msgid "assetClass.crypto"
 msgstr "Crypto"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:424
+#: src/components/documentation-dialog-body.tsx:501
 msgid "documentation.performance.cumulativeReturn"
 msgstr "Cumulative return"
 
@@ -5875,7 +5905,7 @@ msgid "allocation.addCurrency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:333
+#: src/components/documentation-dialog-body.tsx:410
 msgid "documentation.positions.currencyTitle"
 msgstr "Currency consolidation"
 
@@ -5927,12 +5957,12 @@ msgid "nav.daily"
 msgstr "Daily"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:572
+#: src/components/documentation-dialog-body.tsx:649
 msgid "documentation.formula.dailyChange"
 msgstr "daily change = today (fx today) - previous close (fx yesterday)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:561
+#: src/components/documentation-dialog-body.tsx:638
 msgid "documentation.comparisons.dailyDescription"
 msgstr "Daily change is today's converted wealth minus yesterday's converted wealth. The previous close is converted at the previous weekday's USD/BRL rate, and today uses the live rate, so a foreign-currency holding includes both the asset move and the dollar. Switching the display currency inverts that conversion. Cash has no market previous close; in USD it still moves with the rate. A manual FX rate has no history, so both days share it."
 
@@ -5947,7 +5977,7 @@ msgid "allocation.detailChartHint"
 msgstr "Daily close in the asset currency. Fair value steps forward from each reviewed quarter until the next valuation."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:235
+#: src/components/documentation-dialog-body.tsx:312
 msgid "documentation.section.comparisonsDescription"
 msgstr "Daily FX-inclusive change, Deep Finder baselines, and estimated dividend entitlement."
 
@@ -5962,7 +5992,7 @@ msgid "document.daily"
 msgstr "Daily performance"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:555
+#: src/components/documentation-dialog-body.tsx:632
 msgid "documentation.comparisons.dailyTitle"
 msgstr "Daily performance"
 
@@ -6089,7 +6119,7 @@ msgid "document.deepFinder"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:588
+#: src/components/documentation-dialog-body.tsx:665
 msgid "documentation.comparisons.deepFinder"
 msgstr "Deep Finder"
 
@@ -6099,7 +6129,7 @@ msgid "allocation.finderOpen"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:546
+#: src/components/documentation-dialog-body.tsx:623
 msgid "documentation.comparisons.missingDataDescription"
 msgstr "Deep Finder and income estimates report unavailable observations explicitly. A missing quote, baseline, FX rate, or provider event is never silently converted to zero."
 
@@ -6296,7 +6326,7 @@ msgid "settings.description"
 msgstr "Display currency, exchange-rate source, and market-quote source used to consolidate the portfolio."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:144
+#: src/components/contribution-documentation.tsx:151
 msgid "guide.distance"
 msgstr "Distance = half the sum of absolute gaps between portfolio weights and target weights"
 
@@ -6318,7 +6348,7 @@ msgid "performance.dividendsUnavailable"
 msgstr "Dividend data is unavailable right now, so this comparison leaves your dividends out while the benchmarks keep theirs. Your real result is likely better than shown."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:632
+#: src/components/documentation-dialog-body.tsx:709
 msgid "documentation.comparisons.dividendTitle"
 msgstr "Dividend entitlement"
 
@@ -6328,7 +6358,7 @@ msgid "performance.methodDividends"
 msgstr "Dividends count on the payment date when it is known, otherwise on the day the share started trading without them. They are estimates, not confirmed credits."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:79
+#: src/components/documentation-dialog-body.tsx:119
 msgid "documentation.title"
 msgstr "Documentation"
 
@@ -6338,7 +6368,7 @@ msgid "documentation.open"
 msgstr "Documentation"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:113
+#: src/components/documentation-dialog-body.tsx:164
 msgid "documentation.topics"
 msgstr "Documentation topics"
 
@@ -6384,7 +6414,7 @@ msgid "allocation.freeOrderHelp"
 msgstr "Drag rows into your own order. Column sorting is paused while it is on."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:462
+#: src/components/documentation-dialog-body.tsx:539
 msgid "documentation.performance.drawdown"
 msgstr "Drawdown"
 
@@ -6427,6 +6457,11 @@ msgstr "Each bar counts full month-end withdrawals with no new deposits. The ret
 #: src/components/contribute/plan-mix.tsx:26
 msgid "contribute.mixHint"
 msgstr "Each purchase must fit both the asset target and the combined targets of its class. The marker shows the class target."
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:57
+msgid "guideGoals.accumulate"
+msgstr "Each scenario holds the annual return after inflation, costs and taxes constant. Each month the balance grows or shrinks, then the contribution arrives. A pause skips initial payments. With a negative real return you can reach a goal today and fall below it by the deadline."
 
 #. js-lingui-explicit-id
 #: src/components/settings-appearance.tsx:353
@@ -6534,6 +6569,11 @@ msgstr "Enter a limit for this deposit or uncheck the option. No cash is used ye
 #: src/routes/_app/allocation.index.tsx:512
 msgid "allocation.invalidValue"
 msgstr "Enter a market value, e.g. 50000"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:99
+msgid "guide.keep"
+msgstr "Enter a maximum to use or the balance you want to keep for this deposit. Check the estimated cash left after the purchases. Changing this limit leaves future targets alone."
 
 #. js-lingui-explicit-id
 #: src/components/theme-editor.tsx:228
@@ -6666,7 +6706,7 @@ msgid "overview.incomeHint"
 msgstr "Estimated dividends, average of the last 12 months"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:638
+#: src/components/documentation-dialog-body.tsx:715
 msgid "documentation.comparisons.dividendDescription"
 msgstr "Estimated eligible quantity is the consolidated position from trades strictly before the ex-date. Trades on the ex-date are excluded because that session no longer carries the entitlement."
 
@@ -6679,7 +6719,7 @@ msgid "contribute.fxCost"
 msgstr "Estimated exchange cost of {0} included. USD at {1} versus {2} at spot. Confirm with your broker."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:645
+#: src/components/documentation-dialog-body.tsx:722
 msgid "documentation.formula.estimatedIncome"
 msgstr "estimated gross income = eligible quantity × amount per share"
 
@@ -6750,7 +6790,7 @@ msgid "incomeTax.sales.description"
 msgstr "Every sale behind the figures above, to check against your broker notes. Results include fees; foreign results are in reais at each trade's PTAX."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:254
+#: src/components/documentation-dialog-body.tsx:331
 msgid "documentation.positions.movingAverageDescription"
 msgstr "Every ticker is consolidated chronologically with moving average cost. Transactions on the same day use their creation order. Each ticker can use only one native currency, and currencies are never averaged together."
 
@@ -6981,7 +7021,7 @@ msgid "transactions.fxFilledPartial"
 msgstr "Filled {updated} trades. {missing} still have no published PTAX."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:113
+#: src/components/contribution-documentation.tsx:120
 msgid "documentation.plan.fillFormula"
 msgstr "filled = current weight ÷ target weight"
 
@@ -7106,7 +7146,7 @@ msgid "limit.prefer"
 msgstr "Flexible"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:403
+#: src/components/documentation-dialog-body.tsx:480
 msgid "documentation.formula.flowWeight"
 msgstr "flow weight = days remaining in period / days in period"
 
@@ -7116,7 +7156,7 @@ msgid "decision.planned"
 msgstr "Follow plan"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:176
+#: src/components/contribution-documentation.tsx:183
 msgid "guide.exception"
 msgstr "For a one-time exception, compare the proposed purchase with the evidence against it. Record your reason. The original target and class limits still apply. The app never places orders."
 
@@ -7288,6 +7328,11 @@ msgid "document.goals"
 msgstr "Goals"
 
 #. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:251
+msgid "documentation.section.goals"
+msgstr "Goals and withdrawals"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/asset-detail-page.tsx:303
 #: src/components/allocation/asset-reviews.tsx:316
 #: src/components/allocation/table/columns.ts:47
@@ -7385,7 +7430,7 @@ msgid "allocation.markColor"
 msgstr "Highlight"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:473
+#: src/components/documentation-dialog-body.tsx:550
 msgid "documentation.performance.historyTitle"
 msgstr "Historical prices, FX, and gaps"
 
@@ -7451,7 +7496,7 @@ msgid "documentation.plan.stepsTitle"
 msgstr "How a contribution is split"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:216
+#: src/components/documentation-dialog-body.tsx:280
 msgid "documentation.section.contributionPlanDescription"
 msgstr "How a contribution is split, when it asks before buying, and what it ignores on purpose."
 
@@ -7464,6 +7509,11 @@ msgstr "How each month performed on its own, contributions weighted by the days 
 #: src/components/goals/withdrawal-trial.tsx:87
 msgid "trial.withdrawTitle"
 msgstr "How long could I keep withdrawing?"
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:75
+msgid "guideGoals.incomeTitle"
+msgstr "How long could withdrawals last?"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuarterTitle(quarterEnd)
@@ -7485,6 +7535,11 @@ msgstr "How much could you afford to lose here in {currency}?"
 #: src/components/allocation/trade-comparison.tsx:480
 msgid "decision.askCash"
 msgstr "How much do you need, and by when? Compare the cash you can actually access with the settlement date and costs of a sale."
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:27
+msgid "guideGoals.budgetTitle"
+msgstr "How much is left this month?"
 
 #. js-lingui-explicit-id
 #: src/components/positions/allocation-card.tsx:520
@@ -7537,7 +7592,7 @@ msgid "risk.shockIbovespa"
 msgstr "Ibovespa falls {fall}"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:505
+#: src/components/documentation-dialog-body.tsx:582
 msgid "documentation.performance.fallbackDescription"
 msgstr "If a position has no historical price, it is carried at its remaining cost basis to keep the portfolio curve continuous. The page counts and discloses these cost-fallback positions. A month with a non-positive return base has no calculated return."
 
@@ -7597,6 +7652,11 @@ msgid "settings.data.importDescription"
 msgstr "Importing replaces all current portfolio data with this backup. The operation is atomic: an invalid or incomplete file leaves current data unchanged."
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:41
+msgid "guideGoals.statement"
+msgstr "Imports and reinvestments can distort the estimate. Compare it with deposits minus withdrawals on your statement. A correction adjusts that month, leaves transactions intact and can be undone. Check again after adding older trades."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: durationLabel(base.monthsToTarget, i18n)
 #: src/components/goals/goal-summary.tsx:113
 msgid "goals.reachIn"
@@ -7606,6 +7666,11 @@ msgstr "In {0}, at {baseReturn} real a year."
 #: src/components/goals/deposit-trial.tsx:212
 msgid "trial.balanceAt"
 msgstr "In {deadline}"
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:92
+msgid "guideRisk.targets"
+msgstr "In Adjust targets, choose a class or a ticker and test a drop. Only that selection falls. Compare the loss at current weights with the loss at draft targets, using the same portfolio value. Neither exercise predicts the next decline."
 
 #. js-lingui-explicit-id
 #: src/components/contribute/plan-summary.tsx:132
@@ -8298,7 +8363,7 @@ msgid "risk.partialCoverage"
 msgstr "Measured {coveredValue} · {measured} of your portfolio. All figures below refer to this part."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:137
+#: src/components/documentation-dialog-body.tsx:195
 msgid "documentation.methodology"
 msgstr "Methodology"
 
@@ -8319,7 +8384,7 @@ msgid "contribute.incomplete"
 msgstr "Missing FX rates make this month incomplete. Enter an amount you can afford."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:659
+#: src/components/documentation-dialog-body.tsx:736
 msgid "documentation.comparisons.dividendFx"
 msgstr "Mixed-currency totals use the currently selected USD/BRL rate, not a historical payment-date rate. When no conversion rate is available, the native amount remains visible and the event is excluded from the converted total."
 
@@ -8350,7 +8415,7 @@ msgid "trial.month"
 msgstr "Month {0}"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:488
+#: src/components/documentation-dialog-body.tsx:565
 msgid "documentation.performance.historyTradeFx"
 msgstr "Month ends use the last available market close on or before the snapshot day. Market values are converted with the USD/BRL rate of that snapshot; cost basis and transaction flows use the rate of their own trade day. A manual FX rate has no history, so the same manual rate is applied to every month."
 
@@ -8433,12 +8498,12 @@ msgid "performance.monthlyReturn"
 msgstr "Monthly return"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:408
+#: src/components/documentation-dialog-body.tsx:485
 msgid "documentation.formula.monthlyReturn"
 msgstr "monthly return = (end value - start value - net flows) / (start value + weighted flows)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:375
+#: src/components/documentation-dialog-body.tsx:452
 msgid "documentation.performance.monthlyTitle"
 msgstr "Monthly time-weighted performance"
 
@@ -8510,12 +8575,12 @@ msgid "risk.ratio"
 msgstr "Moves {0} as much"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:223
+#: src/components/documentation-dialog-body.tsx:300
 msgid "documentation.section.positionsDescription"
 msgstr "Moving average cost, fees, sales, and currency consolidation."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:249
+#: src/components/documentation-dialog-body.tsx:326
 msgid "documentation.positions.movingAverageTitle"
 msgstr "Moving average, never FIFO"
 
@@ -8525,7 +8590,7 @@ msgid "allocation.detailResultHint"
 msgstr "Moving-average cost. Realized P&L locks in on sells; the open result is the remaining lot versus the market."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:429
+#: src/components/documentation-dialog-body.tsx:506
 msgid "documentation.performance.cumulativeReturnDescription"
 msgstr "Multiply one plus each valid monthly return, then subtract one."
 
@@ -8590,7 +8655,7 @@ msgid "categories.listHint"
 msgstr "Names are yours. Deleting a category leaves its tickers uncategorized."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:339
+#: src/components/documentation-dialog-body.tsx:416
 msgid "documentation.positions.currencyTradeFx"
 msgstr "Native amounts remain in the asset's currency. Market value converts to the selected BRL or USD display currency at the current spot rate, while cost basis and realized P&L use the USD/BRL of each trade date (the BCB PTAX sell rate unless you typed another rate). The moving average is kept in both currencies, so a sale releases the same fraction of each."
 
@@ -8709,7 +8774,7 @@ msgid "decision.paused"
 msgstr "New purchases are paused in your plan. This comparison leaves the pause in place."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:167
+#: src/components/contribution-documentation.tsx:174
 msgid "guide.pause"
 msgstr "New purchases wait after a fall of at least {deepFall} over 12 months, a grade below {gradePause} up to {gradeMaxAge} quarters old, or a price at least {premium} above a fair value up to {fairValueMaxAge} quarters old. These cutoffs are product rules. Missing history leaves that check unavailable."
 
@@ -9633,12 +9698,12 @@ msgid "document.performance"
 msgstr "Performance"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:198
+#: src/components/documentation-dialog-body.tsx:262
 msgid "documentation.section.performance"
 msgstr "Performance"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:616
+#: src/components/documentation-dialog-body.tsx:693
 msgid "documentation.formula.periodChange"
 msgstr "period change = current quantity × (current price - baseline price)"
 
@@ -9648,7 +9713,7 @@ msgid "deepFinder.periodMove"
 msgstr "Period move"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:603
+#: src/components/documentation-dialog-body.tsx:680
 msgid "documentation.comparisons.periodViews"
 msgstr "Period views"
 
@@ -9781,6 +9846,11 @@ msgstr "Portfolio custom"
 #: src/components/daily/daily-table.tsx:155
 msgid "daily.colPortfolioImpact"
 msgstr "Portfolio impact"
+
+#. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:254
+msgid "documentation.section.risk"
+msgstr "Portfolio risk"
 
 #. js-lingui-explicit-id
 #: src/components/detailed-positions/columns.ts:148
@@ -10023,6 +10093,11 @@ msgid "goals.projectionTitle"
 msgstr "Projection"
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:112
+msgid "guideGoals.research"
+msgstr "Projection assumptions affected saving decisions in a field experiment. Retirement studies also show why the timing of losses and the markets studied matter. These results do not establish a universal withdrawal rate for Brazilian investors."
+
+#. js-lingui-explicit-id
 #: src/lib/validation-messages.ts:114
 msgid "validation.nameOrColor"
 msgstr "Provide a name or a color"
@@ -10226,7 +10301,7 @@ msgid "detailedPositions.colRealized"
 msgstr "Realized P&L"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:308
+#: src/components/documentation-dialog-body.tsx:385
 msgid "documentation.formula.realizedPnl"
 msgstr "realized P&L = quantity × sale price - fees - released cost"
 
@@ -10436,7 +10511,7 @@ msgid "assetClass.reit"
 msgstr "REIT"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:303
+#: src/components/documentation-dialog-body.tsx:380
 msgid "documentation.formula.releasedCost"
 msgstr "released cost = sold quantity × current average price"
 
@@ -10611,7 +10686,7 @@ msgid "allocation.reset"
 msgstr "Reset to standard"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:440
+#: src/components/documentation-dialog-body.tsx:517
 msgid "documentation.performance.annualizedReturnDescription"
 msgstr "Restate cumulative growth to a 12-month rate. It is intentionally not shown for windows shorter than 6 months."
 
@@ -10648,7 +10723,7 @@ msgid "positions.realizedPnlHint"
 msgstr "Result already locked in by your sells."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:516
+#: src/components/documentation-dialog-body.tsx:593
 msgid "documentation.performance.contributionTitle"
 msgstr "Result contribution"
 
@@ -10816,6 +10891,16 @@ msgid "document.risk"
 msgstr "Risk"
 
 #. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:26
+msgid "guideRisk.window"
+msgstr "Risk applies today's weights to the last {weeks} complete weeks of prices. It assumes weekly rebalancing and excludes dividends. Use Performance to study your actual transaction history."
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:84
+msgid "guideRisk.factors"
+msgstr "Risk estimates historical sensitivity to available market indexes and the dollar together. A missing factor can change the others' estimates. The calculation assumes a linear response. Relationships can change in a crisis."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/risk.tsx:100
 msgid "risk.manualQuotes"
 msgstr "Risk needs past market prices, and manual prices have none. Choose a market price source in the settings to see this page."
@@ -10868,7 +10953,7 @@ msgid "incomeTax.foreign.proceedsUsd"
 msgstr "Sales (US$)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:290
+#: src/components/documentation-dialog-body.tsx:367
 msgid "documentation.positions.salesTitle"
 msgstr "Sales and realized P&L"
 
@@ -11559,6 +11644,11 @@ msgid "guide.summary"
 msgstr "Start with what you can set aside after expenses and emergency savings. The planner ranks the gaps in your allocation. Your choices of assets and targets still determine your exposure to losses."
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:16
+msgid "guideGoals.choose"
+msgstr "Start with what you can sustain"
+
+#. js-lingui-explicit-id
 #: src/routes/_app/overview.tsx:174
 msgid "overview.emptyTitle"
 msgstr "Start with what you own"
@@ -11614,6 +11704,11 @@ msgstr "Stop following"
 #: src/components/allocation/allocation-table.tsx:240
 msgid "allocation.unfocusQuarter"
 msgstr "Stop marking {0} as the quarter you are working on"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:229
+msgid "guide.defaults"
+msgstr "Studies of US investors have documented concentrated portfolios and a tendency to keep preset choices. The planner shows leading positions and leaves cash reuse blank. It sets no universal concentration limit."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1337
@@ -11790,7 +11885,7 @@ msgid "statement.conversion"
 msgstr "The adjustment uses {0} BRL per USD when switching currencies."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:608
+#: src/components/documentation-dialog-body.tsx:685
 msgid "documentation.comparisons.periodViewsDescription"
 msgstr "The app compares today's open quantity at today's price with that same quantity at the baseline close. This isolates price movement and is not the realized performance of trades made during the period."
 
@@ -11805,7 +11900,7 @@ msgid "risk.driversDescription"
 msgstr "The bar is the share of the swings; the mark is the share of the money. Past the mark, it weighs more in the risk than in the portfolio."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:621
+#: src/components/documentation-dialog-body.tsx:698
 msgid "documentation.comparisons.baselineDescription"
 msgstr "The baseline is the last available close on or before the nominal window start. Year to date starts from December 31 of the prior year. The summary percentage is value-weighted: total change divided by total baseline value, not an average of ticker percentages."
 
@@ -11825,7 +11920,7 @@ msgid "contribute.draftChanged"
 msgstr "The checklist changed in another tab. Check the latest version before continuing."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:150
+#: src/components/contribution-documentation.tsx:157
 msgid "guide.reconcile"
 msgstr "The checklist records only what you confirm. Enter the broker’s actual units, price, fees and exchange rate. Skip a purchase if you import the same trade from a broker note. Check the monthly estimate against your statement when sales, transfers or imports distort it."
 
@@ -11840,7 +11935,7 @@ msgid "contribute.receiptsMatch"
 msgstr "The confirmations add up to the planned amount."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:522
+#: src/components/documentation-dialog-body.tsx:599
 msgid "documentation.performance.contributionDescription"
 msgstr "The contribution shown for an asset or class is its unrealized P&L divided by the entire portfolio's invested cost. It answers how many percentage points that item adds to the portfolio's open result; it is not the item's own return percentage."
 
@@ -11863,7 +11958,7 @@ msgid "contribute.fxAssumption"
 msgstr "The default is an estimate of {example}%. Enter your broker’s total percentage including fees and taxes to replace it for this plan. Existing assets keep the reference rate."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:136
+#: src/components/contribution-documentation.tsx:143
 msgid "guide.orders"
 msgstr "The default prefers {maxOrders} orders. A large deposit may need more. A firm cap counts purchases separately from cash and can move you further from your targets. Compare the cost of exchanging currency, cash and distance before choosing."
 
@@ -11880,6 +11975,11 @@ msgid "scenario.within"
 msgstr "The draft fits your budget for this scenario. The exposure limit here is {0}."
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:33
+msgid "guideGoals.budget"
+msgstr "The estimate counts purchases and fees, subtracts net sale proceeds and includes confirmed cash movements. Using existing cash for a purchase reduces the new money counted. A net withdrawal never raises the suggested deposit above your monthly plan."
+
+#. js-lingui-explicit-id
 #: src/components/risk/method.tsx:46
 msgid "risk.methodStress"
 msgstr "The estimates come from a single regression on the Ibovespa, the S&P 500 and the dollar, so a fall they share is not counted twice."
@@ -11893,6 +11993,11 @@ msgstr "The fall went from {peak} to {trough} and has not been recovered yet."
 #: src/components/risk/fall-card.tsx:155
 msgid "risk.fallRecovered"
 msgstr "The fall went from {peak} to {trough} and was recovered by {recovered}."
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:40
+msgid "guideRisk.coverage"
+msgstr "The figures cover only assets with usable weekly prices. Look for exclusions, including fixed income and short price histories. If any holding lacks a current price, the share of the whole portfolio covered is unknown."
 
 #. js-lingui-explicit-id
 #: src/components/contribute/purchase-limit.tsx:137
@@ -11984,12 +12089,12 @@ msgid "statement.delta"
 msgstr "The new adjustment of {0} replaces any previous adjustment. Later transactions still count."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:349
+#: src/components/documentation-dialog-body.tsx:426
 msgid "documentation.positions.fxResult"
 msgstr "The open result in the display currency therefore includes the FX move since each purchase. FX result isolates that part: cost at today's rate minus cost at the trade-date rates. Trades still without a trade-date rate convert at today's rate until you fill them from Transactions."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:464
+#: src/components/documentation-dialog-body.tsx:541
 msgid "documentation.performance.drawdownDescription"
 msgstr "The percentage distance of the compounded return index from its previous peak. Maximum drawdown is the deepest such decline."
 
@@ -11999,7 +12104,7 @@ msgid "performance.methodReturn"
 msgstr "The percentages ignore the size and timing of your contributions. Both sides use the same month ends, and the current month counts up to today."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:380
+#: src/components/documentation-dialog-body.tsx:457
 msgid "documentation.performance.monthlyDescription"
 msgstr "The performance page uses Modified Dietz so deposits and withdrawals do not masquerade as investment return. Each month is calculated separately and then compounded."
 
@@ -12015,7 +12120,7 @@ msgid "contribute.unpriced"
 msgstr "The plan needs a value for every holding to check concentration. Update the prices for {0}."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:577
+#: src/components/documentation-dialog-body.tsx:654
 msgid "documentation.comparisons.dailyPercent"
 msgstr "The portfolio percentage is that change divided by yesterday's comparable value, including cash. It is not the same as each ticker's native-currency return, and it is not the open result against moving-average cost."
 
@@ -12025,7 +12130,7 @@ msgid "overview.revalueBody"
 msgstr "The price moved a lot since you wrote them."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:124
+#: src/components/contribution-documentation.tsx:131
 msgid "guide.bounds"
 msgstr "The purchase must fit the gap for both the asset and its class, using the portfolio value after the deposit. A large holding can use up the whole class budget. Exposure inside funds may overlap. A missing price on any holding puts the entire plan on hold."
 
@@ -12033,6 +12138,11 @@ msgstr "The purchase must fit the gap for both the asset and its class, using th
 #: src/components/transactions/broker-note-import.tsx:314
 msgid "brokerNotes.readingExpired"
 msgstr "The reading of these files expired. Reading them again before you continue."
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:66
+msgid "guideGoals.required"
+msgstr "The required payment is the smallest amount in whole cents that still covers the target on the chosen date under those assumptions. Missing holding prices prevent a reliable projection."
 
 #. js-lingui-explicit-id
 #: src/components/overview/agenda-card.tsx:67
@@ -12060,6 +12170,11 @@ msgid "contribute.leftUnit"
 msgstr "The smallest tradable quantity exceeds the available budget"
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:199
+msgid "guide.leaders"
+msgstr "The summary compares your largest direct stock or BDR and up to three leading tickers across current, projected and target weights. Each code counts separately. Use Adjust targets to test a drop in a leading position."
+
+#. js-lingui-explicit-id
 #: src/components/overview/next-steps-card.tsx:141
 msgid "overview.missingQuotesBody"
 msgstr "The total is partial. Refresh quotes or enter the missing values to restore weights and suggested orders."
@@ -12068,6 +12183,11 @@ msgstr "The total is partial. Refresh quotes or enter the missing values to rest
 #: src/components/transactions/broker-note-labels.tsx:159
 msgid "brokerNotes.fileReconciliation"
 msgstr "The totals of this note do not match its trades, so nothing was read from it."
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:101
+msgid "guideGoals.limits"
+msgstr "The trial assumes the chosen duration and return. It cannot predict lifespan, taxes, future exchange rates or unexpected expenses. Trying a scenario does not change your saved plan."
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:465
@@ -12080,7 +12200,12 @@ msgid "risk.excludedFx"
 msgstr "the USD/BRL history needed to convert it is unavailable"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:452
+#: src/components/risk-documentation.tsx:61
+msgid "guideRisk.fall"
+msgstr "The worst fall runs from a prior high to a later low. The worst month is the weakest stretch of {month} consecutive weeks. A future fall can be deeper or last longer."
+
+#. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:529
 msgid "documentation.performance.moneyWeightedReturnDescription"
 msgstr "The yearly rate at which the value at the start of the window and every buy and sale, each compounded from its own day, add up to today's value. Unlike the time-weighted return it includes the timing and size of each contribution: a large deposit right before a fall lowers it. The gap between the two is the effect of timing. Not shown for windows shorter than 6 months."
 
@@ -12122,7 +12247,7 @@ msgid "contribute.multiMonth"
 msgstr "These receipts span several months. Each month counts only its own entries."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:252
+#: src/components/contribution-documentation.tsx:293
 msgid "guide.uncertainty"
 msgstr "These studies did not test this planner. A high grade, a fair value estimate or a recent price gain never earns an asset extra money."
 
@@ -12327,6 +12452,11 @@ msgid "contribute.receiptScope"
 msgstr "This summary uses the amounts confirmed here. It does not reflect later edits, reversals or other transactions."
 
 #. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:48
+msgid "guideRisk.cash"
+msgstr "This test keeps cash flat in reais. In dollars its value moves with the exchange rate. A manual rate hides currency movements and prevents the exchange rate shock calculation."
+
+#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:44
 msgid "transactions.currencyMismatch"
 msgstr "This ticker is already tracked in another currency."
@@ -12471,7 +12601,7 @@ msgid "brokerNotes.securitiesTitle"
 msgstr "Tickers of B3 notes"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:229
+#: src/components/documentation-dialog-body.tsx:306
 msgid "documentation.section.performanceDescription"
 msgstr "Time-weighted returns, compounding, and missing-price policy."
 
@@ -12525,7 +12655,7 @@ msgid "risk.todaysMix"
 msgstr "Today's mix"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:497
+#: src/components/documentation-dialog-body.tsx:574
 msgid "documentation.performance.liveOnly"
 msgstr "Today’s portfolio value and cost include cash. Fixed income counts only in today’s value. Both stay out of monthly flows, returns and drawdowns because their balances and interest cannot be reconstructed from transactions alone."
 
@@ -13035,6 +13165,11 @@ msgid "goals.dialogDescription"
 msgstr "Use today's money. Enter annual returns after inflation, fees and taxes. Use a minus sign to test a loss of purchasing power."
 
 #. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:19
+msgid "guideGoals.assumptions"
+msgstr "Use today's purchasing power. Enter the amount left after expenses and reserves. Try a lower return or a pause before changing the plan. A projection gives no probability of reaching the goal."
+
+#. js-lingui-explicit-id
 #: src/components/contribute/cash-reuse.tsx:80
 msgid "reuse.use"
 msgstr "Use up to"
@@ -13267,6 +13402,11 @@ msgid "contribute.pauseEvidence"
 msgstr "What changed, and what evidence argues against buying?"
 
 #. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:287
+msgid "documentation.section.goalsDescription"
+msgstr "What changes your monthly plan and how to read the retirement scenarios."
+
+#. js-lingui-explicit-id
 #: src/components/risk/drivers-card.tsx:87
 msgid "risk.driversTitle"
 msgstr "What drives the swings"
@@ -13292,6 +13432,16 @@ msgid "scenario.explain"
 msgstr "What if the selected assets fell together? Everything else, including exchange rates, stays fixed. This is a stress test, not a forecast."
 
 #. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:21
+msgid "guideRisk.question"
+msgstr "What if you had held today's mix?"
+
+#. js-lingui-explicit-id
+#: src/components/risk-documentation.tsx:57
+msgid "guideRisk.readTitle"
+msgstr "What made the portfolio move?"
+
+#. js-lingui-explicit-id
 #: src/components/overview/movers-card.tsx:58
 msgid "overview.moversTitle"
 msgstr "What moved today"
@@ -13312,7 +13462,8 @@ msgid "performance.returnBasis"
 msgstr "What the portfolio return counts"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:202
+#: src/components/contribution-documentation.tsx:217
+#: src/components/goal-documentation.tsx:109
 msgid "guide.research"
 msgstr "What the research can tell us"
 
@@ -13342,22 +13493,22 @@ msgid "reviews.historyTitle"
 msgstr "What you wrote before"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:186
+#: src/components/contribution-documentation.tsx:193
 msgid "documentation.plan.sizeTitle"
 msgstr "When a position is too large"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:479
+#: src/components/documentation-dialog-body.tsx:556
 msgid "documentation.performance.openingClose"
 msgstr "When an import puts years of purchases on one day, choose a completed opening month. The next month starts from the value of the positions at that close. That month and earlier trades still determine holdings and cost. You cannot recover unrecorded returns or dates this way. Changing the window resets this choice."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:161
+#: src/components/contribution-documentation.tsx:168
 msgid "documentation.plan.pauseTitle"
 msgstr "When it asks before buying"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:313
+#: src/components/documentation-dialog-body.tsx:390
 msgid "documentation.positions.zeroQuantity"
 msgstr "When quantity reaches zero, the remaining cost basis is reset to zero. Unrealized P&L on an open position is current market value minus its remaining cost basis."
 
@@ -13380,6 +13531,11 @@ msgstr "Where your contributions are taking the portfolio, in today's money, and
 #: src/components/allocation/review-editor-form.tsx:289
 msgid "reviews.reportPrompt"
 msgstr "Which facts in the report changed your view? What supports your assessment?"
+
+#. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:294
+msgid "documentation.section.riskDescription"
+msgstr "Which holdings are measured and what a simulated loss means."
 
 #. js-lingui-explicit-id
 #: src/components/dividends/by-asset-table.tsx:109
@@ -13406,6 +13562,11 @@ msgstr "Why not the others?"
 #: src/components/contribute/order-list.tsx:86
 msgid "orders.explain"
 msgstr "Why?"
+
+#. js-lingui-explicit-id
+#: src/components/goal-documentation.tsx:51
+msgid "guideGoals.accumulateTitle"
+msgstr "Will you have enough by the target date?"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/deep-finder.tsx:130
@@ -13692,7 +13853,7 @@ msgid "performance.moneyWeightedReturn"
 msgstr "Your money's return"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:447
+#: src/components/documentation-dialog-body.tsx:524
 msgid "documentation.performance.moneyWeightedReturn"
 msgstr "Your money's return (XIRR)"
 

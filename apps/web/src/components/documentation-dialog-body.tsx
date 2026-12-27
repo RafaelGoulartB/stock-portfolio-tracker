@@ -1,15 +1,18 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
   Calculator,
   ChartLine,
   type LucideIcon,
   Search,
+  ShieldCheck,
+  Target,
   WalletCards,
 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { ContributionDocumentation } from "@/components/contribution-documentation";
 import {
   Callout,
@@ -18,16 +21,27 @@ import {
   Formula,
   Topic,
 } from "@/components/documentation-primitives";
+import { GoalDocumentation } from "@/components/goal-documentation";
+import { RiskDocumentation } from "@/components/risk-documentation";
 import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTitleIcon,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 type DocumentationSection =
   | "contributions"
+  | "goals"
+  | "risk"
   | "positions"
   | "performance"
   | "comparisons";
@@ -42,6 +56,8 @@ const SECTIONS: readonly SectionDefinition[] = [
     id: "contributions",
     icon: Calculator,
   },
+  { id: "goals", icon: Target },
+  { id: "risk", icon: ShieldCheck },
   {
     id: "positions",
     icon: WalletCards,
@@ -56,13 +72,36 @@ const SECTIONS: readonly SectionDefinition[] = [
   },
 ];
 
-/**
- * Everything inside the documentation dialog. Loaded on demand by
- * `DocumentationDialog`, so this long reference stays out of the bundle every page downloads. It unmounts when the
- * dialog closes, which also resets the section to the first one.
- */
+function topicFor(pathname: string): DocumentationSection {
+  switch (pathname.split("/")[1]) {
+    case "goals":
+      return "goals";
+    case "risk":
+      return "risk";
+    case "performance":
+      return "performance";
+    case "daily":
+    case "deep-finder":
+    case "dividends":
+      return "comparisons";
+    case "transactions":
+    case "positions":
+    case "detailed-positions":
+      return "positions";
+    default:
+      return "contributions";
+  }
+}
+
+/** Loaded on demand. Reopening the dialog starts on the active page's topic. */
 export function DocumentationDialogBody() {
-  const [section, setSection] = useState<DocumentationSection>("contributions");
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const [section, setSection] = useState<DocumentationSection>(() =>
+    topicFor(pathname),
+  );
+  const title = useId();
   const active =
     SECTIONS.find((candidate) => candidate.id === section) ?? SECTIONS[0];
 
@@ -70,14 +109,16 @@ export function DocumentationDialogBody() {
     <>
       <DocumentationSidebar section={section} onSectionChange={setSection} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-        <DialogHeader className="gap-1.5 border-b bg-muted/20 px-6 py-5 pr-12 text-left">
-          <DialogTitle className="flex items-center gap-3">
+        <DialogHeader className="gap-1.5 border-b bg-muted/20 px-4 py-3 text-left md:px-6 md:py-5 md:pr-12">
+          <DialogTitle className="flex items-center gap-3 max-md:text-base">
             <DialogTitleIcon>
               <active.icon aria-hidden="true" />
             </DialogTitleIcon>
-            <span>
-              <Trans id="documentation.title">Documentation</Trans>
-              <span className="text-muted-foreground"> / </span>
+            <span id={title}>
+              <span className="max-md:sr-only">
+                <Trans id="documentation.title">Documentation</Trans>
+                <span className="text-muted-foreground"> / </span>
+              </span>
               <DocumentationSectionLabel section={active.id} />
             </span>
           </DialogTitle>
@@ -85,9 +126,19 @@ export function DocumentationDialogBody() {
             <DocumentationSectionDescription section={active.id} />
           </DialogDescription>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <section
+          key={section}
+          aria-labelledby={title}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: Allow keyboard scrolling even when a topic contains no links.
+          tabIndex={0}
+          className="min-h-0 flex-1 overflow-y-auto p-4 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:-outline-offset-2 md:px-6 md:py-5"
+        >
           {section === "contributions" ? (
             <ContributionDocumentation />
+          ) : section === "goals" ? (
+            <GoalDocumentation />
+          ) : section === "risk" ? (
+            <RiskDocumentation />
           ) : section === "positions" ? (
             <PositionDocumentation />
           ) : section === "performance" ? (
@@ -95,7 +146,7 @@ export function DocumentationDialogBody() {
           ) : (
             <ComparisonDocumentation />
           )}
-        </div>
+        </section>
       </div>
     </>
   );
@@ -118,20 +169,27 @@ function DocumentationSidebar({
 
   return (
     <>
-      <nav
-        className="flex shrink-0 gap-1 overflow-x-auto border-b p-2 pr-12 sm:hidden"
-        aria-label={navLabel}
-      >
-        {SECTIONS.map((item) => (
-          <SectionButton
-            key={item.id}
-            item={item}
-            active={section === item.id}
-            onSelect={() => onSectionChange(item.id)}
-          />
-        ))}
-      </nav>
-      <aside className="hidden w-60 shrink-0 flex-col border-r bg-muted/40 sm:flex">
+      <div className="shrink-0 border-b p-2 pr-12 md:hidden">
+        <Select
+          value={section}
+          onValueChange={(value) => {
+            const selected = SECTIONS.find((item) => item.id === value);
+            if (selected) onSectionChange(selected.id);
+          }}
+        >
+          <SelectTrigger aria-label={navLabel} className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {SECTIONS.map((item) => (
+              <SelectItem key={item.id} value={item.id}>
+                <DocumentationSectionLabel section={item.id} />
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <aside className="hidden w-60 shrink-0 flex-col overflow-y-auto border-r bg-muted/40 md:flex">
         <div className="flex items-center gap-2.5 border-b px-4 py-5 font-semibold">
           <BookOpen className="size-4" aria-hidden="true" />
           <Trans id="documentation.methodology">Methodology</Trans>
@@ -188,6 +246,12 @@ function DocumentationSectionLabel({
           Contribution plan
         </Trans>
       );
+    case "goals":
+      return (
+        <Trans id="documentation.section.goals">Goals and withdrawals</Trans>
+      );
+    case "risk":
+      return <Trans id="documentation.section.risk">Portfolio risk</Trans>;
     case "positions":
       return (
         <Trans id="documentation.section.positions">
@@ -216,6 +280,19 @@ function DocumentationSectionDescription({
         <Trans id="documentation.section.contributionPlanDescription">
           How a contribution is split, when it asks before buying, and what it
           ignores on purpose.
+        </Trans>
+      );
+    case "goals":
+      return (
+        <Trans id="documentation.section.goalsDescription">
+          What changes your monthly plan and how to read the retirement
+          scenarios.
+        </Trans>
+      );
+    case "risk":
+      return (
+        <Trans id="documentation.section.riskDescription">
+          Which holdings are measured and what a simulated loss means.
         </Trans>
       );
     case "positions":
