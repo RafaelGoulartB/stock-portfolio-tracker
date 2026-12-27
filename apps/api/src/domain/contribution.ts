@@ -134,6 +134,8 @@ export type ContributionPlan = {
   change: string;
   /** The cash order plus both kinds of remainder. */
   cashTotal: string;
+  /** Cash position at spot after all proposed purchases and change. */
+  cashAfter: string | null;
   /** Cash above its target after the fresh deposit, rounded down. */
   cashAvailable: string;
   /** Existing cash actually needed for purchases. Never a new deposit. */
@@ -334,6 +336,36 @@ function toCents(value: Decimal): Decimal {
   return (value / ONE_CENT) * ONE_CENT;
 }
 
+/**
+ * Express spendable BRL in the selected currency without rounding up. A
+ * protected amount must remain in the ledger after a USD movement has been
+ * converted back to BRL, so round its required BRL backing up to ledger units.
+ */
+function cashCapacity(
+  source: NonNullable<ContributionInput["cashBalance"]>,
+  keep: Decimal,
+): Decimal | null {
+  const rate =
+    source.displayCurrency === "BRL"
+      ? UNIT
+      : toDecimal(source.usdBrlRate ?? "0");
+  if (rate <= ZERO || keep < ZERO) return null;
+  const needed = (keep * rate + UNIT - 1n) / UNIT;
+  const left = sub(toDecimal(source.brl), needed);
+  return left < ZERO ? null : (left * UNIT) / rate;
+}
+
+/** Per-deposit limit only. The cash target can further reduce actual use. */
+export function maximumCashUse(
+  source: NonNullable<ContributionInput["cashBalance"]>,
+  minimum: string,
+): string | null {
+  const remaining = cashCapacity(source, toDecimal(minimum));
+  return remaining === null
+    ? null
+    : formatDecimal(toCents(remaining), MONEY_PLACES);
+}
+
 /** Units `money` can pay for, rounded down to `places` decimals. */
 function unitsFor(money: Decimal, price: Decimal, places: number): Decimal {
   const step = 10n ** BigInt(SCALE - places);
@@ -487,6 +519,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       change: "0.00",
       undeployed: formatDecimal(amount, 2),
       cashTotal: "0.00",
+      cashAfter: null,
       cashAvailable: "0.00",
       cashUsed: "0.00",
       fxCost: "0.00",
@@ -526,13 +559,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     !book.some((asset) => asset.ticker === CASH_TICKER && asset.paused)
   ) {
     const source = input.cashBalance;
-    const balance = !source
-      ? cash.held
-      : source.displayCurrency === "BRL"
-        ? toDecimal(source.brl)
-        : source.usdBrlRate && toDecimal(source.usdBrlRate) > ZERO
-          ? (toDecimal(source.brl) * UNIT) / toDecimal(source.usdBrlRate)
-          : ZERO;
+    const balance = source ? (cashCapacity(source, ZERO) ?? ZERO) : cash.held;
     // Compute the surplus against the larger book, and never increase the
     // book itself when moving existing cash between assets.
     const surplus =
@@ -824,6 +851,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     },
     mix,
     cashTotal: formatDecimal(cashTotal, MONEY_PLACES),
+    cashAfter: formatDecimal(add(cash?.held ?? ZERO, cashDelta), MONEY_PLACES),
     cashUsed: formatDecimal(cashUsed, MONEY_PLACES),
     cashAvailable: formatDecimal(availableCash, MONEY_PLACES),
     fxCost: formatDecimal(fxCost, MONEY_PLACES),

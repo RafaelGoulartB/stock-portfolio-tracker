@@ -208,6 +208,7 @@ function simulate(
       asset.held += acquired;
     }
     cash.held += remainder - used;
+    assert.equal(plan.cashAfter, cents(cash.held));
     if (used > ZERO)
       assert(cash.held * ONE >= gross * toDecimal(cash.targetWeight));
     const final = sum(book.map((row) => row.held));

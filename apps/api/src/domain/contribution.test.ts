@@ -4,6 +4,7 @@ import {
   type ContributionInput,
   type ContributionPlan,
   compareOrderCost,
+  maximumCashUse,
   planContribution,
   purchaseFunding,
   reconcileCash,
@@ -765,6 +766,69 @@ describe("using existing cash", () => {
     asset("A", "0.8", "500"),
     asset("CASH", "0.2", "500", { byValue: true }),
   ];
+  it("reduces the withdrawal to keep a higher balance without changing the target", () => {
+    const source = {
+      brl: "500.004",
+      displayCurrency: "BRL",
+      usdBrlRate: null,
+    } as const;
+    const cap = (minimum: string) => maximumCashUse(source, minimum);
+    expect(cap("375.01")).toBe("124.99");
+    expect(cap("500")).toBe("0.00");
+    expect(cap("500.01")).toBeNull();
+    expect(cap("-1")).toBeNull();
+    for (const [keep, used, left] of [
+      ["375.01", "124.99", "375.01"],
+      ["10", "280.00", "220.00"],
+      ["500", "0.00", "500.00"],
+    ] as const) {
+      const result = plan(assets, {
+        amount: "100",
+        cashBalance: source,
+        reuseCash: cap(keep) ?? undefined,
+      });
+      expect(result).toMatchObject({
+        cashAvailable: "280.00",
+        cashUsed: used,
+        cashAfter: left,
+      });
+    }
+  });
+
+  it("backs a USD minimum with enough BRL even across ledger rounding", () => {
+    const source = {
+      brl: "2999.99",
+      displayCurrency: "USD",
+      usdBrlRate: "6",
+    } as const;
+    expect(maximumCashUse(source, "400")).toBe("99.99");
+    expect(maximumCashUse(source, "500")).toBeNull();
+    for (const usdBrlRate of [null, "0", "-1"])
+      expect(maximumCashUse({ ...source, usdBrlRate }, "100")).toBeNull();
+    // At 5.00000050 the BRL backing of USD 1.01 and the cost of a
+    // USD 0.01 debit both round up by half a ledger unit.
+    const fractional = { ...source, usdBrlRate: "5.00000050" };
+    expect(maximumCashUse({ ...fractional, brl: "5.10000051" }, "1.01")).toBe(
+      "0.00",
+    );
+    expect(maximumCashUse({ ...fractional, brl: "5.10000052" }, "1.01")).toBe(
+      "0.01",
+    );
+  });
+
+  it("includes the cash purchase and all unspent money only once in the final balance", () => {
+    const fullCash = plan([asset("CASH", "1", "100", { byValue: true })], {
+      amount: "25.01",
+    });
+    expect(fullCash.cashAfter).toBe("125.01");
+    const idle = plan(
+      assets.map((a) => ({ ...a, paused: true })),
+      { amount: "25.01" },
+    );
+    expect(idle.cashAfter).toBe("525.01");
+    expect(plan([asset("UNKNOWN", "1", null)]).cashAfter).toBeNull();
+  });
+
   it("protects post-deposit cash and never treats a transfer as new money", () => {
     const defaultPlan = plan(assets, { amount: "100" });
     expect(defaultPlan.cashAvailable).toBe("280.00");
@@ -790,6 +854,7 @@ describe("using existing cash", () => {
       { amount: "100", reuseCash: "210" },
     );
     expect(result.cashUsed).toBe("140.00");
+    expect(result.cashAfter).toBe("360.00");
     expect(result.orders[0]).toMatchObject({
       amount: "240.00",
       units: "2.0000",

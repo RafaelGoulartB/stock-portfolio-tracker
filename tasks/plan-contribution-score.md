@@ -14,7 +14,12 @@ ranking nor a change in distance predicts returns.
    the others. It can be excluded once. Using existing cash is opt-in per
    contribution, capped by both the requested amount and surplus above the
    post-deposit cash target. The raw BRL balance limits the withdrawal even
-   in USD view. A transfer between investments never increases book size.
+   in USD view. The investor enters either a maximum to use or a minimum
+   balance to keep for this contribution. The latter is converted up to the
+   next BRL ledger unit before spendable cents are rounded down. Both are
+   restrictions on moving existing cash only. Neither changes how new money
+   fills the cash target. A transfer between investments never increases book
+   size.
 2. **Emptiest target first.** Money is poured into the assets with the lowest
    `fill = weight / target` until they reach a common level. Weights and
    targets divide the whole portfolio. Targets are read as proportions only
@@ -110,6 +115,11 @@ exercise cannot send an order, lift a pause, save a trade or edit a target.
   individual buyers in their data were attracted to stocks capturing public
   attention. Recent winners receive no bonus. The overview focuses on the
   monthly plan with daily changes available on demand.
+- [Madrian and Shea (2001)](https://doi.org/10.1162/003355301753265543)
+  found that many automatically enrolled participants kept the starting
+  contribution and fund allocation in a US retirement plan. Asking for a
+  deliberate amount instead of prefilling all available cash is a precaution
+  inspired by that setting. The paper did not study this withdrawal choice.
 - [Odean (1998)](https://doi.org/10.1111/0022-1082.00072) observed the
   disposition effect in brokerage records. [Barber and Odean (2000)](https://doi.org/10.1111/0022-1082.00226)
   found lower net returns among the most active traders in their sample.
