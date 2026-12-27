@@ -65,7 +65,7 @@ export function DepositTrial({
       targetMonth >= minMonth &&
       targetMonth <= maxMonth);
   const validPause = /^\d{1,3}$/.test(pause) && Number(pause) <= max;
-  const amount = trialAmount(text ?? monthly);
+  const amount = trialAmount(text ?? monthly, currency);
   const result =
     active && validMonth && validPause && amount !== null
       ? projectGoal({

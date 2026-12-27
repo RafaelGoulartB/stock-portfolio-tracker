@@ -59,7 +59,7 @@ export function WithdrawalTrial({
   const [shock, setShock] = useState("20");
   const [yearly, setYearly] = useState<string | null>(null);
   const startingValue = source === "target" ? target : currentValue;
-  const monthlyWithdrawal = trialAmount(text ?? initialWithdrawal);
+  const monthlyWithdrawal = trialAmount(text ?? initialWithdrawal, currency);
   const years = Number(horizon);
   const validYears =
     /^\d{1,2}$/.test(horizon) && years >= 1 && years <= GOAL_MAX_YEARS;

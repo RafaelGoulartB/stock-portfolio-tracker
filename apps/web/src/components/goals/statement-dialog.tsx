@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import {
   ADJUSTMENT_NOTE_MAX,
   adjustContributionInput,
+  type Currency,
   contributionAdjustmentSchema,
 } from "@portifolio-tracker/shared";
 import { ListChecks } from "lucide-react";
@@ -28,8 +29,8 @@ import { formatDecimalInput } from "@/lib/numeric-input";
 import { contributionDifference } from "../../../../api/src/domain/goals";
 import { type GoalOverview, monthKeyLabel, trialAmount } from "./types";
 
-function money(text: string) {
-  return text.trim() ? trialAmount(text) : "0";
+function money(text: string, currency: Currency) {
+  return text.trim() ? trialAmount(text, currency) : "0";
 }
 
 /** Keep the displayed estimate and revision frozen until the user closes the dialog. */
@@ -62,8 +63,8 @@ function StatementForm({
     contributionAdjustmentSchema.shape.month.safeParse(month).success &&
     month <= history.currentMonthKey;
   const partial = history.incompleteMonths.includes(month);
-  const deposited = money(deposits);
-  const withdrawn = money(withdrawals);
+  const deposited = money(deposits, currency);
+  const withdrawn = money(withdrawals, currency);
   const actualNet =
     deposited !== null &&
     withdrawn !== null &&
@@ -328,8 +329,9 @@ function StatementForm({
                 </div>
                 {deposited === null || withdrawn === null ? (
                   <p role="alert" className="text-xs text-destructive">
-                    <Trans id="statement.invalid">
-                      Use nonnegative amounts with up to two decimal places.
+                    <Trans id="statement.invalidAmount">
+                      Use nonnegative amounts in {currency} with up to two
+                      decimal places.
                     </Trans>
                   </p>
                 ) : null}

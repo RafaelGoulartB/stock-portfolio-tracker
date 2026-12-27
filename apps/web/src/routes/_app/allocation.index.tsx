@@ -464,7 +464,8 @@ function AllocationPage() {
   /** Market value of an unquoted position. Empty clears the stored override. */
   function editValue(ticker: string, text: string) {
     if (ticker === CASH_TICKER) {
-      const parsed = text.trim().length === 0 ? "0" : parseMoneyInput(text);
+      const parsed =
+        text.trim().length === 0 ? "0" : parseMoneyInput(text, displayCurrency);
 
       if (parsed === null || !nonNegativeDecimal.safeParse(parsed).success) {
         toast.error(
@@ -497,7 +498,7 @@ function AllocationPage() {
       return;
     }
 
-    const parsed = parseMoneyInput(text);
+    const parsed = parseMoneyInput(text, displayCurrency);
 
     if (parsed === null || !positiveDecimal.safeParse(parsed).success) {
       toast.error(

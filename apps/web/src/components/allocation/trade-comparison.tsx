@@ -44,7 +44,7 @@ import {
 } from "@/lib/format";
 import {
   formatPercentInput,
-  parseDecimalInput,
+  parseLedgerInput,
   parseMoneyInput,
   parsePercentInput,
 } from "@/lib/numeric-input";
@@ -86,21 +86,14 @@ function ComparisonForm({ data, row }: Props) {
   const buy = side === "buy";
   const currency = row.displayCurrency;
   const ticker = row.ticker;
-  const amount = parseMoneyInput(budget);
-  const quantity = parseDecimalInput(units);
+  const amount = parseMoneyInput(budget, currency);
+  const quantity = parseLedgerInput(units);
   const move = parsePercentInput(shock);
   const validMove =
     move && weightRatio.safeParse(move).success && Number(move) > 0;
   const validBuy =
-    amount &&
-    !budget.includes("%") &&
-    /^\d{1,12}(\.\d{1,2})?$/.test(amount) &&
-    Number(amount) > 0;
-  const validSell =
-    quantity &&
-    positiveDecimal.safeParse(quantity).success &&
-    !units.includes("%") &&
-    !/[.,]\d{9}/.test(units);
+    amount && /^\d{1,12}(\.\d{1,2})?$/.test(amount) && Number(amount) > 0;
+  const validSell = quantity && positiveDecimal.safeParse(quantity).success;
   const intent = buy
     ? validBuy
       ? { side, amount }
@@ -230,8 +223,9 @@ function ComparisonForm({ data, row }: Props) {
                 </Trans>
               ) : invalid ? (
                 buy ? (
-                  <Trans id="contribute.invalidAmount">
-                    Enter a positive amount with up to two decimal places.
+                  <Trans id="contribute.invalidCurrencyAmount">
+                    Enter a positive amount in {currency} with up to two decimal
+                    places.
                   </Trans>
                 ) : (
                   <Trans id="decision.invalidUnits">

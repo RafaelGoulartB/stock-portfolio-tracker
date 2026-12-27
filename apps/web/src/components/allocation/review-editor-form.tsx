@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
+import { formatDecimalInput, parseLedgerInput } from "@/lib/numeric-input";
 import { cn } from "@/lib/utils";
 
 export type ReviewSaveInput = {
@@ -127,9 +127,9 @@ export function ReviewEditorForm({
   function save() {
     if (empty || saving || overLimit) return;
     const parsedGrade =
-      grade.trim().length === 0 ? null : parseDecimalInput(grade);
+      grade.trim().length === 0 ? null : parseLedgerInput(grade);
     const parsedFairValue =
-      fairValue.trim().length === 0 ? null : parseDecimalInput(fairValue);
+      fairValue.trim().length === 0 ? null : parseLedgerInput(fairValue);
     const trimmedRef = fairValueRef.trim();
     const parsedFairValueRef = trimmedRef.length === 0 ? null : trimmedRef;
 

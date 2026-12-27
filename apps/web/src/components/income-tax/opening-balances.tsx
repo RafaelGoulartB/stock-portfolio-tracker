@@ -181,7 +181,8 @@ function OpeningBalancesDialog({
     ...Object.fromEntries(
       AMOUNT_FIELDS.map((field) => [
         field,
-        parseMoneyInput(amounts[field] === "" ? "0" : amounts[field]) ?? "",
+        parseMoneyInput(amounts[field] === "" ? "0" : amounts[field], "BRL") ??
+          "",
       ]),
     ),
   });

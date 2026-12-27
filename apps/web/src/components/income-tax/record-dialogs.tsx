@@ -150,7 +150,7 @@ export function DarfPaymentDialog({
   const parsed = darfPaymentInput.safeParse({
     month,
     paidOn: paidOnText,
-    amount: parseMoneyInput(amountText) ?? "",
+    amount: parseMoneyInput(amountText, "BRL") ?? "",
   });
   const dueText = formatMoney(due, "BRL");
 
@@ -349,11 +349,11 @@ export function ForeignCashDialog({
     },
     onError: (error) => toast.error(queryErrorMessage(error)),
   });
-  const amount = parseMoneyInput(amountText);
+  const amount = parseMoneyInput(amountText, "USD");
   const cashInput = {
     year,
     amountUsd: amount ?? "",
-    valueBrl: parseMoneyInput(valueText) ?? "",
+    valueBrl: parseMoneyInput(valueText, "BRL") ?? "",
     institution,
   };
   const parsed = foreignCashInput.safeParse(cashInput);

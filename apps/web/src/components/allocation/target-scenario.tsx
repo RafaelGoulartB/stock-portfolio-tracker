@@ -57,7 +57,7 @@ export function TargetScenario({
       ? { kind: "asset", ticker: asset.ticker }
       : { kind: "non-cash" };
   const shock = parsePercentInput(text);
-  const budget = parseMoneyInput(limit);
+  const budget = parseMoneyInput(limit, currency);
   const valid =
     !!shock && weightRatio.safeParse(shock).success && Number(shock) > 0;
   const invalidBudget =

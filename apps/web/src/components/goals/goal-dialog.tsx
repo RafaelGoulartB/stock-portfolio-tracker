@@ -150,13 +150,13 @@ export function GoalDialog({
     targetAmount:
       (amounts[targetKey] === undefined
         ? savedTarget
-        : trialAmount(targetAmount)) ?? "",
+        : trialAmount(targetAmount, currency)) ?? "",
     monthlyContribution:
       monthlyContribution.trim() === ""
         ? "0"
         : ((amounts[currency] === undefined
             ? savedMonthly
-            : trialAmount(monthlyContribution)) ?? ""),
+            : trialAmount(monthlyContribution, currency)) ?? ""),
     withdrawalRate: parsePercentInput(rates.withdrawalRate) ?? "",
     conservativeReturn: parsePercentInput(rates.conservativeReturn) ?? "",
     baseReturn: parsePercentInput(rates.baseReturn) ?? "",

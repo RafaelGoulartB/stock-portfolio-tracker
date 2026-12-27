@@ -66,7 +66,7 @@ function SizeComparison({ data }: { data: AllocationData }) {
   const planned = goals.isError ? null : goals.data?.plannedMonthlyContribution;
   const text =
     monthly ?? (planned ? formatMoneyInput(planned, i18n.locale) : "");
-  const amount = parseMoneyInput(text);
+  const amount = parseMoneyInput(text, displayCurrency);
   const invalid =
     text !== "" && (!amount || !/^\d{1,14}(\.\d{1,2})?$/.test(amount));
   const plan = planTrims({

@@ -37,7 +37,7 @@ export function ContributeCard({
       ? formatMoneyInput(remaining, i18n.locale)
       : "";
   const value = text ?? suggestion;
-  const amount = parseMoneyInput(value);
+  const amount = parseMoneyInput(value, currency);
   const invalid =
     value !== "" &&
     (!amount || !/^\d{1,12}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0);
@@ -161,8 +161,9 @@ export function ContributeCard({
             </div>
             {invalid ? (
               <p role="alert" className="max-w-xs text-xs text-destructive">
-                <Trans id="contribute.invalidAmount">
-                  Enter a positive amount with up to two decimal places.
+                <Trans id="contribute.invalidCurrencyAmount">
+                  Enter a positive amount in {currency} with up to two decimal
+                  places.
                 </Trans>
               </p>
             ) : null}

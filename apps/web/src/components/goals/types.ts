@@ -1,13 +1,12 @@
 import type { I18n } from "@lingui/core";
 import { plural, t } from "@lingui/core/macro";
+import type { Currency } from "@portifolio-tracker/shared";
 import type { RouterOutputs } from "@/lib/api";
 import { parseMoneyInput } from "@/lib/numeric-input";
 
-export function trialAmount(text: string): string | null {
-  const value = parseMoneyInput(text);
-  return value && /^\d{1,14}(\.\d{1,2})?$/.test(value) && !text.includes("%")
-    ? value
-    : null;
+export function trialAmount(text: string, currency: Currency): string | null {
+  const value = parseMoneyInput(text, currency);
+  return value && /^\d{1,14}(\.\d{1,2})?$/.test(value) ? value : null;
 }
 
 export type GoalOverview = RouterOutputs["goals"]["overview"];

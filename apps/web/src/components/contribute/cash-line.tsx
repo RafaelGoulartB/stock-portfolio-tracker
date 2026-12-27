@@ -59,7 +59,7 @@ export function CashLine({
   const add = trpc.allocation.addCash.useMutation();
   const reuse = trpc.allocation.reuseCash.useMutation();
   const busy = add.isPending || reuse.isPending;
-  const amount = parseMoneyInput(text);
+  const amount = parseMoneyInput(text, displayCurrency);
   const invalid =
     !amount ||
     !/^\d{1,14}(\.\d{1,2})?$/.test(amount) ||
@@ -248,8 +248,9 @@ export function CashLine({
                     decimals.
                   </Trans>
                 ) : (
-                  <Trans id="contribute.invalidAmount">
-                    Enter a positive amount with up to two decimal places.
+                  <Trans id="contribute.invalidCurrencyAmountCash">
+                    Enter a positive amount in {displayCurrency} with up to two
+                    decimal places.
                   </Trans>
                 )}
               </p>

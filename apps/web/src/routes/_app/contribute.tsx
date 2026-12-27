@@ -184,7 +184,8 @@ function Planner({
     [data.rows, reviews],
   );
   const [reuseText, setReuseText] = useState<string | null>(null);
-  const limit = reuseText === null ? null : parseMoneyInput(reuseText);
+  const limit =
+    reuseText === null ? null : parseMoneyInput(reuseText, currency);
   const reuseCash =
     limit && /^\d{1,14}(\.\d{1,2})?$/.test(limit) && Number(limit) > 0
       ? limit
@@ -199,7 +200,7 @@ function Planner({
     setIgnoreCash(false);
     setReviews(new Map());
   }
-  const parsed = parseMoneyInput(amountText);
+  const parsed = parseMoneyInput(amountText, currency);
   const valid =
     parsed !== null &&
     /^\d{1,12}(\.\d{1,2})?$/.test(parsed) &&
@@ -375,8 +376,9 @@ function Planner({
                 </div>
                 {amountText !== "" && !valid ? (
                   <p role="alert" className="text-xs text-destructive">
-                    <Trans id="contribute.invalidAmount">
-                      Enter a positive amount with up to two decimal places.
+                    <Trans id="contribute.invalidCurrencyAmount">
+                      Enter a positive amount in {currency} with up to two
+                      decimal places.
                     </Trans>
                   </p>
                 ) : null}
@@ -493,9 +495,9 @@ function Planner({
                       />
                       {invalidLimit ? (
                         <p role="alert" className="text-xs text-destructive">
-                          <Trans id="contribute.invalidAmount">
-                            Enter a positive amount with up to two decimal
-                            places.
+                          <Trans id="contribute.invalidCurrencyAmount">
+                            Enter a positive amount in {currency} with up to two
+                            decimal places.
                           </Trans>
                         </p>
                       ) : (

@@ -22,14 +22,14 @@ import {
   formatTradeDate,
 } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
-import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
+import { formatDecimalInput, parseLedgerInput } from "@/lib/numeric-input";
 import { createTradeErrorMessage, isAlreadyRecorded } from "@/lib/trpcErrors";
 import { compareOrderCost } from "../../../../api/src/domain/contribution";
 import type { DraftOrder, DraftReceipt } from "./draft";
 import { PriceSource } from "./price-check";
 
 function positive(text: string): string | null {
-  const parsed = parseDecimalInput(text);
+  const parsed = parseLedgerInput(text);
 
   return parsed !== null && positiveDecimal.safeParse(parsed).success
     ? parsed
@@ -111,7 +111,7 @@ export function RecordOrder({
   });
   const quantity = positive(quantityText);
   const price = positive(priceText);
-  const fees = feeText.trim() === "" ? "0" : parseDecimalInput(feeText);
+  const fees = feeText.trim() === "" ? "0" : parseLedgerInput(feeText);
   const invalidFees = !nonNegativeDecimal.safeParse(fees).success;
   const rate = positive(rateText);
   const invalidRate = rateText.trim() !== "" && !rate;

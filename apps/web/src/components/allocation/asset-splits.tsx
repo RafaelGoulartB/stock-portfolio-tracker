@@ -27,7 +27,7 @@ import {
   formatQuantity,
   formatTradeDate,
 } from "@/lib/format";
-import { parseDecimalInput } from "@/lib/numeric-input";
+import { parseLedgerInput } from "@/lib/numeric-input";
 import { bonusErrorMessage, splitErrorMessage } from "@/lib/trpcErrors";
 import { cn } from "@/lib/utils";
 
@@ -129,15 +129,15 @@ export function AssetSplits({
   const parsed = createSplitInput.safeParse({
     ticker,
     effectiveAt,
-    fromQuantity: parseDecimalInput(fromText) ?? "",
-    toQuantity: parseDecimalInput(toText) ?? "",
+    fromQuantity: parseLedgerInput(fromText) ?? "",
+    toQuantity: parseLedgerInput(toText) ?? "",
   });
 
   const parsedBonus = createBonusInput.safeParse({
     ticker,
     effectiveAt,
-    receivedQuantity: parseDecimalInput(receivedText) ?? "",
-    unitCost: parseDecimalInput(unitCostText) ?? "",
+    receivedQuantity: parseLedgerInput(receivedText) ?? "",
+    unitCost: parseLedgerInput(unitCostText) ?? "",
   });
   const activeMode: Mode = bonusAllowed ? mode : "split";
 
