@@ -616,6 +616,68 @@ describe("post-deposit budgets", () => {
   });
 });
 
+describe("binding purchase count", () => {
+  const fixed = { maxOrders: 1, enforceOrderLimit: true };
+  it("selects the largest executable tied position, keeps cash invested and labels the rest", () => {
+    const assets = [
+      asset("A", "0.25", "0"),
+      asset("B", "0.55", "0"),
+      asset("CASH", "0.20", "0", { byValue: true }),
+    ];
+    const result = plan(assets, fixed);
+    expect(amounts(result)).toEqual({ B: "550.00", CASH: "200.00" });
+    expect(result.cashTotal).toBe("450.00");
+    expect(result.undeployed).toBe("250.00");
+    expect(result.distanceAfter).toBe("0.25000000");
+    expect(result.skipped).toContainEqual(
+      expect.objectContaining({ ticker: "A", reason: "order-limit" }),
+    );
+    expect(amounts(plan([...assets].reverse(), fixed))).toEqual(
+      amounts(result),
+    );
+    expect(plan(assets, { maxOrders: 1 }).orders).toHaveLength(3);
+  });
+  it("prioritizes lower fill over absolute size and retains the original class ceiling", () => {
+    const result = plan(
+      [
+        asset("A", "0.25", "0"),
+        asset("B", "0.55", "110", { assetClass: "stock_br" }),
+        asset("CASH", "0.20", "100", { byValue: true }),
+        asset("C", null, "200"),
+      ],
+      fixed,
+    );
+    expect(amounts(result)).toEqual({ A: "152.50", CASH: "182.00" });
+    expect(accounted(result)).toBe(100000);
+  });
+  it("counts fixed income and never withdraws an unused surplus", () => {
+    const result = plan(
+      [
+        asset("A", "0.5", "0", { assetClass: "fixed_income", byValue: true }),
+        asset("B", "0.4", "0"),
+        asset("CASH", "0.1", "1000", { byValue: true }),
+      ],
+      { ...fixed, amount: "100", reuseCash: "900" },
+    );
+    expect(amounts(result)).toEqual({ A: "550.00" });
+    expect(result.cashUsed).toBe("450.00");
+    expect(result.cashTotal).toBe("0.00");
+  });
+  it("does not reopen another line just to absorb rounding change", () => {
+    const result = plan(
+      [
+        asset("BIG", "0.5", "0", { executionPrice: "80", unitPlaces: 0 }),
+        asset("CHEAP", "0.5", "20", { executionPrice: "10", unitPlaces: 0 }),
+        asset("OLD", null, "100", { assetClass: "other" }),
+      ],
+      { ...fixed, amount: "100" },
+    );
+    expect(amounts(result)).toEqual({ BIG: "80.00" });
+    expect(result.change).toBe("20.00");
+    expect(result.cashTotal).toBe("20.00");
+  });
+});
+
 describe("using existing cash", () => {
   const assets: [ContributionAsset, ContributionAsset] = [
     asset("A", "0.8", "500"),

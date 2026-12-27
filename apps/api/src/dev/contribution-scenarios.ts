@@ -135,6 +135,7 @@ type Totals = {
 function simulate(
   regime: Regime,
   reuse: boolean,
+  strict: boolean,
   seed: number,
   totals: Totals,
 ) {
@@ -151,8 +152,14 @@ function simulate(
       amount: cents(amount),
       maxOrders: CONTRIBUTION_POLICY.maxOrders,
       minOrder: CONTRIBUTION_POLICY.minOrderBrl,
+      enforceOrderLimit: strict,
       reuseCash: reuse ? cash.marketValue : "0",
     });
+    if (strict)
+      assert(
+        plan.orders.filter((o) => o.ticker !== CASH_TICKER).length <=
+          CONTRIBUTION_POLICY.maxOrders,
+      );
     const used = toDecimal(plan.cashUsed);
     const remainder = toDecimal(plan.change) + toDecimal(plan.undeployed);
     const gross = sum(book.map((row) => row.held)) + amount;
@@ -227,25 +234,28 @@ function simulate(
 const results = [];
 for (const regime of regimes) {
   for (const reuse of [false, true]) {
-    const totals: Totals = {
-      distance: ZERO,
-      fees: ZERO,
-      orders: 0,
-      tiny: 0,
-      aboveCash: ZERO,
-    };
-    for (let path = 0; path < PATHS; path += 1)
-      simulate(regime, reuse, path + 8, totals);
-    const months = PATHS * MONTHS;
-    results.push({
-      regime,
-      reuse,
-      "distance pp": cents((totals.distance * 100n) / BigInt(months)),
-      "extra cash pp": cents((totals.aboveCash * 100n) / BigInt(months)),
-      "orders/mo": (totals.orders / months).toFixed(2),
-      "small orders/mo": (totals.tiny / months).toFixed(2),
-      "FX BRL/mo": cents(totals.fees / BigInt(months)),
-    });
+    for (const strict of [false, true]) {
+      const totals: Totals = {
+        distance: ZERO,
+        fees: ZERO,
+        orders: 0,
+        tiny: 0,
+        aboveCash: ZERO,
+      };
+      for (let path = 0; path < PATHS; path += 1)
+        simulate(regime, reuse, strict, path + 8, totals);
+      const months = PATHS * MONTHS;
+      results.push({
+        regime,
+        reuse,
+        strict,
+        "distance pp": cents((totals.distance * 100n) / BigInt(months)),
+        "extra cash pp": cents((totals.aboveCash * 100n) / BigInt(months)),
+        "orders/mo": (totals.orders / months).toFixed(2),
+        "small orders/mo": (totals.tiny / months).toFixed(2),
+        "FX BRL/mo": cents(totals.fees / BigInt(months)),
+      });
+    }
   }
 }
 console.table(results);

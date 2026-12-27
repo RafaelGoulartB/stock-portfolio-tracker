@@ -71,6 +71,8 @@ export type ContributionInput = {
   };
   /** Preferred number of orders; a cheque too big for it opens more. */
   maxOrders: number;
+  /** Enforce the count on non-cash purchases, parking any excess in cash. */
+  enforceOrderLimit?: boolean;
   /** Smallest order worth placing, in the display currency. */
   minOrder: string;
 };
@@ -579,15 +581,47 @@ export function planContribution(input: ContributionInput): ContributionPlan {
         ),
       ),
     );
-  const deployable = available(priced);
+  let deployable = available(priced);
   const total = available(eligible);
   const level = boundedFill(eligible, total);
+  const maxOrders = Math.max(1, input.maxOrders);
   const split = limitOrders(
     { entries: eligible, amounts: level },
     total,
-    Math.max(1, input.maxOrders),
+    maxOrders,
   );
-  const bought = settle(split, total, eligible);
+  let bought = settle(split, total, eligible);
+  const deferred = new Set<Entry>();
+  if (input.enforceOrderLimit && bought.size > maxOrders) {
+    // Limit executable purchases only. Cash is an investment and also the
+    // destination for unspent money, so it never consumes a purchase slot.
+    // Keep the lowest fills. For equal fills prefer larger executable orders.
+    const candidates = eligible.filter(
+      ({ asset }) => asset.ticker !== CASH_TICKER && bought.has(asset.ticker),
+    );
+    if (candidates.length > maxOrders) {
+      candidates.sort((a, b) => {
+        const byFill = compareRatio(a.held, a.target, b.held, b.target);
+        if (byFill) return byFill;
+        const left = bought.get(a.asset.ticker)?.cost ?? ZERO;
+        const right = bought.get(b.asset.ticker)?.cost ?? ZERO;
+        return left === right ? 0 : left > right ? -1 : 1;
+      });
+      const keep = new Set(candidates.slice(0, maxOrders));
+      const selected = eligible.filter(
+        (entry) => entry.asset.ticker === CASH_TICKER || keep.has(entry),
+      );
+      for (const entry of candidates.slice(maxOrders)) deferred.add(entry);
+      // Refill against the original book and classes. Removing a ticker
+      // from the budget itself would distort the other targets.
+      deployable = available(selected);
+      bought = settle(
+        { entries: selected, amounts: boundedFill(selected, deployable) },
+        deployable,
+        selected,
+      );
+    }
+  }
   const spentByGroup = new Map<Group, Decimal>();
   for (const { asset, group } of eligible) {
     const cost = bought.get(asset.ticker)?.cost ?? ZERO;
@@ -599,7 +633,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     skipped.push({
       ticker: entry.asset.ticker,
       reason:
-        (level[index] ?? ZERO) > ZERO
+        deferred.has(entry) || (level[index] ?? ZERO) > ZERO
           ? "order-limit"
           : room < ONE_CENT && entry.group.room < budget
             ? "class-limit"
