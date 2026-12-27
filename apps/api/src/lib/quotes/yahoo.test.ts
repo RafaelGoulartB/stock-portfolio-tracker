@@ -34,6 +34,7 @@ function quoteFixture(
     price: number;
     previous?: number;
     time?: number;
+    currency?: string;
   }>,
 ) {
   return {
@@ -43,7 +44,7 @@ function quoteFixture(
         regularMarketPrice: entry.price,
         regularMarketPreviousClose: entry.previous ?? 45.25,
         regularMarketTime: entry.time ?? 1788552350,
-        currency: "BRL",
+        currency: entry.currency ?? "BRL",
       })),
     },
   };
@@ -102,8 +103,13 @@ describe("toYahooSymbol", () => {
     expect(toYahooSymbol("BRK.B", "stock_us", "USD")).toBe("BRK-B");
   });
 
-  it("maps crypto against USD", () => {
+  it("uses the native currency even for a crypto ticker written as a pair", () => {
     expect(toYahooSymbol("BTC", "crypto", "USD")).toBe("BTC-USD");
+    expect(toYahooSymbol("BTC", "crypto", "BRL")).toBe("BTC-BRL");
+    expect(toYahooSymbol("BTC-USD", "crypto", "BRL")).toBe("BTC-BRL");
+    expect(toYahooSymbol("ETHBRL", "crypto", "BRL")).toBe("ETH-BRL");
+    expect(toYahooSymbol("TUSD", "crypto", "BRL")).toBe("TUSD-BRL");
+    expect(toYahooSymbol("X-USD", "crypto", "BRL")).toBe("X-BRL");
   });
 
   it("marks assets without a public quote as unavailable", () => {
@@ -114,10 +120,13 @@ describe("toYahooSymbol", () => {
 
 describe("YahooProvider", () => {
   beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-09-10T15:00:00Z"));
     clearQuoteCache();
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -157,7 +166,7 @@ describe("YahooProvider", () => {
     const fetchMock = stubYahoo({
       quote: quoteFixture([
         { symbol: "PETR4.SA", price: 47.11 },
-        { symbol: "AAPL", price: 190.12, previous: 188.5 },
+        { symbol: "AAPL", price: 190.12, previous: 188.5, currency: "USD" },
       ]),
       chart: chartFixture([]),
     });
@@ -183,6 +192,115 @@ describe("YahooProvider", () => {
     const url = upstream(fetchMock)[0] ?? "";
     expect(url).toContain("PETR4.SA");
     expect(url).toContain("AAPL");
+  });
+
+  it("keeps BRL and USD prices of the same crypto asset separate", async () => {
+    const fetchMock = stubYahoo({
+      quote: quoteFixture([
+        { symbol: "BTC-BRL", price: 500000 },
+        { symbol: "BTC-USD", price: 100000, currency: "USD" },
+      ]),
+      chart: {},
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const provider = new YahooProvider();
+    const asset = { ticker: "BTC", assetClass: "crypto" } as const;
+    const [brl, usd] = await Promise.all([
+      provider.getQuote({ ...asset, currency: "BRL" }),
+      provider.getQuote({ ...asset, currency: "USD" }),
+    ]);
+    expect(brl).toMatchObject({ price: "500000.00000000", currency: "BRL" });
+    expect(usd).toMatchObject({ price: "100000.00000000", currency: "USD" });
+    expect(await provider.getQuote({ ...asset, currency: "BRL" })).toEqual(brl);
+    expect(upstream(fetchMock)).toHaveLength(1);
+  });
+
+  it("rejects an unexpected currency in batch, chart and cached history", async () => {
+    const ticker = "DEMO";
+    const request = {
+      ticker,
+      assetClass: "stock_us",
+      currency: "USD",
+    } as const;
+    vi.stubGlobal(
+      "fetch",
+      stubYahoo({
+        quote: quoteFixture([{ symbol: ticker, price: 9 }]),
+        chart: chartFixture([{ timestamp: unixDay("2026-09-04"), close: 9 }]),
+      }),
+    );
+    const provider = new YahooProvider();
+    await expect(provider.getQuote(request)).rejects.toBeInstanceOf(
+      QuoteUnavailableError,
+    );
+    await expect(
+      provider.getSeries({
+        ...request,
+        start: "2026-09-03",
+        end: "2026-09-05",
+      }),
+    ).rejects.toBeInstanceOf(QuoteUnavailableError);
+    await expect(
+      provider.getQuote({ ...request, asOf: "2026-09-04" }),
+    ).rejects.toBeInstanceOf(QuoteUnavailableError);
+  });
+
+  it("ignores future bars in a malformed quote history", async () => {
+    vi.stubGlobal(
+      "fetch",
+      stubYahoo({
+        quote: {},
+        chart: chartFixture([
+          { timestamp: unixDay("2026-09-09"), close: 9 },
+          { timestamp: unixDay("2026-09-11"), close: 90 },
+        ]),
+      }),
+    );
+    const series = await new YahooProvider().getSeries({
+      ticker: "PETR4",
+      assetClass: "stock_br",
+      currency: "BRL",
+      start: "2026-09-08",
+      end: "2026-09-12",
+    });
+    expect(series).toEqual([{ asOf: "2026-09-09", close: "9.00000000" }]);
+  });
+
+  it("uses a dated close instead of stamping an undated spot as today", async () => {
+    vi.stubGlobal(
+      "fetch",
+      stubYahoo({
+        quote: quoteFixture([{ symbol: "PETR4.SA", price: 51, time: 0 }]),
+        chart: chartFixture(
+          [{ timestamp: unixDay("2026-09-04"), close: 47.5 }],
+          52,
+          0,
+        ),
+      }),
+    );
+    const quote = await new YahooProvider().getQuote({
+      ticker: "PETR4",
+      assetClass: "stock_br",
+      currency: "BRL",
+    });
+    expect(quote).toMatchObject({ price: "47.50000000", asOf: "2026-09-04" });
+  });
+
+  it("rejects a price that rounds to zero at ledger precision", async () => {
+    vi.stubGlobal(
+      "fetch",
+      stubYahoo({
+        quote: quoteFixture([{ symbol: "PETR4.SA", price: 1e-10 }]),
+        chart: chartFixture([], 1e-10),
+      }),
+    );
+    await expect(
+      new YahooProvider().getQuote({
+        ticker: "PETR4",
+        assetClass: "stock_br",
+        currency: "BRL",
+      }),
+    ).rejects.toBeInstanceOf(QuoteUnavailableError);
   });
 
   it("shares concurrent requests for the same quote", async () => {
