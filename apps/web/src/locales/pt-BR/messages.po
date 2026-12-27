@@ -2808,6 +2808,80 @@ msgstr ""
 #~ msgstr "Complete as cotações para acompanhar a meta."
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:118
+#~ msgid "documentation.plan.ordersTerm"
+#~ msgstr "3. Ordens de verdade"
+
+#. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:358
+#~ msgid "documentation.positions.missingQuoteV4"
+#~ msgstr "Os pesos da alocação usam o valor de mercado cotado na moeda de exibição. Uma posição aberta sem cotação ao vivo ou manual é sinalizada e fica fora do denominador, em vez de valer zero. Ela também fica fora do plano de aporte até ter um preço."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:138
+#~ msgid "documentation.plan.pauseBody"
+#~ msgstr "Um ativo espera a sua palavra quando caiu {deepFall} ou mais em 12 meses, quando a sua última nota está abaixo de {gradePause} ou quando o preço está {premium} ou mais acima do seu próprio fair value recente. Isso é uma parada para conferir, não uma previsão: parte deles se recupera. Nada é vendido, e um clique inclui o ativo no aporte."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:121
+#~ msgid "documentation.plan.ordersBody"
+#~ msgstr "Ativos brasileiros viram ações inteiras; ativos no exterior aceitam frações e pagam o custo do câmbio. São poucas ordens por padrão, porque vinte ordens pequenas quase não melhoram o que cinco já fazem. O que não completa uma ação fica em caixa."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:69
+#~ msgid "documentation.plan.title"
+#~ msgstr "Compre o que está mais longe da meta"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:91
+#~ msgid "documentation.plan.cashBody"
+#~ msgstr "O caixa é um ativo da carteira, para o dinheiro parado na conta ou em renda fixa com liquidez diária, como o Tesouro Selic. A meta dele é o que as suas outras metas deixam livre até 100%, e ele disputa cada aporte pela mesma regra. Você pode deixá-lo fora de um aporte."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:156
+#~ msgid "documentation.plan.sizeBody"
+#~ msgstr "Os aportes corrigem sozinhos a maior parte dos desvios. Quando a posição passa de {trimAbove} vezes a meta, o app mostra quanto seria preciso vender para voltar a {trimTo} vezes, usando só o que cabe na isenção mensal de ações brasileiras. Vender é decisão sua: nas nossas simulações, ajudou quando os preços andaram de lado e custou dinheiro quando os vencedores continuaram subindo."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:175
+#~ msgid "documentation.plan.ignoredBody"
+#~ msgstr "Fair value, notas, tendência de preço e volatilidade não mudam a divisão. Dois estudos independentes de simulação chegaram ao mesmo ponto: seguir o fair value só compensa se ele acerta mais do que erra, e ninguém sabe disso antes de um ano de histórico. Eles servem para definir as suas metas, que é onde a convicção deve entrar."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:105
+#~ msgid "documentation.plan.fillBodyV5"
+#~ msgstr "O dinheiro vai para o que tem a menor parte da meta preenchida até alcançar o próximo; daí os dois sobem juntos, como água enchendo copos."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:169
+#~ msgid "documentation.plan.ignoredTitle"
+#~ msgstr "O que não move dinheiro, e por quê"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:74
+#~ msgid "documentation.plan.summary"
+#~ msgstr "Você decide o que ter e quanto de cada um. O plano só responde onde o próximo dinheiro fecha a maior diferença. Ele não tenta adivinhar qual ativo vai subir."
+
+#. placeholder {0}: skill.pending
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:31
+#~ msgid "documentation.plan.recordWaiting"
+#~ msgstr "Seu histórico até agora: {0} fair values ainda esperando os primeiros 12 meses."
+
+#. placeholder {0}: skill.pairs
+#. placeholder {1}: skill.periods
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:43
+#~ msgid "documentation.plan.recordReady"
+#~ msgstr "Seu histórico até agora: correlação de {ic} entre o desconto e os 12 meses seguintes, em {0} revisões de {1} trimestres. Acima de zero, seus fair values apontaram para o lado certo; perto de zero, não ajudaram."
+
+#. placeholder {0}: skill.pending
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:31
+#~ msgid "guide.recordWaiting"
+#~ msgstr "Preços justos que ainda aguardam os primeiros 12 meses de cotações · {0}"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -3534,7 +3608,7 @@ msgid "deepFinder.window1y"
 msgstr "1 ano"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:89
+#: src/components/contribution-documentation.tsx:90
 msgid "documentation.plan.cashTerm"
 msgstr "1. O caixa conta"
 
@@ -3584,7 +3658,7 @@ msgid "deepFinder.short.1y"
 msgstr "1A"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:100
+#: src/components/contribution-documentation.tsx:101
 msgid "documentation.plan.fillTerm"
 msgstr "2. Primeiro a meta mais vazia"
 
@@ -3601,9 +3675,9 @@ msgid "deepFinder.window3m"
 msgstr "3 meses"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:118
-msgid "documentation.plan.ordersTerm"
-msgstr "3. Ordens de verdade"
+#: src/components/contribution-documentation.tsx:119
+msgid "guide.boundsTitle"
+msgstr "3. Confira o ativo e a classe"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1201
@@ -3621,6 +3695,11 @@ msgid "deepFinder.short.3m"
 msgstr "3M"
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:133
+msgid "guide.ordersTitle"
+msgstr "4. Confira o que dá para comprar"
+
+#. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:357
 msgid "contribute.amountPlaceholder"
 msgstr "5.000"
@@ -3634,6 +3713,13 @@ msgstr "Uma compra adiciona seu valor bruto e as taxas ao custo ainda mantido. O
 #: src/lib/trpcErrors.ts:98
 msgid "categories.nameTaken"
 msgstr "Já existe uma categoria com este nome."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: skill.pending
+#. placeholder {1}: skill.missing
+#: src/components/contribution-documentation.tsx:32
+msgid "guide.historyUnavailable"
+msgstr "Para comparar os preços justos, são necessários dados suficientes e um ano completo de resultados. Aguardando 12 meses · {0}. Sem cotações utilizáveis · {1}."
 
 #. js-lingui-explicit-id
 #: src/components/risk/method.tsx:38
@@ -3705,6 +3791,11 @@ msgstr "Cerca de {money} a menos. Terminou em {day}"
 #: src/components/performance/benchmark-card.tsx:401
 msgid "performance.sideAbove"
 msgstr "acima"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:192
+msgid "guide.size"
+msgstr "Acima de {trimAbove} vezes a meta, compare a diluição por aportes regulares com uma venda hipotética até {trimTo} vezes a meta. A primeira estimativa mantém preços e câmbio constantes. A segunda não determina o imposto devido."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/table/plan-reason.ts:122
@@ -3995,8 +4086,8 @@ msgstr "Alocação após o aporte"
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:358
-msgid "documentation.positions.missingQuoteV4"
-msgstr "Os pesos da alocação usam o valor de mercado cotado na moeda de exibição. Uma posição aberta sem cotação ao vivo ou manual é sinalizada e fica fora do denominador, em vez de valer zero. Ela também fica fora do plano de aporte até ter um preço."
+msgid "documentation.positions.missingQuoteV6"
+msgstr "Os pesos usam os valores de mercado disponíveis. Sem cotação automática ou manual, o valor da posição fica desconhecido. Complete os preços para retomar o planejamento de aportes e as projeções da meta."
 
 #. js-lingui-explicit-id
 #: src/components/contribute/skipped-list.tsx:166
@@ -4034,14 +4125,14 @@ msgid "incomeTax.darf.amount"
 msgstr "Valor pago (R$)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:644
+#: src/components/documentation-dialog-body.tsx:643
 msgid "documentation.comparisons.dividendStatus"
 msgstr "Os valores são estimativas brutas: retenções, ajustes da corretora e liquidação confirmada não são modelados. Eventos com ex-date futura são anunciados; uma ex-date passada com pagamento futuro fica agendada; nos demais casos, o evento recebe o status de pagamento estimado. Esse último status é uma inferência, não uma confirmação de pagamento."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:138
-msgid "documentation.plan.pauseBody"
-msgstr "Um ativo espera a sua palavra quando caiu {deepFall} ou mais em 12 meses, quando a sua última nota está abaixo de {gradePause} ou quando o preço está {premium} ou mais acima do seu próprio fair value recente. Isso é uma parada para conferir, não uma previsão: parte deles se recupera. Nada é vendido, e um clique inclui o ativo no aporte."
+#: src/components/contribution-documentation.tsx:106
+msgid "guide.fill"
+msgstr "Um ativo com 3% da carteira e meta de 6% já atingiu metade do objetivo. Ele tem prioridade sobre outro com 8% e meta de 10%. Quando ambos atingem a mesma fração das respectivas metas, eles dividem o dinheiro novo proporcionalmente."
 
 #. js-lingui-explicit-id
 #: src/components/app-nav.tsx:107
@@ -4070,7 +4161,7 @@ msgid "trial.real"
 msgstr "Retorno real anual (%)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:436
+#: src/components/documentation-dialog-body.tsx:435
 msgid "documentation.performance.annualizedReturn"
 msgstr "Retorno anualizado"
 
@@ -4465,11 +4556,6 @@ msgid "incomeTax.holdings.groupBrazil"
 msgstr "Brasil"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:121
-msgid "documentation.plan.ordersBody"
-msgstr "Ativos brasileiros viram ações inteiras; ativos no exterior aceitam frações e pagam o custo do câmbio. São poucas ordens por padrão, porque vinte ordens pequenas quase não melhoram o que cinco já fazem. O que não completa uma ação fica em caixa."
-
-#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:427
 msgid "performance.meaningIpca"
 msgstr "Inflação brasileira"
@@ -4546,6 +4632,11 @@ msgid "incomeTax.holdings.descBroker"
 msgstr "Corretora: {broker}."
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:205
+msgid "guide.evidence"
+msgstr "Estudos com contas de corretoras identificaram compras motivadas pela atenção, resistência a realizar perdas e retornos líquidos menores entre investidores que negociavam muito. Por isso, a plataforma incentiva a leitura das evidências antes dos preços e evita vendas automáticas. O rebalanceamento pode controlar a exposição sem elevar o retorno."
+
+#. js-lingui-explicit-id
 #: src/components/asset-labels.tsx:15
 #: src/routes/_app/transactions.tsx:208
 msgid "side.buy"
@@ -4555,11 +4646,6 @@ msgstr "Compra"
 #: src/components/documentation-dialog-body.tsx:277
 msgid "documentation.formula.buyCost"
 msgstr "custo da compra = quantidade × preço + taxas"
-
-#. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:69
-msgid "documentation.plan.title"
-msgstr "Compre o que está mais longe da meta"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/transaction-history.tsx:174
@@ -4577,7 +4663,7 @@ msgid "incomeTax.subtitle"
 msgstr "Compras e vendas apuradas a partir das suas notas de corretagem e operações, para ajudar no preenchimento do IRPF. Proventos e outros rendimentos não entram. Confira com seus documentos antes de declarar."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:396
+#: src/components/documentation-dialog-body.tsx:395
 msgid "documentation.performance.cashFlowsDescription"
 msgstr "Compras são caixa investido positivo, incluindo taxas. Vendas são caixa investido negativo, usando o valor recebido após as taxas. Cada fluxo é ponderado pela fração de dias restantes no mês, então um aporte no último dia quase não afeta a base de retorno do mês."
 
@@ -4714,7 +4800,7 @@ msgid "contribute.cashConverted"
 msgstr "A movimentação equivale a {0} ao câmbio de R$ {1} por dólar."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:390
+#: src/components/documentation-dialog-body.tsx:389
 msgid "documentation.performance.cashFlowsTitle"
 msgstr "Fluxos de caixa e tempo"
 
@@ -4725,9 +4811,9 @@ msgid "contribute.limitRemainder"
 msgstr "O caixa inclui {0} que sobraram pelos limites de compra."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:91
-msgid "documentation.plan.cashBody"
-msgstr "O caixa é um ativo da carteira, para o dinheiro parado na conta ou em renda fixa com liquidez diária, como o Tesouro Selic. A meta dele é o que as suas outras metas deixam livre até 100%, e ele disputa cada aporte pela mesma regra. Você pode deixá-lo fora de um aporte."
+#: src/components/contribution-documentation.tsx:92
+msgid "guide.cash"
+msgstr "O caixa inclui aplicações com liquidez, como o Tesouro Selic. A meta é o que sobra das demais metas até 100%. Você pode excluir o caixa de um aporte. O uso do saldo existente começa desativado e só permite usar o excedente acima da meta depois do aporte."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-table.tsx:682
@@ -4861,7 +4947,7 @@ msgid "categories.changeColor"
 msgstr "Alterar cor"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:590
+#: src/components/documentation-dialog-body.tsx:589
 msgid "documentation.comparisons.costViewDescription"
 msgstr "A variação é o valor de mercado da posição aberta menos o custo médio móvel."
 
@@ -5226,12 +5312,12 @@ msgid "documentation.section.comparisons"
 msgstr "Comparações e proventos"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:535
+#: src/components/documentation-dialog-body.tsx:534
 msgid "documentation.comparisons.missingDataTitle"
 msgstr "Comparações preservam dados ausentes"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:418
+#: src/components/documentation-dialog-body.tsx:417
 msgid "documentation.performance.compoundingTitle"
 msgstr "Composição, anualização e drawdown"
 
@@ -5330,11 +5416,6 @@ msgid "trials.deposit"
 msgstr "Aportes"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:156
-msgid "documentation.plan.sizeBody"
-msgstr "Os aportes corrigem sozinhos a maior parte dos desvios. Quando a posição passa de {trimAbove} vezes a meta, o app mostra quanto seria preciso vender para voltar a {trimTo} vezes, usando só o que cabe na isenção mensal de ações brasileiras. Vender é decisão sua: nas nossas simulações, ajudou quando os preços andaram de lado e custou dinheiro quando os vencedores continuaram subindo."
-
-#. js-lingui-explicit-id
 #: src/components/overview/next-steps-card.tsx:253
 msgid "overview.thesisBody"
 msgstr "Os aportes esperam até você dizer que elas ainda merecem dinheiro. A queda, sozinha, não responde isso."
@@ -5406,7 +5487,7 @@ msgid "allocation.detailInvestedHint"
 msgstr "Custo ainda em carteira no preço médio."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:587
+#: src/components/documentation-dialog-body.tsx:586
 msgid "documentation.comparisons.costView"
 msgstr "Visão por custo"
 
@@ -5547,7 +5628,7 @@ msgid "assetClass.crypto"
 msgstr "Cripto"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:425
+#: src/components/documentation-dialog-body.tsx:424
 msgid "documentation.performance.cumulativeReturn"
 msgstr "Retorno acumulado"
 
@@ -5637,12 +5718,12 @@ msgid "nav.daily"
 msgstr "Diário"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:566
+#: src/components/documentation-dialog-body.tsx:565
 msgid "documentation.formula.dailyChange"
 msgstr "variação diária = valor de hoje (câmbio de hoje) - fechamento anterior (câmbio de ontem)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:555
+#: src/components/documentation-dialog-body.tsx:554
 msgid "documentation.comparisons.dailyDescription"
 msgstr "A variação diária é o patrimônio convertido de hoje menos o de ontem. O fechamento anterior é convertido na taxa USD/BRL do dia útil anterior, e o de hoje usa a taxa ao vivo, então um ativo em outra moeda inclui o movimento do papel e o do dólar. Trocar a moeda de exibição inverte essa conversão. Caixa não tem fechamento de mercado; em USD ele ainda se move com a taxa. Uma taxa manual não tem histórico, então os dois dias compartilham o mesmo número."
 
@@ -5672,7 +5753,7 @@ msgid "document.daily"
 msgstr "Acompanhamento diário"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:549
+#: src/components/documentation-dialog-body.tsx:548
 msgid "documentation.comparisons.dailyTitle"
 msgstr "Desempenho diário"
 
@@ -5799,7 +5880,7 @@ msgid "document.deepFinder"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:582
+#: src/components/documentation-dialog-body.tsx:581
 msgid "documentation.comparisons.deepFinder"
 msgstr "Deep Finder"
 
@@ -5809,7 +5890,7 @@ msgid "allocation.finderOpen"
 msgstr "Deep Finder"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:540
+#: src/components/documentation-dialog-body.tsx:539
 msgid "documentation.comparisons.missingDataDescription"
 msgstr "O Deep Finder e as estimativas de proventos mostram explicitamente observações indisponíveis. Uma cotação, baseline, taxa de câmbio ou evento ausente no provedor nunca é convertido silenciosamente em zero."
 
@@ -5985,6 +6066,11 @@ msgid "settings.description"
 msgstr "Moeda de exibição, fonte de câmbio e fonte de cotações usadas para consolidar a carteira."
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:144
+msgid "guide.distance"
+msgstr "Distância = metade da soma das diferenças absolutas entre os pesos da carteira e as metas"
+
+#. js-lingui-explicit-id
 #: src/components/contribute/plan-summary.tsx:167
 #: src/components/contribute/purchase-limit.tsx:63
 msgid "contribute.drift"
@@ -6001,7 +6087,7 @@ msgid "performance.dividendsUnavailable"
 msgstr "Os dados de dividendos estão indisponíveis agora. Por isso, esta comparação deixa os seus dividendos de fora, enquanto os índices mantêm os deles. Seu resultado real provavelmente é melhor do que o mostrado."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:626
+#: src/components/documentation-dialog-body.tsx:625
 msgid "documentation.comparisons.dividendTitle"
 msgstr "Direito a dividendos"
 
@@ -6067,7 +6153,7 @@ msgid "allocation.freeOrderHelp"
 msgstr "Arraste as linhas para definir sua própria ordem. A ordenação por coluna fica pausada enquanto estiver ativa."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:463
+#: src/components/documentation-dialog-body.tsx:462
 msgid "documentation.performance.drawdown"
 msgstr "Drawdown"
 
@@ -6313,7 +6399,7 @@ msgid "overview.incomeHint"
 msgstr "Proventos estimados, média dos últimos 12 meses"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:632
+#: src/components/documentation-dialog-body.tsx:631
 msgid "documentation.comparisons.dividendDescription"
 msgstr "A quantidade elegível estimada é a posição consolidada a partir das transações estritamente anteriores à ex-date. Transações na própria ex-date são excluídas porque essa sessão já não dá direito ao provento."
 
@@ -6326,7 +6412,7 @@ msgid "contribute.fxCost"
 msgstr "Custo estimado de câmbio de {0} já incluso. Dólar a {1} para compra e a {2} no mercado. Confirme com a corretora."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:639
+#: src/components/documentation-dialog-body.tsx:638
 msgid "documentation.formula.estimatedIncome"
 msgstr "provento bruto estimado = quantidade elegível × valor por ação"
 
@@ -6531,11 +6617,6 @@ msgid "allocation.reviewFairValueSet"
 msgstr "Fair value definido"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:175
-msgid "documentation.plan.ignoredBody"
-msgstr "Fair value, notas, tendência de preço e volatilidade não mudam a divisão. Dois estudos independentes de simulação chegaram ao mesmo ponto: seguir o fair value só compensa se ele acerta mais do que erra, e ninguém sabe disso antes de um ano de histórico. Eles servem para definir as suas metas, que é onde a convicção deve entrar."
-
-#. js-lingui-explicit-id
 #: src/components/positions/deep-finder-teaser.tsx:128
 msgid "positions.teaserFalling"
 msgstr "em queda"
@@ -6612,7 +6693,7 @@ msgid "transactions.fxFilledPartial"
 msgstr "{updated} operações preenchidas. {missing} ainda não têm PTAX publicada."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:112
+#: src/components/contribution-documentation.tsx:113
 msgid "documentation.plan.fillFormula"
 msgstr "preenchida = peso atual ÷ meta"
 
@@ -6726,9 +6807,14 @@ msgid "limit.prefer"
 msgstr "Flexível"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:404
+#: src/components/documentation-dialog-body.tsx:403
 msgid "documentation.formula.flowWeight"
 msgstr "peso do fluxo = dias restantes no período / dias no período"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:176
+msgid "guide.exception"
+msgstr "Para abrir uma exceção neste aporte, compare a compra sugerida com os argumentos contrários. Registre o motivo. Continuam valendo os limites por ativo e classe. O app nunca envia ordens à corretora."
 
 #. js-lingui-explicit-id
 #: src/components/risk/together-card.tsx:85
@@ -6978,7 +7064,7 @@ msgid "allocation.markColor"
 msgstr "Destaque"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:474
+#: src/components/documentation-dialog-body.tsx:473
 msgid "documentation.performance.historyTitle"
 msgstr "Preços históricos, câmbio e lacunas"
 
@@ -7034,7 +7120,7 @@ msgid "deepFinder.moversCostHint"
 msgstr "Ativos com o maior resultado em aberto em dinheiro. Uma posição grande que se move pouco pode pesar mais que uma pequena que se move muito."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:83
+#: src/components/contribution-documentation.tsx:84
 msgid "documentation.plan.stepsTitle"
 msgstr "Como um aporte é dividido"
 
@@ -7115,7 +7201,7 @@ msgid "risk.shockIbovespa"
 msgstr "Ibovespa cai {fall}"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:499
+#: src/components/documentation-dialog-body.tsx:498
 msgid "documentation.performance.fallbackDescription"
 msgstr "Quando uma posição não tem preço histórico, ela é mantida pelo custo remanescente para preservar a continuidade da curva do portfólio. A página conta e informa essas posições avaliadas pelo custo. Um mês com base de retorno não positiva não tem retorno calculado."
 
@@ -7820,7 +7906,7 @@ msgid "contribute.incomplete"
 msgstr "Faltam taxas de câmbio para fechar o mês. Informe um valor que caiba no orçamento."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:653
+#: src/components/documentation-dialog-body.tsx:652
 msgid "documentation.comparisons.dividendFx"
 msgstr "Totais em moedas diferentes usam a taxa USD/BRL selecionada atualmente, não uma taxa histórica da data do pagamento. Quando não há taxa de conversão, o valor nativo continua visível e o evento fica fora do total convertido."
 
@@ -7851,7 +7937,7 @@ msgid "trial.month"
 msgstr "Mês {0}"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:480
+#: src/components/documentation-dialog-body.tsx:479
 msgid "documentation.performance.historyTradeFx"
 msgstr "Os fechamentos de mês usam a última cotação de mercado disponível até a data do snapshot. Os valores de mercado são convertidos pelo USD/BRL daquele snapshot; o custo e os fluxos das operações usam a taxa do próprio dia da operação. Uma taxa de câmbio manual não tem histórico, então a mesma taxa manual vale para todos os meses."
 
@@ -7934,12 +8020,12 @@ msgid "performance.monthlyReturn"
 msgstr "Rentabilidade mensal"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:409
+#: src/components/documentation-dialog-body.tsx:408
 msgid "documentation.formula.monthlyReturn"
 msgstr "rentabilidade mensal = (valor final - valor inicial - fluxos líquidos) / (valor inicial + fluxos ponderados)"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:376
+#: src/components/documentation-dialog-body.tsx:375
 msgid "documentation.performance.monthlyTitle"
 msgstr "Performance mensal ponderada pelo tempo"
 
@@ -8026,7 +8112,7 @@ msgid "allocation.detailResultHint"
 msgstr "Preço médio móvel. O P&L realizado trava nas vendas; o resultado em aberto é o lote restante versus o mercado."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:430
+#: src/components/documentation-dialog-body.tsx:429
 msgid "documentation.performance.cumulativeReturnDescription"
 msgstr "Multiplica um mais cada retorno mensal válido e depois subtrai um."
 
@@ -8187,6 +8273,11 @@ msgstr "Novos aportes estão em espera."
 #: src/components/contribute/plan-summary.tsx:84
 msgid "contribute.fresh"
 msgstr "Dinheiro novo"
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:167
+msgid "guide.pause"
+msgstr "As compras ficam em pausa se houver queda de pelo menos {deepFall} em 12 meses, nota abaixo de {gradePause} com até {gradeMaxAge} trimestres de idade ou preço pelo menos {premium} acima do valor justo informado há até {fairValueMaxAge} trimestres. Esses limites são regras do app. Sem histórico, a verificação correspondente fica indisponível."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:401
@@ -9044,7 +9135,7 @@ msgid "documentation.section.performance"
 msgstr "Performance"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:610
+#: src/components/documentation-dialog-body.tsx:609
 msgid "documentation.formula.periodChange"
 msgstr "variação no período = quantidade atual × (preço atual - preço-base)"
 
@@ -9054,7 +9145,7 @@ msgid "deepFinder.periodMove"
 msgstr "Movimento do período"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:597
+#: src/components/documentation-dialog-body.tsx:596
 msgid "documentation.comparisons.periodViews"
 msgstr "Visões por período"
 
@@ -9909,7 +10000,7 @@ msgid "allocation.reset"
 msgstr "Restaurar padrão"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:441
+#: src/components/documentation-dialog-body.tsx:440
 msgid "documentation.performance.annualizedReturnDescription"
 msgstr "Reexpressa o crescimento acumulado como uma taxa de 12 meses. Intencionalmente, ele não é mostrado para janelas menores que 6 meses."
 
@@ -9941,7 +10032,7 @@ msgid "positions.realizedPnlHint"
 msgstr "Resultado já garantido pelas suas vendas."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:510
+#: src/components/documentation-dialog-body.tsx:509
 msgid "documentation.performance.contributionTitle"
 msgstr "Contribuição para o resultado"
 
@@ -10815,6 +10906,11 @@ msgid "contribute.subtitleV6"
 msgstr "Priorize os ativos mais abaixo da meta, incluindo o caixa. Confira a divisão antes de enviar as ordens."
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:75
+msgid "guide.summary"
+msgstr "Parta do valor disponível depois das despesas e da reserva de emergência. O cálculo prioriza os desvios da sua alocação. A escolha dos ativos e das metas continua determinando sua exposição a perdas."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/overview.tsx:196
 msgid "overview.emptyTitle"
 msgstr "Comece pelo que você já tem"
@@ -11027,7 +11123,7 @@ msgid "statement.conversion"
 msgstr "Ao trocar de moeda, o ajuste usa {0} BRL por USD."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:602
+#: src/components/documentation-dialog-body.tsx:601
 msgid "documentation.comparisons.periodViewsDescription"
 msgstr "A aplicação compara a quantidade aberta hoje ao preço de hoje com essa mesma quantidade no fechamento do baseline. Isso isola a variação de preço e não representa a performance realizada das operações feitas durante o período."
 
@@ -11042,7 +11138,7 @@ msgid "risk.driversDescription"
 msgstr "A barra é a parte nas oscilações; a marca é a parte no dinheiro. Quando a barra passa da marca, o peso no risco é maior que o peso na carteira."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:615
+#: src/components/documentation-dialog-body.tsx:614
 msgid "documentation.comparisons.baselineDescription"
 msgstr "O baseline é o último fechamento disponível na data nominal de início da janela ou antes dela. O acumulado no ano começa em 31 de dezembro do ano anterior. O percentual do resumo é ponderado por valor: variação total dividida pelo valor-base total, não uma média dos percentuais dos tickers."
 
@@ -11062,9 +11158,26 @@ msgid "performance.methodCurrencyUsd"
 msgstr "O CDI, o Ibovespa e o IPCA são convertidos para dólares dia a dia, então eles perdem quando o dólar sobe."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:516
+#: src/components/contribution-documentation.tsx:150
+msgid "guide.reconcile"
+msgstr "O checklist só registra o que você confirma. Informe a quantidade, o preço, as taxas e o câmbio efetivos da corretora. Pule a compra se for importar a mesma operação pela nota de corretagem. Compare a estimativa mensal com o extrato quando houver vendas, transferências ou importações."
+
+#. js-lingui-explicit-id
+#: src/components/documentation-dialog-body.tsx:515
 msgid "documentation.performance.contributionDescription"
 msgstr "A contribuição exibida para um ativo ou classe é seu P&L não realizado dividido pelo custo investido de todo o portfólio. Ela responde quantos pontos percentuais aquele item acrescenta ao resultado aberto do portfólio; não é o percentual de retorno do próprio item."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: skill.pairs
+#. placeholder {1}: skill.periods
+#: src/components/contribution-documentation.tsx:45
+msgid "guide.recordReady"
+msgstr "A correlação entre os descontos estimados e a variação dos preços nos 12 meses seguintes foi de {ic}, com {0} observações em {1} trimestres. Os períodos podem se sobrepor. Esse histórico não comprova capacidade de previsão."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:136
+msgid "guide.orders"
+msgstr "A preferência inicial é de {maxOrders} ordens. Um aporte grande pode exigir mais. O limite rígido conta as compras separadamente do caixa e pode afastar a carteira das metas. Compare o custo de câmbio, o saldo em caixa e o desvio antes de decidir."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(ceiling.weight)
@@ -11145,11 +11258,6 @@ msgid "performance.methodSameMoney"
 msgstr "A coluna em dinheiro coloca no índice, no mesmo dia, o que você tinha em {0} e cada compra e venda desde então. Os dividendos saem dos dois lados no dia em que você os recebeu. A diferença é quanto sua carteira vale menos quanto valeria o índice."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:105
-msgid "documentation.plan.fillBodyV5"
-msgstr "O dinheiro vai para o que tem a menor parte da meta preenchida até alcançar o próximo; daí os dois sobem juntos, como água enchendo copos."
-
-#. js-lingui-explicit-id
 #: src/components/goals/statement-dialog.tsx:399
 msgid "statement.changed"
 msgstr "O mês mudou. Feche e abra de novo para conferir os valores atualizados."
@@ -11177,7 +11285,7 @@ msgid "documentation.positions.fxResult"
 msgstr "Por isso, o resultado em aberto na moeda de exibição inclui a variação cambial desde cada compra. O resultado cambial isola essa parte: custo pela cotação de hoje menos custo pelas taxas das datas das operações. Operações ainda sem a taxa da data são convertidas pela cotação de hoje até você preenchê-las em Operações."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:465
+#: src/components/documentation-dialog-body.tsx:464
 msgid "documentation.performance.drawdownDescription"
 msgstr "A distância percentual entre o índice de retorno composto e seu pico anterior. O drawdown máximo é a queda mais profunda."
 
@@ -11187,7 +11295,7 @@ msgid "performance.methodReturn"
 msgstr "Os percentuais ignoram o tamanho e o momento dos seus aportes. Os dois lados usam os mesmos fins de mês, e o mês atual conta até hoje."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:381
+#: src/components/documentation-dialog-body.tsx:380
 msgid "documentation.performance.monthlyDescription"
 msgstr "A página de performance usa Modified Dietz para que aportes e retiradas não pareçam retorno do investimento. Cada mês é calculado separadamente e depois composto."
 
@@ -11198,7 +11306,7 @@ msgid "contribute.unpriced"
 msgstr "Para verificar a concentração, o plano precisa do valor de cada posição. Atualize as cotações de {0}."
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:571
+#: src/components/documentation-dialog-body.tsx:570
 msgid "documentation.comparisons.dailyPercent"
 msgstr "O percentual da carteira é essa variação dividida pelo valor comparável de ontem, incluindo o caixa. Não é o retorno nativo de cada ticker, nem o resultado em aberto contra o custo médio móvel."
 
@@ -11206,6 +11314,11 @@ msgstr "O percentual da carteira é essa variação dividida pelo valor compará
 #: src/components/overview/next-steps-card.tsx:289
 msgid "overview.revalueBody"
 msgstr "A cotação andou muito desde que você os calculou."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:124
+msgid "guide.bounds"
+msgstr "A compra deve caber tanto na meta do ativo quanto na da classe, considerando a carteira após o aporte. Uma posição grande pode consumir todo o espaço da classe. Os fundos podem ter ativos em comum. Se faltar o preço de uma posição, o plano inteiro aguarda."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:314
@@ -11253,7 +11366,7 @@ msgid "risk.excludedFx"
 msgstr "o histórico USD/BRL necessário para converter está indisponível"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:453
+#: src/components/documentation-dialog-body.tsx:452
 msgid "documentation.performance.moneyWeightedReturnDescription"
 msgstr "A taxa anual em que o valor no início da janela e cada compra e venda, cada um capitalizado a partir do seu próprio dia, somam o valor de hoje. Ao contrário da rentabilidade ponderada pelo tempo, ela inclui o momento e o tamanho de cada aporte: um aporte grande logo antes de uma queda a reduz. A diferença entre as duas é o efeito do momento dos aportes. Não aparece em janelas menores que 6 meses."
 
@@ -11288,6 +11401,11 @@ msgstr "Estas notas ou seus tickers mudaram nesse meio-tempo. Elas foram verific
 #: src/components/allocation/size-check.tsx:105
 msgid "sizeCheck.compare"
 msgstr "Estas posições passam de {above} vezes a meta. Compare dois caminhos para se aproximar de {back} vezes a meta. Considere tanto o risco de esperar quanto o custo de vender."
+
+#. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:252
+msgid "guide.uncertainty"
+msgstr "Esses estudos não testaram o algoritmo do app. Uma nota alta, uma estimativa de valor justo ou uma alta recente nunca dão dinheiro extra a um ativo."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:840
@@ -11646,7 +11764,7 @@ msgid "risk.todaysMix"
 msgstr "Carteira de hoje"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:489
+#: src/components/documentation-dialog-body.tsx:488
 msgid "documentation.performance.liveBalancesDescription"
 msgstr "O valor da carteira, o custo e o percentual do resultado em aberto de hoje incluem o saldo de caixa atual, como na tela de Posições. Os saldos de renda fixa contam só no valor de hoje, nunca em um retorno calculado. Os valores mensais, fluxos, retornos e o drawdown excluem ambos, porque só o saldo atual deles é armazenado e os fechamentos de meses passados não podem ser avaliados."
 
@@ -12105,6 +12223,11 @@ msgid "splits.bonusHint"
 msgstr "Use as ações que a corretora creditou e o custo por ação divulgado pela empresa. Recebem as ações mantidas na véspera da data ex. Frações vendidas em leilão entram como venda."
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:72
+msgid "guide.title"
+msgstr "Use as metas que você definiu com antecedência"
+
+#. js-lingui-explicit-id
 #: src/lib/validation-messages.ts:50
 msgid "validation.dateFormat"
 msgstr "Use o formato AAAA-MM-DD"
@@ -12341,11 +12464,6 @@ msgid "contribute.pauseEvidence"
 msgstr "O que mudou e quais evidências pesam contra a compra?"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:169
-msgid "documentation.plan.ignoredTitle"
-msgstr "O que não move dinheiro, e por quê"
-
-#. js-lingui-explicit-id
 #: src/components/risk/drivers-card.tsx:87
 msgid "risk.driversTitle"
 msgstr "O que causa as oscilações"
@@ -12386,6 +12504,11 @@ msgid "performance.returnBasis"
 msgstr "O que o retorno da carteira conta"
 
 #. js-lingui-explicit-id
+#: src/components/contribution-documentation.tsx:202
+msgid "guide.research"
+msgstr "O que mostram os estudos"
+
+#. js-lingui-explicit-id
 #: src/components/overview/next-steps-card.tsx:319
 msgid "overview.nextStepsTitle"
 msgstr "O que fazer agora"
@@ -12406,12 +12529,12 @@ msgid "reviews.historyTitle"
 msgstr "O que você escreveu antes"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:150
+#: src/components/contribution-documentation.tsx:186
 msgid "documentation.plan.sizeTitle"
 msgstr "Quando uma posição é grande demais"
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:132
+#: src/components/contribution-documentation.tsx:161
 msgid "documentation.plan.pauseTitle"
 msgstr "Quando o app pergunta antes de comprar"
 
@@ -12676,11 +12799,6 @@ msgid "contribute.finishedCounts"
 msgstr "Você confirmou {recorded} e pulou {skipped}. Os itens pulados não alteraram a carteira."
 
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:74
-msgid "documentation.plan.summary"
-msgstr "Você decide o que ter e quanto de cada um. O plano só responde onde o próximo dinheiro fecha a maior diferença. Ele não tenta adivinhar qual ativo vai subir."
-
-#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:39
 msgid "transactions.holdingsShort"
 msgstr "Você não detém o suficiente deste ticker para vender."
@@ -12727,7 +12845,7 @@ msgid "performance.moneyWeightedReturn"
 msgstr "Retorno do seu dinheiro"
 
 #. js-lingui-explicit-id
-#: src/components/documentation-dialog-body.tsx:448
+#: src/components/documentation-dialog-body.tsx:447
 msgid "documentation.performance.moneyWeightedReturn"
 msgstr "Retorno do seu dinheiro (XIRR)"
 
@@ -12787,19 +12905,6 @@ msgstr "Sua carteira, só preços"
 #: src/components/performance/return-cards.tsx:187
 msgid "performance.portfolioWithDividends"
 msgstr "Sua carteira, com dividendos"
-
-#. js-lingui-explicit-id
-#. placeholder {0}: skill.pending
-#: src/components/contribution-documentation.tsx:31
-msgid "documentation.plan.recordWaiting"
-msgstr "Seu histórico até agora: {0} fair values ainda esperando os primeiros 12 meses."
-
-#. js-lingui-explicit-id
-#. placeholder {0}: skill.pairs
-#. placeholder {1}: skill.periods
-#: src/components/contribution-documentation.tsx:43
-msgid "documentation.plan.recordReady"
-msgstr "Seu histórico até agora: correlação de {ic} entre o desconto e os 12 meses seguintes, em {0} revisões de {1} trimestres. Acima de zero, seus fair values apontaram para o lado certo; perto de zero, não ajudaram."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(monthly, currency)

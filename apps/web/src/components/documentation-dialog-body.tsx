@@ -355,11 +355,10 @@ function PositionDocumentation() {
           </Trans>
         </p>
         <p>
-          <Trans id="documentation.positions.missingQuoteV4">
-            Allocation weights use quoted market value in the display currency.
-            An open position without a live or manual quote is flagged and left
-            out of the quoted-value denominator rather than valued at zero. It
-            also stays out of the contribution plan until it has a price.
+          <Trans id="documentation.positions.missingQuoteV6">
+            Allocation weights use quoted market values. If a holding lacks a
+            live or manual quote, its value is unknown. Complete the prices to
+            resume contribution planning and goal projections.
           </Trans>
         </p>
       </Topic>

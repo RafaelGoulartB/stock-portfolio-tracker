@@ -5,13 +5,16 @@ The engine is v6 (`CONTRIBUTION_POLICY.version` `2026-12-27-v6`, in
 
 ## Decision
 
-The user decides what to own and how much of each. The app answers one
-question: where does the next money close the largest gap? Nothing in the
-answer is a forecast.
+The investor chooses the assets and their targets. The planner uses new
+money to reduce relative shortfalls under those constraints. Neither the
+ranking nor a change in distance predicts returns.
 
 1. **Cash is an asset.** Its target is what the user left unassigned
    (`plan-cash-balance.md`), and it is bought by value under the same rule as
-   the others. The user can leave it out of one contribution.
+   the others. It can be excluded once. Using existing cash is opt-in per
+   contribution, capped by both the requested amount and surplus above the
+   post-deposit cash target. The raw BRL balance limits the withdrawal even
+   in USD view. A transfer between investments never increases book size.
 2. **Emptiest target first.** Money is poured into the assets with the lowest
    `fill = weight / target` until they reach a common level. Weights and
    targets divide the whole portfolio. Targets are read as proportions only
@@ -24,103 +27,101 @@ answer is a forecast.
    The projected portfolio uses the value of the units at spot. Its weights
    can vary slightly from budget weights, since fees never become capital.
    Class labels do not reveal overlap within funds.
-4. **Few real orders.** About five orders of at least R$ 250. Both are
-   preferences: when keeping them would push an asset past its target, more or
-   smaller orders open, and a small contribution is a single small order.
-   Brazilian assets round to whole units, foreign ones pay the exchange cost,
-   and what does not complete a unit stays in cash.
-5. **Checkpoints.** New money waits, and the user can include the asset for
-   that contribution with one click, when:
-   - the price fell by `deepFall` (50%) or more in 12 months;
-   - the newest grade, at most four quarters old, is below `gradePause` (5);
-   - the price is `pricePause` (1.25) times a fair value at most two quarters
-     old, or more.
-6. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
-   The app shows the sale that brings it back to `trimTo` (1.5×), limited for
-   Brazilian shares to what is left of the monthly exemption minus a R$ 1,000
-   margin. It is information. The app never recommends the sale.
+4. **Executable orders.** The preferences are five orders and a BRL 250
+   minimum, converted at spot when needed. The engine can relax either to
+   avoid abandoning feasible purchases. Whole units, currency costs and
+   fractional lots are settled separately. If the user requests a hard cap,
+   keep the executable purchases with the lowest fills, favoring the larger
+   order on a tie. Recompute within the original asset and class budgets.
+   Cash takes no slot in the hard cap. Show both lists' costs, purchase counts,
+   cash and distance. Warn if the chosen list moves further from the targets.
+5. **Checkpoints.** Ask the user to review a purchase if any of these applies.
+   - The price fell by `deepFall` (50%) or more in 12 months.
+   - The newest grade, at most four quarters old, is below `gradePause` (5).
+   - The price is at least `pricePause` (1.25) times a fair value at most two quarters old.
 
-Missing data is no opinion: no grade, no fair value or less than a year of
-prices neither helps nor holds an asset. The order list waits for any missing holding values. An unpriced
-watch-only asset keeps its target and receives no order. Rounding change
-and money without a destination increase the projected cash, even when its
-target is zero. Cash is the only class allowed to absorb such a surplus.
+   The thresholds are configurable in code and serve as prompts. They
+   do not estimate failure probabilities. Exceptions require an explanation
+   for this contribution. A change in the examined pause or effective target
+   invalidates the exception. The purchase still needs budget and a valid lot.
+6. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
+   Compare a no-sale dilution timeline with a hypothetical reduction to
+   `trimTo` (1.5×) using the existing sale limits. A deposit timeline holds
+   quotes and FX fixed and assumes no further purchases of that holding. No
+   trade or tax exemption is guaranteed.
+7. **Missing data.** No grade, no fair value or less than a year of prices
+   leaves that particular checkpoint unavailable. An unpriced holding stops
+   the plan. An unpriced watch-only asset keeps its target and receives no
+   order. Rounding change and money without a destination increase the
+   projected cash, even at a zero target. Cash alone absorbs surplus.
 
 `apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
 decides what waits, `plan-position.ts` compares holdings with targets, and
-`sell-plan.ts` sizes the trims. The web app calls the same functions, so the
-preview and the API cannot disagree.
+`sell-plan.ts` sizes the trims. The web app uses these domain functions for local previews.
 
-Using a plan freezes it as a checklist in the browser (`localStorage`, per
-user, shared by tabs). Each line becomes a transaction only when the user
-records the executed quantity and price, and the reason is saved as the trade
-note. The line's id is the trade's id, which makes recording idempotent. The
-cash line is added to the balance by the API, never written from a balance read
-earlier. Fixed income is planned as money: the app does not register it as a
-trade, so its line only points to where its value is kept.
+Using a plan freezes a checklist in the browser per user, shared across tabs.
+Each purchase is recorded only on confirmation. The line ID makes retries
+idempotent. The checklist compares actual quantities, prices, fees and FX
+with the estimate. Only a complete set of receipts permits a suggestion for
+the cash movement. A higher cost never authorizes an increased withdrawal.
+Fixed income is managed through its own balance. For bank deposits that
+differ from the estimate see [statement reconciliation](plan-goals.md).
 
 ## Evidence and limits
 
-The class ceiling is a design choice for controlling exposure. No study
-below establishes that it improves returns. In particular, [automated
-rebalancing in German household portfolios](https://doi.org/10.1057/s41260-020-00183-0)
-did not reliably improve performance. [Barber and Odean (2000)](https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/Individual_Investor_Performance_Final.pdf)
-found lower net returns among the most active traders in their US brokerage
-sample. We avoid forced sales and display the cost of the modeled FX trade.
-The order count is a preference. Under perfectly aligned weights, respecting
-both budgets may require more small purchases.
+- [Barber and Odean (2008)](https://doi.org/10.1093/rfs/hhm079) found that
+  individual buyers in their data were attracted to stocks capturing public
+  attention. Recent winners receive no bonus. The overview focuses on the
+  monthly plan with daily changes available on demand.
+- [Odean (1998)](https://doi.org/10.1111/0022-1082.00072) observed the
+  disposition effect in brokerage records. [Barber and Odean (2000)](https://doi.org/10.1111/0022-1082.00226)
+  found lower net returns among the most active traders in their sample.
+  Offer dilution before a sale and display modeled costs. Neither finding
+  establishes the right decision on an individual security.
+- [Lord, Lepper and Preston (1984)](https://pubmed.ncbi.nlm.nih.gov/6527215/)
+  studied considering opposing evidence in judgment tasks. The optional
+  review prompts and the request to justify a one-time exception adapt this
+  idea. Their experiments did not measure portfolio returns.
+- [DeMiguel, Garlappi and Uppal (2009)](https://doi.org/10.1093/rfs/hhm083)
+  document how hard it is to improve on simple rules out of sample.
+  [Horn and Oehler (2020)](https://doi.org/10.1057/s41260-020-00183-0)
+  found no reliable gain from automatic rebalancing in the German households
+  they studied. Here the objective is exposure control. There is no claim
+  of a premium from rebalancing or of a safe mix for every investor.
+- No cited study tested this implementation, its thresholds, the user's
+  targets or any particular mix of Brazilian and US assets. The cutoffs are
+  design choices. A historical fair-value correlation can be noisy and can
+  contain overlapping observations. It never increases a purchase.
 
-### Historical internal experiments, before v6
+## Reproducible allocation stress tests
 
-Two studies were written independently, by different models, from the same
-brief and the same book, each with its own simulator. Neither harness is part
-of the repository.
+Run `pnpm --filter @portifolio-tracker/api exec tsx src/dev/contribution-scenarios.ts`.
+The generator uses 60 starting seeds per case, 48 monthly deposits and
+four combinations of purchase limits and explicit cash reuse, for 57,600
+plans. Each path starts from BRL 60,000 at target or randomized exposure
+around that amount. The synthetic targets are 30% Brazilian shares, 25%
+US shares, 30% ETFs, 3% crypto and 12% cash. Foreign purchases use a
+hypothetical 2.6% conversion charge. Cash prices stay flat. The replay
+does not use market history, a database, taxes or actual asset returns.
 
-| | Study A | Study B |
-|---|---|---|
-| Horizon and paths | 20 years, 2,400 scenarios | 10 years, 600 seeds × 3 price laws |
-| v4-like plan against v3 without cash | +2.2% ± 0.2 mean wealth, +8.0% ± 1.0 at the 5th percentile | about even: v3 ahead by 0.4 ± 0.3 points with no valuation skill, ahead by 2.7 with good skill, behind by 0.5 with biased skill |
-| Valuation tilt | skilled +2.3%, biased −0.7% | skilled +2.0% to +5.4%, zero −0.1% to +0.5%, biased −1.0% to −1.3% |
-| Momentum | +0.1% | −0.8% when prices revert, +1.6% when they trend |
-| Automatic trims | +0.5% wealth, +2.4% risk-adjusted | +0.5% when prices revert, −3.5% when they trend |
-| Volatility or risk-contribution rules | small or never bind | small or never bind |
-| Three to eight orders, R$ 100 to 500 minimum | under 0.1% | under 0.2 points |
+The distance is half the sum of absolute asset weight gaps, including cash.
+The table shows equal-weighted monthly averages without cash reuse. A smaller
+distance measures closer adherence to the selected targets. It says nothing
+about wealth, drawdowns or expected returns.
 
-The studies disagree on small effects and agree on the shape: follow the
-targets, leave no money without a destination, drop the signals. That agreement
-is the reason for the change, more than any figure in the table. Study B tested
-a close relative without the 50% checkpoint, which is where study A found most
-of its gain. Most of the result comes from the market and from the targets.
+| Synthetic case | Flexible purchases | Hard cap of five | Flexible distance (pp) | Capped distance (pp) |
+| --- | ---: | ---: | ---: | ---: |
+| Flat prices, aligned start | 13.81 | 4.96 | 0.20 | 2.00 |
+| Alternating price shocks | 4.55 | 4.13 | 2.07 | 2.13 |
+| ETF purchases paused for 30 months | 3.70 | 3.53 | 11.57 | 11.59 |
+| BRL 250 per month instead of BRL 2,000 | 1.36 | 1.36 | 9.89 | 9.89 |
+| 60% Brazilian share loss and 12 months on hold | 3.82 | 3.54 | 12.02 | 12.08 |
 
-**Cash departs from the studies.** Both kept it out of the ranking, as a
-separate goal, because a residual target can take whole contributions. The user
-decided otherwise: the unassigned part is a position they chose, held in
-Tesouro Selic, and must be filled like the rest. The figures above were not
-measured with that rule. The nearest case, a 10.5% cash goal in study A, had
-the smallest drawdowns (39.2% against 45.4% without cash) at no cost in mean
-wealth.
-
-Reading the disagreements:
-
-- **Valuation** pays for a skilled investor and costs a biased one. Skill is
-  unknown until fair values have a year of outcomes, so it moves no money.
-  `valuation-skill.ts` stays as a scoreboard. Reconsider once more than half
-  of the targeted stocks carry fair values and non-overlapping 12-month
-  outcomes show a correlation clearly above zero.
-- **Trims** depend on whether winners keep winning, which nobody knows. Hence
-  an alert with the numbers instead of a recommendation.
-- **The 50% checkpoint** was tested only in study A: +1.3% to +3.5% when some
-  companies collapse slowly, −0.3% to −0.9% when none do or falls revert. It
-  is insurance with a cost, so the user can always override it. It reads the
-  native price of any asset. A broad fund that halved would also wait: funds
-  cannot be told apart from companies by asset class.
-- **Grade and fair-value checkpoints** had no measurable value. They stay so
-  that the app does not contradict what the user just wrote.
-
-What the studies cannot settle: the user's real risk tolerance and expenses,
-how often Brazilian companies collapse, and whether targets themselves are
-good. Study B saw drawdowns of 70% at the 95th percentile with this book. A
-contribution plan does not make a stock portfolio safe.
+The flat case illustrates the cost of a hard cap. Unused money increases
+cash while other investments wait. Allowing full surplus reuse lowered the
+flexible plan's distance in the prolonged ETF pause from 11.57 to 8.12 pp
+and raised monthly modeled FX costs from BRL 23.26 to BRL 27.85. A user
+may need the cash for expenses. Keep that decision explicit.
 
 ## Compatibility
 
@@ -134,7 +135,9 @@ contribution plan does not make a stock portfolio safe.
 
 ## Acceptance criteria
 
-- Orders, change and undeployed money add up to the contribution.
+- Orders, change and undeployed money add up to the contribution plus the
+  amount of existing cash actually used. Every withdrawal respects both
+  the raw balance and the post-deposit cash target.
 - Orders cost at most what is available, with each one charged up to the next
   cent. Units are whole on B3, have four decimals abroad and eight in crypto.
 - Prices reach the plan as quoted. Rounding one to cents before multiplying it
@@ -142,7 +145,7 @@ contribution plan does not make a stock portfolio safe.
 - Before the order limit, adding money never lowers the common fill level. The
   limit drops the smallest order, so near a tie more money can change which
   asset is left for next time.
-- Equal fills receive money in proportion to their targets.
+- Equal fills receive proportional amounts before limits and lot rounding.
 - A missing holding value stops the plan. Missing price history alone never
   favors a purchase.
 - The cost of every order fits the post-deposit budget for both its ticker
@@ -150,8 +153,8 @@ contribution plan does not make a stock portfolio safe.
 - Cash in the summary, projected weights and checklist includes the same
   remainder. Skipping cash explicitly leaves it out of the checklist.
 - Trims of Brazilian shares never pass the exemption left this month minus its
-  margin, measured in reais. Units, BDRs, funds and foreign assets never use
-  the exemption and are shown as taxed.
+  margin, measured in reais. The simulation applies no such allowance to
+  units, BDRs, funds or foreign assets.
 - Recording a line of the checklist twice, by a retry or from a second tab,
   makes one trade, and adds the cash once. The same id with other values is
   a conflict, never a silent success.
