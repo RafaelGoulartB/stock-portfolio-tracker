@@ -176,7 +176,12 @@ function GoalsPage() {
             data.contributions.recent.monthlyAverage,
           )}
           onClose={() => setEditing(false)}
-          onSaved={() => utils.goals.invalidate()}
+          onSaved={async () => {
+            await Promise.all([
+              utils.goals.invalidate(),
+              utils.data.summary.invalidate(),
+            ]);
+          }}
         />
       ) : null}
     </div>

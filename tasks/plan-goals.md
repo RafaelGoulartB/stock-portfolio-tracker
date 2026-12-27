@@ -9,7 +9,11 @@
   and an optional `YYYY-MM` target month. Convert the whole capital target
   into the display currency at today's exchange rate. This avoids amplifying
   rounding errors on monthly income. The editable examples are a 4% initial
-  withdrawal and real annual returns of 2%, 4% and 6%.
+  withdrawal and real annual returns of 2%, 4% and 6%. Create is conditional
+  on an absent row. Edits and confirmed deletion compare the exact revision
+  visible when the form opened, even across background refreshes. The API
+  uses the existing account timestamp at JavaScript millisecond precision
+  and advances it on every change.
 - **Real terms.** Enter constant annual returns after inflation, fees and
   taxes. Amounts are in today's money. An income goal implies a capital
   target of `income × 12 / withdrawal rate`. Multiplying a balance by the

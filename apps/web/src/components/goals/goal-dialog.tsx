@@ -14,11 +14,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,7 +70,7 @@ function returnLabel(field: (typeof RETURN_FIELDS)[number]) {
  * returns.
  */
 export function GoalDialog({
-  goal,
+  goal: initialGoal,
   displayCurrency,
   suggestedContribution,
   onClose,
@@ -81,6 +83,9 @@ export function GoalDialog({
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  // A refetch must not silently advance the revision of an open draft.
+  const [goal] = useState(initialGoal);
+  const [confirming, setConfirming] = useState(false);
   const [currency, setCurrency] = useState<Currency>(
     goal?.currency ?? displayCurrency,
   );
@@ -109,13 +114,22 @@ export function GoalDialog({
     ),
   }));
 
+  function onError(error: { message: string }) {
+    if (error.message === "GOAL_CHANGED") {
+      setConfirming(false);
+      void onSaved();
+    } else {
+      toast.error(queryErrorMessage(error));
+    }
+  }
+
   const save = trpc.goals.save.useMutation({
     onSuccess: async () => {
       toast.success(t({ id: "goals.saved", message: "Goal saved" }));
       await onSaved();
       onClose();
     },
-    onError: (error) => toast.error(queryErrorMessage(error)),
+    onError,
   });
   const remove = trpc.goals.remove.useMutation({
     onSuccess: async () => {
@@ -123,7 +137,7 @@ export function GoalDialog({
       await onSaved();
       onClose();
     },
-    onError: (error) => toast.error(queryErrorMessage(error)),
+    onError,
   });
 
   const parsed = goalSettingsInput.safeParse({
@@ -147,18 +161,34 @@ export function GoalDialog({
   );
   const returnsInvalid = RETURN_FIELDS.some((field) => invalid.has(field));
   const busy = save.isPending || remove.isPending;
+  const stale =
+    save.error?.message === "GOAL_CHANGED" ||
+    remove.error?.message === "GOAL_CHANGED" ||
+    initialGoal?.updatedAt !== goal?.updatedAt;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (parsed.success) save.mutate(parsed.data);
+    if (parsed.success && !busy && !stale && !confirming)
+      save.mutate({
+        ...parsed.data,
+        expectedUpdatedAt: goal?.updatedAt ?? null,
+      });
   }
 
   const setRate = (field: RateField, value: string) =>
     setRates((current) => ({ ...current, [field]: value }));
 
   return (
-    <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next && !busy) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={!busy}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+      >
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle>
@@ -335,26 +365,81 @@ export function GoalDialog({
             ) : null}
           </fieldset>
 
+          {stale ? (
+            <p
+              role="alert"
+              className="rounded-md border border-caution/40 bg-caution/5 p-3 text-sm"
+            >
+              <Trans id="goals.stale">
+                Your goal changed elsewhere. Close this draft and reopen the
+                current goal to edit it.
+              </Trans>
+            </p>
+          ) : null}
           <DialogFooter className="gap-2 sm:justify-between">
             {goal ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                onClick={() => remove.mutate()}
-                disabled={busy}
+              <Dialog
+                open={confirming && !stale}
+                onOpenChange={(open) => {
+                  if (!busy) setConfirming(open);
+                }}
               >
-                <Trash2 aria-hidden="true" />
-                <Trans id="goals.remove">Remove goal</Trans>
-              </Button>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    disabled={busy || stale}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    <Trans id="goals.remove">Remove goal</Trans>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent showCloseButton={!busy}>
+                  <DialogHeader>
+                    <DialogTitle>
+                      <Trans id="goals.removeTitle">Remove your goal?</Trans>
+                    </DialogTitle>
+                    <DialogDescription>
+                      <Trans id="goals.removeDescription">
+                        This removes your savings plan and projections. Your
+                        investments, cash balance and statement adjustments stay
+                        in your account.
+                      </Trans>
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button variant="outline" type="button" disabled={busy}>
+                        <Trans id="goals.keep">Keep goal</Trans>
+                      </Button>
+                    </DialogClose>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      disabled={busy || stale}
+                      onClick={() =>
+                        remove.mutate({ expectedUpdatedAt: goal.updatedAt })
+                      }
+                    >
+                      <Trans id="goals.remove">Remove goal</Trans>
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             ) : (
               <span />
             )}
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={busy}
+              >
                 <Trans id="goals.cancel">Cancel</Trans>
               </Button>
-              <Button type="submit" disabled={!parsed.success || busy}>
+              <Button type="submit" disabled={!parsed.success || busy || stale}>
                 {save.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
                 ) : null}

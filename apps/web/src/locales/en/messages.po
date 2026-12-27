@@ -3718,7 +3718,7 @@ msgid "risk.methodTogether"
 msgstr "A group forms only when every pair in it is strongly linked across all the weeks (rank correlation of {link} or more), so one bad week is not enough. Holdings in the other currency also share the swings of the exchange rate."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:196
+#: src/components/goals/goal-dialog.tsx:226
 msgid "goals.kindIncome"
 msgstr "A monthly income"
 
@@ -3728,7 +3728,7 @@ msgid "incomeTax.cash.dialogDescription"
 msgstr "A non-remunerated balance at your foreign broker (Bens e Direitos, group 06, code 01). Its exchange variation is not taxed. Enter the value in reais the way your declaration states it."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:202
+#: src/components/goals/goal-dialog.tsx:232
 msgid "goals.kindValue"
 msgstr "A portfolio value"
 
@@ -4395,7 +4395,7 @@ msgid "contribute.cashHint"
 msgstr "Balance or daily-liquidity fixed income"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:59
+#: src/components/goals/goal-dialog.tsx:61
 #: src/components/goals/projection-card.tsx:62
 #: src/components/goals/projection-card.tsx:147
 msgid "goals.scenario.base"
@@ -4757,7 +4757,7 @@ msgid "incomeTax.dialog.cancel"
 msgstr "Cancel"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:355
+#: src/components/goals/goal-dialog.tsx:440
 msgid "goals.cancel"
 msgstr "Cancel"
 
@@ -5379,7 +5379,7 @@ msgid "prices.verify"
 msgstr "Confirm the actual prices with your broker. Refreshing market quotes does not update manual prices."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:57
+#: src/components/goals/goal-dialog.tsx:59
 #: src/components/goals/projection-card.tsx:60
 msgid "goals.scenario.conservative"
 msgstr "Conservative"
@@ -5708,7 +5708,7 @@ msgid "positions.allocByCurrency"
 msgstr "Currency"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:227
+#: src/components/goals/goal-dialog.tsx:257
 msgid "goals.currency"
 msgstr "Currency"
 
@@ -6276,7 +6276,7 @@ msgid "goals.edit"
 msgstr "Edit goal"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:166
+#: src/components/goals/goal-dialog.tsx:196
 msgid "goals.editTitle"
 msgstr "Edit goal"
 
@@ -7033,12 +7033,12 @@ msgid "trial.target"
 msgstr "Goal · {0}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:122
+#: src/components/goals/goal-dialog.tsx:136
 msgid "goals.removed"
 msgstr "Goal removed"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:114
+#: src/components/goals/goal-dialog.tsx:128
 msgid "goals.saved"
 msgstr "Goal saved"
 
@@ -7659,6 +7659,11 @@ msgid "reviews.keepEditing"
 msgstr "Keep editing"
 
 #. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:414
+msgid "goals.keep"
+msgstr "Keep goal"
+
+#. js-lingui-explicit-id
 #: src/components/contribute/skipped-list.tsx:157
 msgid "contribute.keepPause"
 msgstr "Keep on hold"
@@ -8130,7 +8135,7 @@ msgid "sizeCheck.deposits"
 msgstr "Monthly deposits needed · {0}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:211
+#: src/components/goals/goal-dialog.tsx:241
 msgid "goals.targetIncome"
 msgstr "Monthly income wanted"
 
@@ -9143,7 +9148,7 @@ msgid "contribute.startHint"
 msgstr "Opens a checklist to record each purchase. Nothing is bought or saved until then."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:61
+#: src/components/goals/goal-dialog.tsx:63
 #: src/components/goals/projection-card.tsx:64
 msgid "goals.scenario.optimistic"
 msgstr "Optimistic"
@@ -9406,7 +9411,7 @@ msgid "contribute.creditPlanned"
 msgstr "Planned deposit of {planned}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:250
+#: src/components/goals/goal-dialog.tsx:280
 msgid "goals.monthlyContribution"
 msgstr "Planned monthly contribution"
 
@@ -9506,7 +9511,7 @@ msgid "daily.portfolioValue"
 msgstr "Portfolio value"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:213
+#: src/components/goals/goal-dialog.tsx:243
 msgid "goals.targetValue"
 msgstr "Portfolio value wanted"
 
@@ -9804,7 +9809,7 @@ msgstr "Ranked by money, not percent. One day says little about a thesis."
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:155
-#: src/components/goals/goal-dialog.tsx:265
+#: src/components/goals/goal-dialog.tsx:295
 msgid "goals.targetMonth"
 msgstr "Reach it by (optional)"
 
@@ -9848,7 +9853,7 @@ msgid "goals.table.return"
 msgstr "Real return"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:307
+#: src/components/goals/goal-dialog.tsx:337
 msgid "goals.returns"
 msgstr "Real yearly return (%)"
 
@@ -10114,7 +10119,8 @@ msgid "allocation.removeFilter"
 msgstr "Remove filter: {label}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:348
+#: src/components/goals/goal-dialog.tsx:395
+#: src/components/goals/goal-dialog.tsx:425
 msgid "goals.remove"
 msgstr "Remove goal"
 
@@ -10164,6 +10170,11 @@ msgstr "Remove this balance"
 #: src/components/settings-appearance.tsx:386
 msgid "theme.deletePrompt"
 msgstr "Remove this custom theme?"
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:401
+msgid "goals.removeTitle"
+msgstr "Remove your goal?"
 
 #. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:71
@@ -10544,7 +10555,7 @@ msgid "transactions.saveEdit"
 msgstr "Save changes"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:361
+#: src/components/goals/goal-dialog.tsx:446
 msgid "goals.save"
 msgstr "Save goal"
 
@@ -10741,7 +10752,7 @@ msgid "overview.goalSet"
 msgstr "Set a goal"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:168
+#: src/components/goals/goal-dialog.tsx:198
 msgid "goals.createTitle"
 msgstr "Set a goal"
 
@@ -10829,7 +10840,7 @@ msgid "contribute.distanceHintV5"
 msgstr "Share of the portfolio that is not where your targets want it."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:298
+#: src/components/goals/goal-dialog.tsx:328
 msgid "goals.withdrawalHint"
 msgstr "Share of your starting balance for the first year. The default of 4% is an example. The money can run out."
 
@@ -11499,7 +11510,7 @@ msgid "performance.valueHint"
 msgstr "The gap between the two lines is the open result: value above cost is gain, below is loss. In {currency}."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:181
+#: src/components/goals/goal-dialog.tsx:211
 msgid "goals.targetKind"
 msgstr "The goal is"
 
@@ -11868,6 +11879,11 @@ msgstr "This purchase exceeds the budget for the asset."
 #: src/components/contribute/plan-summary.tsx:158
 msgid "contribute.untrackedCash"
 msgstr "This remainder counts as cash in the estimate. The checklist will leave it out as requested."
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:404
+msgid "goals.removeDescription"
+msgstr "This removes your savings plan and projections. Your investments, cash balance and statement adjustments stay in your account."
 
 #. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:44
@@ -12531,7 +12547,7 @@ msgid "contribute.reuse"
 msgstr "Use part of the {0} above the cash target"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:330
+#: src/components/goals/goal-dialog.tsx:360
 msgid "goals.returnsInvalid"
 msgstr "Use returns from 0% to 20%, ordered from conservative to optimistic."
 
@@ -12567,7 +12583,7 @@ msgid "contribute.start"
 msgstr "Use this plan"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:172
+#: src/components/goals/goal-dialog.tsx:202
 msgid "goals.dialogDescription"
 msgstr "Use today's money. Enter annual returns after inflation, fees and taxes. Actual returns can be negative."
 
@@ -13110,7 +13126,7 @@ msgid "incomeTax.warning.beforeStart.title"
 msgstr "Year before the assessment"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:279
+#: src/components/goals/goal-dialog.tsx:309
 msgid "goals.withdrawalRate"
 msgstr "Yearly withdrawal rate (%)"
 
@@ -13191,6 +13207,11 @@ msgstr "You would have {0} on {1}"
 #: src/components/contribute/order-list.tsx:105
 msgid "orders.empty"
 msgstr "Your first contribution starts from an empty portfolio."
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-dialog.tsx:373
+msgid "goals.stale"
+msgstr "Your goal changed elsewhere. Close this draft and reopen the current goal to edit it."
 
 #. js-lingui-explicit-id
 #: src/components/risk/fall-card.tsx:86

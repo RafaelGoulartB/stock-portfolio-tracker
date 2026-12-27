@@ -5,8 +5,9 @@ import {
   type GoalSettings,
   type GoalTargetKind,
   goalOverviewInput,
-  goalSettingsInput,
   removeContributionAdjustmentInput,
+  removeGoalInput,
+  saveGoalInput,
 } from "@portifolio-tracker/shared";
 import { TRPCError } from "@trpc/server";
 import { and, asc, eq, gte, isNull, lt } from "drizzle-orm";
@@ -14,6 +15,7 @@ import { db } from "../../db";
 import {
   cashMovements,
   contributionAdjustments,
+  type FinancialGoalRow,
   financialGoals,
   transactions as trades,
 } from "../../db/schema";
@@ -47,10 +49,10 @@ async function readGoal(userId: string): Promise<GoalSettings | null> {
     .where(eq(financialGoals.userId, userId))
     .limit(1);
 
-  if (!row) {
-    return null;
-  }
+  return row ? goalSettings(row) : null;
+}
 
+function goalSettings(row: FinancialGoalRow): GoalSettings {
   return {
     currency: row.currency,
     monthlyContribution: plain(row.monthlyContribution),
@@ -63,6 +65,21 @@ async function readGoal(userId: string): Promise<GoalSettings | null> {
     targetMonth: row.targetMonth,
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+// PostgreSQL can retain microseconds for imported rows. JavaScript sends
+// only milliseconds, so match that exact interval and advance past it.
+function goalRevision(userId: string, expected: string) {
+  const timestamp = new Date(expected);
+  return and(
+    eq(financialGoals.userId, userId),
+    gte(financialGoals.updatedAt, timestamp),
+    lt(financialGoals.updatedAt, new Date(timestamp.getTime() + 1)),
+  );
+}
+
+function staleGoal(): never {
+  throw new TRPCError({ code: "CONFLICT", message: "GOAL_CHANGED" });
 }
 
 function staleAdjustment(): never {
@@ -79,25 +96,41 @@ export const goalsRouter = router({
   get: protectedProcedure.query(({ ctx }) => readGoal(ctx.user.id)),
 
   save: protectedProcedure
-    .input(goalSettingsInput)
+    .input(saveGoalInput)
     .mutation(async ({ ctx, input }) => {
-      const values = { ...input, updatedAt: new Date() };
+      const userId = ctx.user.id;
+      const { expectedUpdatedAt, ...goal } = input;
+      const [saved] =
+        expectedUpdatedAt === null
+          ? await db
+              .insert(financialGoals)
+              .values({ ...goal, userId })
+              .onConflictDoNothing()
+              .returning()
+          : await db
+              .update(financialGoals)
+              .set({
+                ...goal,
+                updatedAt: new Date(
+                  Math.max(Date.now(), Date.parse(expectedUpdatedAt) + 1),
+                ),
+              })
+              .where(goalRevision(userId, expectedUpdatedAt))
+              .returning();
 
-      await db
-        .insert(financialGoals)
-        .values({ userId: ctx.user.id, ...values })
-        .onConflictDoUpdate({ target: financialGoals.userId, set: values });
-
-      return readGoal(ctx.user.id);
+      return saved ? goalSettings(saved) : staleGoal();
     }),
 
-  remove: protectedProcedure.mutation(async ({ ctx }) => {
-    await db
-      .delete(financialGoals)
-      .where(eq(financialGoals.userId, ctx.user.id));
-
-    return { ok: true as const };
-  }),
+  remove: protectedProcedure
+    .input(removeGoalInput)
+    .mutation(async ({ ctx, input }) => {
+      const [removed] = await db
+        .delete(financialGoals)
+        .where(goalRevision(ctx.user.id, input.expectedUpdatedAt))
+        .returning({ userId: financialGoals.userId });
+      if (!removed) staleGoal();
+      return { ok: true as const };
+    }),
 
   adjustContribution: protectedProcedure
     .input(adjustContributionInput)

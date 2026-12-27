@@ -54,6 +54,7 @@ async function withUsers(
 }
 
 const goal = {
+  expectedUpdatedAt: null,
   currency: "BRL" as const,
   monthlyContribution: "2000",
   targetKind: "income" as const,
@@ -70,15 +71,16 @@ describeIntegration("goals router", () => {
     await client.end();
   });
 
-  it("stores one goal per account, upserts it and removes it", async () => {
+  it("creates, edits and removes only the current goal of the signed-in account", async () => {
     await withUsers(2, async ([owner, other]) => {
       const caller = callerFor(owner as string);
 
       expect(await caller.get()).toBeNull();
 
-      await caller.save(goal);
+      const first = await caller.save(goal);
       const saved = await caller.save({
         ...goal,
+        expectedUpdatedAt: first.updatedAt,
         monthlyContribution: "2500.5",
         targetMonth: "2045-12",
       });
@@ -91,10 +93,49 @@ describeIntegration("goals router", () => {
       });
       expect(await callerFor(other as string).get()).toBeNull();
 
-      await callerFor(other as string).remove();
+      await expect(
+        callerFor(other as string).remove({
+          expectedUpdatedAt: saved.updatedAt,
+        }),
+      ).rejects.toThrow("GOAL_CHANGED");
       expect(await caller.get()).not.toBeNull();
 
-      await caller.remove();
+      await caller.remove({ expectedUpdatedAt: saved.updatedAt });
+      expect(await caller.get()).toBeNull();
+    });
+  });
+
+  it("prevents an old tab from replacing or deleting a newer savings plan", async () => {
+    await withUsers(1, async ([owner]) => {
+      const caller = callerFor(owner as string);
+      const first = await caller.save(goal);
+      await expect(
+        caller.save({ ...goal, monthlyContribution: "0" }),
+      ).rejects.toThrow("GOAL_CHANGED");
+      const edit = { ...goal, expectedUpdatedAt: first.updatedAt };
+      const attempts = await Promise.allSettled(
+        ["450", "900"].map((monthlyContribution) =>
+          caller.save({ ...edit, monthlyContribution }),
+        ),
+      );
+      expect(
+        attempts.filter((attempt) => attempt.status === "fulfilled"),
+      ).toHaveLength(1);
+      const saved = await caller.get();
+      if (!saved) throw new Error("Goal missing");
+      expect(["450", "900"]).toContain(saved.monthlyContribution);
+      expect(Date.parse(saved.updatedAt)).toBeGreaterThan(
+        Date.parse(first.updatedAt),
+      );
+      await expect(caller.save(edit)).rejects.toThrow("GOAL_CHANGED");
+      await expect(
+        caller.remove({ expectedUpdatedAt: first.updatedAt }),
+      ).rejects.toThrow("GOAL_CHANGED");
+      expect(await caller.get()).toEqual(saved);
+      await caller.remove({ expectedUpdatedAt: saved.updatedAt });
+      await expect(
+        caller.save({ ...edit, expectedUpdatedAt: saved.updatedAt }),
+      ).rejects.toThrow("GOAL_CHANGED");
       expect(await caller.get()).toBeNull();
     });
   });
@@ -290,11 +331,16 @@ describeIntegration("goals router", () => {
         fxSource: "manual",
         manualRate: "5",
       } as const;
-      await caller.save({ ...goal, targetAmount: "1000.01" });
+      const first = await caller.save({ ...goal, targetAmount: "1000.01" });
       expect((await caller.overview(options)).projection?.targetValue).toBe(
         "60000.60",
       );
-      await caller.save({ ...goal, targetAmount: "0.01", targetKind: "value" });
+      await caller.save({
+        ...goal,
+        expectedUpdatedAt: first.updatedAt,
+        targetAmount: "0.01",
+        targetKind: "value",
+      });
       expect((await caller.overview(options)).projection).toBeNull();
     });
   });

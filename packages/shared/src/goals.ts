@@ -81,6 +81,15 @@ export type GoalSettingsInput = z.infer<typeof goalSettingsInput>;
 
 export type GoalSettings = GoalSettingsInput & { updatedAt: string };
 
+/** A missing goal and an existing goal are two different editing snapshots. */
+const goalRevision = z.iso.datetime({ precision: 3 });
+export const saveGoalInput = goalSettingsInput.safeExtend({
+  expectedUpdatedAt: goalRevision.nullable(),
+});
+export const removeGoalInput = z.strictObject({
+  expectedUpdatedAt: goalRevision,
+});
+
 /** The live portfolio request, without a past snapshot. */
 export const goalOverviewInput = positionsListInput.omit({ asOf: true });
 
