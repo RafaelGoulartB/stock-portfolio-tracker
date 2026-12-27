@@ -2,7 +2,6 @@ import { allocationRouter } from "./routers/allocation";
 import { authRouter } from "./routers/auth";
 import { brokerNotesRouter } from "./routers/broker-notes";
 import { categoriesRouter } from "./routers/categories";
-import { contributionPlanConfigRouter } from "./routers/contribution-plan-config";
 import { corporateActionsRouter } from "./routers/corporate-actions";
 import { dataRouter } from "./routers/data";
 import { devSeedRouter } from "./routers/dev-seed";
@@ -13,7 +12,7 @@ import { incomeTaxRouter } from "./routers/income-tax";
 import { performanceRouter } from "./routers/performance";
 import { positionsRouter } from "./routers/positions";
 import { quotesRouter } from "./routers/quotes";
-import { scoreConfigRouter } from "./routers/score-config";
+import { riskRouter } from "./routers/risk";
 import { transactionsRouter } from "./routers/transactions";
 import { publicProcedure, router } from "./trpc";
 
@@ -23,7 +22,6 @@ export const appRouter = router({
   brokerNotes: brokerNotesRouter,
   allocation: allocationRouter,
   categories: categoriesRouter,
-  contributionPlanConfig: contributionPlanConfigRouter,
   corporateActions: corporateActionsRouter,
   data: dataRouter,
   dividends: dividendsRouter,
@@ -31,7 +29,7 @@ export const appRouter = router({
   goals: goalsRouter,
   incomeTax: incomeTaxRouter,
   quotes: quotesRouter,
-  scoreConfig: scoreConfigRouter,
+  risk: riskRouter,
   transactions: transactionsRouter,
   positions: positionsRouter,
   performance: performanceRouter,

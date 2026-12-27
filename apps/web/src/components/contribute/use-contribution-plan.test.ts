@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+  type AllocationData,
+  buildContributionPlan,
+  cashAboveTarget,
+  onHoldRows,
+  type PlanOptions,
+} from "./use-contribution-plan";
+
+const pause = { reason: "deep-fall", change: "-0.6" } as const;
+const asset = (ticker: string, overrides: Record<string, unknown> = {}) => ({
+  ticker,
+  assetClass: "stock_br",
+  currency: "BRL",
+  targetWeight: "0.5",
+  marketValue: "0",
+  marketPrice: "10",
+  executionPrice: "10",
+  executionFxApplied: false,
+  hasPosition: false,
+  plan: { pause, status: "below", fill: "0" },
+  ...overrides,
+});
+const data = (
+  rows: ReturnType<typeof asset>[],
+  overrides: Record<string, unknown> = {},
+) =>
+  ({
+    rows: [
+      ...rows,
+      asset("CASH", {
+        assetClass: "cash",
+        marketValue: "100",
+        targetWeight: null,
+      }),
+    ],
+    summary: { displayCurrency: "BRL", totalMarketValue: "1000" },
+    fx: { usdBrlRate: "5" },
+    ...overrides,
+  }) as unknown as AllocationData;
+const options = (overrides: Partial<PlanOptions> = {}): PlanOptions => ({
+  amount: "300",
+  maxOrders: 5,
+  ignoreCash: false,
+  included: new Set(),
+  ...overrides,
+});
+const tickers = (rows: { ticker: string }[]) => rows.map((row) => row.ticker);
+
+describe("onHoldRows", () => {
+  it("asks about each paused asset on its own merit", () => {
+    // R$ 300 buys either one alone; together one would hide the other.
+    const book = data([asset("A"), asset("B")]);
+
+    expect(tickers(onHoldRows(book, options()))).toEqual(["A", "B"]);
+  });
+
+  it("does not ask about what this amount would not buy", () => {
+    const book = data([
+      asset("A", { plan: { pause: null, status: "below", fill: "0" } }),
+      asset("B", {
+        marketValue: "9000",
+        hasPosition: true,
+        plan: { pause, status: "above", fill: "2" },
+      }),
+    ]);
+
+    expect(onHoldRows(book, options())).toEqual([]);
+    expect(
+      tickers(onHoldRows(book, options({ included: new Set(["B"]) }))),
+    ).toEqual(["B"]);
+  });
+});
+
+describe("cash", () => {
+  const free = { pause: null, status: "below", fill: "0", gap: "0.1" };
+  const book = (gap: string) =>
+    ({
+      rows: [
+        asset("A", {
+          marketValue: "900",
+          hasPosition: true,
+          targetWeight: "0.8",
+          plan: free,
+        }),
+        asset("CASH", {
+          assetClass: "cash",
+          marketValue: "100",
+          hasPosition: true,
+          targetWeight: "0.2",
+          marketPrice: null,
+          executionPrice: null,
+          plan: { ...free, gap },
+        }),
+      ],
+      summary: { displayCurrency: "BRL", totalMarketValue: "1000" },
+      fx: { usdBrlRate: "5" },
+    }) as unknown as AllocationData;
+  const bought = (overrides: Partial<PlanOptions> = {}) =>
+    buildContributionPlan(
+      book("0.1"),
+      options({ amount: "100", ...overrides }),
+    ).orders.map((order) => [order.ticker, order.amount]);
+
+  it("is bought like any asset while it is below its target", () => {
+    expect(bought()).toEqual([["CASH", "100.00"]]);
+  });
+
+  it("is skipped only when the user leaves it out of this contribution", () => {
+    expect(bought({ ignoreCash: true })).toEqual([["A", "100.00"]]);
+  });
+
+  it("knows how much of it is above the target", () => {
+    expect(cashAboveTarget(book("0.1"))).toBeNull();
+    expect(cashAboveTarget(book("-0.05"))).toBe("50.00");
+  });
+});

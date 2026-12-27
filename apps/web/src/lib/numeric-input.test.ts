@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   formatDecimalInput,
+  formatMoneyInput,
   formatPercentInput,
   multiplyToCents,
   parseDecimalInput,
+  parseMoneyInput,
   parsePercentInput,
   shiftDecimalPoint,
 } from "./numeric-input";
@@ -86,5 +88,37 @@ describe("multiplyToCents", () => {
     expect(multiplyToCents("0.1", "0.05")).toBe("0.01");
     expect(multiplyToCents("1000", "5.50180000")).toBe("5501.80");
     expect(multiplyToCents("0", "5.5")).toBe("0.00");
+  });
+});
+
+describe("parseMoneyInput", () => {
+  it.each([
+    ["5.000", "5000"],
+    ["5,000", "5000"],
+    ["1.234.567", "1234567"],
+    ["R$ 12.500", "12500"],
+    ["5.000,50", "5000.5"],
+    ["5,000.50", "5000.5"],
+    ["5000", "5000"],
+    ["1500,5", "1500.5"],
+    ["12.50", "12.5"],
+    ["0.500", "0.5"],
+    ["", null],
+    ["abc", null],
+  ])("reads %j as %j", (typed, value) => {
+    expect(parseMoneyInput(typed)).toBe(value);
+  });
+});
+
+describe("formatMoneyInput", () => {
+  it.each([
+    ["10000", "10.000", "10,000"],
+    ["1234567.5", "1.234.567,50", "1,234,567.50"],
+    ["950.00", "950", "950"],
+  ])("groups %j and reads it back", (value, pt, en) => {
+    expect(formatMoneyInput(value, "pt-BR")).toBe(pt);
+    expect(formatMoneyInput(value, "en")).toBe(en);
+    expect(Number(parseMoneyInput(pt))).toBe(Number(value));
+    expect(Number(parseMoneyInput(en))).toBe(Number(value));
   });
 });

@@ -438,6 +438,20 @@ export type DatedFlow = { day: string; amount: Decimal };
 type MonthFlows = { total: Decimal; weighted: Decimal; entries: DatedFlow[] };
 
 /**
+ * Share of the period `(previous, current]` left after `day`: how long money
+ * moved on that day was (or was not) invested.
+ */
+function flowWeight(day: string, previous: string, current: string): Decimal {
+  const start = dayNumber(previous);
+  const span = dayNumber(current) - start;
+  const elapsed = dayNumber(day) - start;
+
+  return span <= 0
+    ? ZERO
+    : div(toDecimal(String(span - elapsed)), toDecimal(String(span)));
+}
+
+/**
  * Cash flows inside `(previous, current]`, converted to the display currency
  * at the rate of their own trade day and weighted by the share of the period
  * they were invested (`Modified Dietz`): a contribution on the last day of
@@ -450,8 +464,6 @@ function accumulateFlow(
   previous: string,
   current: string,
 ): void {
-  const start = dayNumber(previous);
-  const span = dayNumber(current) - start;
   const native = formatDecimal(tradeCash(entry), MONEY_PLACES);
   let amount: Decimal;
 
@@ -471,11 +483,7 @@ function accumulateFlow(
     );
   }
 
-  const elapsed = dayNumber(entry.tradedAt) - start;
-  const weight =
-    span <= 0
-      ? ZERO
-      : div(toDecimal(String(span - elapsed)), toDecimal(String(span)));
+  const weight = flowWeight(entry.tradedAt, previous, current);
 
   flows.total = add(flows.total, amount);
   flows.weighted = add(flows.weighted, mul(amount, weight));
@@ -696,6 +704,147 @@ function yearsOf(months: readonly PerformanceMonth[]): PerformanceYear[] {
     }));
 }
 
+type CompoundedMonth = { cumulative: Decimal; drawdown: Decimal };
+
+/**
+ * Compounds monthly returns into the window curve and its distance from the
+ * running peak. A month without a return adds no point and no growth.
+ */
+export function compoundReturns(
+  returns: readonly (Decimal | null)[],
+): (CompoundedMonth | null)[] {
+  let growth = ONE;
+  let peak = ONE;
+
+  return returns.map((value) => {
+    if (value == null) {
+      return null;
+    }
+
+    growth = mul(growth, add(ONE, value));
+
+    if (growth > peak) {
+      peak = growth;
+    }
+
+    return {
+      cumulative: sub(growth, ONE),
+      drawdown: peak <= ZERO ? ZERO : sub(div(growth, peak), ONE),
+    };
+  });
+}
+
+type WindowValuation = {
+  baseline: SnapshotValuation;
+  months: { valuation: SnapshotValuation; flows: MonthFlows }[];
+};
+
+/**
+ * Values every snapshot of the window and assigns its cash flows. One walk
+ * of the ledger resolves every month end, and one more every month's flows.
+ */
+function valueWindow(input: PerformanceBuildInput): WindowValuation {
+  const [baseline, ...window] = input.snapshots;
+
+  if (!baseline || window.length === 0) {
+    throw new Error("A performance window needs a baseline and one month");
+  }
+
+  const consolidations = consolidatePositionsAtEach(
+    input.transactions,
+    input.snapshots.map((snapshot) => snapshot.asOf),
+  );
+  const flowsByMonth = monthFlowsByMonth(
+    input,
+    baseline.asOf,
+    window.map((snapshot) => snapshot.asOf),
+  );
+
+  return {
+    baseline: valueSnapshot(input, baseline, consolidations[0]),
+    months: window.map((date, index) => ({
+      valuation: valueSnapshot(input, date, consolidations[index + 1]),
+      flows: flowsByMonth[index],
+    })),
+  };
+}
+
+export type PortfolioReturnMonth = {
+  key: string;
+  asOf: string;
+  /** Quoted holdings, without cash and fixed income. */
+  marketValue: Decimal;
+  /** Money that entered (+) or left (-) in the month, income included. */
+  flows: DatedFlow[];
+  monthlyReturn: Decimal | null;
+  cumulativeReturn: Decimal | null;
+  drawdown: Decimal | null;
+};
+
+/** The window as a benchmark needs it: values, dated flows and returns. */
+export type PortfolioReturnWindow = {
+  /** The baseline month-end value, as money invested on that day. */
+  baseline: DatedFlow;
+  months: PortfolioReturnMonth[];
+};
+
+/**
+ * Monthly returns of the window with `income` (dividends in the display
+ * currency, on the day they were received) treated as money the portfolio
+ * paid out: `(end - start - trades + income) / (start + weighted flows)`.
+ *
+ * Holdings are worth less after a payout and the cash is not a holding, so
+ * paying it out is the only place income is counted. A buy funded by a
+ * dividend cancels against it instead of reading as new money. Without
+ * income the returns are exactly those of {@link buildPerformanceHistory}.
+ */
+export function portfolioReturnWindow(
+  input: PerformanceBuildInput,
+  income: readonly DatedFlow[] = [],
+): PortfolioReturnWindow {
+  const { baseline, months } = valueWindow(input);
+  let previous = baseline;
+  const measured = months.map(({ valuation, flows }) => {
+    const start = previous.date.asOf;
+    const end = valuation.date.asOf;
+    const all: MonthFlows = { ...flows, entries: [...flows.entries] };
+
+    for (const { day, amount } of income) {
+      if (day > start && day <= end) {
+        all.total = sub(all.total, amount);
+        all.weighted = sub(
+          all.weighted,
+          mul(amount, flowWeight(day, start, end)),
+        );
+        all.entries.push({ day, amount: -amount });
+      }
+    }
+
+    const monthlyReturn = modifiedDietz(
+      previous.marketValue,
+      valuation.marketValue,
+      all,
+    );
+
+    previous = valuation;
+    return { valuation, flows: all.entries, monthlyReturn };
+  });
+  const curve = compoundReturns(measured.map((month) => month.monthlyReturn));
+
+  return {
+    baseline: { day: baseline.date.asOf, amount: baseline.marketValue },
+    months: measured.map(({ valuation, flows, monthlyReturn }, index) => ({
+      key: valuation.date.key,
+      asOf: valuation.date.asOf,
+      marketValue: valuation.marketValue,
+      flows,
+      monthlyReturn,
+      cumulativeReturn: curve[index]?.cumulative ?? null,
+      drawdown: curve[index]?.drawdown ?? null,
+    })),
+  };
+}
+
 /**
  * Turns a transaction log into a monthly performance history: portfolio
  * value, contributions, open and realized results, per-month time-weighted
@@ -709,30 +858,17 @@ function yearsOf(months: readonly PerformanceMonth[]): PerformanceYear[] {
 export function buildPerformanceHistory(
   input: PerformanceBuildInput,
 ): PerformanceHistory {
-  const [baseline, ...window] = input.snapshots;
-
-  if (!baseline || window.length === 0) {
-    throw new Error("A performance window needs a baseline and one month");
-  }
-
-  // One walk of the ledger resolves every month end, and one more resolves
-  // every month's cash flows.
-  const consolidations = consolidatePositionsAtEach(
-    input.transactions,
-    input.snapshots.map((snapshot) => snapshot.asOf),
+  const { baseline: baselineValuation, months: valued } = valueWindow(input);
+  const baseline = baselineValuation.date;
+  const window = valued.map((month) => month.valuation.date);
+  const starts = [baselineValuation, ...valued.map((month) => month.valuation)];
+  const returns = valued.map(({ valuation, flows }, index) =>
+    modifiedDietz(starts[index].marketValue, valuation.marketValue, flows),
   );
-  const flowsByMonth = monthFlowsByMonth(
-    input,
-    baseline.asOf,
-    window.map((snapshot) => snapshot.asOf),
-  );
-  const baselineValuation = valueSnapshot(input, baseline, consolidations[0]);
+  const curve = compoundReturns(returns);
   const months: PerformanceMonth[] = [];
 
-  let previous = baselineValuation;
   let cumulativeFlow = ZERO;
-  let wealthIndex = ONE;
-  let peakIndex = ONE;
   let maxDrawdown: Decimal | null = null;
   let windowResult = ZERO;
   let monthsWithReturn = 0;
@@ -740,20 +876,14 @@ export function buildPerformanceHistory(
   let negativeMonths = 0;
   let best: PerformanceMonthMark | null = null;
   let worst: PerformanceMonthMark | null = null;
+  let windowReturn = ZERO;
   let last = baselineValuation;
 
-  for (const [monthIndex, date] of window.entries()) {
-    const valuation = valueSnapshot(
-      input,
-      date,
-      consolidations[monthIndex + 1],
-    );
-    const flows = flowsByMonth[monthIndex];
-    const monthlyReturn = modifiedDietz(
-      previous.marketValue,
-      valuation.marketValue,
-      flows,
-    );
+  for (const [monthIndex, { valuation, flows }] of valued.entries()) {
+    const date = valuation.date;
+    const previous = starts[monthIndex];
+    const monthlyReturn = returns[monthIndex];
+    const point = curve[monthIndex];
 
     cumulativeFlow = add(cumulativeFlow, flows.total);
 
@@ -761,24 +891,17 @@ export function buildPerformanceHistory(
     let drawdown: string | null = null;
     let result: Decimal | null = null;
 
-    if (monthlyReturn != null) {
+    if (monthlyReturn != null && point != null) {
       monthsWithReturn += 1;
       result = sub(
         sub(valuation.marketValue, previous.marketValue),
         flows.total,
       );
       windowResult = add(windowResult, result);
-      wealthIndex = mul(wealthIndex, add(ONE, monthlyReturn));
+      windowReturn = point.cumulative;
 
-      if (wealthIndex > peakIndex) {
-        peakIndex = wealthIndex;
-      }
-
-      const currentDrawdown =
-        peakIndex <= ZERO ? ZERO : sub(div(wealthIndex, peakIndex), ONE);
-
-      if (maxDrawdown == null || currentDrawdown < maxDrawdown) {
-        maxDrawdown = currentDrawdown;
+      if (maxDrawdown == null || point.drawdown < maxDrawdown) {
+        maxDrawdown = point.drawdown;
       }
 
       const mark: PerformanceMonthMark = {
@@ -801,8 +924,8 @@ export function buildPerformanceHistory(
         worst = mark;
       }
 
-      cumulativeReturn = formatDecimal(sub(wealthIndex, ONE), RATE_PLACES);
-      drawdown = formatDecimal(currentDrawdown, RATE_PLACES);
+      cumulativeReturn = formatDecimal(point.cumulative, RATE_PLACES);
+      drawdown = formatDecimal(point.drawdown, RATE_PLACES);
     }
 
     months.push({
@@ -843,7 +966,6 @@ export function buildPerformanceHistory(
         .sort((a, b) => a.assetClass.localeCompare(b.assetClass)),
     });
 
-    previous = valuation;
     last = valuation;
   }
 
@@ -918,7 +1040,7 @@ export function buildPerformanceHistory(
   // window that starts with holdings is measured exactly like the TWR.
   const moneyFlows: DatedFlow[] = [
     { day: baseline.asOf, amount: baselineValuation.marketValue },
-    ...flowsByMonth.flatMap((flows) => flows.entries),
+    ...valued.flatMap((month) => month.flows.entries),
   ];
 
   return {
@@ -944,11 +1066,11 @@ export function buildPerformanceHistory(
       cumulativeReturn:
         monthsWithReturn === 0
           ? null
-          : formatDecimal(sub(wealthIndex, ONE), RATE_PLACES),
+          : formatDecimal(windowReturn, RATE_PLACES),
       annualizedReturn:
         monthsWithReturn === 0
           ? null
-          : annualize(sub(wealthIndex, ONE), monthsWithReturn),
+          : annualize(windowReturn, monthsWithReturn),
       moneyWeightedReturn: moneyWeightedReturn(
         moneyFlows,
         lastMonth.asOf,

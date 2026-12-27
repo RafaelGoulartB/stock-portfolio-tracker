@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import { eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql as client, db } from "../../db";
-import { users } from "../../db/schema";
+import { transactions, users } from "../../db/schema";
 import type { Context } from "../context";
 import { transactionsRouter } from "./transactions";
 
@@ -394,6 +394,47 @@ describeIntegration("transactions router (Postgres integration)", () => {
 
       const reits = await caller.list({ assetClass: "reit" });
       expect(reits.items.map((item) => item.ticker)).toEqual(["HGLG11"]);
+    });
+  });
+
+  it("records a repeated request with the same id only once", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      const trade = {
+        id: randomUUID(),
+        ticker: "INTGIDEM",
+        assetClass: "stock_br" as const,
+        currency: "BRL" as const,
+        side: "buy" as const,
+        quantity: "10",
+        price: "5",
+        tradedAt: "2026-01-05",
+        usdBrlRate: "5",
+      };
+
+      const [first, second] = await Promise.all([
+        caller.create(trade),
+        caller.create(trade),
+      ]);
+
+      expect(first.id).toBe(trade.id);
+      expect(second.id).toBe(trade.id);
+      expect(
+        await db
+          .select({ id: transactions.id })
+          .from(transactions)
+          .where(eq(transactions.userId, userId)),
+      ).toEqual([{ id: trade.id }]);
+
+      // The same id for something else must not look like a success.
+      await expect(
+        caller.create({ ...trade, quantity: "12" }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+      await withUser(async (otherId) => {
+        await expect(callerFor(otherId).create(trade)).rejects.toMatchObject({
+          code: "CONFLICT",
+        });
+      });
     });
   });
 });

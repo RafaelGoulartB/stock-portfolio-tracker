@@ -6,14 +6,9 @@ import type {
   AssetClass,
   AssetReview,
   Currency,
-  ScoreConfig,
   ValuedPosition,
 } from "@portifolio-tracker/shared";
-import {
-  CASH_TICKER,
-  DEFAULT_SCORE_CONFIG,
-  quarterEndDate,
-} from "@portifolio-tracker/shared";
+import { CASH_TICKER, quarterEndDate } from "@portifolio-tracker/shared";
 import {
   add,
   div,
@@ -23,13 +18,14 @@ import {
   toDecimal,
   ZERO,
 } from "../lib/decimal";
-import { executionCostRatio, executionPrice } from "./fx-execution";
+import { contributionPause, yearChange } from "./contribution-pause";
+import { executionPrice } from "./fx-execution";
+import { type PlanPositionInput, planPositions } from "./plan-position";
 import {
   type ConsolidationInput,
   convertMoney,
   isOpenQuantity,
 } from "./positions";
-import { gradeSignal, type ScoreInput, scoreAssets } from "./score";
 
 /** Analysis metadata stored per ticker, as read from `allocation_assets`. */
 export type AllocationAssetMeta = {
@@ -55,8 +51,8 @@ export type StoredReview = AssetReview & {
 export type WatchQuote = { price: string; currency: Currency };
 
 const WEIGHT_PLACES = 8;
-const MONEY_PLACES = 2;
 const ONE = toDecimal("1");
+const MONEY_PLACES = 2;
 /**
  * Rank of a ticker that has no metadata row yet: it never went through the
  * free-order mode, so it trails the rows the user placed by hand.
@@ -67,7 +63,7 @@ const UNRANKED = 1_000_000;
  * Signed discount of the market price to the user's fair value:
  * `(fairValue - marketPrice) / fairValue`. Positive means the stock trades
  * below the valuation; negative means it trades above. Null when either side
- * is missing — the score engine then treats the discount as zero.
+ * is missing.
  */
 export function discountFromFairValue(
   fairValue: string | null,
@@ -121,6 +117,37 @@ export function latestFairValue(
   }
 
   return best;
+}
+
+/** Graded quarters behind {@link recentGrade}. */
+const GRADE_WINDOW = 4;
+
+/** Plain average of the newest graded quarters, for display. */
+export function recentGrade(
+  reviews: readonly { period: string; grade: string | null }[],
+): { average: string | null; quarters: number } {
+  const grades = reviews
+    .filter(
+      (review): review is { period: string; grade: string } =>
+        review.grade !== null,
+    )
+    .sort((a, b) => b.period.localeCompare(a.period))
+    .slice(0, GRADE_WINDOW)
+    .map((review) => toDecimal(review.grade));
+
+  return {
+    average:
+      grades.length === 0
+        ? null
+        : formatDecimal(
+            div(
+              grades.reduce((sum, grade) => add(sum, grade), ZERO),
+              toDecimal(String(grades.length)),
+            ),
+            2,
+          ),
+    quarters: grades.length,
+  };
 }
 
 const MAX_HISTORY_POINTS = 360;
@@ -280,11 +307,10 @@ export type AllocationInput = {
   usdBrlRate?: string | null;
   /** Tickers valued from a stored manual price after the live quote failed. */
   manualValuedTickers?: ReadonlySet<string>;
-  /** Reference day for the cooldown rule, `YYYY-MM-DD`. */
+  /** Reference day for the age of reviews, `YYYY-MM-DD`. */
   today: string;
-  config?: ScoreConfig;
-  /** 12-1 month log return per ticker; missing tickers get no momentum. */
-  momentumByTicker?: ReadonlyMap<string, string>;
+  /** Close 12 months ago per ticker; missing tickers have no year of prices. */
+  yearAgoPrices?: ReadonlyMap<string, string>;
   /** Close on the day each `ticker|period` fair value was known. */
   referencePrices?: ReadonlyMap<string, string>;
   /**
@@ -292,19 +318,15 @@ export type AllocationInput = {
    * `fairValueReviews`). Missing keys use the stored value unchanged.
    */
   fairValuesInTodayUnits?: ReadonlyMap<string, string>;
-  /** Learned valuation exponent (see `valuation-skill.ts`); omitted = prior. */
-  valuationStrength?: string;
 };
 
 /**
  * Joins the three sources behind the allocation screen into one row per
  * ticker: the consolidated position, the analysis metadata (target, manual
- * order) and the quarterly reviews. Rows are scored together, because the
- * valuation tilt renormalizes every target against the rest of the book.
- * Valuation reads the newest review that carries a fair value.
+ * order) and the quarterly reviews. Rows are measured together, because a
+ * position against the plan depends on the whole portfolio, cash included.
  */
 export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
-  const config = input.config ?? DEFAULT_SCORE_CONFIG;
   const assetByTicker = new Map(
     input.assets.map((asset) => [asset.ticker, asset]),
   );
@@ -337,6 +359,7 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
         : add(total, toDecimal(asset.targetWeight)),
     ZERO,
   );
+  // Cash is what the user did not assign, never a number they type.
   const cashTarget = formatDecimal(
     assignedTarget >= ONE ? ZERO : sub(ONE, assignedTarget),
     WEIGHT_PLACES,
@@ -346,8 +369,8 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
     ...assetByTicker.keys(),
   ]);
 
-  const scoreInputs: ScoreInput[] = [];
-  const unscored = [...tickers].map((ticker): Omit<AllocationRow, "score"> => {
+  const planInputs: PlanPositionInput[] = [];
+  const unplanned = [...tickers].map((ticker): Omit<AllocationRow, "plan"> => {
     const isCash = ticker === CASH_TICKER;
     const position = positionByTicker.get(ticker);
     const asset = assetByTicker.get(ticker);
@@ -369,7 +392,7 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
         : (input.fairValuesInTodayUnits?.get(`${ticker}|${latest.period}`) ??
           latest.fairValue);
     const discount = discountFromFairValue(fairValue, marketPrice);
-    const grades = gradeSignal(reviews, input.today, config);
+    const grades = recentGrade(reviews);
     const currentWeight = formatDecimal(
       toDecimal(position?.weight ?? "0"),
       WEIGHT_PLACES,
@@ -397,26 +420,40 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
     );
     const quoteMissing = position?.quoteMissing ?? false;
 
-    scoreInputs.push({
-      targetWeight,
-      currentWeight,
-      quoteMissing,
-      fairValue,
+    const change = yearChange(
       marketPrice,
-      fairValuePeriod: latest?.period ?? null,
-      // BRL-funded USD buys pay spread and IOF whatever the display
-      // currency, so the ranking does not flip with the currency toggle.
-      buyCost: currency === "USD" ? executionCostRatio() : null,
-      grade: grades,
-      lastContributionAt,
-      today: input.today,
-      tiltable: !isCash,
-      momentum: isCash ? null : (input.momentumByTicker?.get(ticker) ?? null),
-      referencePrice:
-        latest === null
-          ? null
-          : (input.referencePrices?.get(`${ticker}|${latest.period}`) ?? null),
-    });
+      input.yearAgoPrices?.get(ticker) ?? null,
+    );
+    planInputs.push(
+      isCash
+        ? {
+            targetWeight,
+            marketValue,
+            pause: null,
+            yearChange: null,
+            marketPrice: null,
+            referencePrice: null,
+          }
+        : {
+            targetWeight,
+            marketValue: position === undefined ? "0" : marketValue,
+            pause: contributionPause({
+              marketPrice,
+              yearAgoPrice: input.yearAgoPrices?.get(ticker) ?? null,
+              reviews,
+              fairValue,
+              fairValuePeriod: latest?.period ?? null,
+              today: input.today,
+            }),
+            yearChange: change,
+            marketPrice,
+            referencePrice:
+              latest === null
+                ? null
+                : (input.referencePrices?.get(`${ticker}|${latest.period}`) ??
+                  null),
+          },
+    );
     const valueSource =
       marketValue === null
         ? "none"
@@ -448,13 +485,6 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
       totalResult,
       currentWeight,
       targetWeight,
-      gapWeight:
-        targetWeight === null
-          ? null
-          : formatDecimal(
-              sub(toDecimal(targetWeight), toDecimal(currentWeight)),
-              WEIGHT_PLACES,
-            ),
       fairValue,
       fairValuePeriod: latest?.period ?? null,
       fairValueRef: latest?.fairValueRef ?? null,
@@ -471,17 +501,19 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
       reviews,
     };
   });
-  const scores = scoreAssets(scoreInputs, config, {
-    valuationStrength: input.valuationStrength,
-  });
-  const rows = unscored.map((row, index): AllocationRow => {
-    const score = scores[index];
+  const plans = planPositions(planInputs);
+  const rows = unplanned.map((row, index): AllocationRow => {
+    const plan = plans[index];
 
-    if (!score) {
-      throw new Error(`Missing score for ${row.ticker}`);
+    if (!plan) {
+      throw new Error(`Missing plan position for ${row.ticker}`);
     }
 
-    return { ...row, score };
+    // "Oversized" warns that one company weighs too much. Cash above its
+    // target is only money still to invest.
+    return row.ticker === CASH_TICKER && plan.status === "oversized"
+      ? { ...row, plan: { ...plan, status: "above" } }
+      : { ...row, plan };
   });
 
   return rows.sort(
@@ -492,7 +524,6 @@ export function buildAllocationRows(input: AllocationInput): AllocationRow[] {
 export function summarizeAllocation(
   rows: readonly AllocationRow[],
   displayCurrency: Currency,
-  config: ScoreConfig = DEFAULT_SCORE_CONFIG,
 ): AllocationSummary {
   let totalMarketValue = ZERO;
   let totalTargetWeight = ZERO;
@@ -501,16 +532,16 @@ export function summarizeAllocation(
   let discountCount = 0;
   let investedAssets = 0;
   let watchOnlyAssets = 0;
-  let candidates = 0;
-  let blocked = 0;
-  let trimCandidates = 0;
+  let belowPlan = 0;
+  let paused = 0;
+  let oversized = 0;
 
   for (const row of rows) {
     if (row.marketValue !== null) {
       totalMarketValue = add(totalMarketValue, toDecimal(row.marketValue));
     }
 
-    if (row.targetWeight !== null) {
+    if (row.targetWeight !== null && row.ticker !== CASH_TICKER) {
       totalTargetWeight = add(totalTargetWeight, toDecimal(row.targetWeight));
     }
 
@@ -527,16 +558,14 @@ export function summarizeAllocation(
       watchOnlyAssets += 1;
     }
 
-    const score = Number(row.score.value);
-
-    if (score > 0) {
-      candidates += 1;
-    } else if (score < 0) {
-      trimCandidates += 1;
+    if (row.plan.pause !== null) {
+      paused += 1;
+    } else if (row.plan.status === "below") {
+      belowPlan += 1;
     }
 
-    if (row.score.blocked) {
-      blocked += 1;
+    if (row.plan.status === "oversized") {
+      oversized += 1;
     }
   }
 
@@ -554,9 +583,8 @@ export function summarizeAllocation(
           ),
     investedAssets,
     watchOnlyAssets,
-    candidates,
-    blocked,
-    trimCandidates,
-    scoreVersion: config.version,
+    belowPlan,
+    paused,
+    oversized,
   };
 }

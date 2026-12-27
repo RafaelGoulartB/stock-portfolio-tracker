@@ -27,7 +27,7 @@ import { formatMoney, formatTradeDate } from "@/lib/format";
 import {
   formatDecimalInput,
   multiplyToCents,
-  parseDecimalInput,
+  parseMoneyInput,
 } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
 
@@ -150,7 +150,7 @@ export function DarfPaymentDialog({
   const parsed = darfPaymentInput.safeParse({
     month,
     paidOn: paidOnText,
-    amount: parseDecimalInput(amountText) ?? "",
+    amount: parseMoneyInput(amountText) ?? "",
   });
   const dueText = formatMoney(due, "BRL");
 
@@ -349,11 +349,11 @@ export function ForeignCashDialog({
     },
     onError: (error) => toast.error(queryErrorMessage(error)),
   });
-  const amount = parseDecimalInput(amountText);
+  const amount = parseMoneyInput(amountText);
   const cashInput = {
     year,
     amountUsd: amount ?? "",
-    valueBrl: parseDecimalInput(valueText) ?? "",
+    valueBrl: parseMoneyInput(valueText) ?? "",
     institution,
   };
   const parsed = foreignCashInput.safeParse(cashInput);

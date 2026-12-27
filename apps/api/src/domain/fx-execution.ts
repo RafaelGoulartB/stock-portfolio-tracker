@@ -3,10 +3,11 @@ import {
   FX_EXECUTION_IOF,
   FX_EXECUTION_SPREAD,
 } from "@portifolio-tracker/shared";
-import { add, formatDecimal, mul, sub, toDecimal } from "../lib/decimal";
-import { convertMoney } from "./positions";
+import { add, div, formatDecimal, mul, toDecimal } from "../lib/decimal";
 
 const ONE = toDecimal("1");
+/** A unit price is multiplied by the units, so cents here would add up. */
+const PRICE_PLACES = 8;
 
 /**
  * Spot USD/BRL inflated by the contribution spread and IOF. Valuation of
@@ -18,25 +19,7 @@ export function usdBrlExecutionRate(spot: string): string {
     add(ONE, toDecimal(FX_EXECUTION_IOF)),
   );
 
-  return formatDecimal(mul(toDecimal(spot), factor), 8);
-}
-
-/**
- * Extra fraction a BRL-funded USD purchase pays over spot:
- * `(1 + spread) × (1 + IOF) - 1`. The score uses it as a hurdle a cheap USD
- * asset must clear before valuation tilts its target up.
- */
-export function executionCostRatio(): string {
-  return formatDecimal(
-    sub(
-      mul(
-        add(ONE, toDecimal(FX_EXECUTION_SPREAD)),
-        add(ONE, toDecimal(FX_EXECUTION_IOF)),
-      ),
-      ONE,
-    ),
-    8,
-  );
+  return formatDecimal(mul(toDecimal(spot), factor), PRICE_PLACES);
 }
 
 /**
@@ -55,7 +38,7 @@ export function executionPrice(
 
   if (from === display) {
     return {
-      price: convertMoney(nativePrice, from, display, "1"),
+      price: formatDecimal(toDecimal(nativePrice), PRICE_PLACES),
       fxApplied: false,
     };
   }
@@ -64,15 +47,18 @@ export function executionPrice(
     return { price: null, fxApplied: false };
   }
 
-  const applyVet = from === "USD" && display === "BRL";
+  const native = toDecimal(nativePrice);
 
-  return {
-    price: convertMoney(
-      nativePrice,
-      from,
-      display,
-      applyVet ? usdBrlExecutionRate(usdBrlSpot) : usdBrlSpot,
-    ),
-    fxApplied: applyVet,
-  };
+  return from === "USD"
+    ? {
+        price: formatDecimal(
+          mul(native, toDecimal(usdBrlExecutionRate(usdBrlSpot))),
+          PRICE_PLACES,
+        ),
+        fxApplied: true,
+      }
+    : {
+        price: formatDecimal(div(native, toDecimal(usdBrlSpot)), PRICE_PLACES),
+        fxApplied: false,
+      };
 }

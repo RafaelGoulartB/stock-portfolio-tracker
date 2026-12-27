@@ -120,6 +120,27 @@
       "when": 1791133937422,
       "tag": "0016_financial_goals",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798156723355,
+      "tag": "0017_cash_reserve_goal",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798162652141,
+      "tag": "0018_cash_addition_id",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798164970232,
+      "tag": "0019_drop_cash_reserve_goal",
+      "breakpoints": true
     }
   ]
 }

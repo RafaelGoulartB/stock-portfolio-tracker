@@ -54,9 +54,9 @@ function AppLayout() {
           <Trans id="a11y.skipToContent">Skip to main content</Trans>
         </a>
         <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80 lg:sticky lg:top-0 lg:z-40 print:hidden">
-          <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2 lg:h-14 lg:flex-nowrap lg:gap-6 lg:px-6 lg:py-0">
+          <div className="mx-auto flex min-h-14 w-full max-w-6xl flex-wrap items-center gap-2 px-4 py-2 lg:h-14 lg:flex-nowrap lg:gap-4 lg:px-6 xl:gap-6 lg:py-0">
             <Link
-              to="/allocation"
+              to="/overview"
               className="flex shrink-0 items-center gap-2 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <BrandLogo className="size-6 shrink-0" />
@@ -67,7 +67,7 @@ function AppLayout() {
 
             <nav
               aria-label={i18n._(msg({ id: "nav.main", message: "Main" }))}
-              className="order-3 grid w-full grid-cols-4 gap-1 lg:order-none lg:flex lg:w-auto lg:items-center"
+              className="order-3 grid w-full auto-cols-fr grid-flow-col gap-1 lg:order-none lg:flex lg:w-auto lg:items-center"
             >
               <AppNav />
             </nav>

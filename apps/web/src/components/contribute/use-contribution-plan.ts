@@ -1,0 +1,127 @@
+import {
+  type AllocationRow,
+  CASH_TICKER,
+  CONTRIBUTION_POLICY,
+  unitPlaces,
+} from "@portifolio-tracker/shared";
+import { useMemo } from "react";
+import type { RouterOutputs } from "@/lib/api";
+import {
+  type ContributionPlan,
+  planContribution,
+} from "../../../../api/src/domain/contribution";
+import {
+  div,
+  formatDecimal,
+  mul,
+  sub,
+  toDecimal,
+  ZERO,
+} from "../../../../api/src/lib/decimal";
+
+export type AllocationData = RouterOutputs["allocation"]["list"];
+
+/** A cheque large enough to never be limited by the number of orders. */
+export const ALL_ORDERS = 500;
+
+export type PlanOptions = {
+  /** Plain decimal in the display currency. */
+  amount: string;
+  maxOrders: number;
+  /** Leaves cash out of this contribution only; its target stays. */
+  ignoreCash: boolean;
+  /** Assets on hold that this contribution includes anyway. */
+  included: ReadonlySet<string>;
+};
+
+/** Smallest worthwhile order in the display currency. */
+function minOrder(data: AllocationData): string {
+  const brl = CONTRIBUTION_POLICY.minOrderBrl;
+
+  return data.summary.displayCurrency === "BRL" || data.fx.usdBrlRate === null
+    ? brl
+    : formatDecimal(div(toDecimal(brl), toDecimal(data.fx.usdBrlRate)), 2);
+}
+
+export function buildContributionPlan(
+  data: AllocationData,
+  options: PlanOptions,
+): ContributionPlan {
+  return planContribution({
+    assets: data.rows.map((row) => ({
+      ticker: row.ticker,
+      currency: row.currency,
+      targetWeight: row.targetWeight,
+      marketValue: row.hasPosition ? row.marketValue : "0",
+      executionPrice: row.executionPrice,
+      executionFxApplied: row.executionFxApplied,
+      unitPlaces: unitPlaces(row.assetClass, row.currency),
+      byValue: row.assetClass === "cash" || row.assetClass === "fixed_income",
+      paused:
+        row.ticker === CASH_TICKER
+          ? options.ignoreCash
+          : row.plan.pause !== null && !options.included.has(row.ticker),
+    })),
+    amount: options.amount,
+    maxOrders: options.maxOrders,
+    minOrder: minOrder(data),
+  });
+}
+
+/** Cash above its target, in the display currency; `null` when there is none. */
+export function cashAboveTarget(data: AllocationData): string | null {
+  const cash = data.rows.find((row) => row.ticker === CASH_TICKER);
+  const gap = toDecimal(cash?.plan.gap ?? "0");
+  if (gap >= ZERO) return null;
+
+  return formatDecimal(
+    mul(sub(ZERO, gap), toDecimal(data.summary.totalMarketValue)),
+    2,
+  );
+}
+
+/**
+ * Paused assets worth asking about: each one this amount would buy if the
+ * user included it, plus those already included. They are tried one at a
+ * time, because the answer for one must not depend on the others. Before an
+ * amount is typed, the ones below their target.
+ */
+export function onHoldRows(
+  data: AllocationData,
+  { amount, ignoreCash, included }: PlanOptions,
+): AllocationRow[] {
+  return data.rows
+    .filter((row) => {
+      if (row.plan.pause === null || Number(row.targetWeight ?? 0) <= 0) {
+        return false;
+      }
+      if (included.has(row.ticker)) return true;
+      if (Number(amount) <= 0) return row.plan.status === "below";
+
+      return buildContributionPlan(data, {
+        amount,
+        ignoreCash,
+        maxOrders: ALL_ORDERS,
+        included: new Set([...included, row.ticker]),
+      }).orders.some((order) => order.ticker === row.ticker);
+    })
+    .sort((a, b) => Number(a.plan.fill ?? 0) - Number(b.plan.fill ?? 0));
+}
+
+export function useContributionPlan(
+  data: AllocationData | undefined,
+  { amount, maxOrders, ignoreCash, included }: PlanOptions,
+): ContributionPlan | null {
+  return useMemo(
+    () =>
+      data && Number(amount) > 0
+        ? buildContributionPlan(data, {
+            amount,
+            maxOrders,
+            ignoreCash,
+            included,
+          })
+        : null,
+    [data, amount, maxOrders, ignoreCash, included],
+  );
+}

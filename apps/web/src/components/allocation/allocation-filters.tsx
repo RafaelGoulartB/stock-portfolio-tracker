@@ -26,7 +26,7 @@ const allocationRemoveFilterMessage = msg({
   message: "Remove filter: {label}",
 });
 
-export const STATUS_FILTERS = ["any", "invested", "radar"] as const;
+export const STATUS_FILTERS = ["invested", "radar", "any"] as const;
 export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 export type AllocationFilterState = {
@@ -37,7 +37,8 @@ export type AllocationFilterState = {
 
 export const DEFAULT_ALLOCATION_FILTERS: AllocationFilterState = {
   category: CATEGORY_ALL,
-  status: "any",
+  // The plan first: research ideas outnumber it and would bury it.
+  status: "invested",
 };
 
 export type CategoryOption = { id: string; name: string };
@@ -64,7 +65,7 @@ export function readStoredFilters(): AllocationFilterState {
       category: typeof category === "string" ? category : CATEGORY_ALL,
       status: STATUS_FILTERS.includes(status as StatusFilter)
         ? (status as StatusFilter)
-        : "any",
+        : DEFAULT_ALLOCATION_FILTERS.status,
     };
   } catch {
     return DEFAULT_ALLOCATION_FILTERS;
@@ -79,19 +80,58 @@ export function storeFilters(filters: AllocationFilterState): void {
   }
 }
 
+/** Filters behind the popover; the status tabs already show their own state. */
 export function activeFilterCount(filters: AllocationFilterState): number {
-  return (
-    (filters.category === CATEGORY_ALL ? 0 : 1) +
-    (filters.status === "any" ? 0 : 1)
-  );
+  return filters.category === CATEGORY_ALL ? 0 : 1;
 }
 
 function statusLabels(i18n: I18n) {
   return {
-    any: i18n._(t({ id: "allocation.statusAny", message: "Any" })),
-    invested: i18n._(t({ id: "allocation.statusInvested", message: "Held" })),
+    any: i18n._(t({ id: "allocation.statusAll", message: "All" })),
+    invested: i18n._(
+      t({ id: "allocation.statusPlan", message: "In the plan" }),
+    ),
     radar: i18n._(t({ id: "allocation.statusRadar", message: "On radar" })),
   } satisfies Record<StatusFilter, string>;
+}
+
+/**
+ * Splits the plan from the research list, with the size of each, so neither
+ * is ever hidden without saying so.
+ */
+export function AllocationStatusTabs({
+  filters,
+  counts,
+  onChange,
+}: {
+  filters: AllocationFilterState;
+  counts: Record<StatusFilter, number>;
+  onChange: (filters: AllocationFilterState) => void;
+}) {
+  const { i18n } = useLingui();
+  const labels = statusLabels(i18n);
+
+  return (
+    <fieldset className="flex gap-0.5 rounded-md bg-muted p-0.5">
+      <legend className="sr-only">
+        <Trans id="allocation.filterStatus">Position</Trans>
+      </legend>
+      {STATUS_FILTERS.map((status) => (
+        <TableSegmentedOption
+          key={status}
+          selected={filters.status === status}
+          onSelect={() => onChange({ ...filters, status })}
+        >
+          <span className="px-1.5">
+            {labels[status]}{" "}
+            <span className="text-muted-foreground tabular-nums">
+              {counts[status]}
+            </span>
+          </span>
+        </TableSegmentedOption>
+      ))}
+    </fieldset>
+  );
 }
 
 export function AllocationFiltersButton({
@@ -103,9 +143,7 @@ export function AllocationFiltersButton({
   categories: readonly CategoryOption[];
   onChange: (filters: AllocationFilterState) => void;
 }) {
-  const { i18n } = useLingui();
   const count = activeFilterCount(filters);
-  const labels = statusLabels(i18n);
 
   return (
     <Popover>
@@ -147,23 +185,6 @@ export function AllocationFiltersButton({
           </Select>
         </div>
 
-        <fieldset className="space-y-2">
-          <legend className="text-xs font-medium">
-            <Trans id="allocation.filterStatus">Position</Trans>
-          </legend>
-          <div className="grid grid-cols-3 gap-0.5 rounded-md bg-muted p-0.5">
-            {STATUS_FILTERS.map((status) => (
-              <TableSegmentedOption
-                key={status}
-                selected={filters.status === status}
-                onSelect={() => onChange({ ...filters, status })}
-              >
-                {labels[status]}
-              </TableSegmentedOption>
-            ))}
-          </div>
-        </fieldset>
-
         {count > 0 ? (
           <>
             <Separator />
@@ -172,7 +193,7 @@ export function AllocationFiltersButton({
               size="sm"
               variant="outline"
               className="w-full"
-              onClick={() => onChange(DEFAULT_ALLOCATION_FILTERS)}
+              onClick={() => onChange({ ...filters, category: CATEGORY_ALL })}
             >
               <X aria-hidden="true" />
               <Trans id="allocation.clearFilters">Clear filters</Trans>
@@ -202,7 +223,6 @@ export function AllocationFilterChips({
   onFreeOrderChange: (value: boolean) => void;
 }) {
   const { i18n } = useLingui();
-  const labels = statusLabels(i18n);
   const categoryLabel =
     filters.category === CATEGORY_NONE
       ? i18n._(t({ id: "allocation.categoryNone", message: "Uncategorized" }))
@@ -217,15 +237,6 @@ export function AllocationFilterChips({
             label: categoryLabel,
           })}
           onRemove={() => onChange({ ...filters, category: CATEGORY_ALL })}
-        />
-      ) : null}
-      {filters.status !== "any" ? (
-        <TableFilterChip
-          label={labels[filters.status]}
-          removeLabel={i18n._(allocationRemoveFilterMessage.id ?? "", {
-            label: labels[filters.status],
-          })}
-          onRemove={() => onChange({ ...filters, status: "any" })}
         />
       ) : null}
       {freeOrder ? (

@@ -9,7 +9,14 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CurrencyCode } from "@/lib/format";
+import {
+  type BenchmarkData,
+  type ReturnChartChoice,
+  readChartChoice,
+  storeChartChoice,
+} from "./benchmarks";
 import { CumulativeChart } from "./return-cards";
+import { ReturnChartControls } from "./return-chart-controls";
 import type { MonthRow } from "./types";
 import { ValueChart } from "./value-card";
 
@@ -19,11 +26,20 @@ type View = "value" | "return";
 export function EvolutionCard({
   rows,
   currency,
+  comparison,
 }: {
   rows: MonthRow[];
   currency: CurrencyCode;
+  /** Absent while it loads or when it failed; the portfolio still draws. */
+  comparison: BenchmarkData | undefined;
 }) {
   const [view, setView] = useState<View>("value");
+  const [choice, setChoice] = useState<ReturnChartChoice>(readChartChoice);
+
+  const changeChoice = (next: ReturnChartChoice) => {
+    setChoice(next);
+    storeChartChoice(next);
+  };
 
   return (
     <Card>
@@ -46,11 +62,18 @@ export function EvolutionCard({
                   cost is gain, below is loss. In {currency}.
                 </Trans>
               ) : (
-                <Trans id="performance.cumulativeDrawdownHint">
-                  Time-weighted return since the start of the window, so
-                  contributions never inflate it. The shaded area is how far the
-                  curve sits below its previous peak.
-                </Trans>
+                <>
+                  <Trans id="performance.cumulativeHint">
+                    Return since the start of the window. Contributions never
+                    inflate it.
+                  </Trans>{" "}
+                  {choice.drawdown ? (
+                    <Trans id="performance.drawdownHint">
+                      The shaded area is how far the portfolio sits below its
+                      previous peak.
+                    </Trans>
+                  ) : null}
+                </>
               )}
             </CardDescription>
           </div>
@@ -69,8 +92,17 @@ export function EvolutionCard({
           <TabsContent value="value">
             <ValueChart rows={rows} currency={currency} />
           </TabsContent>
-          <TabsContent value="return">
-            <CumulativeChart rows={rows} />
+          <TabsContent value="return" className="space-y-4">
+            <ReturnChartControls
+              comparison={comparison}
+              choice={choice}
+              onChange={changeChoice}
+            />
+            <CumulativeChart
+              rows={rows}
+              comparison={comparison}
+              choice={choice}
+            />
           </TabsContent>
         </CardContent>
       </Tabs>

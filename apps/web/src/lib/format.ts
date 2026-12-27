@@ -206,6 +206,20 @@ export function formatWeightPrecise(
   }).format(Number(value));
 }
 
+/**
+ * Size of a difference between two weights in percentage points, unsigned
+ * and without a unit (`-0.0457` -> `4.6`), so copy can name the direction.
+ */
+export function formatWeightPoints(
+  value: string,
+  locale: string = activeLocale(),
+): string {
+  return numberFormatter(locale, "weightPoints", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Math.abs(Number(value)) * 100);
+}
+
 /** Same as {@link formatWeightPrecise}, with an explicit sign. */
 export function formatSignedWeightPrecise(
   value: string,

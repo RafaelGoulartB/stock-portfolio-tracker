@@ -1,6 +1,7 @@
-import type {
-  AllocationRow,
-  AllocationSummary,
+import {
+  type AllocationRow,
+  type AllocationSummary,
+  CASH_TICKER,
 } from "@portifolio-tracker/shared";
 
 const SCALE = 100_000_000n;
@@ -59,7 +60,6 @@ function averageScaled(sum: bigint, count: number): bigint {
 export function summarizeVisibleRows(
   rows: readonly AllocationRow[],
   displayCurrency: AllocationSummary["displayCurrency"],
-  scoreVersion: string,
 ): AllocationSummary {
   let totalMarketValue = 0n;
   let totalTargetWeight = 0n;
@@ -68,16 +68,16 @@ export function summarizeVisibleRows(
   let discountCount = 0;
   let investedAssets = 0;
   let watchOnlyAssets = 0;
-  let candidates = 0;
-  let blocked = 0;
-  let trimCandidates = 0;
+  let belowPlan = 0;
+  let paused = 0;
+  let oversized = 0;
 
   for (const row of rows) {
     if (row.marketValue !== null) {
       totalMarketValue += toScaled(row.marketValue);
     }
 
-    if (row.targetWeight !== null) {
+    if (row.targetWeight !== null && row.ticker !== CASH_TICKER) {
       totalTargetWeight += toScaled(row.targetWeight);
     }
 
@@ -94,16 +94,14 @@ export function summarizeVisibleRows(
       watchOnlyAssets += 1;
     }
 
-    const score = Number(row.score.value);
-
-    if (score > 0) {
-      candidates += 1;
-    } else if (score < 0) {
-      trimCandidates += 1;
+    if (row.plan.pause !== null) {
+      paused += 1;
+    } else if (row.plan.status === "below") {
+      belowPlan += 1;
     }
 
-    if (row.score.blocked) {
-      blocked += 1;
+    if (row.plan.status === "oversized") {
+      oversized += 1;
     }
   }
 
@@ -118,9 +116,8 @@ export function summarizeVisibleRows(
         : fromScaled(averageScaled(discountSum, discountCount), 8),
     investedAssets,
     watchOnlyAssets,
-    candidates,
-    blocked,
-    trimCandidates,
-    scoreVersion,
+    belowPlan,
+    paused,
+    oversized,
   };
 }

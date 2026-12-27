@@ -1,17 +1,16 @@
-import { DEFAULT_SCORE_CONFIG } from "@portifolio-tracker/shared";
 import { describe, expect, it } from "vitest";
 import {
   type ClosePoint,
   closeOnOrBefore,
   fairValueAsOf,
   fairValueReviews,
-  momentum12to1,
   referencePrice,
   type SkillObservation,
   shiftMonths,
   skillObservations,
   splitAdjustedFairValue,
   valuationSkill,
+  yearAgoClose,
 } from "./valuation-skill";
 
 function monthly(start: string, closes: number[]): ClosePoint[] {
@@ -39,18 +38,11 @@ describe("price helpers", () => {
     expect(closeOnOrBefore(points, "2026-06-01")).toBeNull();
   });
 
-  it("measures 12-1 momentum and skips the latest month", () => {
-    // 2025-09-27 → 100 … 2026-08-27 → 150; the last month's jump is ignored.
-    const points = monthly(
-      "2025-09-27",
-      [100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 148, 150, 300],
-    );
+  it("reads the close a year ago only when the history reaches it", () => {
+    const points = monthly("2025-09-27", [100, 105, 110]);
 
-    expect(Number(momentum12to1(points, "2026-09-27"))).toBeCloseTo(
-      Math.log(1.5),
-      7,
-    );
-    expect(momentum12to1(points.slice(3), "2026-09-27")).toBeNull();
+    expect(yearAgoClose(points, "2026-09-27")).toBe("100.00000000");
+    expect(yearAgoClose(points.slice(1), "2026-09-27")).toBeNull();
   });
 
   it("uses the close on the day the fair value was known", () => {
@@ -98,7 +90,7 @@ describe("fair value anchoring", () => {
     );
   });
 
-  it("builds the reviews the score reads, per ticker", () => {
+  it("builds the reviews the plan reads, per ticker", () => {
     const reviews = fairValueReviews(
       [
         {
@@ -243,12 +235,9 @@ function quarter(
 }
 
 describe("valuationSkill", () => {
-  it("starts from the prior: half strength with no track record", () => {
+  it("claims nothing before any review has a 12-month outcome", () => {
     expect(valuationSkill([], { pending: 28 })).toEqual({
       ic: null,
-      shrunkIc: "0.05000000",
-      confidence: "0.50000000",
-      strength: "1.50000000",
       pairs: 0,
       periods: 0,
       pending: 28,
@@ -270,12 +259,9 @@ describe("valuationSkill", () => {
 
     expect(skill.ic).toBe("1.00000000");
     expect(skill.pairs).toBe(200);
-    // (200 × 1 + 240 × 0.05) / 440 = 0.4818; far above the 0.10 reference.
-    expect(skill.confidence).toBe("1.00000000");
-    expect(skill.strength).toBe("3.00000000");
   });
 
-  it("switches valuation off when discounts point the wrong way", () => {
+  it("reports discounts that point the wrong way", () => {
     const observations = Array.from({ length: 80 }, (_, q) =>
       quarter(`${2000 + Math.floor(q / 4)}Q${(q % 4) + 1}`, [
         [0.3, -0.15],
@@ -287,24 +273,6 @@ describe("valuationSkill", () => {
     const skill = valuationSkill(observations, { pending: 0 });
 
     expect(skill.ic).toBe("-1.00000000");
-    expect(Number(skill.shrunkIc)).toBeLessThan(0);
-    expect(skill.confidence).toBe("0.00000000");
-    expect(skill.strength).toBe("0.00000000");
-  });
-
-  it("moves slowly away from the prior on thin evidence", () => {
-    const skill = valuationSkill(
-      quarter("2025Q2", [
-        [0.3, 0.15],
-        [0.1, 0.05],
-        [-0.3, -0.15],
-      ]),
-      { pending: 0 },
-    );
-
-    // (3 × 1 + 240 × 0.05) / 243.
-    expect(Number(skill.shrunkIc)).toBeCloseTo(15 / 243, 7);
-    expect(Number(skill.confidence)).toBeCloseTo(0.6172839, 6);
   });
 
   it("ignores market-wide moves and quarters too small to rank", () => {
@@ -317,14 +285,7 @@ describe("valuationSkill", () => {
       [0.9, -0.9],
       [-0.9, 0.9],
     ]);
-    const skill = valuationSkill(
-      [...rally, ...tooSmall],
-      { pending: 0 },
-      {
-        ...DEFAULT_SCORE_CONFIG,
-        icPriorPairs: 0,
-      },
-    );
+    const skill = valuationSkill([...rally, ...tooSmall], { pending: 0 });
 
     expect(skill.periods).toBe(1);
     expect(skill.pairs).toBe(3);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ConsolidationInput } from "./positions";
-import { exemptSalesInMonth, planSales, type SellPlanRow } from "./sell-plan";
+import { exemptSalesInMonth, planTrims, type TrimRow } from "./sell-plan";
 
 function trade(overrides: Partial<ConsolidationInput>): ConsolidationInput {
   return {
@@ -17,166 +17,169 @@ function trade(overrides: Partial<ConsolidationInput>): ConsolidationInput {
   };
 }
 
-function row(overrides: Partial<SellPlanRow>): SellPlanRow {
+/** 6% of a 200,000 book with a 2.5% target: 2.4 times its size, at 40 each. */
+function row(overrides: Partial<TrimRow> = {}): TrimRow {
   return {
     ticker: "ITUB3",
     assetClass: "stock_br",
     currency: "BRL",
-    quantity: "1000",
-    marketValue: "60000",
-    currentWeight: "0.06",
-    trimTarget: "0.04",
-    fairValue: "40",
-    marketPrice: "60",
-    wholeUnits: true,
+    quantity: "300",
+    marketValue: "12000",
+    marketPrice: "40",
+    unrealizedPnl: "3000",
+    target: "0.025",
+    fill: "2.4",
+    unitPlaces: 0,
     ...overrides,
   };
 }
 
-const BOOK = "1000000";
+const plan = (
+  rows: TrimRow[],
+  overrides: Partial<Parameters<typeof planTrims>[0]> = {},
+) =>
+  planTrims({
+    rows,
+    portfolioValue: "200000",
+    displayCurrency: "BRL",
+    usdBrlRate: null,
+    soldThisMonthBrl: "0",
+    ...overrides,
+  });
 
 describe("exemptSalesInMonth", () => {
-  it("adds gross Brazilian stock sales of the current month only", () => {
-    const total = exemptSalesInMonth(
-      [
-        trade({}),
-        trade({ tradedAt: "2026-08-31" }),
-        trade({ side: "buy" }),
-        trade({ assetClass: "reit", ticker: "HGLG11" }),
-        trade({ assetClass: "stock_us", currency: "USD", ticker: "AAPL" }),
-      ],
-      "2026-09-27",
-    );
-
-    expect(total).toBe("3000.00");
+  it("adds gross Brazilian share sales of the current month only", () => {
+    expect(
+      exemptSalesInMonth(
+        [
+          trade({}),
+          trade({ tradedAt: "2026-08-31" }),
+          trade({ side: "buy" }),
+          trade({ assetClass: "reit", ticker: "HGLG11" }),
+          trade({ ticker: "BPAC11" }),
+          trade({ assetClass: "stock_us", currency: "USD", ticker: "AAPL" }),
+        ],
+        "2026-09-27",
+      ),
+    ).toBe("3000.00");
   });
 });
 
-describe("planSales", () => {
-  const base = {
-    portfolioValue: BOOK,
-    displayCurrency: "BRL" as const,
-    usdBrlRate: null,
-    soldThisMonthBrl: "0",
-    confidence: "0.5",
-  };
-
-  it("brings an expensive overweight stock back to its tilted target", () => {
-    const plan = planSales({
-      ...base,
-      rows: [
-        row({ currentWeight: "0.051", marketValue: "51000", quantity: "850" }),
-      ],
-    });
-
-    // 5.1% vs 4% × 1.25 = 5%: past the band; sell 1.1% of the book.
-    expect(plan.exempt).toHaveLength(1);
-    expect(plan.exempt[0]).toMatchObject({
-      ticker: "ITUB3",
-      excess: "11000.00",
-      amount: "10980.00",
-      units: "183.0000",
-    });
-    expect(plan.remaining).toBe("20000.00");
-    expect(plan.scaled).toBe(false);
-  });
-
-  it("skips assets inside the band or not above their fair value", () => {
-    const plan = planSales({
-      ...base,
-      rows: [
-        row({ ticker: "WEGE3", currentWeight: "0.049", marketValue: "49000" }),
-        row({ ticker: "BBAS3", fairValue: "70" }),
-      ],
-    });
-
-    expect(plan.exempt).toEqual([]);
-    expect(plan.taxable).toEqual([]);
-  });
-
-  it("fits exempt sales inside what is left of the monthly exemption", () => {
-    const plan = planSales({
-      ...base,
-      soldThisMonthBrl: "5000",
-      rows: [
-        row({ ticker: "ITUB3" }),
-        row({
-          ticker: "BBDC4",
-          marketPrice: "20",
-          fairValue: "15",
-          quantity: "3000",
-        }),
-      ],
-    });
-
-    expect(plan.remaining).toBe("15000.00");
-    expect(plan.exemptExcess).toBe("40000.00");
-    expect(plan.scaled).toBe(true);
-    // Each has R$ 20.000 of excess; both are scaled to share R$ 15.000.
-    expect(Number(plan.total)).toBeLessThanOrEqual(15000);
-    expect(plan.exempt.map((item) => item.ticker).sort()).toEqual([
-      "BBDC4",
-      "ITUB3",
+describe("planTrims", () => {
+  it("brings an oversized share back to 1.5 times its target", () => {
+    // Keeps 2.5% × 1.5 × 200,000 = 7,500; 4,500 over at 40 is 112 shares.
+    expect(plan([row()]).trims).toEqual([
+      {
+        ticker: "ITUB3",
+        currency: "BRL",
+        units: "112.0000",
+        amount: "4480.00",
+        fillBefore: "2.4",
+        fillAfter: "1.50400000",
+        tax: "exempt",
+        partial: false,
+      },
     ]);
   });
 
-  it("lists taxable classes separately and never inside the exemption", () => {
-    const plan = planSales({
-      ...base,
-      rows: [row({ ticker: "HGLG11", assetClass: "reit" })],
-    });
-
-    expect(plan.exempt).toEqual([]);
-    expect(plan.taxable[0]).toMatchObject({
-      ticker: "HGLG11",
-      excess: "20000.00",
-    });
-    expect(plan.total).toBe("0.00");
+  it("leaves anything up to twice its target alone, however dear", () => {
+    expect(plan([row({ fill: "2" }), row({ fill: null })]).trims).toEqual([]);
   });
 
-  it("recommends only once the track record earned it", () => {
-    const early = planSales({ ...base, rows: [row({})] });
-    const proven = planSales({ ...base, confidence: "0.9", rows: [row({})] });
+  it("stops short of the monthly exemption, most oversized first", () => {
+    const result = plan(
+      [row(), row({ ticker: "WEGE3", fill: "4", target: "0.015" })],
+      { soldThisMonthBrl: "10000" },
+    );
 
-    expect(early.recommended).toBe(false);
-    expect(proven.recommended).toBe(true);
+    // 20,000 − 1,000 margin − 10,000 sold leaves 9,000; WEGE3 takes 7,480.
+    expect(result.room).toBe("9000.00");
+    expect(result.trims).toMatchObject([
+      { ticker: "WEGE3", amount: "7480.00", partial: false },
+      { ticker: "ITUB3", amount: "1520.00", partial: true },
+    ]);
   });
 
-  it("never recommends from a track record that could not be fully priced", () => {
-    const plan = planSales({
-      ...base,
-      confidence: "0.9",
-      partialTrackRecord: true,
-      rows: [row({})],
-    });
-
-    expect(plan.recommended).toBe(false);
+  it("suggests nothing exempt once the month is used up", () => {
+    expect(plan([row()], { soldThisMonthBrl: "19500" }).trims).toEqual([]);
   });
 
-  it("lists Brazilian stocks as taxable once the exemption is used up", () => {
-    const plan = planSales({
-      ...base,
-      soldThisMonthBrl: "25000",
-      rows: [row({})],
-    });
-
-    expect(plan.remaining).toBe("0.00");
-    expect(plan.exempt).toEqual([]);
-    expect(plan.taxable[0]).toMatchObject({
-      ticker: "ITUB3",
-      excess: "20000.00",
-    });
-    expect(plan.total).toBe("0.00");
+  it("never calls the sale of a unit exempt", () => {
+    expect(plan([row({ ticker: "BPAC11" })]).trims).toMatchObject([
+      { tax: "taxed" },
+    ]);
   });
 
-  it("expresses the BRL exemption in USD when the book is shown in dollars", () => {
-    const plan = planSales({
-      ...base,
-      displayCurrency: "USD",
-      usdBrlRate: "5",
-      rows: [],
-    });
+  it("tells a sale without a gain from a taxed one", () => {
+    const foreign = {
+      ticker: "MU",
+      assetClass: "stock_us",
+      currency: "USD",
+      unitPlaces: 4,
+    } as const;
 
-    expect(plan.exemptLimit).toBe("4000.00");
+    expect(
+      plan([
+        row({ ...foreign, unrealizedPnl: "-10" }),
+        row({ ...foreign, ticker: "AMZN", unrealizedPnl: "10" }),
+      ]).trims.map((trim) => [trim.ticker, trim.tax]),
+    ).toEqual([
+      ["AMZN", "taxed"],
+      ["MU", "no-gain"],
+    ]);
+  });
+
+  it("needs a rate to fit the BRL exemption into dollars", () => {
+    const usd = { displayCurrency: "USD" as const };
+
+    expect(plan([row()], usd).room).toBeNull();
+    // Units of a BRL share follow from BRL prices alone.
+    expect(plan([row()], usd).trims).toHaveLength(1);
+    expect(plan([row()], { ...usd, usdBrlRate: "5" }).room).toBe("3800.00");
+  });
+
+  it("does not pass the limit by a cent when seen in dollars", () => {
+    // 600 shares at R$ 30.02 on top of R$ 988.01 would make R$ 19,000.01.
+    const [trim] = plan(
+      [
+        row({
+          quantity: "1000",
+          marketValue: "5003.33",
+          marketPrice: "30.02",
+          target: "0.05",
+          fill: "10",
+        }),
+      ],
+      {
+        portfolioValue: "10000",
+        displayCurrency: "USD",
+        usdBrlRate: "6",
+        soldThisMonthBrl: "988.01",
+      },
+    ).trims;
+
+    expect(trim?.units).toBe("599.0000");
+    expect(trim?.partial).toBe(true);
+  });
+
+  it("ignores an excess smaller than what can be traded", () => {
+    expect(
+      plan(
+        [
+          row({
+            ticker: "BRK-A",
+            assetClass: "stock_us",
+            currency: "USD",
+            quantity: "0.0002",
+            marketValue: "120",
+            marketPrice: "600000",
+            target: "0.00025",
+            fill: "2.4",
+            unitPlaces: 4,
+          }),
+        ],
+        { portfolioValue: "300000" },
+      ).trims,
+    ).toEqual([]);
   });
 });

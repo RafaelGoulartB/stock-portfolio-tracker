@@ -1,4 +1,5 @@
 import {
+  addCashInput,
   allocationFinderInput,
   allocationHistoryInput,
   allocationListInput,
@@ -12,11 +13,12 @@ import {
   reorderAllocationInput,
   setCashBalanceInput,
   setManualValueInput,
+  setTargetsInput,
   upsertAllocationAssetInput,
   upsertAssetReviewInput,
 } from "@portifolio-tracker/shared";
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../db";
 import {
   allocationAssets,
@@ -35,8 +37,8 @@ import {
 } from "../../domain/allocation";
 import { usdBrlExecutionRate } from "../../domain/fx-execution";
 import { consolidatePositions, isOpenQuantity } from "../../domain/positions";
-import { loadScoreConfig } from "../../domain/score-config";
 import { exemptSalesInMonth } from "../../domain/sell-plan";
+import { sumWeights } from "../../domain/targets";
 import { fairValueReviews } from "../../domain/valuation-skill";
 import {
   add,
@@ -48,6 +50,7 @@ import {
 } from "../../lib/decimal";
 import { getQuoteProvider, QuoteUnavailableError } from "../../lib/quotes";
 import { getNextResults } from "../../lib/results";
+import { resolveUsdBrlRate } from "../fx-rate";
 import { protectedProcedure, router } from "../trpc";
 import { loadCashAmount, loadValuedPortfolio } from "../valuation";
 import {
@@ -99,20 +102,18 @@ export const allocationRouter = router({
 
   /**
    * The allocation table: one row per open position or tracked ticker, with
-   * targets, fair values, quarterly grades and the contribution score.
+   * targets, fair values, quarterly grades and its place in the plan.
    */
   list: protectedProcedure
     .input(allocationListInput)
     .query(async ({ ctx, input }) => {
-      const [assets, reviews, scorePolicy, history, splits, cashAmount] =
-        await Promise.all([
-          loadAssets(ctx.user.id),
-          loadReviews(ctx.user.id),
-          loadScoreConfig(ctx.user.id),
-          loadTransactions(ctx.user.id),
-          loadAccountSplits(ctx.user.id),
-          loadCashAmount(ctx.user.id),
-        ]);
+      const [assets, reviews, history, splits, cash] = await Promise.all([
+        loadAssets(ctx.user.id),
+        loadReviews(ctx.user.id),
+        loadTransactions(ctx.user.id),
+        loadAccountSplits(ctx.user.id),
+        loadCashAmount(ctx.user.id),
+      ]);
       const fairValues = fairValueReviews(reviews, splits);
       const stored = storedManualPrices(assets);
       const requestManuals = {
@@ -146,7 +147,7 @@ export const allocationRouter = router({
           manualPrices: requestManuals,
           storedManualPrices: stored,
           transactions: history,
-          cashAmount,
+          cashAmount: cash,
           forceRefresh: input.forceRefresh,
         }),
         quoteWatchOnly(
@@ -155,17 +156,23 @@ export const allocationRouter = router({
           requestManuals,
           input.forceRefresh,
         ),
-        // Price history for momentum and the valuation track record; it
+        // Price history for the pauses and the valuation track record; it
         // only depends on metadata and reviews, so it joins the same wave.
         loadMarketSignals({
           assets,
           reviews: fairValues,
           today: day,
           quoteSource: input.quoteSource,
-          config: scorePolicy.config,
         }),
       ]);
-      const usdBrlRate = portfolio.usdBrlRate;
+      // The portfolio only asks for a rate when something held needs it. A
+      // first purchase abroad needs one too, but its absence must not take
+      // down a table that can be shown without it.
+      const usdBrlRate =
+        portfolio.usdBrlRate ??
+        (assets.some((asset) => asset.currency !== input.displayCurrency)
+          ? ((await resolveUsdBrlRate(input)) ?? null)
+          : null);
       const manualValuedTickers = new Set([
         ...portfolio.manual,
         ...watch.manual,
@@ -181,8 +188,7 @@ export const allocationRouter = router({
         usdBrlRate,
         manualValuedTickers,
         today: day,
-        config: scorePolicy.config,
-        momentumByTicker: signals.momentumByTicker,
+        yearAgoPrices: signals.yearAgoPrices,
         referencePrices: signals.referencePrices,
         fairValuesInTodayUnits: new Map(
           fairValues.map((review) => [
@@ -190,17 +196,11 @@ export const allocationRouter = router({
             review.fairValue,
           ]),
         ),
-        valuationStrength: signals.skill.strength,
       });
 
       return {
         rows,
-        summary: summarizeAllocation(
-          rows,
-          input.displayCurrency,
-          scorePolicy.config,
-        ),
-        scoreConfig: scorePolicy.config,
+        summary: summarizeAllocation(rows, input.displayCurrency),
         valuationSkill: signals.skill,
         sales: {
           /** Gross BRL sales of exempt Brazilian stocks this month. */
@@ -443,6 +443,112 @@ export const allocationRouter = router({
     }),
 
   /**
+   * Replaces the targets of several assets in one transaction, so a plan can
+   * be reshaped without passing through an invalid or half-applied total.
+   */
+  setTargets: protectedProcedure
+    .input(setTargetsInput)
+    .mutation(async ({ ctx, input }) => {
+      if (input.targets.some((target) => target.ticker === CASH_TICKER)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Cash is managed by its dedicated allocation row",
+        });
+      }
+
+      const tickers = input.targets.map((target) => target.ticker);
+
+      await db.transaction(async (tx) => {
+        // Holds the account's plan still while its total is checked.
+        const stored = await tx
+          .select({
+            ticker: allocationAssets.ticker,
+            targetWeight: allocationAssets.targetWeight,
+          })
+          .from(allocationAssets)
+          .where(eq(allocationAssets.userId, ctx.user.id))
+          .orderBy(asc(allocationAssets.ticker))
+          .for("update");
+        const changed = new Set(tickers);
+        const total = sumWeights([
+          ...stored
+            .filter((row) => !changed.has(row.ticker))
+            .map((row) => row.targetWeight),
+          ...input.targets.map((target) => target.targetWeight),
+        ]);
+
+        if (total > toDecimal("1")) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Allocation targets cannot exceed 100%",
+          });
+        }
+
+        // A holding traded before it had metadata gets its row here; any
+        // other unknown ticker has no identity to store.
+        const known = new Set(stored.map((row) => row.ticker));
+        const unknown = tickers.filter((ticker) => !known.has(ticker));
+        const traded =
+          unknown.length === 0
+            ? []
+            : await tx
+                .selectDistinctOn([transactions.ticker], {
+                  ticker: transactions.ticker,
+                  assetClass: transactions.assetClass,
+                  currency: transactions.currency,
+                })
+                .from(transactions)
+                .where(
+                  and(
+                    eq(transactions.userId, ctx.user.id),
+                    inArray(transactions.ticker, unknown),
+                  ),
+                )
+                .orderBy(transactions.ticker, desc(transactions.tradedAt));
+        const identities = new Map(traded.map((row) => [row.ticker, row]));
+        const missing = unknown.find((ticker) => !identities.has(ticker));
+
+        if (missing) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: `Asset not found: ${missing}`,
+          });
+        }
+
+        let sortOrder = await nextSortOrder(ctx.user.id, tx);
+        const updatedAt = new Date();
+
+        for (const { ticker, targetWeight } of input.targets) {
+          const identity = identities.get(ticker);
+
+          if (identity) {
+            await tx.insert(allocationAssets).values({
+              userId: ctx.user.id,
+              ticker,
+              assetClass: normalizeAssetClass(identity.assetClass),
+              currency: identity.currency,
+              sortOrder: sortOrder++,
+              targetWeight,
+            });
+            continue;
+          }
+
+          await tx
+            .update(allocationAssets)
+            .set({ targetWeight, updatedAt })
+            .where(
+              and(
+                eq(allocationAssets.userId, ctx.user.id),
+                eq(allocationAssets.ticker, ticker),
+              ),
+            );
+        }
+      });
+
+      return { updated: input.targets.length };
+    }),
+
+  /**
    * Stores a display-currency market value as a native per-unit price, used
    * when the live quote provider cannot price the ticker. Clearing removes
    * the override so the row goes back to an unquoted state.
@@ -550,6 +656,48 @@ export const allocationRouter = router({
         .returning({ amount: cashBalances.amount });
 
       return { amount: row?.amount ?? amount, currency: "BRL" as const };
+    }),
+
+  /**
+   * Adds to the balance in the database, so an amount planned in one currency
+   * or tab never overwrites a balance read in another. The balance has no
+   * ledger, so it remembers the id of its latest addition instead.
+   */
+  addCash: protectedProcedure
+    .input(addCashInput)
+    .mutation(async ({ ctx, input }) => {
+      if (input.displayCurrency === "USD" && input.usdBrlRate === undefined) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "An USD/BRL rate is required to add USD to the cash balance",
+        });
+      }
+
+      const amount = formatDecimal(
+        input.displayCurrency === "USD"
+          ? mul(toDecimal(input.amount), toDecimal(input.usdBrlRate ?? "1"))
+          : toDecimal(input.amount),
+        8,
+      );
+
+      const [row] = await db
+        .insert(cashBalances)
+        .values({ userId: ctx.user.id, amount, lastAdditionId: input.id })
+        .onConflictDoUpdate({
+          target: cashBalances.userId,
+          set: {
+            amount: sql`${cashBalances.amount} + ${amount}::numeric`,
+            lastAdditionId: input.id,
+            updatedAt: new Date(),
+          },
+          setWhere: sql`${cashBalances.lastAdditionId} is distinct from ${input.id}::uuid`,
+        })
+        .returning({ amount: cashBalances.amount });
+
+      // No row back means this id was already added.
+      const balance = row?.amount ?? (await loadCashAmount(ctx.user.id));
+
+      return { amount: balance ?? amount, currency: "BRL" as const };
     }),
 
   /**

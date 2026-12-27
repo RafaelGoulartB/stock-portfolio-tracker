@@ -63,6 +63,7 @@ import {
   removeTradeErrorMessage,
   updateTradeErrorMessage,
 } from "@/lib/trpcErrors";
+import { usePortfolioRefresh } from "@/lib/use-portfolio-refresh";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 100;
@@ -143,7 +144,6 @@ function useDebounced<T>(value: T, delayMs: number): T {
 
 function TransactionsPage() {
   const { i18n } = useLingui();
-  const utils = trpc.useUtils();
   const { displayCurrency } = useSettings();
   const [page, setPage] = useState(0);
   const [tickerFilter, setTickerFilter] = useState("");
@@ -199,29 +199,7 @@ function TransactionsPage() {
     }
   }, [editing, tradedAt, form]);
 
-  async function refresh() {
-    await Promise.all([
-      utils.transactions.list.invalidate(),
-      utils.transactions.tradeFxStatus.invalidate(),
-      utils.positions.list.invalidate(),
-      utils.positions.daily.invalidate(),
-      utils.positions.finder.invalidate(),
-      utils.positions.finderWindows.invalidate(),
-      utils.allocation.list.invalidate(),
-      // Asset detail shows the newest trade; watch-only finder rows and the
-      // categories screen both depend on which tickers are held.
-      utils.allocation.history.invalidate(),
-      utils.allocation.finder.invalidate(),
-      utils.categories.list.invalidate(),
-      utils.performance.history.invalidate(),
-      utils.dividends.history.invalidate(),
-      utils.transactions.forTicker.invalidate(),
-      utils.brokerNotes.list.invalidate(),
-      utils.brokerNotes.get.invalidate(),
-      utils.data.summary.invalidate(),
-      utils.incomeTax.invalidate(),
-    ]);
-  }
+  const refresh = usePortfolioRefresh();
 
   const create = trpc.transactions.create.useMutation({
     onSuccess: async (transaction) => {

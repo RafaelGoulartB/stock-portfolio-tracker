@@ -59,6 +59,19 @@ export function tradesInWholeUnits(
   return currency === "BRL" && B3_WHOLE_UNIT_CLASSES.has(assetClass);
 }
 
+/**
+ * Decimal places a suggested trade may have in units: none on B3, the four US
+ * brokers accept, or the eight of crypto, where 0.0001 can be real money.
+ */
+export function unitPlaces(
+  assetClass: AssetClass,
+  currency: Currency,
+): 0 | 4 | 8 {
+  if (tradesInWholeUnits(assetClass, currency)) return 0;
+
+  return assetClass === "crypto" ? 8 : 4;
+}
+
 export const TRANSACTION_SIDE_LABELS: Record<TransactionSide, string> = {
   buy: "Buy",
   sell: "Sell",
@@ -80,6 +93,11 @@ const optionalPositiveDecimal = z
 
 export const createTransactionInput = z
   .object({
+    /**
+     * Chosen by the client to make a repeated request record one trade: a
+     * retry, a second tab. Omitted, the API creates the id. Edits ignore it.
+     */
+    id: z.uuid().optional(),
     ticker: tickerSchema,
     assetClass: assetClassSchema,
     currency: currencySchema.default(DEFAULT_CURRENCY),

@@ -3,12 +3,13 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { tickerSchema } from "@portifolio-tracker/shared";
 import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Pause } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
-import { toast } from "sonner";
 import {
+  pauseReason,
+  planReason,
   reviewNote,
-  scoreReason,
+  scaledTarget,
 } from "@/components/allocation/allocation-table";
 import { AssetDetailChart } from "@/components/allocation/asset-detail-chart";
 import { AssetMovements } from "@/components/allocation/asset-movements";
@@ -22,17 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAllocationListInput } from "@/lib/allocation-query";
-import {
-  findReview,
-  removeReviewFromList,
-  restoreReviewInList,
-  reviewFromUpsertInput,
-  upsertReviewInList,
-} from "@/lib/allocation-review-cache";
 import { trpc } from "@/lib/api";
 import {
   formatMoney,
-  formatMultiplier,
+  formatPercentAxis,
   formatQuantity,
   formatSignedWeightPrecise,
   formatTradeDate,
@@ -43,6 +37,7 @@ import { useFxQuote } from "@/lib/fx";
 import { formatDecimalInput } from "@/lib/numeric-input";
 import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useReviewMutations } from "@/lib/use-review-mutations";
 import { cn } from "@/lib/utils";
 
 export function AssetDetailPage() {
@@ -78,77 +73,7 @@ export function AssetDetailPage() {
     { ticker },
     { enabled: parsedTicker.success },
   );
-  const utils = trpc.useUtils();
-
-  async function refresh() {
-    await Promise.all([
-      utils.allocation.list.invalidate(),
-      utils.allocation.history.invalidate(),
-    ]);
-  }
-
-  function reportError(error: unknown) {
-    toast.error(queryErrorMessage(error));
-  }
-
-  const upsertReview = trpc.allocation.upsertReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(queryInput);
-      const snapshot = utils.allocation.list.getData(queryInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        upsertReviewInList(
-          current,
-          input.ticker,
-          reviewFromUpsertInput(input, previous),
-        ),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(queryInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
-  const removeReview = trpc.allocation.removeReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(queryInput);
-      const snapshot = utils.allocation.list.getData(queryInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        removeReviewFromList(current, input.ticker, input.period),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(queryInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
+  const { upsertReview, removeReview } = useReviewMutations(queryInput);
 
   const waitingForRate =
     !!allocation.error && isFxRateRequired(allocation.error) && fx.isPending;
@@ -232,8 +157,22 @@ export function AssetDetailPage() {
               <CurrencyBadge currency={row.currency} />
             </div>
             <p className="max-w-3xl text-sm text-muted-foreground">
-              {scoreReason(row, i18n)}
+              {planReason(row, i18n)}
             </p>
+            {row.plan.pause !== null ? (
+              <p className="flex max-w-3xl items-start gap-2 text-sm">
+                <Pause
+                  className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span>
+                  <Trans id="allocation.detailPaused">
+                    New contributions are on hold.
+                  </Trans>{" "}
+                  {pauseReason(row.plan.pause, i18n)}
+                </span>
+              </p>
+            ) : null}
             {reviewNote(row, i18n) !== null ? (
               <p className="max-w-3xl text-sm text-amber-600 dark:text-amber-400">
                 {reviewNote(row, i18n)}
@@ -295,93 +234,60 @@ export function AssetDetailPage() {
                   ? "—"
                   : formatWeightPrecise(row.targetWeight)
               }
-            />
-            <Stat
-              label={i18n._(
-                t({
-                  id: "allocation.colAdjustedTarget",
-                  message: "Adjusted target",
-                }),
-              )}
-              value={
-                row.score.tiltedTarget === null
-                  ? "—"
-                  : formatWeightPrecise(row.score.tiltedTarget)
-              }
               hint={
-                row.score.tiltedTarget === null
+                scaledTarget(row) === null
                   ? undefined
-                  : row.score.momentumZ === null
-                    ? i18n._(
-                        t({
-                          id: "allocation.detailAdjustedHintNoTrend",
-                          message: `valuation ${formatMultiplier(row.score.valuationTilt ?? "1")} · book rebalance ${formatMultiplier(row.score.momentumTilt ?? "1")}`,
-                        }),
-                      )
-                    : i18n._(
-                        t({
-                          id: "allocation.detailAdjustedHint",
-                          message: `valuation ${formatMultiplier(row.score.valuationTilt ?? "1")} · trend ${formatMultiplier(row.score.momentumTilt ?? "1")}`,
-                        }),
-                      )
-              }
-            />
-            <Stat
-              label={i18n._(
-                t({ id: "allocation.detailTrend", message: "12-month trend" }),
-              )}
-              value={
-                row.score.momentumZ === null
-                  ? "—"
                   : i18n._(
                       t({
-                        id: "allocation.detailTrendValue",
-                        message: `${Number(row.score.momentumZ) >= 0 ? "+" : ""}${formatDecimalInput(Number(row.score.momentumZ).toFixed(2), i18n.locale)} σ`,
+                        id: "allocation.detailTargetScaled",
+                        message: `reads ${scaledTarget(row)}, so that targets add up to 100%`,
                       }),
                     )
               }
-              hint={i18n._(
-                t({
-                  id: "allocation.detailTrendHint",
-                  message: "vs. the rest of the portfolio",
-                }),
-              )}
             />
             <Stat
               label={i18n._(
                 t({ id: "allocation.colCurrent", message: "Current" }),
               )}
-              value={formatWeightPrecise(row.currentWeight)}
+              value={
+                row.plan.weight === null
+                  ? "—"
+                  : formatWeightPrecise(row.plan.weight)
+              }
             />
             <Stat
-              label={i18n._(
-                t({ id: "allocation.colGapAdjusted", message: "Adj. gap" }),
-              )}
+              label={i18n._(t({ id: "allocation.colFill", message: "Filled" }))}
               value={
-                row.score.gap === null
+                row.plan.fill === null
                   ? "—"
-                  : formatSignedWeightPrecise(row.score.gap)
+                  : formatPercentAxis(
+                      Math.round(Number(row.plan.fill) * 100) / 100,
+                    )
               }
               hint={
-                row.gapWeight === null
+                row.plan.gap === null
                   ? undefined
                   : i18n._(
                       t({
-                        id: "allocation.detailGapHint",
-                        message: `${formatSignedWeightPrecise(row.gapWeight)} to your original target`,
+                        id: "allocation.detailGap",
+                        message: `${formatSignedWeightPrecise(row.plan.gap)} to the target`,
                       }),
                     )
               }
-              className={
-                row.score.gap ? pnlClassName(row.score.gap) : undefined
-              }
             />
             <Stat
-              label={i18n._(t({ id: "allocation.colScore", message: "Score" }))}
+              label={i18n._(
+                t({ id: "allocation.detailYear", message: "12 months" }),
+              )}
               value={
-                row.score.blocked
+                row.plan.yearChange === null
                   ? "—"
-                  : formatSignedWeightPrecise(row.score.value)
+                  : formatSignedWeightPrecise(row.plan.yearChange)
+              }
+              className={
+                row.plan.yearChange
+                  ? pnlClassName(row.plan.yearChange)
+                  : undefined
               }
             />
             <Stat
@@ -406,16 +312,6 @@ export function AssetDetailPage() {
                 row.lastContributionAt === null
                   ? "—"
                   : formatTradeDate(row.lastContributionAt)
-              }
-              hint={
-                row.score.cooldownUntil
-                  ? i18n._(
-                      t({
-                        id: "allocation.cooldownRampIcon",
-                        message: `Lower priority until ${row.score.cooldownUntil}`,
-                      }),
-                    )
-                  : undefined
               }
             />
             <Stat

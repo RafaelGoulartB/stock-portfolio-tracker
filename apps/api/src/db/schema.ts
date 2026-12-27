@@ -273,12 +273,17 @@ export const allocationAssets = pgTable(
   ],
 );
 
-/** Current BRL cash balance. Absence is the virtual zero balance. */
+/**
+ * Current BRL cash balance. Absence is represented as a virtual zero balance,
+ * while its allocation target is always derived from the other targets.
+ */
 export const cashBalances = pgTable("cash_balances", {
   userId: uuid("user_id")
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   amount: numeric("amount", DECIMAL).notNull().default("0"),
+  /** Id of the latest addition, so a retry or second tab adds it once. */
+  lastAdditionId: uuid("last_addition_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),

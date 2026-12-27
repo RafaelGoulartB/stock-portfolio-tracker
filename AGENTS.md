@@ -49,7 +49,10 @@ production deployment.
   consolidate the portfolio;
 - **allocation asset** — a held or watch-only ticker with allocation metadata;
 - **review** — a ticker's quarterly grade, notes, optional fair value, and whether to watch the next quarter;
-- **contribution score** — the domain recommendation used to rank new capital;
+- **fill** — an asset's weight in the portfolio divided by its target;
+  contributions go to the lowest fill first;
+- **cash** — an asset of the portfolio whose target is what the other targets
+  leave free up to 100%; it competes for contributions like any other;
 - **goal** — the account's target income or value, planned monthly
   contribution and real-return scenarios, projected in today's money;
 - **provider** — a replaceable source of market quotes, income events, or FX;
@@ -90,10 +93,10 @@ The web app runs on port 5173. Vite proxies `/trpc` and `/api` to
 - Consolidation happens only into the selected `BRL` or `USD` display currency,
   using an explicit USD/BRL rate. Keep native values available where the
   contract requires them.
-- Contribution scoring lives in `apps/api/src/domain/score.ts`. Defaults and
-  thresholds live in `DEFAULT_SCORE_CONFIG` in
-  `packages/shared/src/score.ts`; never duplicate a scoring threshold in a
-  router or component.
+- Contribution planning lives in `apps/api/src/domain/contribution.ts`. Its
+  thresholds live in `CONTRIBUTION_POLICY` in
+  `packages/shared/src/contribution.ts`; never duplicate one in a router or
+  component. `tasks/plan-contribution-score.md` records why each exists.
 - Account-owned queries and mutations must be scoped by `ctx.user.id`. Private
   tRPC endpoints use `protectedProcedure`.
 - Authentication uses the `portifolio_session` cookie, stores only its SHA-256

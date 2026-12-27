@@ -504,7 +504,7 @@ describe("valuePositions", () => {
     );
 
     expect(valued.find((p) => p.ticker === "ITUB4")).toMatchObject({
-      marketPrice: "30.00",
+      marketPrice: "30.00000000",
       marketValue: "3000.00",
       convertedMarketValue: "3000.00",
       // 3000 market value against a 2000 cost basis.

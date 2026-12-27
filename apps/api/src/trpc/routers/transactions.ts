@@ -43,6 +43,7 @@ import {
   tickerCurrencies,
   tradeCashTotal,
 } from "../../domain/positions";
+import { toDecimal } from "../../lib/decimal";
 import { tradeDateRateOrNull, tradeDateRates } from "../../lib/fx/trade-rates";
 import { memoizeRequest } from "../../lib/request-memo";
 import { protectedProcedure, router } from "../trpc";
@@ -130,6 +131,31 @@ const displayColumns = {
   createdAt: transactions.createdAt,
   brokerNoteId: transactions.brokerNoteId,
 };
+
+/** Whether a repeated request describes the trade its id already recorded. */
+function isSameTrade(
+  recorded: Pick<
+    typeof transactions.$inferSelect,
+    "ticker" | "currency" | "side" | "quantity" | "price" | "tradedAt"
+  >,
+  trade: {
+    ticker: string;
+    currency: string;
+    side: string;
+    quantity: string;
+    price: string;
+    tradedAt: string;
+  },
+): boolean {
+  return (
+    recorded.ticker === trade.ticker &&
+    recorded.currency === trade.currency &&
+    recorded.side === trade.side &&
+    recorded.tradedAt === trade.tradedAt &&
+    toDecimal(recorded.quantity) === toDecimal(trade.quantity) &&
+    toDecimal(recorded.price) === toDecimal(trade.price)
+  );
+}
 
 const IMPORTED_TRADE_LOCKED =
   "This trade was imported from a broker note. Delete the note to remove its trades.";
@@ -453,6 +479,28 @@ export const transactionsRouter = router({
         // Serialize writes for one account/ticker so simultaneous sales do
         // not both validate against the same available quantity.
         await lockTickers(tx, ctx.user.id, [trade.ticker]);
+
+        if (trade.id) {
+          // The lock makes a simultaneous repeat wait for the first one.
+          const [existing] = await tx
+            .select({ ...displayColumns, userId: transactions.userId })
+            .from(transactions)
+            .where(eq(transactions.id, trade.id));
+
+          if (existing) {
+            const { userId, ...recorded } = existing;
+
+            if (userId !== ctx.user.id || !isSameTrade(recorded, trade)) {
+              throw new TRPCError({
+                code: "CONFLICT",
+                message: "This trade id already belongs to another trade",
+              });
+            }
+
+            return recorded;
+          }
+        }
+
         const history = await readTickerHistory(tx, ctx.user.id, [
           trade.ticker,
         ]);
@@ -496,6 +544,7 @@ export const transactionsRouter = router({
         const [created] = await tx
           .insert(transactions)
           .values({
+            id: trade.id,
             userId: ctx.user.id,
             ticker: trade.ticker,
             assetClass: trade.assetClass,

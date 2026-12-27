@@ -14,14 +14,18 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppAllocationRouteImport } from './routes/_app/allocation'
 import { Route as AppCategoriesRouteImport } from './routes/_app/categories'
+import { Route as AppContributeRouteImport } from './routes/_app/contribute'
 import { Route as AppDailyRouteImport } from './routes/_app/daily'
 import { Route as AppDeepFinderRouteImport } from './routes/_app/deep-finder'
 import { Route as AppDetailedPositionsRouteImport } from './routes/_app/detailed-positions'
 import { Route as AppDividendsRouteImport } from './routes/_app/dividends'
 import { Route as AppGoalsRouteImport } from './routes/_app/goals'
 import { Route as AppIncomeTaxRouteImport } from './routes/_app/income-tax'
+import { Route as AppOverviewRouteImport } from './routes/_app/overview'
 import { Route as AppPerformanceRouteImport } from './routes/_app/performance'
 import { Route as AppPositionsRouteImport } from './routes/_app/positions'
+import { Route as AppReviewsRouteImport } from './routes/_app/reviews'
+import { Route as AppRiskRouteImport } from './routes/_app/risk'
 import { Route as AppTransactionsRouteImport } from './routes/_app/transactions'
 import { Route as AppAllocationIndexRouteImport } from './routes/_app/allocation.index'
 import { Route as AppAllocationTickerRouteImport } from './routes/_app/allocation.$ticker'
@@ -49,6 +53,11 @@ const AppAllocationRoute = AppAllocationRouteImport.update({
 const AppCategoriesRoute = AppCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppContributeRoute = AppContributeRouteImport.update({
+  id: '/contribute',
+  path: '/contribute',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDailyRoute = AppDailyRouteImport.update({
@@ -81,6 +90,11 @@ const AppIncomeTaxRoute = AppIncomeTaxRouteImport.update({
   path: '/income-tax',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOverviewRoute = AppOverviewRouteImport.update({
+  id: '/overview',
+  path: '/overview',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPerformanceRoute = AppPerformanceRouteImport.update({
   id: '/performance',
   path: '/performance',
@@ -89,6 +103,16 @@ const AppPerformanceRoute = AppPerformanceRouteImport.update({
 const AppPositionsRoute = AppPositionsRouteImport.update({
   id: '/positions',
   path: '/positions',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppReviewsRoute = AppReviewsRouteImport.update({
+  id: '/reviews',
+  path: '/reviews',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRiskRoute = AppRiskRouteImport.update({
+  id: '/risk',
+  path: '/risk',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTransactionsRoute = AppTransactionsRouteImport.update({
@@ -117,14 +141,18 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/allocation': typeof AppAllocationRouteWithChildren
   '/categories': typeof AppCategoriesRoute
+  '/contribute': typeof AppContributeRoute
   '/daily': typeof AppDailyRoute
   '/deep-finder': typeof AppDeepFinderRoute
   '/detailed-positions': typeof AppDetailedPositionsRoute
   '/dividends': typeof AppDividendsRoute
   '/goals': typeof AppGoalsRoute
   '/income-tax': typeof AppIncomeTaxRoute
+  '/overview': typeof AppOverviewRoute
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
+  '/reviews': typeof AppReviewsRoute
+  '/risk': typeof AppRiskRoute
   '/transactions': typeof AppTransactionsRoute
   '/allocation/$ticker': typeof AppAllocationTickerRoute
   '/assets/$ticker': typeof AppAssetsTickerRoute
@@ -134,14 +162,18 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/categories': typeof AppCategoriesRoute
+  '/contribute': typeof AppContributeRoute
   '/daily': typeof AppDailyRoute
   '/deep-finder': typeof AppDeepFinderRoute
   '/detailed-positions': typeof AppDetailedPositionsRoute
   '/dividends': typeof AppDividendsRoute
   '/goals': typeof AppGoalsRoute
   '/income-tax': typeof AppIncomeTaxRoute
+  '/overview': typeof AppOverviewRoute
   '/performance': typeof AppPerformanceRoute
   '/positions': typeof AppPositionsRoute
+  '/reviews': typeof AppReviewsRoute
+  '/risk': typeof AppRiskRoute
   '/transactions': typeof AppTransactionsRoute
   '/allocation/$ticker': typeof AppAllocationTickerRoute
   '/assets/$ticker': typeof AppAssetsTickerRoute
@@ -154,14 +186,18 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/allocation': typeof AppAllocationRouteWithChildren
   '/_app/categories': typeof AppCategoriesRoute
+  '/_app/contribute': typeof AppContributeRoute
   '/_app/daily': typeof AppDailyRoute
   '/_app/deep-finder': typeof AppDeepFinderRoute
   '/_app/detailed-positions': typeof AppDetailedPositionsRoute
   '/_app/dividends': typeof AppDividendsRoute
   '/_app/goals': typeof AppGoalsRoute
   '/_app/income-tax': typeof AppIncomeTaxRoute
+  '/_app/overview': typeof AppOverviewRoute
   '/_app/performance': typeof AppPerformanceRoute
   '/_app/positions': typeof AppPositionsRoute
+  '/_app/reviews': typeof AppReviewsRoute
+  '/_app/risk': typeof AppRiskRoute
   '/_app/transactions': typeof AppTransactionsRoute
   '/_app/allocation/$ticker': typeof AppAllocationTickerRoute
   '/_app/assets/$ticker': typeof AppAssetsTickerRoute
@@ -174,14 +210,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/allocation'
     | '/categories'
+    | '/contribute'
     | '/daily'
     | '/deep-finder'
     | '/detailed-positions'
     | '/dividends'
     | '/goals'
     | '/income-tax'
+    | '/overview'
     | '/performance'
     | '/positions'
+    | '/reviews'
+    | '/risk'
     | '/transactions'
     | '/allocation/$ticker'
     | '/assets/$ticker'
@@ -191,14 +231,18 @@ export interface FileRouteTypes {
     | '/'
     | '/login'
     | '/categories'
+    | '/contribute'
     | '/daily'
     | '/deep-finder'
     | '/detailed-positions'
     | '/dividends'
     | '/goals'
     | '/income-tax'
+    | '/overview'
     | '/performance'
     | '/positions'
+    | '/reviews'
+    | '/risk'
     | '/transactions'
     | '/allocation/$ticker'
     | '/assets/$ticker'
@@ -210,14 +254,18 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/allocation'
     | '/_app/categories'
+    | '/_app/contribute'
     | '/_app/daily'
     | '/_app/deep-finder'
     | '/_app/detailed-positions'
     | '/_app/dividends'
     | '/_app/goals'
     | '/_app/income-tax'
+    | '/_app/overview'
     | '/_app/performance'
     | '/_app/positions'
+    | '/_app/reviews'
+    | '/_app/risk'
     | '/_app/transactions'
     | '/_app/allocation/$ticker'
     | '/_app/assets/$ticker'
@@ -267,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCategoriesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contribute': {
+      id: '/_app/contribute'
+      path: '/contribute'
+      fullPath: '/contribute'
+      preLoaderRoute: typeof AppContributeRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/daily': {
       id: '/_app/daily'
       path: '/daily'
@@ -309,6 +364,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppIncomeTaxRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/overview': {
+      id: '/_app/overview'
+      path: '/overview'
+      fullPath: '/overview'
+      preLoaderRoute: typeof AppOverviewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/performance': {
       id: '/_app/performance'
       path: '/performance'
@@ -321,6 +383,20 @@ declare module '@tanstack/react-router' {
       path: '/positions'
       fullPath: '/positions'
       preLoaderRoute: typeof AppPositionsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/reviews': {
+      id: '/_app/reviews'
+      path: '/reviews'
+      fullPath: '/reviews'
+      preLoaderRoute: typeof AppReviewsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/risk': {
+      id: '/_app/risk'
+      path: '/risk'
+      fullPath: '/risk'
+      preLoaderRoute: typeof AppRiskRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/transactions': {
@@ -371,14 +447,18 @@ const AppAllocationRouteWithChildren = AppAllocationRoute._addFileChildren(
 interface AppRouteChildren {
   AppAllocationRoute: typeof AppAllocationRouteWithChildren
   AppCategoriesRoute: typeof AppCategoriesRoute
+  AppContributeRoute: typeof AppContributeRoute
   AppDailyRoute: typeof AppDailyRoute
   AppDeepFinderRoute: typeof AppDeepFinderRoute
   AppDetailedPositionsRoute: typeof AppDetailedPositionsRoute
   AppDividendsRoute: typeof AppDividendsRoute
   AppGoalsRoute: typeof AppGoalsRoute
   AppIncomeTaxRoute: typeof AppIncomeTaxRoute
+  AppOverviewRoute: typeof AppOverviewRoute
   AppPerformanceRoute: typeof AppPerformanceRoute
   AppPositionsRoute: typeof AppPositionsRoute
+  AppReviewsRoute: typeof AppReviewsRoute
+  AppRiskRoute: typeof AppRiskRoute
   AppTransactionsRoute: typeof AppTransactionsRoute
   AppAssetsTickerRoute: typeof AppAssetsTickerRoute
 }
@@ -386,14 +466,18 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAllocationRoute: AppAllocationRouteWithChildren,
   AppCategoriesRoute: AppCategoriesRoute,
+  AppContributeRoute: AppContributeRoute,
   AppDailyRoute: AppDailyRoute,
   AppDeepFinderRoute: AppDeepFinderRoute,
   AppDetailedPositionsRoute: AppDetailedPositionsRoute,
   AppDividendsRoute: AppDividendsRoute,
   AppGoalsRoute: AppGoalsRoute,
   AppIncomeTaxRoute: AppIncomeTaxRoute,
+  AppOverviewRoute: AppOverviewRoute,
   AppPerformanceRoute: AppPerformanceRoute,
   AppPositionsRoute: AppPositionsRoute,
+  AppReviewsRoute: AppReviewsRoute,
+  AppRiskRoute: AppRiskRoute,
   AppTransactionsRoute: AppTransactionsRoute,
   AppAssetsTickerRoute: AppAssetsTickerRoute,
 }

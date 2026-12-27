@@ -6,10 +6,10 @@ import {
   type DarfPayment,
   defaultOpening,
   type IncomeTaxOpening,
-  taxKindOf,
   type WithheldTaxEntry,
 } from "./income-tax";
 import type { ConsolidationInput, SplitEvent } from "./positions";
+import { taxKindOf } from "./tax-kind";
 
 let sequence = 0;
 

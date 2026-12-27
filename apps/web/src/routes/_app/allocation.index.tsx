@@ -12,8 +12,8 @@ import {
   positiveDecimal,
   weightRatio,
 } from "@portifolio-tracker/shared";
-import { createFileRoute } from "@tanstack/react-router";
-import { RefreshCw, TriangleAlert } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Calculator, RefreshCw, TriangleAlert } from "lucide-react";
 import { type ReactNode, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
@@ -41,21 +41,17 @@ import {
   DEFAULT_QUARTER_COUNT,
   QUARTER_COUNTS,
 } from "@/components/allocation/allocation-toolbar";
-import { ContributionPlannerButton } from "@/components/allocation/contribution-planner";
-import { SellPlannerButton } from "@/components/allocation/sell-planner";
+import { SizeCheckButton } from "@/components/allocation/size-check";
+import {
+  TargetsEditorButton,
+  TargetsNotice,
+} from "@/components/allocation/targets-editor";
 import { PageContent } from "@/components/page-content";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAllocationListInput } from "@/lib/allocation-query";
-import {
-  findReview,
-  removeReviewFromList,
-  restoreReviewInList,
-  reviewFromUpsertInput,
-  upsertReviewInList,
-} from "@/lib/allocation-review-cache";
-import { matchesStatus } from "@/lib/allocation-status-filter";
+import { isInPlan, matchesStatus } from "@/lib/allocation-status-filter";
 import { trpc } from "@/lib/api";
 import {
   CATEGORY_ALL,
@@ -63,7 +59,7 @@ import {
   matchesCategory,
 } from "@/lib/category-filter";
 import { useFxQuote } from "@/lib/fx";
-import { parseDecimalInput, parsePercentInput } from "@/lib/numeric-input";
+import { parseMoneyInput, parsePercentInput } from "@/lib/numeric-input";
 import {
   currentQuarter,
   type Quarter,
@@ -74,6 +70,7 @@ import {
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { useSettings } from "@/lib/settings";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useReviewMutations } from "@/lib/use-review-mutations";
 
 export const Route = createFileRoute("/_app/allocation/")({
   loader: ({ preload }) =>
@@ -86,26 +83,24 @@ export const Route = createFileRoute("/_app/allocation/")({
 
 const FREE_ORDER_KEY = "portfolio.allocation.freeOrder";
 const QUARTER_COUNT_KEY = "portfolio.allocation.quarters";
-const LEGACY_COLUMN_STORAGE_KEY = "portfolio.allocation.columns";
-const COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v2";
+const COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v3";
+/** Choices saved while the table still had a score column. */
+const SCORE_COLUMN_STORAGE_KEY = "portfolio.allocation.columns.v2";
 
 function initialColumns(): Set<AllocationColumn> {
   try {
-    const stored = localStorage.getItem(COLUMN_STORAGE_KEY);
-    const legacy = stored === null;
     const parsed: unknown = JSON.parse(
-      stored ?? localStorage.getItem(LEGACY_COLUMN_STORAGE_KEY) ?? "null",
+      localStorage.getItem(COLUMN_STORAGE_KEY) ??
+        localStorage
+          .getItem(SCORE_COLUMN_STORAGE_KEY)
+          ?.replace('"score"', '"fill"') ??
+        "null",
     );
     if (Array.isArray(parsed)) {
       const valid = parsed.filter((value): value is AllocationColumn =>
         ALLOCATION_COLUMNS.includes(value as AllocationColumn),
       );
-      if (valid.includes("ticker")) {
-        if (legacy && !valid.includes("nextResult")) {
-          valid.splice(valid.indexOf("score") + 1, 0, "nextResult");
-        }
-        return new Set(valid);
-      }
+      if (valid.includes("ticker")) return new Set(valid);
     }
   } catch {
     // Storage is only a convenience; the standard preset remains available.
@@ -168,8 +163,8 @@ function AllocationPage() {
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<AllocationSort>({
-    id: "score",
-    direction: "desc",
+    id: "fill",
+    direction: "asc",
   });
   const [freeOrder, setFreeOrder] = useState(() => {
     try {
@@ -350,64 +345,8 @@ function AllocationPage() {
     onSuccess: refresh,
     onError: reportError,
   });
-  const upsertReview = trpc.allocation.upsertReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(allocationListInput);
-      const snapshot = utils.allocation.list.getData(allocationListInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(allocationListInput, (current) =>
-        upsertReviewInList(
-          current,
-          input.ticker,
-          reviewFromUpsertInput(input, previous),
-        ),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(allocationListInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
-  const removeReview = trpc.allocation.removeReview.useMutation({
-    onMutate: async (input) => {
-      await utils.allocation.list.cancel(allocationListInput);
-      const snapshot = utils.allocation.list.getData(allocationListInput);
-      const previous = findReview(snapshot, input.ticker, input.period);
-
-      utils.allocation.list.setData(allocationListInput, (current) =>
-        removeReviewFromList(current, input.ticker, input.period),
-      );
-
-      return { previous };
-    },
-    onError: (error, input, context) => {
-      utils.allocation.list.setData(allocationListInput, (current) =>
-        restoreReviewInList(
-          current,
-          input.ticker,
-          input.period,
-          context?.previous,
-        ),
-      );
-      reportError(error);
-    },
-    onSettled: () => {
-      void refresh();
-    },
-  });
+  const { upsertReview, removeReview } =
+    useReviewMutations(allocationListInput);
   const setManualValue = trpc.allocation.setManualValue.useMutation({
     onSuccess: refreshPortfolioValuations,
     onError: reportError,
@@ -447,6 +386,15 @@ function AllocationPage() {
         : { ...filters, category: CATEGORY_ALL },
     [filters, categoryOptions],
   );
+  const statusCounts = useMemo(() => {
+    const planned = allRows.filter(isInPlan).length;
+
+    return {
+      any: allRows.length,
+      invested: planned,
+      radar: allRows.length - planned,
+    };
+  }, [allRows]);
 
   const rows = useMemo(() => {
     const needle = search.trim().toLocaleLowerCase(i18n.locale);
@@ -462,7 +410,7 @@ function AllocationPage() {
 
       return (
         matchesCategory(activeFilters.category, categoryId) &&
-        matchesStatus(activeFilters, row.targetWeight)
+        matchesStatus(activeFilters, row)
       );
     });
 
@@ -493,11 +441,7 @@ function AllocationPage() {
     [quarterEnd, quarterCount],
   );
   const visibleSummary = allocation.data
-    ? summarizeVisibleRows(
-        rows,
-        allocation.data.summary.displayCurrency,
-        allocation.data.summary.scoreVersion,
-      )
+    ? summarizeVisibleRows(rows, allocation.data.summary.displayCurrency)
     : undefined;
 
   /** Percent cell edits: an empty value clears the field. */
@@ -529,7 +473,7 @@ function AllocationPage() {
   /** Market value of an unquoted position. Empty clears the stored override. */
   function editValue(ticker: string, text: string) {
     if (ticker === CASH_TICKER) {
-      const parsed = text.trim().length === 0 ? "0" : parseDecimalInput(text);
+      const parsed = text.trim().length === 0 ? "0" : parseMoneyInput(text);
 
       if (parsed === null || !nonNegativeDecimal.safeParse(parsed).success) {
         toast.error(
@@ -562,7 +506,7 @@ function AllocationPage() {
       return;
     }
 
-    const parsed = parseDecimalInput(text);
+    const parsed = parseMoneyInput(text);
 
     if (parsed === null || !positiveDecimal.safeParse(parsed).success) {
       toast.error(
@@ -605,9 +549,9 @@ function AllocationPage() {
             <Trans id="allocation.title">Allocation</Trans>
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            <Trans id="allocation.subtitle">
-              Targets, quarterly grades and the contribution score in one place.
-              Edit any cell in the table; the score reranks on save.
+            <Trans id="allocation.subtitleV4">
+              What you own against what you planned to own. Edit any cell in the
+              table; the emptiest targets come first.
             </Trans>
           </p>
         </div>
@@ -625,29 +569,21 @@ function AllocationPage() {
             />
             <Trans id="quotes.refresh">Refresh quotes</Trans>
           </Button>
-          <ContributionPlannerButton
-            rows={allocation.data?.rows ?? []}
-            displayCurrency={
-              allocation.data?.summary.displayCurrency ?? displayCurrency
-            }
-            portfolioValue={allocation.data?.summary.totalMarketValue ?? "0"}
-            fx={allocation.data?.fx}
-            disabled={!allocation.data}
-          />
-          <SellPlannerButton
-            rows={allocation.data?.rows ?? []}
-            displayCurrency={
-              allocation.data?.summary.displayCurrency ?? displayCurrency
-            }
-            portfolioValue={allocation.data?.summary.totalMarketValue ?? "0"}
-            usdBrlRate={allocation.data?.fx.usdBrlRate ?? null}
-            soldThisMonthBrl={
-              allocation.data?.sales.exemptSoldThisMonthBrl ?? "0"
-            }
-            skill={allocation.data?.valuationSkill}
-            config={allocation.data?.scoreConfig}
-            disabled={!allocation.data}
-          />
+          <Button asChild size="sm">
+            <Link to="/contribute">
+              <Calculator aria-hidden="true" />
+              <Trans id="allocation.contribute">Plan contribution</Trans>
+            </Link>
+          </Button>
+          <TargetsEditorButton data={allocation.data} onSaved={refresh} />
+          {allocation.data ? (
+            <SizeCheckButton
+              rows={allocation.data.rows}
+              displayCurrency={allocation.data.summary.displayCurrency}
+              usdBrlRate={allocation.data.fx.usdBrlRate}
+              soldThisMonthBrl={allocation.data.sales.exemptSoldThisMonthBrl}
+            />
+          ) : null}
           <AllocationDeepFinderButton
             rows={allocation.data?.rows ?? []}
             categories={categoryOptions}
@@ -676,6 +612,7 @@ function AllocationPage() {
         onSearchChange={setSearch}
         filters={activeFilters}
         onFiltersChange={updateFilters}
+        statusCounts={statusCounts}
         categories={categoryOptions}
         quarterStart={quarters[0] ?? quarterEnd}
         quarterEnd={quarterEnd}
@@ -694,6 +631,8 @@ function AllocationPage() {
           storeValue(FREE_ORDER_KEY, String(checked));
         }}
       />
+
+      {allocation.data ? <TargetsNotice data={allocation.data} /> : null}
 
       {allocation.data ? (
         <MarketSignalsNotice
@@ -761,12 +700,11 @@ function AllocationPage() {
 
       {visibleSummary ? (
         <p className="text-xs text-muted-foreground">
-          <Trans id="allocation.footnote">
+          <Trans id="allocation.footnoteV4">
             {visibleSummary.investedAssets} invested ·{" "}
             {visibleSummary.watchOnlyAssets} watch-only ·{" "}
-            {visibleSummary.candidates} taking contributions ·{" "}
-            {visibleSummary.blocked} blocked · score rules{" "}
-            {visibleSummary.scoreVersion}
+            {visibleSummary.belowPlan} below target · {visibleSummary.paused} on
+            hold
           </Trans>
         </p>
       ) : null}
@@ -775,8 +713,8 @@ function AllocationPage() {
 }
 
 /**
- * Says when price history is missing, because trend, review warnings and the
- * valuation track record then change without anything else on screen.
+ * Says when price history is missing, because the checks that depend on it
+ * then go quiet without anything else on screen.
  */
 function MarketSignalsNotice({
   available,
@@ -794,16 +732,15 @@ function MarketSignalsNotice({
     <p className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400">
       <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden="true" />
       {!available ? (
-        <Trans id="allocation.signalsManual">
-          Manual quotes carry no price history: the 12-month trend, review
-          warnings and the valuation track record are off.
+        <Trans id="allocation.signalsManualV4">
+          Manual quotes carry no price history, so nothing here can tell when a
+          price halved in a year or moved away from your fair value.
         </Trans>
       ) : (
-        <Trans id="allocation.signalsUnavailable">
-          No price history for {count} assets ({shown}
-          {count > 5 ? "…" : ""}): they get no trend or review warning, and fair
-          values due for their 12-month outcome are left out of the track
-          record.
+        <Trans id="allocation.signalsUnavailableV4">
+          No price history for {shown}
+          {count > 5 ? "…" : ""}. The app cannot tell when that price halved in
+          a year or moved away from your fair value.
         </Trans>
       )}
     </p>

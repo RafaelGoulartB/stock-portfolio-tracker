@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { sql as client, db } from "../../db";
-import { assetCategories, categories, users } from "../../db/schema";
+import {
+  allocationAssets,
+  assetCategories,
+  categories,
+  transactions,
+  users,
+} from "../../db/schema";
 import type { Context } from "../context";
 import { allocationRouter } from "./allocation";
 
@@ -141,6 +147,176 @@ describeIntegration("allocation router (Postgres integration)", () => {
       } finally {
         await db.delete(users).where(eq(users.id, owner.id));
       }
+    });
+  });
+
+  it("replaces several targets at once and checks the final total", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      const weights = async () =>
+        Object.fromEntries(
+          (
+            await db
+              .select({
+                ticker: allocationAssets.ticker,
+                targetWeight: allocationAssets.targetWeight,
+              })
+              .from(allocationAssets)
+              .where(eq(allocationAssets.userId, userId))
+          ).map((row) => [row.ticker, row.targetWeight]),
+        );
+
+      await caller.upsertAsset({ ticker: "AAA3", targetWeight: "0.7" });
+      await caller.upsertAsset({ ticker: "BBB3", targetWeight: "0.3" });
+      await caller.upsertAsset({ ticker: "IDEA3" });
+
+      // 100% before and after: one cell at a time would need a detour.
+      await caller.setTargets({
+        targets: [
+          { ticker: "BBB3", targetWeight: "0.6" },
+          { ticker: "AAA3", targetWeight: "0.4" },
+        ],
+      });
+      expect(await weights()).toEqual({
+        AAA3: "0.40000000",
+        BBB3: "0.60000000",
+        IDEA3: null,
+      });
+
+      // The untouched BBB3 still counts toward the limit.
+      await expect(
+        caller.setTargets({
+          targets: [
+            { ticker: "AAA3", targetWeight: "0.1" },
+            { ticker: "IDEA3", targetWeight: "0.31" },
+          ],
+        }),
+      ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+      expect((await weights()).AAA3).toBe("0.40000000");
+
+      await expect(
+        caller.setTargets({
+          targets: [{ ticker: "NOPE3", targetWeight: "0" }],
+        }),
+      ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    });
+  });
+
+  it("gives a held asset without metadata its row and its target", async () => {
+    await withUser(async (userId) => {
+      await db.insert(transactions).values({
+        userId,
+        ticker: "HELD3",
+        assetClass: "stock_br",
+        currency: "BRL",
+        side: "buy",
+        quantity: "10",
+        price: "5",
+        fees: "0",
+        tradedAt: "2026-01-05",
+      });
+      await callerFor(userId).setTargets({
+        targets: [{ ticker: "HELD3", targetWeight: "0.05" }],
+      });
+
+      expect(
+        await db
+          .select({
+            assetClass: allocationAssets.assetClass,
+            currency: allocationAssets.currency,
+            targetWeight: allocationAssets.targetWeight,
+          })
+          .from(allocationAssets)
+          .where(eq(allocationAssets.userId, userId)),
+      ).toEqual([
+        { assetClass: "stock_br", currency: "BRL", targetWeight: "0.05000000" },
+      ]);
+    });
+  });
+
+  it("never touches another account's targets", async () => {
+    await withUser(async (owner) => {
+      await callerFor(owner).upsertAsset({
+        ticker: "AAA3",
+        targetWeight: "0.5",
+      });
+      await withUser(async (stranger) => {
+        await expect(
+          callerFor(stranger).setTargets({
+            targets: [{ ticker: "AAA3", targetWeight: "0" }],
+          }),
+        ).rejects.toMatchObject({ code: "NOT_FOUND" });
+      });
+
+      const [row] = await db
+        .select({ targetWeight: allocationAssets.targetWeight })
+        .from(allocationAssets)
+        .where(eq(allocationAssets.userId, owner));
+      expect(row?.targetWeight).toBe("0.50000000");
+    });
+  });
+
+  it("adds to the cash balance that is there, in reais", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+
+      await caller.addCash({
+        id: randomUUID(),
+        amount: "1000",
+        displayCurrency: "BRL",
+      });
+      const addition = {
+        id: randomUUID(),
+        amount: "20",
+        displayCurrency: "USD" as const,
+        usdBrlRate: "5",
+      };
+      // Two tabs, or a retry after a lost answer: the money comes in once.
+      const results = await Promise.all([
+        caller.addCash(addition),
+        caller.addCash(addition),
+      ]);
+
+      expect(results.map((result) => result.amount)).toEqual([
+        "1100.00000000",
+        "1100.00000000",
+      ]);
+      await expect(
+        caller.addCash({
+          id: randomUUID(),
+          amount: "20",
+          displayCurrency: "USD",
+        }),
+      ).rejects.toThrow("USD/BRL rate");
+    });
+  });
+
+  it("prices a first purchase abroad while everything held is in reais", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      await caller.upsertAsset({
+        ticker: "INTGVOO",
+        assetClass: "stock_us",
+        currency: "USD",
+        targetWeight: "1",
+      });
+      const input = {
+        displayCurrency: "BRL",
+        quoteSource: "manual",
+        fxSource: "manual",
+        manualPrices: { INTGVOO: "100" },
+      } as const;
+
+      const priced = await caller.list({ ...input, manualRate: "5" });
+      expect(
+        priced.rows.find((row) => row.ticker === "INTGVOO")?.executionPrice,
+      ).toBe("513.08250000");
+
+      // Without any rate the table still loads; only that price is missing.
+      const unpriced = await caller.list(input);
+      expect(
+        unpriced.rows.find((row) => row.ticker === "INTGVOO")?.executionPrice,
+      ).toBeNull();
     });
   });
 });

@@ -16,14 +16,15 @@ Portfolio Tracker records investment transactions and turns them into positions,
 ## Explore a portfolio
 
 - **Positions:** review market value, average cost, open results, and the mix of Brazilian and US assets.
-- **Allocation:** compare target weights with current holdings, review quarterly grades and fair values, and see which assets are taking contributions.
-- **Contribution planning:** rank eligible assets and split a proposed contribution into suggested trade amounts. Nothing is recorded until you register the trades.
+- **Allocation:** compare target weights with current holdings, review quarterly grades and fair values, and see how full each target is.
+- **Contribution planning:** type an amount and get a short list of orders that fills the emptiest targets first. Cash counts: its target is whatever you leave unassigned. Assets whose price halved in a year, or that you rated poorly, wait for your confirmation. Nothing is recorded until you register the trades.
+- **Overview:** open the app to a short list of what needs a decision: money left to invest, results to grade, theses to check.
 - **Goals:** set a monthly income or portfolio value to reach, see when your planned contribution gets there under conservative, base and optimistic real returns, and review how much new money you have added each month.
 
 ### Allocation targets and quarterly reviews
 
 <p align="center">
-  <a href="assets/screenshots/allocation-table.png"><img src="assets/screenshots/allocation-table.png" width="100%" alt="Allocation table comparing target and current weights, gaps, contribution scores, market values, and quarterly grades" /></a>
+  <a href="assets/screenshots/allocation-table.png"><img src="assets/screenshots/allocation-table.png" width="100%" alt="Allocation table comparing target and current weights, how full each target is, market values, and quarterly grades" /></a>
 </p>
 
 ### Portfolio overview and contribution planning
@@ -31,11 +32,11 @@ Portfolio Tracker records investment transactions and turns them into positions,
 <table>
   <tr>
     <th width="50%">Portfolio overview</th>
-    <th width="50%">Contribution planner</th>
+    <th width="50%">Contribute</th>
   </tr>
   <tr>
     <td><a href="assets/screenshots/positions-overview.png"><img src="assets/screenshots/positions-overview.png" width="100%" alt="Portfolio positions with market value, invested cost, open result, and allocation grouped by Brazilian stocks, US stocks, and cash" /></a></td>
-    <td><a href="assets/screenshots/contribution-plan.png"><img src="assets/screenshots/contribution-plan.png" width="100%" alt="Contribution planner splitting a BRL contribution across three eligible US holdings and showing USD equivalents" /></a></td>
+    <td><a href="assets/screenshots/contribution-plan.png"><img src="assets/screenshots/contribution-plan.png" width="100%" alt="Contribute page splitting R$ 10,000 across the four emptiest targets, with a summary and an asset waiting for confirmation" /></a></td>
   </tr>
 </table>
 

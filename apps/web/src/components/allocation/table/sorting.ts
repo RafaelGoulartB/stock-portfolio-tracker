@@ -11,17 +11,12 @@ export function sortableValue(
       return row.ticker;
     case "targetWeight":
       return row.targetWeight === null ? null : Number(row.targetWeight);
-    case "adjustedTarget":
-      return row.score.tiltedTarget === null
-        ? null
-        : Number(row.score.tiltedTarget);
     case "currentWeight":
-      return Number(row.currentWeight);
+      return row.plan.weight === null ? null : Number(row.plan.weight);
     case "gapWeight":
-      // The distance the score actually closes: to the adjusted target.
-      return row.score.gap === null ? null : Number(row.score.gap);
-    case "score":
-      return Number(row.score.value);
+      return row.plan.gap === null ? null : Number(row.plan.gap);
+    case "fill":
+      return row.plan.fill === null ? null : Number(row.plan.fill);
     case "nextResult":
       return nextResults.get(row.ticker.toUpperCase())?.date ?? null;
     case "averageGrade":
@@ -37,15 +32,6 @@ export function sortableValue(
   }
 }
 
-/**
- * The default score view should focus capital allocation on owned assets with
- * a target. Watch-only tickers can still be scored and sorted, but trail those
- * actionable positions until the user chooses a different column or free order.
- */
-function hasActionableTarget(row: AllocationRow): boolean {
-  return row.hasPosition && row.targetWeight !== null;
-}
-
 /** Rows with no value for the sorted column always sink to the bottom. */
 export function compareRows(
   a: AllocationRow,
@@ -53,12 +39,13 @@ export function compareRows(
   sort: AllocationSort,
   nextResults: ReadonlyMap<string, NextResult> = new Map(),
 ): number {
-  if (sort.id === "score") {
-    const targetPriority =
-      Number(hasActionableTarget(b)) - Number(hasActionableTarget(a));
+  // New money on hold trails the assets it can go to.
+  if (sort.id === "fill") {
+    const onHold =
+      Number(a.plan.pause !== null) - Number(b.plan.pause !== null);
 
-    if (targetPriority !== 0) {
-      return targetPriority;
+    if (onHold !== 0) {
+      return onHold;
     }
   }
 

@@ -6,9 +6,26 @@ Cash is an account-owned BRL balance, separate from transactions and fixed
 income. It is represented virtually when no database row exists, so every
 account always has exactly one cash allocation/position with a zero default.
 
-Its allocation target is derived, never stored:
+Cash is an asset of the portfolio: money resting in an account or in
+daily-liquidity fixed income such as Tesouro Selic. Its allocation target is
+derived, never stored:
 
 `cash target = max(0, 100% - sum of non-cash allocation targets)`
+
+It competes for each contribution by the same rule as every other asset
+(`tasks/plan-contribution-score.md`). The user can leave it out of one
+contribution; the choice is never remembered, so cash cannot stay ignored
+without anyone noticing.
+
+A contribution adds to the balance in the database (`allocation.addCash`)
+instead of writing a total. With no cash ledger to compare with, the row keeps
+the id of its latest addition, which makes a repeated request harmless. That id
+is transport state: it is not part of the backup.
+
+A separate reserve goal, outside the targets, was tried in 2026-12 and
+removed: with no goal set, cash received nothing even at half of what the plan
+left for it. What the user leaves unassigned is a decision, not a gap in the
+plan. Migrations `0017` and `0019` add and drop its columns.
 
 The cash amount is stored as `numeric(22, 8)`. Editing it in USD converts the
 display amount back to BRL with the explicit USD/BRL rate. Live portfolio
@@ -31,6 +48,7 @@ that zero contribution; it still has no market quote or historical return.
 
 - Allocation always returns one non-removable cash row.
 - The cash target fills the unassigned portion up to 100%.
+- A contribution buys cash while it is among the emptiest targets.
 - Cash value is editable from Allocation and survives reloads.
 - Cash is included in live Positions with equal cost and market value, yielding
   zero open result while participating in the portfolio return base.

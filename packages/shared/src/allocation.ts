@@ -1,10 +1,11 @@
 import { z } from "zod";
 import { categoryIdSchema } from "./categories";
+import { planPositionSchema } from "./contribution";
 import { currencySchema } from "./currency";
 import { nonNegativeDecimal, positiveDecimal, signedDecimal } from "./decimal";
 import { fxResolutionFields } from "./fx";
 import { quoteSourceSchema } from "./quotes";
-import { gradeSchema, scoreBreakdownSchema } from "./score";
+import { gradeSchema } from "./score";
 import { assetClassSchema, tickerSchema } from "./transactions";
 
 /** Stable identity of the account's virtual, non-transaction cash position. */
@@ -46,7 +47,7 @@ export function quarterEndDate(period: string): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** Target share of the portfolio, `0`–`1` (`0.015` = 1.5%). */
+/** Target share of the invested money, `0`–`1` (`0.015` = 1.5%). */
 export const weightRatio = nonNegativeDecimal.refine(
   (value) => Number(value) <= 1,
   "Use a weight between 0% and 100%",
@@ -177,6 +178,27 @@ export type UpsertAllocationAssetInput = z.input<
 >;
 
 /**
+ * Replaces many targets at once, all or nothing. Moving weight between two
+ * assets one cell at a time would have to pass through a total above 100% or
+ * leave the difference in cash in between. Assets left out keep theirs.
+ */
+export const setTargetsInput = z.object({
+  targets: z
+    .array(
+      z.object({ ticker: tickerSchema, targetWeight: weightRatio.nullable() }),
+    )
+    .min(1)
+    .max(500)
+    .refine(
+      (targets) =>
+        new Set(targets.map((target) => target.ticker)).size === targets.length,
+      "Each asset can appear only once",
+    ),
+});
+
+export type SetTargetsInput = z.input<typeof setTargetsInput>;
+
+/**
  * Sets or clears the stored market value of an unquoted position. The API
  * turns the display-currency amount into a native per-unit price
  * (`value / quantity`) and stores that as the manual quote fallback.
@@ -201,6 +223,18 @@ export const setCashBalanceInput = z.object({
 });
 
 export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
+
+/** Adds money to the cash balance, whatever it is by the time this arrives. */
+export const addCashInput = z.object({
+  /** Chosen by the client; repeating the latest addition changes nothing. */
+  id: z.uuid(),
+  amount: positiveDecimal,
+  displayCurrency: currencySchema,
+  /** Required when the amount is in USD; the balance is stored in BRL. */
+  usdBrlRate: positiveDecimal.optional(),
+});
+
+export type AddCashInput = z.input<typeof addCashInput>;
 
 /**
  * Drops the analysis metadata of a ticker. Transactions and quarterly
@@ -289,8 +323,6 @@ export const allocationRowSchema = z.object({
   /** Share of the quoted portfolio, `0`–`1`. Watch-only assets are `0`. */
   currentWeight: z.string(),
   targetWeight: z.string().nullable(),
-  /** `targetWeight - currentWeight`, before the discount adjustment. */
-  gapWeight: z.string().nullable(),
   /**
    * Newest quarterly fair value, in the asset's native currency. Null until
    * any review carries one.
@@ -335,7 +367,8 @@ export const allocationRowSchema = z.object({
   markColor: allocationMarkColorSchema.nullable(),
   sortOrder: z.number(),
   quoteMissing: z.boolean(),
-  score: scoreBreakdownSchema,
+  /** Where the asset stands against the plan. */
+  plan: planPositionSchema,
   /** Every stored quarterly review, ascending by period. */
   reviews: z.array(assetReviewSchema),
 });
@@ -346,6 +379,7 @@ export const allocationSummarySchema = z.object({
   displayCurrency: currencySchema,
   /** Quoted market value backing the weights. */
   totalMarketValue: z.string(),
+  /** Sum of the targets the user typed; cash takes the rest up to 100%. */
   totalTargetWeight: z.string(),
   totalCurrentWeight: z.string(),
   /**
@@ -356,14 +390,12 @@ export const allocationSummarySchema = z.object({
   /** Rows with a position vs rows listed for research only. */
   investedAssets: z.number(),
   watchOnlyAssets: z.number(),
-  /** Rows with a positive score, ready to take a contribution. */
-  candidates: z.number(),
-  /** Rows a rule zeroed (cap, overweight or cooldown). */
-  blocked: z.number(),
-  /** Rows with a negative score: overweight and no longer cheap. */
-  trimCandidates: z.number(),
-  /** Config version behind every score in the payload. */
-  scoreVersion: z.string(),
+  /** Assets under their target that may receive a contribution. */
+  belowPlan: z.number(),
+  /** Assets with a target whose new money is on hold. */
+  paused: z.number(),
+  /** Holdings far above their target. */
+  oversized: z.number(),
 });
 
 export type AllocationSummary = z.infer<typeof allocationSummarySchema>;

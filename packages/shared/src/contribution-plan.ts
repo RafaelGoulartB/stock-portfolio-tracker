@@ -2,7 +2,10 @@ import { z } from "zod";
 import { positiveDecimal } from "./decimal";
 
 /**
- * How a contribution is turned into suggested slices. Distinct from
+ * Policy of the retired v3 planner, kept only so stored accounts and old
+ * backups do not lose their record. `CONTRIBUTION_POLICY` replaced it.
+ *
+ * How a contribution was turned into suggested slices. Distinct from
  * {@link ScoreConfig}: the score ranks *who* deserves capital, this policy
  * sizes *how many* names the amount can meaningfully move and how far any
  * one of them may take.

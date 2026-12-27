@@ -44,6 +44,15 @@ function titleForPath(
     );
   }
 
+  if (pathname === "/overview") {
+    return i18n._(msg({ id: "document.overview", message: "Overview" }));
+  }
+  if (pathname === "/contribute") {
+    return i18n._(msg({ id: "document.contribute", message: "Contribute" }));
+  }
+  if (pathname === "/reviews") {
+    return i18n._(msg({ id: "document.reviews", message: "Reviews" }));
+  }
   if (pathname.startsWith("/allocation")) {
     return i18n._(msg({ id: "document.allocation", message: "Allocation" }));
   }
@@ -60,6 +69,9 @@ function titleForPath(
   }
   if (pathname === "/performance") {
     return i18n._(msg({ id: "document.performance", message: "Performance" }));
+  }
+  if (pathname === "/risk") {
+    return i18n._(msg({ id: "document.risk", message: "Risk" }));
   }
   if (pathname === "/daily") {
     return i18n._(msg({ id: "document.daily", message: "Daily performance" }));

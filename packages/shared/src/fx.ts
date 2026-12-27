@@ -54,9 +54,13 @@ export function fxQuoteGate(input: {
  * Extra costs applied only when sizing a contribution in BRL for a USD
  * asset: broker spread, then IOF. Portfolio valuation always uses the
  * spot dollar; these factors never leave the contribution planner.
+ *
+ * The IOF is the 1.1% charged on a person's remittance to invest abroad
+ * (Decree 6.306/2007 as amended in 2025), not the 0.38% that applied before
+ * nor the 3.5% of a remittance without an investment purpose.
  */
 export const FX_EXECUTION_SPREAD = "0.015";
-export const FX_EXECUTION_IOF = "0.0038";
+export const FX_EXECUTION_IOF = "0.011";
 
 /** `rate` is always BRL per 1 USD, travelling as a decimal string. */
 export const fxRateSchema = z.object({
