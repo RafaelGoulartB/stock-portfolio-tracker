@@ -78,6 +78,52 @@ describe("planContribution: who gets the money", () => {
     expect(amounts(result)).toEqual({ A: "100.00" });
   });
 
+  it("explains an above-target holding diluted by a deposit before its purchase", () => {
+    const result = plan([asset("A", "0.5", "520"), asset("B", "0.5", "480")], {
+      amount: "100",
+    });
+    // Half of the new 1,100 book is 550, leaving 30 and 70 of room.
+    expect(result.orders.find((order) => order.ticker === "A")).toMatchObject({
+      amount: "30.00",
+      weightBefore: "0.52000000",
+      weightAtDeposit: "0.47272727",
+      weightAfter: "0.50000000",
+      target: "0.50000000",
+      fillAtDeposit: "0.94545455",
+      assetRoom: "30.00",
+      classRoom: "100.00",
+      classSpent: "100.00",
+    });
+  });
+
+  it("shows a binding class ceiling and cash above target from unspent money", () => {
+    const result = plan(
+      [
+        asset("A", "0.5", "100"),
+        asset("LEGACY", null, "440"),
+        asset("OTHER", "0.4", "360", { assetClass: "etf", paused: true }),
+        asset("CASH", "0.1", "100", { byValue: true }),
+      ],
+      { amount: "100" },
+    );
+    expect(result.orders.find((order) => order.ticker === "A")).toMatchObject({
+      amount: "10.00",
+      assetRoom: "450.00",
+      classRoom: "10.00",
+      classSpent: "10.00",
+    });
+    expect(
+      result.orders.find((order) => order.ticker === "CASH"),
+    ).toMatchObject({
+      amount: "10.00",
+      weightBefore: "0.10000000",
+      weightAtDeposit: "0.09090909",
+      weightAfter: "0.17272727",
+      target: "0.10000000",
+    });
+    expect(result.cashTotal).toBe("90.00");
+  });
+
   it("splits an empty book by target", () => {
     expect(
       amounts(

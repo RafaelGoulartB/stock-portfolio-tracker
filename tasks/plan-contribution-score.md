@@ -26,7 +26,10 @@ ranking nor a change in distance predicts returns.
    Use the acquisition cost for these budgets, including exchange charges.
    The projected portfolio uses the value of the units at spot. Its weights
    can vary slightly from budget weights, since fees never become capital.
-   Class labels do not reveal overlap within funds.
+   The order breakdown distinguishes today's weight, the lower weight with
+   new money still unassigned, and the final weight. It shows each ceiling
+   alongside total purchases in the class. Class labels do not reveal overlap
+   within funds.
 4. **Executable orders.** The preferences are five orders and a BRL 250
    minimum, converted at spot when needed. The engine can relax either to
    avoid abandoning feasible purchases. Whole units, currency costs and

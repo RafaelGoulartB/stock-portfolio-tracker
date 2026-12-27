@@ -7,8 +7,9 @@ import {
   CONTRIBUTION_POLICY,
   type Currency,
 } from "@portifolio-tracker/shared";
-import { Wallet } from "lucide-react";
+import { ChevronDown, Wallet } from "lucide-react";
 import { useState } from "react";
+import { AssetClassLabel } from "@/components/asset-labels";
 import { AssetLink } from "@/components/asset-link";
 import { AssetLogo } from "@/components/asset-logo";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import {
   formatPercentAxis,
   formatPreciseMoney,
   formatQuantity,
+  formatWeightPrecise,
 } from "@/lib/format";
 import type {
   ContributionOrder,
@@ -49,6 +51,112 @@ function FillBar({ before, after }: { before: string; after: string }) {
         style={{ width: `${Math.min(from, to)}%` }}
       />
     </div>
+  );
+}
+
+function OrderBreakdown({
+  order,
+  row,
+  displayCurrency,
+}: {
+  order: ContributionOrder;
+  row: AllocationRow;
+  displayCurrency: Currency;
+}) {
+  const today = order.weightBefore
+    ? formatWeightPrecise(order.weightBefore)
+    : "—";
+  const unassigned = formatWeightPrecise(order.weightAtDeposit);
+  const after = formatWeightPrecise(order.weightAfter);
+  const target = formatWeightPrecise(order.target);
+  const isCash = row.ticker === CASH_TICKER;
+  return (
+    <details className="group mt-2 text-xs text-muted-foreground tabular-nums">
+      <summary className="flex cursor-pointer list-none flex-wrap items-baseline gap-x-2 rounded leading-5 focus-visible:outline-2 [&::-webkit-details-marker]:hidden">
+        <span className="sr-only">{row.ticker} </span>
+        <span>
+          <Trans id="orders.weight">Before allocation {unassigned}</Trans>{" "}
+          <span className="font-medium text-foreground">→ {after}</span>
+        </span>
+        <span className="flex flex-auto items-center justify-between gap-2">
+          <span>
+            <Trans id="orders.target">Target {target}</Trans>
+          </span>
+          <span className="inline-flex items-center gap-1 font-medium text-foreground">
+            <Trans id="orders.explain">Why?</Trans>
+            <ChevronDown
+              className="size-3.5 group-open:rotate-180"
+              aria-hidden="true"
+            />
+          </span>
+        </span>
+      </summary>
+      <div className="mt-1.5 space-y-2 rounded-lg bg-muted/60 p-3 leading-5">
+        {order.weightBefore !== null ? (
+          <p>
+            <Trans id="orders.dilution">
+              Today this holding is {today} of the portfolio. The deposit
+              increases the total. Before you assign it, the same holding is{" "}
+              {unassigned}.
+            </Trans>
+          </p>
+        ) : (
+          <p>
+            <Trans id="orders.empty">
+              Your first contribution starts from an empty portfolio.
+            </Trans>
+          </p>
+        )}
+        {isCash ? (
+          <p>
+            <Trans id="orders.cash">
+              {formatMoney(order.amount, displayCurrency)} goes toward the cash
+              target. The final weight of {after} also includes money left over
+              from limits and rounding.
+            </Trans>
+          </p>
+        ) : (
+          <>
+            <dl className="space-y-1">
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2">
+                <dt>
+                  <Trans id="orders.room">Room up to the asset target</Trans>
+                </dt>
+                <dd className="font-medium text-foreground">
+                  {formatMoney(order.assetRoom, displayCurrency)}
+                </dd>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2">
+                <dt>
+                  <Trans id="orders.classCeiling">
+                    Room up to the class target
+                  </Trans>{" "}
+                  · <AssetClassLabel assetClass={row.assetClass} />
+                </dt>
+                <dd className="font-medium text-foreground">
+                  {formatMoney(order.classRoom, displayCurrency)}
+                </dd>
+              </div>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2">
+                <dt>
+                  <Trans id="orders.spent">All purchases in this class</Trans>
+                </dt>
+                <dd className="font-medium text-foreground">
+                  {formatMoney(order.classSpent, displayCurrency)}
+                </dd>
+              </div>
+            </dl>
+            <p>
+              <Trans id="orders.priorityRule">
+                The plan first funds holdings furthest below their targets
+                within both limits. The final weight accounts for estimated
+                exchange costs.
+              </Trans>
+            </p>
+          </>
+        )}
+      </div>
+    </details>
   );
 }
 
@@ -104,22 +212,16 @@ function OrderRow({
               {formatMoney(isCash ? cashTotal : order.amount, displayCurrency)}
             </span>
           </div>
-          <div className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground tabular-nums">
-            <span>
-              <Trans id="contribute.fill">
-                {fillPercent(order.fillBefore)} of the target →{" "}
-                {fillPercent(order.fillAfter)}
-              </Trans>
-            </span>
+          <div className="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground tabular-nums">
             {order.units !== null && row.marketPrice !== null ? (
-              <span className="text-right">
+              <span>
                 <Trans id="contribute.units">
                   {formatQuantity(order.units)} ×{" "}
                   {formatPreciseMoney(row.marketPrice, row.currency)}
                 </Trans>
               </span>
             ) : isCash ? (
-              <span className="text-right">
+              <span>
                 {cashTotal !== order.amount ? (
                   <Trans id="contribute.cashDetail">
                     {formatMoney(order.amount, displayCurrency)} for the target,
@@ -132,14 +234,17 @@ function OrderRow({
                 )}
               </span>
             ) : null}
-          </div>
-          {row.quoteObservation ? (
-            <p className="mt-0.5 text-right text-xs text-muted-foreground">
+            {row.quoteObservation ? (
               <PriceSource quote={row.quoteObservation} />
-            </p>
-          ) : null}
+            ) : null}
+          </div>
+          <OrderBreakdown
+            order={order}
+            row={row}
+            displayCurrency={displayCurrency}
+          />
           <div className="mt-2">
-            <FillBar before={order.fillBefore} after={order.fillAfter} />
+            <FillBar before={order.fillAtDeposit} after={order.fillAfter} />
           </div>
         </div>
       </div>

@@ -92,6 +92,16 @@ export type ContributionOrder = {
   /** `held / wanted` before and after this contribution; `1` is on plan. */
   fillBefore: string;
   fillAfter: string;
+  /** Weight falls when new money arrives, before any of it is assigned. */
+  fillAtDeposit: string;
+  weightBefore: string | null;
+  weightAtDeposit: string;
+  weightAfter: string;
+  target: string;
+  /** Gross spending ceilings, before distributing money or deducting FX. */
+  assetRoom: string;
+  classRoom: string;
+  classSpent: string;
 };
 
 /** Why a targeted asset gets nothing from this contribution. */
@@ -756,6 +766,12 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       const order = bought.get(entry.asset.ticker);
       if (order === undefined) return [];
       const { units, cost: money } = order;
+      const finalValue = add(
+        entry.held,
+        entry.asset.ticker === CASH_TICKER
+          ? cashDelta
+          : (added.get(entry.asset.ticker) ?? ZERO),
+      );
 
       return [
         {
@@ -774,15 +790,20 @@ export function planContribution(input: ContributionInput): ContributionPlan {
                 ),
           executionFxApplied: entry.asset.executionFxApplied,
           fillBefore: fill(entry.held, entry.target, bookValue),
-          fillAfter: fill(
-            add(
-              entry.held,
-              entry.asset.ticker === CASH_TICKER
-                ? cashDelta
-                : (added.get(entry.asset.ticker) ?? ZERO),
-            ),
-            entry.target,
-            bookAfter,
+          fillAfter: fill(finalValue, entry.target, bookAfter),
+          fillAtDeposit: fill(entry.held, entry.target, afterDeposit),
+          weightBefore:
+            bookValue > ZERO ? formatDecimal(div(entry.held, bookValue)) : null,
+          weightAtDeposit: formatDecimal(div(entry.held, afterDeposit)),
+          weightAfter: formatDecimal(
+            bookAfter > ZERO ? div(finalValue, bookAfter) : ZERO,
+          ),
+          target: formatDecimal(div(entry.target, plan)),
+          assetRoom: formatDecimal(toCents(entry.room), MONEY_PLACES),
+          classRoom: formatDecimal(toCents(entry.group.room), MONEY_PLACES),
+          classSpent: formatDecimal(
+            spentByGroup.get(entry.group) ?? ZERO,
+            MONEY_PLACES,
           ),
         },
       ];

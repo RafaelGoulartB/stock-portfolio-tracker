@@ -105,10 +105,11 @@ function ExceptionDialog({
                 </Trans>
               </p>
               <p className="text-muted-foreground">
-                <Trans id="contribute.exceptionImpact">
-                  This takes {row.ticker} from {fillPercent(order.fillBefore)}{" "}
-                  to {fillPercent(order.fillAfter)} of its{" "}
-                  {formatWeightPrecise(row.plan.target ?? "0")} target.
+                <Trans id="contribute.exceptionImpactV6">
+                  With new money still unassigned, {row.ticker} covers{" "}
+                  {fillPercent(order.fillAtDeposit)} of its{" "}
+                  {formatWeightPrecise(order.target)} target. After the plan it
+                  covers {fillPercent(order.fillAfter)}.
                 </Trans>
               </p>
             </div>

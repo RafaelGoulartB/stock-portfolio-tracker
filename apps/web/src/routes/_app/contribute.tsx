@@ -295,8 +295,8 @@ function Planner({
                 )
               : i18n._(
                   t({
-                    id: "contribute.tradeNote",
-                    message: `Planned contribution: from ${fillPercent(order.fillBefore)} to ${fillPercent(order.fillAfter)} of the target.`,
+                    id: "contribute.tradeNoteV6",
+                    message: `Planned contribution. Target fill before allocation ${fillPercent(order.fillAtDeposit)}, after the plan ${fillPercent(order.fillAfter)}.`,
                   }),
                 ),
             status: "pending" as const,

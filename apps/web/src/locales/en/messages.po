@@ -2569,12 +2569,6 @@ msgstr ""
 #~ msgid "contribute.change"
 #~ msgstr "{0} do not complete another share and stay in cash."
 
-#. placeholder {0}: formatMoney(plan.undeployed, currency)
-#. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:425
-#~ msgid "contribute.unassigned"
-#~ msgstr "{0} stays in cash because no other purchase fits the current limits."
-
 #. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:82
 #~ msgid "contribute.subtitleV5"
@@ -2778,11 +2772,6 @@ msgstr ""
 #~ msgstr "What happened in the quarter?"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:176
-#~ msgid "goals.estimatedCash"
-#~ msgstr "Cash movements without a recorded rate use today's rate."
-
-#. js-lingui-explicit-id
 #: src/components/contribute/record-order.tsx:219
 #~ msgid "contribute.byValueDone"
 #~ msgstr "Done"
@@ -2801,11 +2790,6 @@ msgstr ""
 #: src/components/goals/goal-summary.tsx:35
 #~ msgid "goals.unquoted"
 #~ msgstr "{count, plural, one {# asset without a quote is left out of today's value.} other {# assets without a quote are left out of today's value.}}"
-
-#. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:242
-#~ msgid "overview.fixBook"
-#~ msgstr "Complete the prices to track the goal."
 
 #. js-lingui-explicit-id
 #: src/components/contribution-documentation.tsx:118
@@ -2875,24 +2859,19 @@ msgstr ""
 #~ msgid "documentation.plan.recordReady"
 #~ msgstr "Your record so far: correlation {ic} between discount and the next 12 months, over {0} reviews in {1} quarters. Above zero your fair values pointed the right way; around zero they did not help."
 
-#. placeholder {0}: skill.pending
+#. placeholder {0}: fillPercent(order.fillBefore)
+#. placeholder {1}: fillPercent(order.fillAfter)
 #. js-lingui-explicit-id
-#: src/components/contribution-documentation.tsx:31
-#~ msgid "guide.recordWaiting"
-#~ msgstr "Fair values still waiting for their first 12 months of prices · {0}"
+#: src/components/contribute/order-list.tsx:109
+#~ msgid "contribute.fill"
+#~ msgstr "{0} of the target → {1}"
 
-#. placeholder {0}: formatQuantity(result.units)
-#. placeholder {1}: money(result.amount)
+#. placeholder {0}: fillPercent(order.fillBefore)
+#. placeholder {1}: fillPercent(order.fillAfter)
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:310
-#~ msgid "decision.buyAmount"
-#~ msgstr "Single purchase of {0} units for {1}. Unspent money stays in cash."
-
-#. placeholder {0}: money(result.amount)
-#. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:315
-#~ msgid "decision.sellAmount"
-#~ msgstr "The sale moves {0} into cash at spot, before taxes, fees and conversion costs."
+#: src/routes/_app/contribute.tsx:297
+#~ msgid "contribute.tradeNote"
+#~ msgstr "Planned contribution: from {0} to {1} of the target."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: filter.label
@@ -2911,7 +2890,7 @@ msgstr "{0} · Live"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(order.units)
 #. placeholder {1}: formatPreciseMoney(row.marketPrice, row.currency)
-#: src/components/contribute/order-list.tsx:116
+#: src/components/contribute/order-list.tsx:218
 msgid "contribute.units"
 msgstr "{0} × {1}"
 
@@ -2982,9 +2961,15 @@ msgstr "{0} events could not be converted."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(order.amount, displayCurrency)
-#: src/components/contribute/order-list.tsx:124
+#: src/components/contribute/order-list.tsx:226
 msgid "contribute.cashDetail"
 msgstr "{0} for the target, plus the remainder"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(order.amount, displayCurrency)
+#: src/components/contribute/order-list.tsx:112
+msgid "orders.cash"
+msgstr "{0} goes toward the cash target. The final weight of {after} also includes money left over from limits and rounding."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: preview.length
@@ -3078,16 +3063,9 @@ msgstr "{0} of the return"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(row.plan.fill)
-#: src/components/contribute/skipped-list.tsx:219
+#: src/components/contribute/skipped-list.tsx:220
 msgid "contribute.onHoldFill"
 msgstr "{0} of the target"
-
-#. js-lingui-explicit-id
-#. placeholder {0}: fillPercent(order.fillBefore)
-#. placeholder {1}: fillPercent(order.fillAfter)
-#: src/components/contribute/order-list.tsx:109
-msgid "contribute.fill"
-msgstr "{0} of the target → {1}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatPoints(entry.difference, i18n.locale)
@@ -3391,7 +3369,7 @@ msgid "brokerNotes.removed"
 msgstr "{count, plural, one {Note deleted with its # trade} other {Note deleted with its # trades}}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/order-list.tsx:199
+#: src/components/contribute/order-list.tsx:304
 msgid "contribute.showAll"
 msgstr "{count, plural, one {Show # more order} other {Show # more orders}}"
 
@@ -4078,6 +4056,11 @@ msgid "targets.classCash"
 msgstr "All positive targets will resize proportionally. Cash is still the remainder."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:142
+msgid "orders.spent"
+msgstr "All purchases in this class"
+
+#. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:915
 msgid "categories.filterAll"
 msgstr "All tickers"
@@ -4113,7 +4096,7 @@ msgid "documentation.positions.missingQuoteV6"
 msgstr "Allocation weights use quoted market values. If a holding lacks a live or manual quote, its value is unknown. Complete the prices to resume contribution planning and goal projections."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:166
+#: src/components/contribute/skipped-list.tsx:167
 msgid "contribute.allowOnce"
 msgstr "Allow this time"
 
@@ -4407,7 +4390,7 @@ msgid "incomeTax.cash.saved"
 msgstr "Balance abroad saved"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/order-list.tsx:129
+#: src/components/contribute/order-list.tsx:231
 msgid "contribute.cashHint"
 msgstr "Balance or daily-liquidity fixed income"
 
@@ -4455,6 +4438,11 @@ msgstr "BDR"
 #: src/components/income-tax/report-sections.tsx:712
 msgid "incomeTax.kind.bdr"
 msgstr "BDR"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:78
+msgid "orders.weight"
+msgstr "Before allocation {unassigned}"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:320
@@ -4802,8 +4790,8 @@ msgstr "Cap purchases at {limit} this time"
 #: src/components/allocation/targets-editor.tsx:346
 #: src/components/asset-labels.tsx:39
 #: src/components/asset-labels.tsx:79
-#: src/components/contribute/order-list.tsx:89
-#: src/components/contribute/skipped-list.tsx:309
+#: src/components/contribute/order-list.tsx:197
+#: src/components/contribute/skipped-list.tsx:310
 #: src/components/overview/exposure-card.tsx:72
 #: src/components/risk/drivers-card.tsx:40
 #: src/components/risk/excluded-list.tsx:18
@@ -5236,7 +5224,7 @@ msgid "decision.close"
 msgstr "Close"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:253
+#: src/components/contribute/skipped-list.tsx:254
 msgid "contribute.leftFuller"
 msgstr "Closer to their target than the ones above"
 
@@ -6360,7 +6348,7 @@ msgid "allocation.invalidCashValue"
 msgstr "Enter a cash value of zero or more."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:147
+#: src/components/contribute/skipped-list.tsx:148
 msgid "contribute.pauseNeedsAmount"
 msgstr "Enter a contribution amount to see what would change first."
 
@@ -6913,7 +6901,7 @@ msgid "risk.togetherTypical"
 msgstr "For comparison, two of your holdings typically move the same way in {typical} of the weeks."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:132
+#: src/components/contribute/skipped-list.tsx:133
 msgid "contribute.pauseNoteHelp"
 msgstr "For this plan only. Your reason stays in the checklist and is saved with the purchase if you record it here."
 
@@ -7671,7 +7659,7 @@ msgid "reviews.keepEditing"
 msgstr "Keep editing"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:156
+#: src/components/contribute/skipped-list.tsx:157
 msgid "contribute.keepPause"
 msgstr "Keep on hold"
 
@@ -7909,13 +7897,13 @@ msgid "allocation.signalsManualV4"
 msgstr "Manual quotes carry no price history, so nothing here can tell when a price halved in a year or moved away from your fair value."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:157
-msgid "prices.manualFx"
+#: src/lib/display-labels.ts:32
+msgid "fxSource.manual"
 msgstr "Manual rate"
 
 #. js-lingui-explicit-id
-#: src/lib/display-labels.ts:32
-msgid "fxSource.manual"
+#: src/components/contribute/price-check.tsx:157
+msgid "prices.manualFx"
 msgstr "Manual rate"
 
 #. js-lingui-explicit-id
@@ -8485,7 +8473,7 @@ msgid "reviews.nextNote"
 msgstr "Next check — {check}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:280
+#: src/components/contribute/skipped-list.tsx:281
 msgid "contribute.leftLimit"
 msgstr "Next in line: left out to keep the orders few and worth placing"
 
@@ -8995,7 +8983,7 @@ msgid "allocation.pausedBadge"
 msgstr "on hold"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:194
+#: src/components/contribute/skipped-list.tsx:195
 msgid "contribute.pausedTitle"
 msgstr "On hold"
 
@@ -9020,7 +9008,7 @@ msgid "goals.onTrack"
 msgstr "On track for {targetMonth}."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/order-list.tsx:96
+#: src/components/contribute/order-list.tsx:204
 msgid "contribute.exceptionTag"
 msgstr "One-time exception"
 
@@ -9406,11 +9394,11 @@ msgid "targets.saved"
 msgstr "Plan updated"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: fillPercent(order.fillBefore)
+#. placeholder {0}: fillPercent(order.fillAtDeposit)
 #. placeholder {1}: fillPercent(order.fillAfter)
 #: src/routes/_app/contribute.tsx:297
-msgid "contribute.tradeNote"
-msgstr "Planned contribution: from {0} to {1} of the target."
+msgid "contribute.tradeNoteV6"
+msgstr "Planned contribution. Target fill before allocation {0}, after the plan {1}."
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:125
@@ -10459,6 +10447,16 @@ msgid "risk.manualQuotes"
 msgstr "Risk needs past market prices, and manual prices have none. Choose a market price source in the settings to see this page."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:123
+msgid "orders.room"
+msgstr "Room up to the asset target"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:131
+msgid "orders.classCeiling"
+msgstr "Room up to the class target"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
 #: src/routes/_app/contribute.tsx:690
 msgid "contribute.roundingRemainder"
@@ -10901,7 +10899,7 @@ msgid "dividends.showFewer"
 msgstr "Show fewer"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/order-list.tsx:216
+#: src/components/contribute/order-list.tsx:321
 msgid "contribute.fewer"
 msgstr "Show fewer orders"
 
@@ -11308,6 +11306,11 @@ msgid "decision.target"
 msgstr "Target {0}"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:83
+msgid "orders.target"
+msgstr "Target {target}"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatWeight(trim.fillBefore)
 #. placeholder {1}: formatWeight(trim.fillAfter)
 #: src/components/allocation/size-check.tsx:212
@@ -11407,7 +11410,7 @@ msgid "documentation.comparisons.periodViewsDescription"
 msgstr "The app compares today's open quantity at today's price with that same quantity at the baseline close. This isolates price movement and is not the realized performance of trades made during the period."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:262
+#: src/components/contribute/skipped-list.tsx:263
 msgid "contribute.leftClass"
 msgstr "The asset class has reached its budget"
 
@@ -11584,6 +11587,11 @@ msgid "documentation.performance.monthlyDescription"
 msgstr "The performance page uses Modified Dietz so deposits and withdrawals do not masquerade as investment return. Each month is calculated separately and then compounded."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:150
+msgid "orders.priorityRule"
+msgstr "The plan first funds holdings furthest below their targets within both limits. The final weight accounts for estimated exchange costs."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: plan.unpriced.join(", ")
 #: src/routes/_app/contribute.tsx:635
 msgid "contribute.unpriced"
@@ -11630,7 +11638,7 @@ msgid "risk.methodSwings"
 msgstr "The size of the swings is the annualized standard deviation of the weekly returns (volatility). The share of each holding is its contribution to that number (covariance with the portfolio), and the shares add up to 100%."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:271
+#: src/components/contribute/skipped-list.tsx:272
 msgid "contribute.leftUnit"
 msgstr "The smallest tradable quantity exceeds the available budget"
 
@@ -11862,15 +11870,6 @@ msgid "contribute.untrackedCash"
 msgstr "This remainder counts as cash in the estimate. The checklist will leave it out as requested."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: row.ticker
-#. placeholder {1}: fillPercent(order.fillBefore)
-#. placeholder {2}: fillPercent(order.fillAfter)
-#. placeholder {3}: formatWeightPrecise(row.plan.target ?? "0")
-#: src/components/contribute/skipped-list.tsx:108
-msgid "contribute.exceptionImpact"
-msgstr "This takes {0} from {1} to {2} of its {3} target."
-
-#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:44
 msgid "transactions.currencyMismatch"
 msgstr "This ticker is already tracked in another currency."
@@ -12051,6 +12050,11 @@ msgstr "Today"
 #: src/components/goals/withdrawal-trial.tsx:135
 msgid "trial.today"
 msgstr "Today · {0}"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:97
+msgid "orders.dilution"
+msgstr "Today this holding is {today} of the portfolio. The deposit increases the total. Before you assign it, the same holding is {unassigned}."
 
 #. js-lingui-explicit-id
 #: src/components/overview/movers-card.tsx:77
@@ -12784,7 +12788,7 @@ msgid "decision.askFacts"
 msgstr "What changed since your last review? Which piece of evidence would make you reconsider?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:117
+#: src/components/contribute/skipped-list.tsx:118
 msgid "contribute.pauseEvidence"
 msgstr "What changed, and what evidence argues against buying?"
 
@@ -12915,9 +12919,14 @@ msgid "contribute.pauseTitle"
 msgstr "Why add to {0} now?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:297
+#: src/components/contribute/skipped-list.tsx:298
 msgid "contribute.leftTitle"
 msgstr "Why not the others?"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:86
+msgid "orders.explain"
+msgstr "Why?"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/deep-finder.tsx:130
@@ -12946,6 +12955,15 @@ msgid "performance.basisTotal"
 msgstr "With dividends"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: row.ticker
+#. placeholder {1}: fillPercent(order.fillAtDeposit)
+#. placeholder {2}: formatWeightPrecise(order.target)
+#. placeholder {3}: fillPercent(order.fillAfter)
+#: src/components/contribute/skipped-list.tsx:108
+msgid "contribute.exceptionImpactV6"
+msgstr "With new money still unassigned, {0} covers {1} of its {2} target. After the plan it covers {3}."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/size-check.tsx:114
 msgid "sizeCheck.hold"
 msgstr "With new money, without selling"
@@ -12961,7 +12979,7 @@ msgid "risk.shockBothHint"
 msgstr "With the dollar standing still. In past crises it often rose, which softens the loss in reais"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:142
+#: src/components/contribute/skipped-list.tsx:143
 msgid "contribute.pauseNoOrder"
 msgstr "With the other limits in place, lifting this pause would not create an order."
 
@@ -13006,7 +13024,7 @@ msgid "sizeCheck.estimate"
 msgstr "Within the modeled exemption limit"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:288
+#: src/components/contribute/skipped-list.tsx:289
 msgid "contribute.leftPrice"
 msgstr "Without a price today"
 
@@ -13124,7 +13142,7 @@ msgid "contribute.surplusV5"
 msgstr "You also hold {0} in cash above its target."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/skipped-list.tsx:198
+#: src/components/contribute/skipped-list.tsx:199
 msgid "contribute.pausedDescription"
 msgstr "You can leave these out and continue. An exception applies only to this contribution and respects the asset and class limits."
 
@@ -13168,6 +13186,11 @@ msgstr "You would have {0}"
 #: src/components/performance/benchmark-card.tsx:366
 msgid "performance.sameMoneyValueOn"
 msgstr "You would have {0} on {1}"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/order-list.tsx:105
+msgid "orders.empty"
+msgstr "Your first contribution starts from an empty portfolio."
 
 #. js-lingui-explicit-id
 #: src/components/risk/fall-card.tsx:86
