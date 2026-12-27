@@ -5,6 +5,19 @@ Ibovespa, S&P 500 and IPCA, by return and in money.
 
 ## Decisions
 
+- **Opening balance.** An account may begin with one batch containing past
+  purchases. The screen offers an optional completed month inside the chosen
+  window, starting with the first purchase month. Its closing market value
+  becomes the opening value for price returns, XIRR and benchmark cash flows.
+  The ledger still supplies quantities and original cost. Starting there
+  excludes the whole opening month, including any genuine first-month returns.
+  The screen never infers a purchase date or silently changes the period.
+- **Coverage.** Each valuation discloses tickers priced at cost, at a flat
+  manual price, or with a close carried over from an earlier month. These
+  approximations can affect any return and drawdown. Suppress annualization
+  for incomplete price history and ask before comparing estimates. If the
+  independent requests disagree on the dates or price return, show the
+  history alone until both are refreshed.
 - **Sources.** CDI is BCB SGS 12 (daily % rate), IPCA is SGS 433 (monthly %),
   Ibovespa is Yahoo `^BVSP` (a total-return index by construction) and the
   S&P 500 is Yahoo `^SP500TR`, in USD. One adapter per benchmark behind

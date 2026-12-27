@@ -476,6 +476,15 @@ function PerformanceDocumentation() {
         }
       >
         <p>
+          <Trans id="documentation.performance.openingClose">
+            When an import puts years of purchases on one day, choose a
+            completed opening month. The next month starts from the value of the
+            positions at that close. That month and earlier trades still
+            determine holdings and cost. You cannot recover unrecorded returns
+            or dates this way. Changing the window resets this choice.
+          </Trans>
+        </p>
+        <p>
           <Trans id="documentation.performance.historyTradeFx">
             Month ends use the last available market close on or before the
             snapshot day. Market values are converted with the USD/BRL rate of
@@ -485,13 +494,11 @@ function PerformanceDocumentation() {
           </Trans>
         </p>
         <p>
-          <Trans id="documentation.performance.liveBalancesDescription">
-            Today&apos;s portfolio value, cost basis and open-result percent
-            include the current cash balance, matching the Positions screen.
-            Fixed-income balances count in today&apos;s value only, never in a
-            calculated return. Monthly values, flows, returns and drawdown
-            exclude both, because only their current balance is stored and past
-            month ends cannot be valued.
+          <Trans id="documentation.performance.liveOnly">
+            Today’s portfolio value and cost include cash. Fixed income counts
+            only in today’s value. Both stay out of monthly flows, returns and
+            drawdowns because their balances and interest cannot be
+            reconstructed from transactions alone.
           </Trans>
         </p>
         <p>

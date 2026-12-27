@@ -13,6 +13,11 @@ import { BenchmarkCard } from "@/components/performance/benchmark-card";
 import { CategoriesCard } from "@/components/performance/categories-card";
 import { ContributorsCard } from "@/components/performance/contributors-card";
 import { EvolutionCard } from "@/components/performance/evolution-card";
+import {
+  HistoryCoverage,
+  hasPriceGaps,
+  MeasurementPeriod,
+} from "@/components/performance/measurement-period";
 import { MonthlyReturnsCard } from "@/components/performance/monthly-returns-card";
 import {
   EmptyState,
@@ -33,7 +38,6 @@ import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
-import { cn } from "@/lib/utils";
 
 /** A month-end history only changes when a new close lands. */
 const HISTORY_FRESH_MS = 30 * 60 * 1_000;
@@ -58,26 +62,57 @@ function PerformancePage() {
   const { i18n } = useLingui();
   const [months, setMonths] = useState<PerformanceWindow>(DEFAULT_MONTHS);
   const portfolioInput = usePortfolioQueryInput();
+  const [afterMonth, setAfterMonth] = useState<string>();
+  const [showEstimates, setShowEstimates] = useState(false);
+  const changeStart = (month: string | undefined) => {
+    setAfterMonth(month);
+    setShowEstimates(false);
+  };
+  const input = {
+    ...portfolioInput,
+    months,
+    ...(afterMonth ? { afterMonth } : {}),
+  };
 
-  const history = trpc.performance.history.useQuery(
-    { ...portfolioInput, months },
-    {
-      staleTime: HISTORY_FRESH_MS,
-      gcTime: HISTORY_FRESH_MS,
-      // Changing the window keeps the last history on screen, dimmed.
-      placeholderData: (previous) => previous,
-    },
-  );
+  const history = trpc.performance.history.useQuery(input, {
+    staleTime: HISTORY_FRESH_MS,
+    gcTime: HISTORY_FRESH_MS,
+    // Keep only the month picker mounted when switching the opening close.
+    placeholderData: (previous) =>
+      previous?.summary.displayCurrency === input.displayCurrency &&
+      previous.measurement.closingMonths.includes(afterMonth ?? "")
+        ? previous
+        : undefined,
+  });
 
   // Its own request, so a slow or failed benchmark never holds the page.
-  const benchmarks = trpc.performance.benchmarks.useQuery(
-    { ...portfolioInput, months },
-    { staleTime: HISTORY_FRESH_MS, gcTime: HISTORY_FRESH_MS },
-  );
+  const benchmarks = trpc.performance.benchmarks.useQuery(input, {
+    staleTime: HISTORY_FRESH_MS,
+    gcTime: HISTORY_FRESH_MS,
+  });
 
-  const data = history.data;
-  // Never pair the benchmarks of one window with the history of another.
-  const comparison = history.isPlaceholderData ? undefined : benchmarks.data;
+  const data = history.isPlaceholderData ? undefined : history.data;
+  const estimates = !!data && hasPriceGaps(data.quotes);
+  const comparison = benchmarks.isError ? undefined : benchmarks.data;
+  const comparisonGaps = !!comparison && hasPriceGaps(comparison.quotes);
+  // A refetch across midnight or a price refresh may change just one leg.
+  const mismatch =
+    !!data &&
+    !!comparison &&
+    (comparison.displayCurrency !== data.summary.displayCurrency ||
+      comparison.baselineAsOf !== data.measurement.baselineAsOf ||
+      comparison.asOf !== data.summary.asOf ||
+      comparison.price.return !== data.summary.cumulativeReturn);
+  const guarded = !benchmarks.isError && (estimates || comparisonGaps);
+  const compare = !mismatch && (!guarded || showEstimates);
+  const otherGaps =
+    comparisonGaps &&
+    data &&
+    (["missing", "manual", "carried"] as const).some((key) =>
+      comparison.quotes[key].some(
+        (ticker) => !data.quotes[key].includes(ticker),
+      ),
+    );
 
   const rows = useMemo<MonthRow[]>(
     () =>
@@ -161,9 +196,11 @@ function PerformancePage() {
             variant="outline"
             size="sm"
             value={String(months)}
-            onValueChange={(value) =>
-              value && setMonths(Number(value) as PerformanceWindow)
-            }
+            onValueChange={(value) => {
+              if (!value) return;
+              setMonths(Number(value) as PerformanceWindow);
+              changeStart(undefined);
+            }}
             aria-label={i18n._(
               t({ id: "performance.window", message: "History window" }),
             )}
@@ -195,7 +232,7 @@ function PerformancePage() {
               void history.refetch();
               void benchmarks.refetch();
             }}
-            disabled={history.isFetching}
+            disabled={history.isFetching || benchmarks.isFetching}
           >
             <RefreshCw
               className={`size-4 ${history.isFetching ? "animate-spin" : ""}`}
@@ -206,7 +243,18 @@ function PerformancePage() {
         </div>
       </header>
 
-      {history.isPending ? <PerformanceSkeleton /> : null}
+      {history.data && !empty && !history.error ? (
+        <MeasurementPeriod
+          data={history.data}
+          afterMonth={afterMonth}
+          onChange={changeStart}
+          pending={history.isPlaceholderData}
+        />
+      ) : null}
+
+      {history.isPending || history.isPlaceholderData ? (
+        <PerformanceSkeleton />
+      ) : null}
 
       {missingManualRate ? (
         <ErrorCard>
@@ -218,31 +266,86 @@ function PerformancePage() {
       ) : null}
 
       {history.error && !missingManualRate ? (
-        <ErrorCard>{queryErrorMessage(history.error)}</ErrorCard>
+        <ErrorCard>
+          {history.error.message === "INVALID_OPENING_MONTH" ? (
+            <Trans id="performance.startUnavailable">
+              This closing month is no longer available.
+            </Trans>
+          ) : (
+            queryErrorMessage(history.error)
+          )}
+          {afterMonth && (
+            <Button
+              type="button"
+              variant="outline"
+              className="ms-2 text-foreground"
+              size="sm"
+              onClick={() => changeStart(undefined)}
+            >
+              <Trans id="performance.reset">Use full window</Trans>
+            </Button>
+          )}
+        </ErrorCard>
       ) : null}
 
       {data && empty ? <EmptyState /> : null}
 
-      {data && !empty ? (
-        <div
-          className={cn(
-            "space-y-5 transition-opacity",
-            history.isFetching && history.isPlaceholderData && "opacity-60",
-          )}
-        >
-          <SummaryStrip summary={data.summary} months={months} />
-
-          <BenchmarkCard
-            data={comparison}
-            failed={benchmarks.isError}
-            retrying={benchmarks.isFetching}
-            onRetry={() => void benchmarks.refetch()}
+      {data && !empty && !history.error ? (
+        <div className="space-y-5">
+          <HistoryCoverage quotes={data.quotes} />
+          <SummaryStrip
+            summary={data.summary}
+            estimated={estimates}
+            flatFx={data.fx.source === "manual" && !!data.fx.usdBrlRate}
           />
+
+          {mismatch ? (
+            <p role="status" className="rounded-lg border p-3 text-sm">
+              <Trans id="performance.mismatch">
+                The comparison and the history use different dates or prices.
+                Refresh both before comparing.
+              </Trans>
+            </p>
+          ) : (
+            guarded && (
+              <div className="space-y-2">
+                {otherGaps && <HistoryCoverage quotes={comparison.quotes} />}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={showEstimates}
+                  className="h-auto min-h-9 max-w-full whitespace-normal py-1.5"
+                  onClick={() => setShowEstimates(!showEstimates)}
+                >
+                  {showEstimates ? (
+                    <Trans id="performance.hideEstimated">
+                      Hide estimated comparison
+                    </Trans>
+                  ) : (
+                    <Trans id="performance.showEstimated">
+                      Compare with estimated prices
+                    </Trans>
+                  )}
+                </Button>
+              </div>
+            )
+          )}
+
+          {compare && (
+            <BenchmarkCard
+              data={comparison}
+              estimated={guarded}
+              failed={benchmarks.isError}
+              retrying={benchmarks.isFetching}
+              onRetry={() => void benchmarks.refetch()}
+            />
+          )}
 
           <EvolutionCard
             rows={rows}
             currency={data.summary.displayCurrency}
-            comparison={comparison}
+            comparison={compare ? comparison : undefined}
           />
 
           <MonthlyReturnsCard
@@ -262,16 +365,6 @@ function PerformancePage() {
             assets={data.byAsset}
             currency={data.summary.displayCurrency}
           />
-
-          {data.quotes.missing.length > 0 ? (
-            <p className="text-xs text-muted-foreground">
-              <Trans id="performance.missingQuotes">
-                No price history for {data.quotes.missing.join(", ")}. These
-                assets are carried at cost, so they add value without adding
-                return.
-              </Trans>
-            </p>
-          ) : null}
         </div>
       ) : null}
     </div>

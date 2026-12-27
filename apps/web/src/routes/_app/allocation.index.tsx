@@ -234,7 +234,7 @@ function AllocationPage() {
       utils.positions.daily.invalidate(),
       utils.positions.finder.invalidate(),
       utils.positions.finderWindows.invalidate(),
-      utils.performance.history.invalidate(),
+      utils.performance.invalidate(),
     ]);
   }
 

@@ -70,11 +70,13 @@ const SIDE_STYLE = {
  */
 export function BenchmarkCard({
   data,
+  estimated,
   failed,
   retrying,
   onRetry,
 }: {
   data: BenchmarkData | undefined;
+  estimated: boolean;
   failed: boolean;
   retrying: boolean;
   onRetry: () => void;
@@ -119,7 +121,11 @@ export function BenchmarkCard({
     <Card>
       <CardHeader className="space-y-1.5">
         <CardTitle className="text-lg leading-snug text-balance">
-          {lead ? (
+          {estimated && lead ? (
+            <Trans id="performance.estimatedComparison">
+              Comparison with estimated prices
+            </Trans>
+          ) : lead ? (
             <Headline lead={lead} />
           ) : (
             <Trans id="performance.benchmarksNone">
