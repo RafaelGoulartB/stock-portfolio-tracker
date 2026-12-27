@@ -91,6 +91,61 @@ export function performanceSnapshots(
   return snapshots;
 }
 
+/**
+ * Keep the full ledger for cost and quantity. Only the measurement boundary
+ * moves. The closing market value replaces the starting cash flow in both
+ * portfolio returns and benchmarks.
+ */
+export function performancePeriod(
+  transactions: readonly Pick<
+    ConsolidationInput,
+    "ticker" | "assetClass" | "tradedAt" | "side"
+  >[],
+  months: number,
+  afterMonth?: string,
+  now = new Date(),
+) {
+  const whole = performanceSnapshots(months, now);
+  const end = whole[whole.length - 1];
+  let firstDay: string | null = null;
+  const opening = new Set<string>();
+  for (const entry of transactions) {
+    if (
+      entry.side !== "buy" ||
+      entry.assetClass === "fixed_income" ||
+      entry.tradedAt > end.asOf
+    )
+      continue;
+    if (firstDay === null || entry.tradedAt < firstDay) {
+      firstDay = entry.tradedAt;
+      opening.clear();
+    }
+    if (entry.tradedAt === firstDay) opening.add(entry.ticker);
+  }
+  const candidates = whole
+    .slice(1, -1)
+    .filter((close) => firstDay !== null && close.asOf >= firstDay);
+  const baseline =
+    afterMonth === undefined
+      ? whole[0]
+      : candidates.find((close) => close.key === afterMonth);
+  if (!baseline) return null;
+
+  return {
+    snapshots: [
+      { ...baseline, baseline: true },
+      ...whole.filter((date) => date.key > baseline.key),
+    ],
+    measurement: {
+      firstDay,
+      firstDayAssets: opening.size,
+      baselineAsOf: baseline.asOf,
+      windowBaseline: whole[0].asOf,
+      closingMonths: candidates.map((date) => date.key),
+    },
+  };
+}
+
 /** Native-currency close for a ticker at a day, or `null` when unquoted. */
 export type PerformancePriceLookup = (
   ticker: string,

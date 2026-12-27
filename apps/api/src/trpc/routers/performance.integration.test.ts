@@ -11,7 +11,7 @@ import {
 } from "vitest";
 import { sql as client, db } from "../../db";
 import { transactions, users } from "../../db/schema";
-import { apiToday } from "../../domain/performance";
+import { apiToday, performanceSnapshots } from "../../domain/performance";
 import { clearSgsCache } from "../../lib/benchmarks";
 import { clearFxCache } from "../../lib/fx";
 import { clearQuoteCache } from "../../lib/quotes";
@@ -49,6 +49,7 @@ function chart(close: number, dividend?: { day: string; amount: number }) {
     chart: {
       result: [
         {
+          meta: { currency: "BRL" },
           timestamp: DAYS.map(seconds),
           indicators: { quote: [{ close: DAYS.map(() => close) }] },
           events: dividend
@@ -152,6 +153,75 @@ describeIntegration("performance.benchmarks", () => {
 
   afterAll(async () => {
     await client.end();
+  });
+
+  it("measures history and benchmarks from exactly the same selected close", async () => {
+    await withUsers(2, async ([owner, other]) => {
+      const caller = callerFor(owner as string);
+      await buy(owner as string);
+      const close = performanceSnapshots(2)[0];
+      const input = { months: 6, afterMonth: close.key };
+      const history = await caller.history(input);
+      const compared = await caller.benchmarks(input);
+      expect(history.measurement.baselineAsOf).toBe(close.asOf);
+      expect(history.months).toHaveLength(2);
+      expect(compared.baselineAsOf).toBe(close.asOf);
+      expect(compared.price.months.map((row) => row.key)).toEqual(
+        history.months.map((row) => row.key),
+      );
+      expect(compared.price.return).toBe(history.summary.cumulativeReturn);
+      expect(history.quotes.manual).toEqual([]);
+      await expect(callerFor(other as string).history(input)).rejects.toThrow(
+        "INVALID_OPENING_MONTH",
+      );
+      await expect(
+        caller.benchmarks({ ...input, afterMonth: apiToday().slice(0, 7) }),
+      ).rejects.toThrow("INVALID_OPENING_MONTH");
+    });
+  });
+
+  it("distinguishes flat manual history, a cost fallback and an older month-end close", async () => {
+    await withUsers(1, async ([owner]) => {
+      const caller = callerFor(owner as string);
+      await buy(owner as string);
+      const manual = await caller.history({
+        months: 6,
+        quoteSource: "manual",
+        manualPrices: { ACME3: "12" },
+      });
+      expect(manual.quotes).toMatchObject({
+        manual: ["ACME3"],
+        missing: [],
+        carried: [],
+      });
+      const missing = await caller.history({
+        months: 6,
+        quoteSource: "manual",
+      });
+      expect(missing.quotes).toMatchObject({
+        manual: [],
+        missing: ["ACME3"],
+        carried: [],
+      });
+      const stale = chart(10);
+      stale.chart.result[0].timestamp = [
+        Date.parse(`${performanceSnapshots(6)[0].asOf}T15:00:00Z`) / 1000,
+      ];
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json(stale)),
+      );
+      const history = await caller.history({
+        months: 6,
+        fxSource: "manual",
+        manualRate: "5",
+      });
+      expect(history.quotes).toMatchObject({
+        manual: [],
+        missing: [],
+        carried: ["ACME3"],
+      });
+    });
   });
 
   it("measures dividends apart from the price return, per account", async () => {

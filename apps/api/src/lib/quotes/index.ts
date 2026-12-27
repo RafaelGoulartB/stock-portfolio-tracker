@@ -89,7 +89,10 @@ export async function getSeriesWithManualFallback(
   request: QuoteSeriesRequest,
 ): Promise<{ points: QuoteSeriesPoint[]; manual: boolean }> {
   try {
-    return { points: await provider.getSeries(request), manual: false };
+    return {
+      points: await provider.getSeries(request),
+      manual: provider.id === "manual",
+    };
   } catch (error) {
     if (!(error instanceof QuoteUnavailableError) || !request.manualPrice) {
       throw error;
