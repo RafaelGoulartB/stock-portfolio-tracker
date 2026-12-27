@@ -613,3 +613,63 @@ describe("post-deposit budgets", () => {
     expect(result.cashTotal).toBe("0.00");
   });
 });
+
+describe("using existing cash", () => {
+  const assets: [ContributionAsset, ContributionAsset] = [
+    asset("A", "0.8", "500"),
+    asset("CASH", "0.2", "500", { byValue: true }),
+  ];
+  it("protects post-deposit cash and never treats a transfer as new money", () => {
+    const defaultPlan = plan(assets, { amount: "100" });
+    expect(defaultPlan.cashAvailable).toBe("280.00");
+    expect(defaultPlan.cashUsed).toBe("0.00");
+    const result = plan(assets, { amount: "100", reuseCash: "500" });
+    expect(amounts(result)).toEqual({ A: "380.00" });
+    expect(result).toMatchObject({
+      cashUsed: "280.00",
+      cashTotal: "0.00",
+      change: "0.00",
+      undeployed: "0.00",
+      distanceAfter: "0.00000000",
+    });
+    expect(result.mix.find((row) => row.assetClass === "cash")).toMatchObject({
+      amount: "-280.00",
+      after: "0.20000000",
+    });
+    expect(result.orders[0]?.share).toBe("1.00000000");
+  });
+  it("only charges the portion of the surplus that completes an actual unit", () => {
+    const result = plan(
+      [{ ...assets[0], executionPrice: "120", unitPlaces: 0 }, assets[1]],
+      { amount: "100", reuseCash: "210" },
+    );
+    expect(result.cashUsed).toBe("140.00");
+    expect(result.orders[0]).toMatchObject({
+      amount: "240.00",
+      units: "2.0000",
+    });
+    expect(result.change).toBe("0.00");
+    expect(result.undeployed).toBe("0.00");
+    expect(result.cashTotal).toBe("0.00");
+  });
+  it("uses no cash when paused, when excluded or when no order fits", () => {
+    for (const i of [0, 1]) {
+      const result = plan(
+        assets.map((a, j) => ({ ...a, paused: i === j })),
+        { amount: "100", reuseCash: "250" },
+      );
+      expect(result.cashUsed).toBe("0.00");
+      expect(accounted(result)).toBe(10000);
+    }
+  });
+  it("floors surplus against the unrounded balance and requires a USD rate", () => {
+    for (const usdBrlRate of ["6", null]) {
+      const result = plan(assets, {
+        amount: "100",
+        reuseCash: "500",
+        cashBalance: { brl: "2999.99", displayCurrency: "USD", usdBrlRate },
+      });
+      expect(result.cashUsed).toBe(usdBrlRate ? "279.99" : "0.00");
+    }
+  });
+});

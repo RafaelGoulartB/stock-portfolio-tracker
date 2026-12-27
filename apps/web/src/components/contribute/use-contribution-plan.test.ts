@@ -114,4 +114,25 @@ describe("cash", () => {
     expect(cashAboveTarget(book("0.1"))).toBeNull();
     expect(cashAboveTarget(book("-0.05"))).toBe("50.00");
   });
+
+  it("offers only post-deposit surplus and uses it by explicit request", () => {
+    const input = book("-0.3");
+    input.cashBalanceBrl = "500.00000000";
+    input.rows = input.rows.map((row) => ({ ...row, marketValue: "500" }));
+    const simulate = (overrides: Partial<PlanOptions>) =>
+      buildContributionPlan(input, options({ amount: "100", ...overrides }));
+    expect(simulate({})).toMatchObject({
+      cashAvailable: "280.00",
+      cashUsed: "0.00",
+    });
+    expect(simulate({ reuseCash: "255" }).cashUsed).toBe("250.00");
+    expect(simulate({ reuseCash: "280", ignoreCash: true }).cashUsed).toBe(
+      "0.00",
+    );
+    input.summary.displayCurrency = "USD";
+    input.cashBalanceBrl = "2499.99";
+    expect(simulate({ reuseCash: "280" }).cashAvailable).toBe("279.99");
+    input.fx.usdBrlRate = null;
+    expect(simulate({ reuseCash: "280" }).cashUsed).toBe("0.00");
+  });
 });

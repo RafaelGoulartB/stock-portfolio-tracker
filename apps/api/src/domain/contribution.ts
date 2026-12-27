@@ -60,6 +60,14 @@ export type ContributionInput = {
   assets: readonly ContributionAsset[];
   /** The cheque, in the display currency. */
   amount: string;
+  /** Optional maximum the user wants to use from existing surplus cash. */
+  reuseCash?: string;
+  /** Exact BRL balance prevents a rounded display value from funding too much. */
+  cashBalance?: {
+    brl: string;
+    displayCurrency: Currency;
+    usdBrlRate: string | null;
+  };
   /** Preferred number of orders; a cheque too big for it opens more. */
   maxOrders: number;
   /** Smallest order worth placing, in the display currency. */
@@ -111,6 +119,10 @@ export type ContributionPlan = {
   change: string;
   /** The cash order plus both kinds of remainder. */
   cashTotal: string;
+  /** Cash above its target after the fresh deposit, rounded down. */
+  cashAvailable: string;
+  /** Existing cash actually needed for purchases. Never a new deposit. */
+  cashUsed: string;
   /** Estimated extra cost of exchanging currency, already in the orders. */
   fxCost: string;
   skipped: { ticker: string; reason: SkipReason; fill: string | null }[];
@@ -431,6 +443,8 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       change: "0.00",
       undeployed: formatDecimal(amount, 2),
       cashTotal: "0.00",
+      cashAvailable: "0.00",
+      cashUsed: "0.00",
       fxCost: "0.00",
       distanceBefore: null,
       distanceAfter: null,
@@ -460,6 +474,31 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     groups.set(asset.assetClass, group);
   }
 
+  const cash = groups.get("cash");
+  let availableCash = ZERO;
+  if (
+    cash &&
+    plan > ZERO &&
+    !book.some((asset) => asset.ticker === CASH_TICKER && asset.paused)
+  ) {
+    const source = input.cashBalance;
+    const balance = !source
+      ? cash.held
+      : source.displayCurrency === "BRL"
+        ? toDecimal(source.brl)
+        : source.usdBrlRate && toDecimal(source.usdBrlRate) > ZERO
+          ? (toDecimal(source.brl) * UNIT) / toDecimal(source.usdBrlRate)
+          : ZERO;
+    // Compute the surplus against the larger book, and never increase the
+    // book itself when moving existing cash between assets.
+    const surplus =
+      (min(balance, cash.held) * plan - afterDeposit * cash.target) / plan;
+    availableCash = toCents(max(ZERO, surplus));
+  }
+  const budget = add(
+    amount,
+    min(availableCash, toCents(max(ZERO, toDecimal(input.reuseCash ?? "0")))),
+  );
   const priced: Entry[] = [];
   const eligible: Entry[] = [];
   const skipped: ContributionPlan["skipped"] = [];
@@ -508,7 +547,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
         ? "fuller"
         : group.room <= ZERO
           ? "class-limit"
-          : purchase(entry, min(amount, group.room)).cost === ZERO
+          : purchase(entry, min(budget, group.room)).cost === ZERO
             ? "unit-too-large"
             : null;
     if (reason) {
@@ -530,7 +569,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
 
   const available = (entries: Entry[]) =>
     min(
-      amount,
+      budget,
       toCents(
         sum(
           [...groupEntries(entries)].map(([group, members]) =>
@@ -561,7 +600,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       reason:
         (level[index] ?? ZERO) > ZERO
           ? "order-limit"
-          : room < ONE_CENT && entry.group.room < amount
+          : room < ONE_CENT && entry.group.room < budget
             ? "class-limit"
             : "fuller",
       fill: fill(entry.held, entry.target, bookValue),
@@ -569,8 +608,10 @@ export function planContribution(input: ContributionInput): ContributionPlan {
   });
 
   const invested = sum([...bought.values()].map((order) => order.cost));
-  const remainder = sub(amount, invested);
+  const remainder = max(ZERO, sub(amount, invested));
+  const cashUsed = max(ZERO, sub(invested, amount));
   const cashTotal = add(bought.get(CASH_TICKER)?.cost ?? ZERO, remainder);
+  const cashDelta = sub(cashTotal, cashUsed);
   const added = new Map<string, Decimal>();
   let fxCost = ZERO;
   for (const { asset, price } of eligible) {
@@ -597,12 +638,15 @@ export function planContribution(input: ContributionInput): ContributionPlan {
           ),
     );
   }
-  const bookAfter = add(bookValue, add(sum([...added.values()]), remainder));
+  const bookAfter = sub(
+    add(bookValue, add(sum([...added.values()]), remainder)),
+    cashUsed,
+  );
   const heldAfter = book.map((asset, i) =>
     add(
       heldBefore[i] ?? ZERO,
       asset.ticker === CASH_TICKER
-        ? cashTotal
+        ? cashDelta
         : (added.get(asset.ticker) ?? ZERO),
     ),
   );
@@ -618,7 +662,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
       heldAfter.filter((_, index) => book[index]?.assetClass === assetClass),
     );
     const spend =
-      assetClass === "cash" ? cashTotal : (spentByGroup.get(group) ?? ZERO);
+      assetClass === "cash" ? cashDelta : (spentByGroup.get(group) ?? ZERO);
     mix.push({
       assetClass,
       before:
@@ -657,7 +701,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
           currency: entry.asset.currency,
           amount: formatDecimal(money, MONEY_PLACES),
           marketAdded: formatDecimal(added.get(entry.asset.ticker) ?? ZERO),
-          share: formatDecimal(div(money, amount), RATIO_PLACES),
+          share: formatDecimal(div(money, add(amount, cashUsed)), RATIO_PLACES),
           units:
             units === null
               ? null
@@ -671,7 +715,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
             add(
               entry.held,
               entry.asset.ticker === CASH_TICKER
-                ? cashTotal
+                ? cashDelta
                 : (added.get(entry.asset.ticker) ?? ZERO),
             ),
             entry.target,
@@ -688,9 +732,14 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     unpriced,
     mix,
     cashTotal: formatDecimal(cashTotal, MONEY_PLACES),
+    cashUsed: formatDecimal(cashUsed, MONEY_PLACES),
+    cashAvailable: formatDecimal(availableCash, MONEY_PLACES),
     fxCost: formatDecimal(fxCost, MONEY_PLACES),
-    undeployed: formatDecimal(sub(amount, deployable), MONEY_PLACES),
-    change: formatDecimal(sub(deployable, invested), MONEY_PLACES),
+    undeployed: formatDecimal(max(ZERO, sub(amount, deployable)), MONEY_PLACES),
+    change: formatDecimal(
+      max(ZERO, sub(min(amount, deployable), invested)),
+      MONEY_PLACES,
+    ),
     skipped,
     distanceBefore:
       bookValue > ZERO

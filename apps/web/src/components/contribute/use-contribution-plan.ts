@@ -28,6 +28,7 @@ export type PlanOptions = {
   /** Plain decimal in the display currency. */
   amount: string;
   maxOrders: number;
+  reuseCash?: string;
   /** Leaves cash out of this contribution only; its target stays. */
   ignoreCash: boolean;
   /** Assets on hold that this contribution includes anyway. */
@@ -70,6 +71,14 @@ export function buildContributionPlan(
           : row.plan.pause !== null && !options.included.has(row.ticker),
     })),
     amount: options.amount,
+    reuseCash: options.reuseCash,
+    cashBalance: data.cashBalanceBrl
+      ? {
+          brl: data.cashBalanceBrl,
+          displayCurrency: data.summary.displayCurrency,
+          usdBrlRate: data.fx.usdBrlRate,
+        }
+      : undefined,
     maxOrders: options.maxOrders,
     minOrder: minOrder(data),
   });
@@ -95,7 +104,7 @@ export function cashAboveTarget(data: AllocationData): string | null {
  */
 export function onHoldRows(
   data: AllocationData,
-  { amount, ignoreCash, included }: PlanOptions,
+  { amount, ignoreCash, included, reuseCash }: PlanOptions,
 ): AllocationRow[] {
   return data.rows
     .filter((row) => {
@@ -107,6 +116,7 @@ export function onHoldRows(
 
       return buildContributionPlan(data, {
         amount,
+        reuseCash,
         ignoreCash,
         maxOrders: ALL_ORDERS,
         included: new Set([...included, row.ticker]),
@@ -117,18 +127,19 @@ export function onHoldRows(
 
 export function useContributionPlan(
   data: AllocationData | undefined,
-  { amount, maxOrders, ignoreCash, included }: PlanOptions,
+  { amount, maxOrders, ignoreCash, included, reuseCash }: PlanOptions,
 ): ContributionPlan | null {
   return useMemo(
     () =>
       data && Number(amount) > 0
         ? buildContributionPlan(data, {
             amount,
+            reuseCash,
             maxOrders,
             ignoreCash,
             included,
           })
         : null,
-    [data, amount, maxOrders, ignoreCash, included],
+    [data, amount, maxOrders, ignoreCash, included, reuseCash],
   );
 }
