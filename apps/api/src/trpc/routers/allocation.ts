@@ -470,6 +470,29 @@ export const allocationRouter = router({
           .where(eq(allocationAssets.userId, ctx.user.id))
           .orderBy(asc(allocationAssets.ticker))
           .for("update");
+        // A new weight elsewhere changes the class mix and the residual cash
+        // preview, even if that ticker isn't one of this editor's changes.
+        if (input.expected) {
+          const expected = new Map(
+            input.expected.map((row) => [
+              row.ticker,
+              toDecimal(row.targetWeight),
+            ]),
+          );
+          const assigned = stored.filter(
+            (row) => row.targetWeight !== null && row.ticker !== CASH_TICKER,
+          );
+          if (
+            assigned.length !== expected.size ||
+            expected.size !== input.expected.length ||
+            assigned.some(
+              (row) =>
+                expected.get(row.ticker) !== toDecimal(row.targetWeight ?? "0"),
+            )
+          ) {
+            throw new TRPCError({ code: "CONFLICT", message: "STALE_TARGETS" });
+          }
+        }
         const changed = new Set(tickers);
         const total = sumWeights([
           ...stored

@@ -203,6 +203,30 @@ describeIntegration("allocation router (Postgres integration)", () => {
     });
   });
 
+  it("refuses a stale class or cash preview even when a different asset changed", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      const expected = [{ ticker: "AAA3", targetWeight: "0.2" }];
+      await caller.upsertAsset({ ticker: "AAA3", targetWeight: "0.2" });
+      await caller.upsertAsset({ ticker: "BBB3" });
+      const targets = [{ ticker: "AAA3", targetWeight: "0.3" }];
+      await caller.upsertAsset({ ticker: "BBB3", targetWeight: "0.1" });
+      await expect(
+        caller.setTargets({ expected, targets }),
+      ).rejects.toMatchObject({ code: "CONFLICT", message: "STALE_TARGETS" });
+      const fresh = [
+        ...expected,
+        { ticker: "BBB3", targetWeight: "0.10000000" },
+      ];
+      await expect(
+        caller.setTargets({ expected: fresh, targets }),
+      ).resolves.toEqual({ updated: 1 });
+      await expect(
+        caller.setTargets({ expected: fresh, targets }),
+      ).rejects.toMatchObject({ code: "CONFLICT" });
+    });
+  });
+
   it("gives a held asset without metadata its row and its target", async () => {
     await withUser(async (userId) => {
       await db.insert(transactions).values({

@@ -188,6 +188,11 @@ export type UpsertAllocationAssetInput = z.input<
  * leave the difference in cash in between. Assets left out keep theirs.
  */
 export const setTargetsInput = z.object({
+  /** All assigned weights visible when the editor opened, excluding cash. */
+  expected: z
+    .array(z.object({ ticker: tickerSchema, targetWeight: weightRatio }))
+    .max(5000)
+    .optional(),
   targets: z
     .array(
       z.object({ ticker: tickerSchema, targetWeight: weightRatio.nullable() }),
