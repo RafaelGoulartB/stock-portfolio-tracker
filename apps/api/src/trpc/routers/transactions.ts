@@ -136,21 +136,41 @@ const displayColumns = {
 function isSameTrade(
   recorded: Pick<
     typeof transactions.$inferSelect,
-    "ticker" | "currency" | "side" | "quantity" | "price" | "tradedAt"
+    | "ticker"
+    | "assetClass"
+    | "currency"
+    | "side"
+    | "quantity"
+    | "price"
+    | "fees"
+    | "tradedAt"
+    | "usdBrlRate"
+    | "notes"
   >,
   trade: {
     ticker: string;
     currency: string;
     side: string;
+    assetClass: string;
     quantity: string;
     price: string;
+    fees: string;
     tradedAt: string;
+    usdBrlRate?: string;
+    notes?: string;
   },
 ): boolean {
   return (
     recorded.ticker === trade.ticker &&
     recorded.currency === trade.currency &&
     recorded.side === trade.side &&
+    recorded.assetClass === trade.assetClass &&
+    (recorded.notes ?? "") === (trade.notes ?? "") &&
+    toDecimal(recorded.fees) === toDecimal(trade.fees) &&
+    // An omitted rate may have been filled or backfilled by the provider.
+    (!trade.usdBrlRate ||
+      (recorded.usdBrlRate !== null &&
+        toDecimal(recorded.usdBrlRate) === toDecimal(trade.usdBrlRate))) &&
     recorded.tradedAt === trade.tradedAt &&
     toDecimal(recorded.quantity) === toDecimal(trade.quantity) &&
     toDecimal(recorded.price) === toDecimal(trade.price)
@@ -483,21 +503,24 @@ export const transactionsRouter = router({
         if (trade.id) {
           // The lock makes a simultaneous repeat wait for the first one.
           const [existing] = await tx
-            .select({ ...displayColumns, userId: transactions.userId })
+            .select(displayColumns)
             .from(transactions)
-            .where(eq(transactions.id, trade.id));
+            .where(
+              and(
+                eq(transactions.userId, ctx.user.id),
+                eq(transactions.id, trade.id),
+              ),
+            );
 
           if (existing) {
-            const { userId, ...recorded } = existing;
-
-            if (userId !== ctx.user.id || !isSameTrade(recorded, trade)) {
+            if (!isSameTrade(existing, trade)) {
               throw new TRPCError({
                 code: "CONFLICT",
                 message: "This trade id already belongs to another trade",
               });
             }
 
-            return recorded;
+            return existing;
           }
         }
 
@@ -557,10 +580,14 @@ export const transactionsRouter = router({
             usdBrlRate,
             notes: trade.notes && trade.notes.length > 0 ? trade.notes : null,
           })
+          .onConflictDoNothing({ target: transactions.id })
           .returning(displayColumns);
 
         if (!created) {
-          throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "This trade id already belongs to another trade",
+          });
         }
 
         if (trade.assetClass === "fixed_income") {
