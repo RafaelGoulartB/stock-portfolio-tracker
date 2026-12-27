@@ -71,7 +71,7 @@ export type RiskExclusion = {
   ticker: string;
   assetClass: AssetClass;
   reason: RiskExclusionReason;
-  /** Share of the valued portfolio; `null` when it has no price. */
+  /** Share of the portfolio, unknown when any current price is missing. */
   weight: string | null;
   /** First close inside the window, for `short_history`. */
   since: string | null;
@@ -112,8 +112,8 @@ export type RiskMeasurement = {
   to: string;
   weeks: number;
   measuredValue: string;
-  /** Measured share of everything with a price, cash included. */
-  coverage: string;
+  /** Share of the entire current value, unknown if any holding is unpriced. */
+  coverage: string | null;
   /** Standard deviation of the weekly returns, times the root of 52. */
   volatility: string;
   /** Largest fall from a previous high; zero when it never fell. */

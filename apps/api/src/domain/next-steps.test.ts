@@ -65,7 +65,7 @@ function steps(overrides: Partial<NextStepsInput>) {
   return nextSteps({
     rows: [],
     nextResults: [],
-    contribution: null,
+    hasGoal: null,
     today: TODAY,
     ...overrides,
   });
@@ -84,62 +84,58 @@ describe("nextSteps", () => {
     expect(
       steps({
         rows: [row("VOO")],
-        contribution: { currency: "BRL", planned: "5000", done: "5000" },
+        hasGoal: true,
       }),
     ).toEqual([]);
   });
 
-  it("orders data, risk, contribution and quarterly work", () => {
+  it("orders data, risk and quarterly work", () => {
     expect(
       steps({
         rows: [
-          row("AAA3", { quoteMissing: true }),
+          row("AAA3", { quoteMissing: true, marketValue: null }),
           row("BBB3", { plan: { status: "oversized", fill: "2.5" } }),
           row("CCC3", {
             plan: { reviewSuggested: true, priceSinceFairValue: "-0.3" },
           }),
         ],
         nextResults: [result("CCC3")],
-        contribution: { currency: "BRL", planned: "5000", done: "0" },
+        hasGoal: true,
       }).map((step) => step.kind),
-    ).toEqual([
-      "missing-quotes",
-      "oversized",
-      "contribute",
-      "grade-results",
-      "revalue",
-    ]);
+    ).toEqual(["missing-quotes", "grade-results", "revalue"]);
   });
 
-  it("asks for the part of the planned contribution still missing", () => {
+  it("keeps earnings work visible without overstating its portfolio share", () => {
     expect(
       steps({
-        contribution: { currency: "BRL", planned: "5000", done: "1200.50" },
+        rows: [
+          row("AAA3", { marketValue: null }),
+          row("BBB3", { currentWeight: "1" }),
+        ],
+        nextResults: [result("BBB3")],
       }),
-    ).toEqual([
-      {
-        kind: "contribute",
-        currency: "BRL",
-        planned: "5000",
-        done: "1200.50",
-        remaining: "3799.50",
-      },
-    ]);
+    ).toContainEqual({
+      kind: "grade-results",
+      items: [{ ticker: "BBB3", period: "2026Q3" }],
+      weight: null,
+    });
   });
 
-  it("adds back what net sales took out this month", () => {
+  it("waits for all prices before suggesting a position size review", () => {
+    const large = row("LARGE3", { plan: { status: "oversized", fill: "3" } });
     expect(
-      steps({
-        contribution: { currency: "BRL", planned: "1000", done: "-500.00" },
-      }),
-    ).toMatchObject([{ remaining: "1500.00" }]);
+      steps({ rows: [large, row("AAA3", { marketValue: null })] }).map(
+        (step) => step.kind,
+      ),
+    ).toEqual(["missing-quotes"]);
+    expect(
+      steps({ rows: [large, row("AAA3")] }).map((step) => step.kind),
+    ).toEqual(["oversized"]);
   });
 
   it("suggests a goal only when the account is known to have none", () => {
-    expect(steps({ contribution: null })).toEqual([]);
-    expect(
-      steps({ contribution: { currency: "BRL", planned: null, done: "0" } }),
-    ).toEqual([{ kind: "set-goal" }]);
+    expect(steps({ hasGoal: null })).toEqual([]);
+    expect(steps({ hasGoal: false })).toEqual([{ kind: "set-goal" }]);
   });
 
   it("never asks for a grade while the results calendar is unknown", () => {

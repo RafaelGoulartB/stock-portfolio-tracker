@@ -14,7 +14,7 @@ import { trpc } from "@/lib/api";
 import { formatPercentAxis } from "@/lib/format";
 import { formatDecimalInput } from "@/lib/numeric-input";
 
-/** How often the fair values were right, once a year has passed. */
+/** A descriptive association after a year of observations. */
 function FairValueRecord() {
   const { i18n } = useLingui();
   // Reads what the allocation already loaded; the docs never price the book.
@@ -26,11 +26,13 @@ function FairValueRecord() {
   if (!skill) return null;
 
   if (skill.ic === null) {
+    if (skill.pending === 0 && skill.missing === 0) return null;
     return (
       <p>
-        <Trans id="documentation.plan.recordWaiting">
-          Your record so far: {skill.pending} fair values still waiting for
-          their first 12 months.
+        <Trans id="guide.historyUnavailable">
+          A fair value comparison needs enough quotes and a full year of
+          results. Waiting for 12 months · {skill.pending}. Without usable
+          prices · {skill.missing}.
         </Trans>
       </p>
     );
@@ -40,11 +42,11 @@ function FairValueRecord() {
 
   return (
     <p>
-      <Trans id="documentation.plan.recordReady">
-        Your record so far: correlation {ic} between discount and the next 12
-        months, over {skill.pairs} reviews in {skill.periods} quarters. Above
-        zero your fair values pointed the right way; around zero they did not
-        help.
+      <Trans id="guide.recordReady">
+        The correlation between your estimates of discount and subsequent
+        12-month price changes was {ic} across {skill.pairs} observations in{" "}
+        {skill.periods} quarters. Observations can overlap. This history cannot
+        establish forecasting skill.
       </Trans>
     </p>
   );
@@ -61,20 +63,19 @@ export function ContributionDocumentation() {
   const trimAbove = times(CONTRIBUTION_POLICY.trimAbove);
   const trimTo = times(CONTRIBUTION_POLICY.trimTo);
 
+  const { gradeMaxAge, fairValueMaxAge, maxOrders } = CONTRIBUTION_POLICY;
   return (
     <DocumentBody>
       <Callout
         icon={Target}
         title={
-          <Trans id="documentation.plan.title">
-            Buy what is furthest below your target
-          </Trans>
+          <Trans id="guide.title">Use the targets you chose in advance</Trans>
         }
       >
-        <Trans id="documentation.plan.summary">
-          You decide what to own and how much of each. The plan only answers
-          where the next money closes the largest gap. It does not try to guess
-          which asset will rise.
+        <Trans id="guide.summary">
+          Start with what you can set aside after expenses and emergency
+          savings. The planner ranks the gaps in your allocation. Your choices
+          of assets and targets still determine your exposure to losses.
         </Trans>
       </Callout>
 
@@ -88,12 +89,19 @@ export function ContributionDocumentation() {
         <Definition
           term={<Trans id="documentation.plan.cashTerm">1. Cash counts</Trans>}
         >
-          <Trans id="documentation.plan.cashBody">
-            Cash is an asset of the portfolio, for money that rests in an
-            account or in daily-liquidity fixed income. Its target is what your
-            other targets leave free up to 100%, and it competes for each
-            contribution by the same rule. You can leave it out of one.
+          <Trans id="guide.cash">
+            Cash includes liquid investments such as Tesouro Selic. Its target
+            is whatever your other targets leave up to 100%. You can exclude it
+            once. Reusing existing cash is off by default and can only draw on
+            the surplus above the target after the deposit.
           </Trans>
+          <p className="mt-2">
+            <Trans id="guide.keep">
+              Enter a maximum to use or the balance you want to keep for this
+              deposit. Check the estimated cash left after the purchases.
+              Changing this limit leaves future targets alone.
+            </Trans>
+          </p>
         </Definition>
         <Definition
           term={
@@ -102,10 +110,10 @@ export function ContributionDocumentation() {
             </Trans>
           }
         >
-          <Trans id="documentation.plan.fillBodyV5">
-            The money goes to whatever has the smallest share of its target
-            filled until it reaches the next one, then both rise together, like
-            water filling cups.
+          <Trans id="guide.fill">
+            An asset at 3% with a target of 6% is halfway there. It gets
+            priority over one at 8% with a target of 10%. When both reach the
+            same fraction of their targets they share new money proportionally.
           </Trans>
         </Definition>
         <Formula>
@@ -115,16 +123,44 @@ export function ContributionDocumentation() {
         </Formula>
         <Definition
           term={
-            <Trans id="documentation.plan.ordersTerm">3. Real orders</Trans>
+            <Trans id="guide.boundsTitle">
+              3. Check the asset and its class
+            </Trans>
           }
         >
-          <Trans id="documentation.plan.ordersBody">
-            Brazilian assets become whole shares; assets abroad accept fractions
-            and pay the exchange cost. Few orders by default, because twenty
-            tiny ones do almost nothing that five do not. What does not complete
-            a share stays in cash.
+          <Trans id="guide.bounds">
+            The purchase must fit the gap for both the asset and its class,
+            using the portfolio value after the deposit. A large holding can use
+            up the whole class budget. Exposure inside funds may overlap. A
+            missing price on any holding puts the entire plan on hold.
           </Trans>
         </Definition>
+        <Definition
+          term={
+            <Trans id="guide.ordersTitle">4. Check what you can place</Trans>
+          }
+        >
+          <Trans id="guide.orders">
+            The default prefers {maxOrders} orders. A large deposit may need
+            more. A firm cap counts purchases separately from cash and can move
+            you further from your targets. Compare the cost of exchanging
+            currency, cash and distance before choosing.
+          </Trans>
+        </Definition>
+        <Formula>
+          <Trans id="guide.distance">
+            Distance = half the sum of absolute gaps between portfolio weights
+            and target weights
+          </Trans>
+        </Formula>
+        <p>
+          <Trans id="guide.reconcile">
+            The checklist records only what you confirm. Enter the broker’s
+            actual units, price, fees and exchange rate. Skip a purchase if you
+            import the same trade from a broker note. Check the monthly estimate
+            against your statement when sales, transfers or imports distort it.
+          </Trans>
+        </p>
       </Topic>
 
       <Topic
@@ -135,12 +171,19 @@ export function ContributionDocumentation() {
         }
       >
         <p>
-          <Trans id="documentation.plan.pauseBody">
-            An asset waits for your word when it lost {deepFall} or more in 12
-            months, when your latest grade is below {gradePause}, or when the
-            price is {premium} or more above your own recent fair value. This is
-            a checkpoint, not a forecast: some of these recover. It never sells,
-            and one click includes the asset in the contribution.
+          <Trans id="guide.pause">
+            New purchases wait after a fall of at least {deepFall} over 12
+            months, a grade below {gradePause} up to {gradeMaxAge} quarters old,
+            or a price at least {premium} above a fair value up to{" "}
+            {fairValueMaxAge} quarters old. These cutoffs are product rules.
+            Missing history leaves that check unavailable.
+          </Trans>
+        </p>
+        <p>
+          <Trans id="guide.exception">
+            For a one-time exception, compare the proposed purchase with the
+            evidence against it. Record your reason. The original target and
+            class limits still apply. The app never places orders.
           </Trans>
         </p>
       </Topic>
@@ -153,31 +196,103 @@ export function ContributionDocumentation() {
         }
       >
         <p>
-          <Trans id="documentation.plan.sizeBody">
-            Contributions correct most of the drift by themselves. Past{" "}
-            {trimAbove} times its target, the app shows what it would take to
-            bring the position back to {trimTo} times, using only what fits in
-            the monthly tax exemption for Brazilian shares. Selling is your
-            decision: in our simulations it helped when prices went sideways and
-            cost money when winners kept winning.
+          <Trans id="guide.leaders">
+            The summary compares your largest direct stock or BDR and up to
+            three leading tickers across current, projected and target weights.
+            Each code counts separately. Use Adjust targets to test a drop in a
+            leading position.
+          </Trans>
+        </p>
+        <p>
+          <Trans id="guide.size">
+            Above {trimAbove} times the target, compare how regular deposits
+            could dilute a position with a hypothetical sale to {trimTo} times
+            the target. The first estimate holds prices and FX constant. The
+            second does not establish what taxes you owe.
           </Trans>
         </p>
       </Topic>
 
       <Topic
-        title={
-          <Trans id="documentation.plan.ignoredTitle">
-            What does not move money, and why
-          </Trans>
-        }
+        title={<Trans id="guide.research">What the research can tell us</Trans>}
       >
         <p>
-          <Trans id="documentation.plan.ignoredBody">
-            Fair values, grades, price trend and volatility do not change the
-            split. Two independent simulation studies found the same thing:
-            leaning on fair values pays only if they are right more often than
-            not, and nobody knows that before a year of history. They inform
-            your targets, which is where a conviction belongs.
+          <Trans id="guide.evidence">
+            Brokerage studies document purchases driven by attention, reluctance
+            to realize losses and lower net returns among very active traders.
+            That motivates reviewing evidence before price changes and avoiding
+            automatic sales. Rebalancing can control exposure without improving
+            returns.
+          </Trans>
+        </p>
+        <p>
+          <Trans id="guide.defaults">
+            Studies of US investors have documented concentrated portfolios and
+            a tendency to keep preset choices. The planner shows leading
+            positions and leaves cash reuse blank. It sets no universal
+            concentration limit.
+          </Trans>
+        </p>
+        <ul className="list-disc space-y-1 pl-5 text-foreground [&_a]:underline [&_a]:underline-offset-4">
+          <li>
+            <a
+              href="https://doi.org/10.1093/rfs/hhm079"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Barber &amp; Odean (2008) · The Review of Financial Studies
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1111/0022-1082.00072"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Odean (1998) · The Journal of Finance
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1111/0022-1082.00226"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Barber &amp; Odean (2000) · The Journal of Finance
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1057/s41260-020-00183-0"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Horn &amp; Oehler (2020) · Journal of Asset Management
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1093/rof/rfn005"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Goetzmann &amp; Kumar (2008) · Review of Finance
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://doi.org/10.1162/003355301753265543"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Madrian &amp; Shea (2001) · The Quarterly Journal of Economics
+            </a>
+          </li>
+        </ul>
+        <p>
+          <Trans id="guide.uncertainty">
+            These studies did not test this planner. A high grade, a fair value
+            estimate or a recent price gain never earns an asset extra money.
           </Trans>
         </p>
         <FairValueRecord />

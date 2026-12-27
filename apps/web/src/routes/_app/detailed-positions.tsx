@@ -30,6 +30,7 @@ import { useFxQuote, useFxRequest } from "@/lib/fx";
 import { lastTwelveMonths } from "@/lib/months";
 import { useSettings } from "@/lib/settings";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { refreshLiveWeights } from "@/lib/use-refresh-quotes";
 
 export const Route = createFileRoute("/_app/detailed-positions")({
   component: DetailedPositionsPage,
@@ -92,6 +93,8 @@ function DetailedPositionsPage() {
     try {
       await utils.positions.list.invalidate(forcedInput);
       const refreshed = await utils.positions.list.fetch(forcedInput);
+      await utils.positions.list.cancel(queryInput);
+      if (!queryInput.asOf) await refreshLiveWeights(utils, "positions");
       utils.positions.list.setData(queryInput, refreshed);
     } catch (error) {
       toast.error(queryErrorMessage(error));

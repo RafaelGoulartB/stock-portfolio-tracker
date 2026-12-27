@@ -91,6 +91,61 @@ export function performanceSnapshots(
   return snapshots;
 }
 
+/**
+ * Keep the full ledger for cost and quantity. Only the measurement boundary
+ * moves. The closing market value replaces the starting cash flow in both
+ * portfolio returns and benchmarks.
+ */
+export function performancePeriod(
+  transactions: readonly Pick<
+    ConsolidationInput,
+    "ticker" | "assetClass" | "tradedAt" | "side"
+  >[],
+  months: number,
+  afterMonth?: string,
+  now = new Date(),
+) {
+  const whole = performanceSnapshots(months, now);
+  const end = whole[whole.length - 1];
+  let firstDay: string | null = null;
+  const opening = new Set<string>();
+  for (const entry of transactions) {
+    if (
+      entry.side !== "buy" ||
+      entry.assetClass === "fixed_income" ||
+      entry.tradedAt > end.asOf
+    )
+      continue;
+    if (firstDay === null || entry.tradedAt < firstDay) {
+      firstDay = entry.tradedAt;
+      opening.clear();
+    }
+    if (entry.tradedAt === firstDay) opening.add(entry.ticker);
+  }
+  const candidates = whole
+    .slice(1, -1)
+    .filter((close) => firstDay !== null && close.asOf >= firstDay);
+  const baseline =
+    afterMonth === undefined
+      ? whole[0]
+      : candidates.find((close) => close.key === afterMonth);
+  if (!baseline) return null;
+
+  return {
+    snapshots: [
+      { ...baseline, baseline: true },
+      ...whole.filter((date) => date.key > baseline.key),
+    ],
+    measurement: {
+      firstDay,
+      firstDayAssets: opening.size,
+      baselineAsOf: baseline.asOf,
+      windowBaseline: whole[0].asOf,
+      closingMonths: candidates.map((date) => date.key),
+    },
+  };
+}
+
 /** Native-currency close for a ticker at a day, or `null` when unquoted. */
 export type PerformancePriceLookup = (
   ticker: string,
@@ -114,7 +169,7 @@ export type PerformanceMonthClass = {
   marketValue: string;
 };
 
-export type PerformanceMonth = {
+type PerformanceClose = {
   key: string;
   asOf: string;
   /** Portfolio value: quoted holdings plus unquoted ones carried at cost. */
@@ -123,14 +178,21 @@ export type PerformanceMonth = {
   investedCost: string;
   /** Part of `marketValue` that had no quote and is carried at cost. */
   costFallbackValue: string;
+  /** Open result at this snapshot (`marketValue - investedCost`). */
+  unrealizedPnl: string;
+  openPositions: number;
+  unquotedPositions: number;
+  usdBrlRate: string | null;
+  byAssetClass: PerformanceMonthClass[];
+};
+
+export type PerformanceMonth = PerformanceClose & {
   /** Net cash invested during the month (buys minus sell proceeds). */
   netFlow: string;
   /** Net cash invested since the start of the window. */
   cumulativeNetFlow: string;
   /** Realized result booked since the start of the window. */
   realizedPnl: string;
-  /** Open result at this snapshot (`marketValue - investedCost`). */
-  unrealizedPnl: string;
   /**
    * Money earned in the month: `end - start - netFlow`, the numerator of the
    * monthly return. `null` exactly when {@link monthlyReturn} is.
@@ -142,10 +204,6 @@ export type PerformanceMonth = {
   cumulativeReturn: string | null;
   /** Distance from the peak of the compounded curve, `0` or negative. */
   drawdown: string | null;
-  openPositions: number;
-  unquotedPositions: number;
-  usdBrlRate: string | null;
-  byAssetClass: PerformanceMonthClass[];
 };
 
 export type PerformanceClassBreakdown = {
@@ -239,7 +297,7 @@ export type PerformanceSummary = {
   usdBrlRate: string | null;
   /**
    * Live cash included in today's totals, in the display currency. The
-   * monthly series never includes it: only the current balance is stored.
+   * monthly series excludes it because deposits do not measure interest.
    */
   cashValue: string;
   /** Current fixed-income balances included in today's value, same rule. */
@@ -247,6 +305,8 @@ export type PerformanceSummary = {
 };
 
 export type PerformanceHistory = {
+  /** The preceding valuation is an anchor, never a measured month. */
+  opening: PerformanceClose;
   months: PerformanceMonth[];
   years: PerformanceYear[];
   summary: PerformanceSummary;
@@ -845,6 +905,31 @@ export function portfolioReturnWindow(
   };
 }
 
+function serializeClose(valuation: SnapshotValuation): PerformanceClose {
+  const { date } = valuation;
+  return {
+    key: date.key,
+    asOf: date.asOf,
+    marketValue: formatDecimal(valuation.marketValue, MONEY_PLACES),
+    investedCost: formatDecimal(valuation.investedCost, MONEY_PLACES),
+    costFallbackValue: formatDecimal(valuation.costFallbackValue, MONEY_PLACES),
+    unrealizedPnl: formatDecimal(
+      sub(valuation.marketValue, valuation.investedCost),
+      MONEY_PLACES,
+    ),
+    openPositions: valuation.openPositions,
+    unquotedPositions: valuation.unquotedPositions,
+    usdBrlRate: valuation.usdBrlRate,
+    byAssetClass: [...valuation.byAssetClass.entries()]
+      .filter(([, totals]) => !isZero(totals.marketValue))
+      .map(([assetClass, totals]) => ({
+        assetClass,
+        marketValue: formatDecimal(totals.marketValue, MONEY_PLACES),
+      }))
+      .sort((a, b) => a.assetClass.localeCompare(b.assetClass)),
+  };
+}
+
 /**
  * Turns a transaction log into a monthly performance history: portfolio
  * value, contributions, open and realized results, per-month time-weighted
@@ -929,22 +1014,11 @@ export function buildPerformanceHistory(
     }
 
     months.push({
-      key: date.key,
-      asOf: date.asOf,
-      marketValue: formatDecimal(valuation.marketValue, MONEY_PLACES),
-      investedCost: formatDecimal(valuation.investedCost, MONEY_PLACES),
-      costFallbackValue: formatDecimal(
-        valuation.costFallbackValue,
-        MONEY_PLACES,
-      ),
+      ...serializeClose(valuation),
       netFlow: formatDecimal(flows.total, MONEY_PLACES),
       cumulativeNetFlow: formatDecimal(cumulativeFlow, MONEY_PLACES),
       realizedPnl: formatDecimal(
         sub(valuation.realizedPnl, baselineValuation.realizedPnl),
-        MONEY_PLACES,
-      ),
-      unrealizedPnl: formatDecimal(
-        sub(valuation.marketValue, valuation.investedCost),
         MONEY_PLACES,
       ),
       result: result == null ? null : formatDecimal(result, MONEY_PLACES),
@@ -954,16 +1028,6 @@ export function buildPerformanceHistory(
           : formatDecimal(monthlyReturn, RATE_PLACES),
       cumulativeReturn,
       drawdown,
-      openPositions: valuation.openPositions,
-      unquotedPositions: valuation.unquotedPositions,
-      usdBrlRate: valuation.usdBrlRate,
-      byAssetClass: [...valuation.byAssetClass.entries()]
-        .filter(([, totals]) => !isZero(totals.marketValue))
-        .map(([assetClass, totals]) => ({
-          assetClass,
-          marketValue: formatDecimal(totals.marketValue, MONEY_PLACES),
-        }))
-        .sort((a, b) => a.assetClass.localeCompare(b.assetClass)),
     });
 
     last = valuation;
@@ -1044,6 +1108,7 @@ export function buildPerformanceHistory(
   ];
 
   return {
+    opening: serializeClose(baselineValuation),
     months,
     years: yearsOf(months),
     summary: {

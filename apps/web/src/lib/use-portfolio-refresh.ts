@@ -14,10 +14,12 @@ export function usePortfolioRefresh() {
       // Asset detail shows the newest trade; watch-only finder rows and the
       // categories screen both depend on which tickers are held.
       utils.allocation.list.invalidate(),
+      utils.allocation.cashHistory.invalidate(),
       utils.allocation.history.invalidate(),
       utils.allocation.finder.invalidate(),
       utils.categories.list.invalidate(),
       utils.performance.invalidate(),
+      utils.risk.invalidate(),
       utils.dividends.history.invalidate(),
       utils.goals.overview.invalidate(),
       utils.brokerNotes.list.invalidate(),

@@ -5,28 +5,48 @@ import {
   CASH_TICKER,
   CONTRIBUTION_POLICY,
   type Currency,
+  nonNegativeDecimal,
+  positiveDecimal,
+  unpricedHolding,
 } from "@portifolio-tracker/shared";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { toast } from "sonner";
 import {
   TargetsEditorButton,
   TargetsNotice,
 } from "@/components/allocation/targets-editor";
+import { CashReuse } from "@/components/contribute/cash-reuse";
 import { ContributionChecklist } from "@/components/contribute/checklist";
+import { ConversionCost } from "@/components/contribute/conversion-cost";
 import {
   type ContributionDraft,
   newId,
   useContributionDraft,
 } from "@/components/contribute/draft";
 import { fillPercent, OrderList } from "@/components/contribute/order-list";
+import { PlanMix } from "@/components/contribute/plan-mix";
 import { PlanSummary } from "@/components/contribute/plan-summary";
+import { PriceCheck } from "@/components/contribute/price-check";
+import {
+  PurchaseLimit,
+  purchaseCount,
+} from "@/components/contribute/purchase-limit";
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
+  type CashChoice,
   cashAboveTarget,
+  hasAssignedTargets,
+  includedTickers,
   onHoldRows,
+  type PauseReview,
+  pauseKey,
+  readCashChoice,
   useContributionPlan,
+  withExecutionCost,
 } from "@/components/contribute/use-contribution-plan";
+import { StatementDialog } from "@/components/goals/statement-dialog";
 import {
   ErrorCard,
   PerformanceSkeleton,
@@ -41,15 +61,28 @@ import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
-import { formatMoneyInput, parseMoneyInput } from "@/lib/numeric-input";
+import {
+  formatMoneyInput,
+  parseMoneyInput,
+  parsePercentInput,
+} from "@/lib/numeric-input";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { queryErrorMessage } from "@/lib/trpcErrors";
+import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
 
 export const Route = createFileRoute("/_app/contribute")({
   // The overview hands over the amount typed there, as a plain decimal.
-  validateSearch: (search: Record<string, unknown>): { amount?: string } =>
-    /^\d{1,12}(\.\d{1,8})?$/.test(String(search.amount ?? ""))
-      ? { amount: String(search.amount) }
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { amount?: string; currency?: Currency } =>
+    /^\d{1,12}(\.\d{1,2})?$/.test(String(search.amount ?? ""))
+      ? {
+          amount: String(search.amount),
+          currency:
+            search.currency === "USD" || search.currency === "BRL"
+              ? search.currency
+              : undefined,
+        }
       : {},
   loader: ({ preload }) =>
     prefetchPortfolio(preload, (input) => [
@@ -59,14 +92,33 @@ export const Route = createFileRoute("/_app/contribute")({
   component: ContributePage,
 });
 
-const ORDER_LIMITS = [3, CONTRIBUTION_POLICY.maxOrders, 8, ALL_ORDERS] as const;
+const ORDER_LIMITS = [
+  1,
+  3,
+  CONTRIBUTION_POLICY.maxOrders,
+  8,
+  ALL_ORDERS,
+] as const;
 
 function ContributePage() {
   const { user } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
   const input = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const allocation = trpc.allocation.list.useQuery(input);
-  const { draft, store, setStatus, isPending } = useContributionDraft(user.id);
+  const { draft, store, setStatus, isPending, temporary } =
+    useContributionDraft(user.id);
+  const replaceDraft = (next: ContributionDraft | null) => {
+    if (store(next)) return true;
+    toast.info(
+      t({
+        id: "contribute.draftChanged",
+        message:
+          "The checklist changed in another tab. Check the latest version before continuing.",
+      }),
+    );
+    return false;
+  };
   const data = allocation.data;
   const refresh = () => utils.allocation.list.invalidate();
 
@@ -78,26 +130,37 @@ function ContributePage() {
             <Trans id="contribute.title">Contribute</Trans>
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            <Trans id="contribute.subtitleV5">
-              Type how much you are investing and see where it goes: first to
-              whatever is furthest below its target, cash included.
+            <Trans id="contribute.subtitleV6">
+              Start with what is furthest below target, including cash. Check
+              the split before placing any orders.
             </Trans>
           </p>
         </div>
-        {draft ||
-        !data ||
-        Number(data.summary.totalTargetWeight) === 0 ? null : (
+        {draft || !data || !hasAssignedTargets(data) ? null : (
           <TargetsEditorButton data={data} onSaved={refresh} />
         )}
       </header>
 
+      {draft && temporary ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-caution/50 p-3 text-sm"
+        >
+          <Trans id="contribute.draftTemporary">
+            This browser could not save the checklist. Keep this tab open until
+            you finish. Confirmed trades and cash movements remain in your
+            account.
+          </Trans>
+        </p>
+      ) : null}
       {draft ? (
         <ContributionChecklist
+          key={draft.cash?.id ?? draft.orders[0]?.id}
           draft={draft}
           queryInput={input}
           isPending={isPending}
           onStatus={setStatus}
-          onClose={() => store(null)}
+          onClose={() => replaceDraft(null)}
         />
       ) : allocation.isPending ? (
         <PerformanceSkeleton />
@@ -105,9 +168,15 @@ function ContributePage() {
         <ErrorCard>{queryErrorMessage(allocation.error)}</ErrorCard>
       ) : data ? (
         <Planner
+          key={data.summary.displayCurrency}
           data={data}
+          fetching={allocation.isFetching}
           onRefresh={refresh}
-          onStart={(next) => store({ ...next, createdAt: ledgerToday() })}
+          onStart={(next) => {
+            if (!replaceDraft({ ...next, createdAt: ledgerToday() })) return;
+            // Finishing this checklist should not preload the same deposit again.
+            void navigate({ search: {}, replace: true });
+          }}
         />
       ) : null}
     </div>
@@ -115,62 +184,156 @@ function ContributePage() {
 }
 
 function Planner({
-  data,
+  data: book,
+  fetching,
   onRefresh,
   onStart,
 }: {
   data: NonNullable<Parameters<typeof useContributionPlan>[0]>;
+  fetching: boolean;
   onRefresh: () => Promise<void>;
   onStart: (draft: Omit<ContributionDraft, "createdAt">) => void;
 }) {
   const { i18n } = useLingui();
   const input = usePortfolioQueryInput();
   const goals = trpc.goals.overview.useQuery(input);
-  const currency: Currency = data.summary.displayCurrency;
+  const { refreshQuotes, isRefreshingQuotes, refreshFailed } =
+    useRefreshQuotes(input);
+  const updatingPrices = fetching || isRefreshingQuotes;
+  const currency: Currency = book.summary.displayCurrency;
+  const [conversion, setConversion] = useState("");
+  const showConversion =
+    currency === "BRL" &&
+    !!book.fx.usdBrlRate &&
+    book.rows.some(
+      (row) => row.executionFxApplied && Number(row.targetWeight) > 0,
+    );
+  const custom = showConversion && conversion.trim() !== "";
+  const parsedCost = custom
+    ? nonNegativeDecimal.safeParse(parsePercentInput(conversion)).data
+    : undefined;
+  const data = useMemo(
+    () => withExecutionCost(book, parsedCost),
+    [book, parsedCost],
+  );
+  const invalidCost =
+    custom &&
+    (parsedCost === undefined ||
+      !positiveDecimal.safeParse(data.fx.executionUsdBrlRate).success);
   const search = Route.useSearch();
   const [amountText, setAmountText] = useState(() =>
-    search.amount ? formatMoneyInput(search.amount, i18n.locale) : "",
+    search.amount && (!search.currency || search.currency === currency)
+      ? formatMoneyInput(search.amount, i18n.locale)
+      : "",
   );
   const [maxOrders, setMaxOrders] = useState<number>(
     CONTRIBUTION_POLICY.maxOrders,
   );
   // Chosen for one contribution and never remembered, so cash cannot stay
   // left out without anyone noticing.
+  const [enforceOrderLimit, setEnforceOrderLimit] = useState(false);
   const [ignoreCash, setIgnoreCash] = useState(false);
-  const [included, setIncluded] = useState<ReadonlySet<string>>(new Set());
-  const amount = parseMoneyInput(amountText) ?? "0";
-  const plan = useContributionPlan(data, {
-    amount,
-    maxOrders,
-    ignoreCash,
-    included,
+  const [reviews, setReviews] = useState<ReadonlyMap<string, PauseReview>>(
+    new Map(),
+  );
+  const included = useMemo(
+    () => includedTickers(data.rows, reviews),
+    [data.rows, reviews],
+  );
+  const [cashChoice, setCashChoice] = useState<CashChoice | null>(null);
+  const { reuseCash, issue: cashIssue } = readCashChoice(data, cashChoice);
+  function changeReuse(value: CashChoice | null) {
+    setCashChoice(value);
+    setReviews(new Map());
+  }
+  function changeAmount(value: string) {
+    setAmountText(value);
+    setCashChoice(null);
+    setIgnoreCash(false);
+    setReviews(new Map());
+  }
+  const parsed = parseMoneyInput(amountText, currency);
+  const valid =
+    parsed !== null &&
+    /^\d{1,12}(\.\d{1,2})?$/.test(parsed) &&
+    Number(parsed) > 0;
+  const amount = valid ? parsed : "0";
+  const options = { amount, reuseCash, maxOrders, ignoreCash, included };
+  const flexible = useContributionPlan(invalidCost ? undefined : data, options);
+  const compare =
+    flexible &&
+    maxOrders !== ALL_ORDERS &&
+    (enforceOrderLimit || purchaseCount(flexible) > maxOrders);
+  const limited = useContributionPlan(compare ? data : undefined, {
+    ...options,
+    enforceOrderLimit: true,
   });
+  const plan = enforceOrderLimit && limited ? limited : flexible;
   const rowByTicker = useMemo(
     () => new Map(data.rows.map((row) => [row.ticker, row])),
     [data.rows],
   );
   const onHold = useMemo(
-    () => onHoldRows(data, { amount, maxOrders, ignoreCash, included }),
-    [data, amount, maxOrders, ignoreCash, included],
+    () =>
+      onHoldRows(data, {
+        amount,
+        maxOrders,
+        enforceOrderLimit,
+        ignoreCash,
+        included,
+        reuseCash,
+      }),
+    [
+      data,
+      amount,
+      maxOrders,
+      enforceOrderLimit,
+      ignoreCash,
+      included,
+      reuseCash,
+    ],
   );
-  const planned = Number(goals.data?.plannedMonthlyContribution ?? 0);
-  const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
-  const remaining = planned - done;
-  const hasTargets = Number(data.summary.totalTargetWeight) > 0;
+  const remaining = goals.isError
+    ? null
+    : (goals.data?.remainingMonthlyContribution ?? null);
+  const history = goals.data?.contributions;
+  const withinBudget =
+    remaining !== null && valid && Number(amount) <= Number(remaining);
+  const hasTargets = hasAssignedTargets(data);
   const cash = rowByTicker.get(CASH_TICKER);
-  const surplus = cashAboveTarget(data);
+  const unpriced =
+    plan?.unpriced ??
+    data.rows.filter(unpricedHolding).map((row) => row.ticker);
+  const surplus = useMemo(
+    () => (!plan && !unpriced.length ? cashAboveTarget(data) : null),
+    [plan, data, unpriced.length],
+  );
+  const canReuse =
+    plan &&
+    !!data.cashBalanceBrl &&
+    Number(plan.cashAvailable) > 0 &&
+    !ignoreCash;
+  const invalidLimit = !!canReuse && cashIssue !== null;
 
-  function toggle(ticker: string) {
-    setIncluded((current) => {
-      const next = new Set(current);
-      if (!next.delete(ticker)) next.add(ticker);
+  function reviewPause(row: (typeof data.rows)[number], note: string | null) {
+    setReviews((current) => {
+      const next = new Map(current);
+      if (!note) next.delete(row.ticker);
+      else next.set(row.ticker, { key: pauseKey(row), note });
       return next;
     });
   }
 
   function start() {
-    if (!plan) return;
-    const toCash = plan.orders.find((order) => order.ticker === CASH_TICKER);
+    if (
+      !plan ||
+      plan.unpriced.length ||
+      invalidLimit ||
+      invalidCost ||
+      updatingPrices
+    )
+      return;
+    const debit = Number(plan.cashUsed) > 0;
 
     onStart({
       displayCurrency: currency,
@@ -178,6 +341,9 @@ function Planner({
       orders: plan.orders.flatMap((order) => {
         const row = rowByTicker.get(order.ticker);
         if (!row || order.ticker === CASH_TICKER) return [];
+        const note = included.has(row.ticker)
+          ? reviews.get(row.ticker)?.note
+          : undefined;
 
         return [
           {
@@ -188,19 +354,38 @@ function Planner({
             amount: order.amount,
             units: order.units,
             price: row.marketPrice,
-            reason: i18n._(
-              t({
-                id: "contribute.tradeNote",
-                message: `Planned contribution: from ${fillPercent(order.fillBefore)} to ${fillPercent(order.fillAfter)} of the target.`,
-              }),
-            ),
+            quoteObservation: row.quoteObservation,
+            plannedUsdBrlRate: row.executionFxApplied
+              ? (data.fx.executionUsdBrlRate ?? undefined)
+              : undefined,
+            reviewedPause: !!note,
+            reason: note
+              ? i18n._(
+                  t({
+                    id: "contribute.exceptionNote",
+                    message: `Reviewed exception · ${note}`,
+                  }),
+                )
+              : i18n._(
+                  t({
+                    id: "contribute.tradeNoteV6",
+                    message: `Planned contribution. Target fill before allocation ${fillPercent(order.fillAtDeposit)}, after the plan ${fillPercent(order.fillAfter)}.`,
+                  }),
+                ),
             status: "pending" as const,
           },
         ];
       }),
-      cash: toCash
-        ? { id: newId(), amount: toCash.amount, status: "pending" }
-        : null,
+      cash:
+        (debit || Number(plan.cashTotal) > 0) && !ignoreCash
+          ? {
+              id: newId(),
+              amount: debit ? plan.cashUsed : plan.cashTotal,
+              status: "pending",
+              expectedBalanceBrl: debit ? data.cashBalanceBrl : undefined,
+              usdBrlRate: data.fx.usdBrlRate ?? undefined,
+            }
+          : null,
     });
   }
 
@@ -256,29 +441,34 @@ function Planner({
                         message: "5,000",
                       }),
                     )}
-                    aria-invalid={
-                      amountText !== "" && parseMoneyInput(amountText) === null
-                    }
+                    aria-invalid={amountText !== "" && !valid}
                     className="h-14 pl-14 text-2xl font-semibold tabular-nums md:text-2xl"
-                    onChange={(event) => setAmountText(event.target.value)}
+                    onChange={(event) => changeAmount(event.target.value)}
                   />
                 </div>
-                {remaining > 0 || surplus !== null ? (
+                {amountText !== "" && !valid ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    <Trans id="contribute.invalidCurrencyAmount">
+                      Enter a positive amount in {currency} with up to two
+                      decimal places.
+                    </Trans>
+                  </p>
+                ) : null}
+                {Number(remaining) > 0 || surplus !== null ? (
                   <div className="flex flex-wrap gap-2">
-                    {remaining > 0 ? (
+                    {remaining && Number(remaining) > 0 ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="h-auto max-w-full whitespace-normal text-left"
                         onClick={() =>
-                          setAmountText(
-                            formatMoneyInput(remaining.toFixed(2), i18n.locale),
-                          )
+                          changeAmount(formatMoneyInput(remaining, i18n.locale))
                         }
                       >
-                        <Trans id="contribute.usePlanned">
-                          Left of this month&apos;s plan:{" "}
-                          {formatMoney(remaining.toFixed(2), currency)}
+                        <Trans id="contribute.useBudget">
+                          Use the estimated {formatMoney(remaining, currency)}{" "}
+                          left this month
                         </Trans>
                       </Button>
                     ) : null}
@@ -292,69 +482,173 @@ function Planner({
                     ) : null}
                   </div>
                 ) : null}
-              </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-3">
-                <div className="space-y-1.5">
-                  <p
-                    id="contribute-orders"
-                    className="text-xs text-muted-foreground"
-                  >
-                    <Trans id="contribute.maxOrders">Orders, at most</Trans>
+                {history?.currentMonthIncomplete ||
+                goals.data?.budget?.amount === null ? (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    <Trans id="contribute.incomplete">
+                      Missing FX rates make this month incomplete. Enter an
+                      amount you can afford.
+                    </Trans>
                   </p>
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    size="sm"
-                    value={String(maxOrders)}
-                    aria-labelledby="contribute-orders"
-                    onValueChange={(value) => {
-                      if (value) setMaxOrders(Number(value));
-                    }}
-                  >
-                    {ORDER_LIMITS.map((limit) => (
-                      <ToggleGroupItem
-                        key={limit}
-                        value={String(limit)}
-                        className="flex-none px-3"
-                      >
-                        {limit === ALL_ORDERS ? (
-                          <Trans id="contribute.allOrders">All</Trans>
-                        ) : (
-                          limit
-                        )}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </div>
-                {Number(cash?.targetWeight ?? 0) > 0 ? (
-                  <div className="flex items-center gap-2 self-end pb-1.5">
-                    <Checkbox
-                      id="contribute-ignore-cash"
-                      checked={ignoreCash}
-                      onCheckedChange={(checked) =>
-                        setIgnoreCash(checked === true)
-                      }
-                    />
-                    <Label
-                      htmlFor="contribute-ignore-cash"
-                      className="text-sm font-normal"
-                    >
-                      <Trans id="contribute.ignoreCash">
-                        Leave cash out of this contribution
-                      </Trans>
-                    </Label>
-                  </div>
+                ) : remaining !== null && valid && !withinBudget ? (
+                  <p role="status" className="text-sm text-caution">
+                    <Trans id="contribute.overPlan">
+                      This exceeds the remaining monthly plan. Check your
+                      expenses and reserve before using extra money.
+                    </Trans>
+                  </p>
+                ) : history?.currentMonthEstimated ||
+                  goals.data?.budget?.estimated ? (
+                  <p className="text-xs text-muted-foreground">
+                    <Trans id="contribute.estimatedRate">
+                      Some entries this month use today’s exchange rate.
+                    </Trans>
+                  </p>
+                ) : (
+                    goals.data?.budget?.amount ?? history?.currentMonth
+                  )?.startsWith("-") && remaining ? (
+                  <p className="text-xs text-muted-foreground">
+                    <Trans id="contribute.negativeMonth">
+                      Net withdrawals do not increase your monthly savings plan.
+                    </Trans>
+                  </p>
+                ) : null}
+                {goals.data && !goals.isError ? (
+                  <StatementDialog overview={goals.data} compact />
                 ) : null}
               </div>
+              {canReuse && cash?.marketValue ? (
+                <CashReuse
+                  currency={currency}
+                  balance={cash.marketValue}
+                  plan={plan}
+                  choice={cashChoice}
+                  issue={cashIssue}
+                  onChange={changeReuse}
+                />
+              ) : null}
+              <details>
+                <summary className="cursor-pointer rounded-sm text-sm text-muted-foreground focus-visible:outline-ring">
+                  {ignoreCash ? (
+                    <Trans id="contribute.customCash">
+                      Cash target skipped this time
+                    </Trans>
+                  ) : enforceOrderLimit ||
+                    maxOrders !== CONTRIBUTION_POLICY.maxOrders ? (
+                    <Trans id="contribute.customCount">
+                      Custom order count
+                    </Trans>
+                  ) : (
+                    <Trans id="contribute.options">
+                      Order and cash options
+                    </Trans>
+                  )}
+                </summary>
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                  <div className="space-y-1.5">
+                    <p
+                      id="contribute-orders"
+                      className="text-xs text-muted-foreground"
+                    >
+                      <Trans id="contribute.preferredOrders">
+                        Preferred order count
+                      </Trans>
+                    </p>
+                    <ToggleGroup
+                      type="single"
+                      variant="outline"
+                      size="sm"
+                      value={String(maxOrders)}
+                      aria-labelledby="contribute-orders"
+                      onValueChange={(value) => {
+                        if (value && Number(value) !== maxOrders) {
+                          setMaxOrders(Number(value));
+                          if (Number(value) === ALL_ORDERS)
+                            setEnforceOrderLimit(false);
+                          setReviews(new Map());
+                        }
+                      }}
+                    >
+                      {ORDER_LIMITS.map((limit) => (
+                        <ToggleGroupItem
+                          key={limit}
+                          value={String(limit)}
+                          className="flex-none px-2 sm:px-3"
+                        >
+                          {limit === ALL_ORDERS ? (
+                            <Trans id="contribute.allOrders">All</Trans>
+                          ) : (
+                            limit
+                          )}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </div>
+                  {Number(cash?.targetWeight ?? 0) > 0 &&
+                  Number(data.summary.totalTargetWeight) > 0 ? (
+                    <div className="flex items-center gap-2 self-end pb-1.5">
+                      <Checkbox
+                        id="contribute-ignore-cash"
+                        checked={ignoreCash}
+                        onCheckedChange={(checked) => {
+                          setIgnoreCash(checked === true);
+                          changeReuse(null);
+                        }}
+                      />
+                      <Label
+                        htmlFor="contribute-ignore-cash"
+                        className="text-sm font-normal"
+                      >
+                        <Trans id="contribute.ignoreCash">
+                          Leave cash out of this contribution
+                        </Trans>
+                      </Label>
+                    </div>
+                  ) : null}
+                </div>
+              </details>
+              {showConversion && data.fx.executionUsdBrlRate && (
+                <ConversionCost
+                  text={conversion}
+                  invalid={invalidCost}
+                  executionRate={data.fx.executionUsdBrlRate}
+                  onChange={(value) => {
+                    setConversion(value);
+                    setReviews(new Map());
+                  }}
+                />
+              )}
+              {plan || unpriced.length ? (
+                <PriceCheck
+                  data={data}
+                  manualFx={input.fxSource === "manual"}
+                  busy={updatingPrices}
+                  failed={refreshFailed}
+                  onRefresh={() => void refreshQuotes()}
+                />
+              ) : null}
+              {flexible && limited && !flexible.unpriced.length ? (
+                <PurchaseLimit
+                  flexible={flexible}
+                  limited={limited}
+                  currency={currency}
+                  limit={maxOrders}
+                  checked={enforceOrderLimit}
+                  onChange={(value) => {
+                    setEnforceOrderLimit(value);
+                    setReviews(new Map());
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
 
-          {plan ? (
+          {plan && !unpriced.length ? (
             <Card>
               <CardHeader>
                 <CardTitle>
                   <h2>
-                    <Trans id="contribute.ordersTitle">What to buy</Trans>
+                    <Trans id="contribute.ordersV6">Suggested orders</Trans>
                   </h2>
                 </CardTitle>
               </CardHeader>
@@ -362,9 +656,10 @@ function Planner({
                 {plan.orders.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {Number(plan.undeployed) > 0 ? (
-                      <Trans id="contribute.nothingEligible">
-                        Every asset with a target is on hold or without a price.
-                        Include one below, or keep the money in cash for now.
+                      <Trans id="contribute.noRoom">
+                        No purchase fits your targets and current pauses. You
+                        can keep this amount in cash and review the limits
+                        below.
                       </Trans>
                     ) : (
                       <Trans id="contribute.tooSmall">
@@ -380,12 +675,21 @@ function Planner({
                     displayCurrency={currency}
                   />
                 )}
-                {Number(plan.change) >= 1 && plan.orders.length > 0 ? (
-                  <p className="mt-4 text-xs text-muted-foreground">
-                    <Trans id="contribute.change">
-                      {formatMoney(plan.change, currency)} do not complete
-                      another share and stay in cash.
-                    </Trans>
+                {plan.orders.length > 0 &&
+                (Number(plan.undeployed) > 0 || Number(plan.change) > 0) ? (
+                  <p className="mt-4 rounded-lg bg-muted/55 px-3 py-2 text-xs text-muted-foreground">
+                    {Number(plan.undeployed) > 0 ? (
+                      <Trans id="contribute.limitRemainder">
+                        Cash includes {formatMoney(plan.undeployed, currency)}{" "}
+                        left by purchase limits.
+                      </Trans>
+                    ) : null}{" "}
+                    {Number(plan.change) > 0 ? (
+                      <Trans id="contribute.roundingRemainder">
+                        Rounding leaves {formatMoney(plan.change, currency)} in
+                        cash.
+                      </Trans>
+                    ) : null}
                   </p>
                 ) : null}
               </CardContent>
@@ -394,8 +698,36 @@ function Planner({
         </div>
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
-          {plan ? (
+          {unpriced.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>
+                    <Trans id="contribute.unpricedTitle">
+                      Check missing prices first
+                    </Trans>
+                  </h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <p>
+                  <Trans id="contribute.unpriced">
+                    The plan needs a value for every holding to check
+                    concentration. Update the prices for {unpriced.join(", ")}.
+                  </Trans>
+                </p>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/allocation">
+                    <Trans id="contribute.fixPrices">Review prices</Trans>
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : plan ? (
             <PlanSummary
+              freshAmount={amount}
+              disabled={invalidLimit || updatingPrices}
+              ignoreCash={ignoreCash}
               plan={plan}
               fx={data.fx}
               displayCurrency={currency}
@@ -403,16 +735,31 @@ function Planner({
             />
           ) : (
             <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
-              <Trans id="contribute.waiting">
-                Type an amount to see the split.
-              </Trans>
+              {invalidCost ? (
+                <Trans id="contribute.fxFix">Check conversion cost</Trans>
+              ) : (
+                <Trans id="contribute.waiting">
+                  Type an amount to see the split.
+                </Trans>
+              )}
             </p>
           )}
         </div>
 
         <div className="space-y-5 lg:col-start-1">
-          <OnHoldCard rows={onHold} included={included} onToggle={toggle} />
-          {plan ? <LeftOut plan={plan} /> : null}
+          {plan && !plan.unpriced.length ? (
+            <PlanMix plan={plan} currency={currency} />
+          ) : null}
+          {!unpriced.length && !invalidCost && (
+            <OnHoldCard
+              rows={onHold}
+              data={data}
+              options={{ ...options, enforceOrderLimit }}
+              reviews={reviews}
+              onReview={reviewPause}
+            />
+          )}
+          {plan && !plan.unpriced.length ? <LeftOut plan={plan} /> : null}
         </div>
       </div>
     </>

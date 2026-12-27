@@ -1,6 +1,6 @@
 import type { AllocationRow, NextResult } from "@portifolio-tracker/shared";
 import { describe, expect, it } from "vitest";
-import { buildReviewQueue } from "./queue";
+import { buildReviewQueue, selectReview } from "./queue";
 
 const today = "2026-12-26";
 
@@ -118,5 +118,37 @@ describe("review queue", () => {
 
     expect(next("weight")).toBe("ZED3");
     expect(next("ticker")).toBe("ABC3");
+  });
+});
+describe("quarter selection", () => {
+  const queue = buildReviewQueue(
+    [asset("ITUB3"), asset("FUND")],
+    [release("ITUB3", "2027-01-27")],
+    today,
+    "held",
+    "date",
+  );
+
+  it("supports manual notes without inventing a release or changing the queue", () => {
+    const item = selectReview(queue, today, "FUND", "2026Q2");
+    expect(item).toMatchObject({
+      period: "2026Q2",
+      cycle: { status: "unscheduled", period: null, nextResultDate: null },
+    });
+    expect(queue.due.map((item) => item.row.ticker)).toEqual(["ITUB3"]);
+  });
+
+  it("keeps the inferred due period independent of the quarter being edited", () => {
+    expect(selectReview(queue, today, "ITUB3", "2025Q1")).toMatchObject({
+      period: "2025Q1",
+      cycle: { period: "2026Q3" },
+    });
+    expect(selectReview(queue, today, "ITUB3", "2027Q1")?.period).toBe(
+      "2026Q3",
+    );
+    expect(selectReview(queue, today, "UNKNOWN", "2026Q1")?.period).toBe(
+      "2026Q3",
+    );
+    expect(selectReview(queue, today, "FUND")?.period).toBe("2026Q3");
   });
 });

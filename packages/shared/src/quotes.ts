@@ -17,6 +17,16 @@ export const QUOTE_SOURCE_IDS = ["yahoo", "manual"] as const;
 export const quoteSourceSchema = z.enum(QUOTE_SOURCE_IDS);
 export type QuoteSource = z.infer<typeof quoteSourceSchema>;
 
+/** What the user can verify about a price before acting on a plan. */
+export const quoteObservationSchema = z.object({
+  source: quoteSourceSchema,
+  /** A user-entered price has no known observation day. */
+  asOf: isoDate.nullable(),
+  /** The cached provider quote expired and was served while refreshing. */
+  stale: z.boolean(),
+});
+export type QuoteObservation = z.infer<typeof quoteObservationSchema>;
+
 export const QUOTE_SOURCE_LABELS: Record<QuoteSource, string> = {
   yahoo: "Yahoo Finance (free, delayed)",
   manual: "Manual prices",

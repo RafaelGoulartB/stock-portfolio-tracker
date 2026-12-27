@@ -2,9 +2,14 @@ import { z } from "zod";
 import { categoryIdSchema } from "./categories";
 import { planPositionSchema } from "./contribution";
 import { currencySchema } from "./currency";
-import { nonNegativeDecimal, positiveDecimal, signedDecimal } from "./decimal";
+import {
+  isoDate,
+  nonNegativeDecimal,
+  positiveDecimal,
+  signedDecimal,
+} from "./decimal";
 import { fxResolutionFields } from "./fx";
-import { quoteSourceSchema } from "./quotes";
+import { quoteObservationSchema, quoteSourceSchema } from "./quotes";
 import { gradeSchema } from "./score";
 import { assetClassSchema, tickerSchema } from "./transactions";
 
@@ -183,6 +188,11 @@ export type UpsertAllocationAssetInput = z.input<
  * leave the difference in cash in between. Assets left out keep theirs.
  */
 export const setTargetsInput = z.object({
+  /** All assigned weights visible when the editor opened, excluding cash. */
+  expected: z
+    .array(z.object({ ticker: tickerSchema, targetWeight: weightRatio }))
+    .max(5000)
+    .optional(),
   targets: z
     .array(
       z.object({ ticker: tickerSchema, targetWeight: weightRatio.nullable() }),
@@ -226,7 +236,8 @@ export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
 
 /** Adds money to the cash balance, whatever it is by the time this arrives. */
 export const addCashInput = z.object({
-  /** Chosen by the client; repeating the latest addition changes nothing. */
+  appliedOn: isoDate.optional(),
+  /** Stable across retries of the same checklist line. */
   id: z.uuid(),
   amount: positiveDecimal,
   displayCurrency: currencySchema,
@@ -235,6 +246,15 @@ export const addCashInput = z.object({
 });
 
 export type AddCashInput = z.input<typeof addCashInput>;
+
+/** A debit must still refer to the exact balance used in the projection. */
+export const reuseCashInput = addCashInput.extend({
+  expectedBalanceBrl: nonNegativeDecimal,
+});
+export const reverseCashInput = z.object({ id: z.uuid() });
+export const cashHistoryInput = z.object({
+  page: z.number().int().min(0).max(100000),
+});
 
 /**
  * Drops the analysis metadata of a ticker. Transactions and quarterly
@@ -250,6 +270,7 @@ export const reorderAllocationInput = z.object({
 
 export type ReorderAllocationInput = z.input<typeof reorderAllocationInput>;
 
+export const REVIEW_NOTES_MAX = 2000;
 export const upsertAssetReviewInput = z.object({
   ticker: tickerSchema,
   period: reviewPeriodSchema,
@@ -257,7 +278,7 @@ export const upsertAssetReviewInput = z.object({
   notes: z
     .string()
     .trim()
-    .max(2000, "Use at most 2000 characters")
+    .max(REVIEW_NOTES_MAX, "Use at most 2000 characters")
     .nullable()
     .optional(),
   fairValue: fairValueSchema.nullable().optional(),
@@ -303,6 +324,7 @@ export const allocationRowSchema = z.object({
   averagePrice: z.string(),
   /** Native-currency market price, `null` when no quote resolved. */
   marketPrice: z.string().nullable(),
+  quoteObservation: quoteObservationSchema.optional(),
   /** Same price in the display currency, `null` without a quote or rate. */
   convertedMarketPrice: z.string().nullable(),
   /** Position value in the display currency, `null` without a quote. */
@@ -374,6 +396,13 @@ export const allocationRowSchema = z.object({
 });
 
 export type AllocationRow = z.infer<typeof allocationRowSchema>;
+
+/** Watch-only tickers have no money at stake even if a quote is missing. */
+export function unpricedHolding(
+  row: Pick<AllocationRow, "hasPosition" | "marketValue">,
+) {
+  return row.hasPosition && row.marketValue === null;
+}
 
 export const allocationSummarySchema = z.object({
   displayCurrency: currencySchema,

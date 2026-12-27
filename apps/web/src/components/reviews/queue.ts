@@ -3,7 +3,9 @@ import {
   CASH_TICKER,
   type NextResult,
 } from "@portifolio-tracker/shared";
+import { quarterWindow, toQuarter } from "@/lib/quarters";
 import {
+  lastCompletedQuarter,
   type ReviewCycle,
   reviewCycle,
 } from "../../../../api/src/domain/review-cycle";
@@ -62,4 +64,37 @@ export function buildReviewQueue(
     due: scheduled.filter((item) => item.cycle.status === "due"),
     unscheduled,
   };
+}
+/** A manual review never adds a release or an obligation to the calendar. */
+export function selectReview(
+  queue: ReturnType<typeof buildReviewQueue>,
+  today: string,
+  ticker?: string,
+  requestedPeriod?: string,
+) {
+  const manual = queue.unscheduled.find((row) => row.ticker === ticker);
+  const item = manual
+    ? { row: manual, cycle: reviewCycle(manual, undefined, today) }
+    : (queue.scheduled.find((item) => item.row.ticker === ticker) ??
+      queue.due[0]);
+  if (!item) return null;
+
+  const last = lastCompletedQuarter(today);
+  const periods = Array.from(
+    new Set([
+      ...quarterWindow(toQuarter(last), 12).map((quarter) => quarter.key),
+      ...item.row.reviews
+        .filter((review) => review.period <= last)
+        .map((review) => review.period),
+    ]),
+  )
+    .sort()
+    .reverse();
+  const period =
+    requestedPeriod &&
+    item.row.ticker === ticker &&
+    periods.includes(requestedPeriod)
+      ? requestedPeriod
+      : (item.cycle.period ?? last);
+  return { ...item, period, periods };
 }

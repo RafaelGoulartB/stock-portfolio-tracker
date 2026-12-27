@@ -16,10 +16,14 @@ Portfolio Tracker records investment transactions and turns them into positions,
 ## Explore a portfolio
 
 - **Positions:** review market value, average cost, open results, and the mix of Brazilian and US assets.
-- **Allocation:** compare target weights with current holdings, review quarterly grades and fair values, and see how full each target is.
-- **Contribution planning:** type an amount and get a short list of orders that fills the emptiest targets first. Cash counts: its target is whatever you leave unassigned. Assets whose price halved in a year, or that you rated poorly, wait for your confirmation. Nothing is recorded until you register the trades.
-- **Overview:** open the app to a short list of what needs a decision: money left to invest, results to grade, theses to check.
-- **Goals:** set a monthly income or portfolio value to reach, see when your planned contribution gets there under conservative, base and optimistic real returns, and review how much new money you have added each month.
+- **Allocation** — Set targets by asset or resize a class proportionally. Test hypothetical losses in money and compare the effect on existing and planned weights before saving.
+- **Quarterly reviews** — Filter holdings and watch-only assets, order upcoming reports by date, check the evidence against your thesis and keep a follow-up for next quarter.
+- **Contribution planning** — Enter new money. The planner fills the lowest ratios to target within asset and class budgets. Unassigned weight belongs to cash, including liquid investments such as Tesouro Selic. Review pauses and compare an optional purchase cap. Reusing existing cash requires entering a maximum to use or a minimum to keep for this deposit. The cash target still applies. For new USD purchases funded in BRL, you can replace the estimated conversion cost with your broker’s all-in percentage. The app never places a trade.
+- **Performance** — Choose an opening close after a batch import. Keep the original cost basis and measure subsequent returns and benchmarks from that date. Check which closes are estimated before comparing.
+- **Overview** — Track the remaining monthly amount in the goal currency. Confirm broker costs and cash movements, then compare the estimate to the actual net deposits on a statement. Daily changes are optional.
+- **Goals** — Compare a savings pause or a different contribution with the saved plan. Test withdrawals under the same loss at the beginning and end of retirement. These are illustrations in today's money with no guarantee of future results.
+
+[How the planner works and what was tested](tasks/plan-contribution-score.md) · [Goal assumptions and limits](tasks/plan-goals.md)
 
 ### Allocation targets and quarterly reviews
 
@@ -53,6 +57,8 @@ Portfolio Tracker records investment transactions and turns them into positions,
 Account data is stored in PostgreSQL and isolated by authenticated user. Passwords are hashed with scrypt, session cookies contain a random token whose SHA-256 hash is stored by the API, and sessions expire after 30 days. Portfolio backups are account-scoped and never include passwords or sessions.
 
 Money, prices, quantities, rates, percentages, and grades are stored as PostgreSQL `numeric(22, 8)`. Decimal values cross the API as strings; presentation formatting does not change stored values. Quote and FX providers can fail independently, so missing or stale market data remains distinct from a real zero price.
+
+Checklist cash movements and statement corrections require migrations `0020` and `0021`. Use the normal ordered migrations before running this version against a development database. Backup v16 includes both kinds of record. [Backup compatibility and restore behavior](tasks/plan-data-backup.md).
 
 ## Market data
 

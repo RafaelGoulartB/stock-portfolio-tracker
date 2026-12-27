@@ -44,7 +44,9 @@ import {
   formatSignedMoney,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { ContributionHistory } from "./types";
+import { CashHistory } from "./cash-history";
+import { StatementDialog } from "./statement-dialog";
+import type { GoalOverview } from "./types";
 
 /** Months shown in the bar chart; the yearly table covers the rest. */
 const CHART_MONTHS = 24;
@@ -82,14 +84,8 @@ function Figure({
  * New money per month, derived from the trade log, against the planned
  * monthly contribution when a goal is set.
  */
-export function ContributionsCard({
-  contributions,
-  planned,
-}: {
-  contributions: ContributionHistory;
-  /** Planned monthly contribution in the display currency, if any. */
-  planned: string | null;
-}) {
+export function ContributionsCard({ overview }: { overview: GoalOverview }) {
+  const { contributions, plannedMonthlyContribution: planned } = overview;
   const { i18n } = useLingui();
   const currency = contributions.displayCurrency as CurrencyCode;
   const recent = contributions.recent;
@@ -153,17 +149,60 @@ export function ContributionsCard({
           <Trans id="goals.contributionsTitle">Contributions</Trans>
         </CardTitle>
         <CardDescription>
-          <Trans id="goals.contributionsDescription">
-            New money per month, from your transactions: buys with fees minus
-            sale proceeds.
+          <Trans id="goals.flowDescription">
+            Estimated net contributions include purchases and fees, less
+            proceeds from sales, plus cash added or minus cash reused in the
+            checklist.
           </Trans>
         </CardDescription>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <StatementDialog overview={overview} />
+          <CashHistory />
+        </div>
+        {overview.goal && overview.goal.currency !== currency ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="statement.currencyBasis">
+              The monthly budget is checked in {overview.goal.currency} first.
+              The chart uses transaction and statement rates, so the display
+              amounts may differ.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.adjustments.length ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="statement.inHistory">
+              These totals include your statement adjustments. Review them after
+              importing more trades or updating exchange rates.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.incompleteMonths.length > 0 ? (
+          <p role="status" className="text-sm text-caution">
+            <Trans id="goals.missingFlowRate">
+              Partial totals. Some movements have no exchange rate.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.approximatedCash > 0 ||
+        contributions.adjustments.some(
+          (item) =>
+            item.currency !== currency &&
+            !item.usdBrlRate &&
+            item.converted !== null,
+        ) ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="statement.estimatedCash">
+              Cash movements and adjustments without a recorded rate use today’s
+              rate.
+            </Trans>
+          </p>
+        ) : null}
       </CardHeader>
       {contributions.months.length === 0 ? (
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <p className="text-sm text-muted-foreground">
-            <Trans id="goals.noContributions">
-              No transactions yet, so there is no contribution history.
+            <Trans id="goals.noFlows">
+              No contributions to display in this currency yet.
             </Trans>
           </p>
           <Button asChild size="sm">
@@ -213,7 +252,11 @@ export function ContributionsCard({
             />
             <Figure
               label={<Trans id="goals.thisMonth">This month so far</Trans>}
-              value={formatSignedMoney(contributions.currentMonth, currency)}
+              value={
+                contributions.currentMonthIncomplete
+                  ? "—"
+                  : formatSignedMoney(contributions.currentMonth, currency)
+              }
             />
           </div>
 
@@ -351,11 +394,11 @@ export function ContributionsCard({
             </Table>
             <div className="space-y-2 text-xs text-muted-foreground">
               <p>
-                <Trans id="goals.contributionsCaveat">
-                  There is no cash ledger, so a sale reinvested in a later month
-                  shows as money taken out and then put back, and reinvested
-                  dividends count as new money. Cash balance changes are not
-                  trades and do not count.
+                <Trans id="goals.flowLimits">
+                  This estimate can differ from deposits. Imported holdings and
+                  reinvested dividends can look like new contributions. A sale
+                  and a later purchase may fall in different months. Manual cash
+                  balance edits and earlier balances are excluded.
                 </Trans>
               </p>
               {notes.map((note) => (

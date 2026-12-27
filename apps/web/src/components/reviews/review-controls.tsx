@@ -17,7 +17,11 @@ export function ReviewControls({
   scope,
   sort,
   onChange,
+  disabled,
+  partial,
 }: {
+  partial: boolean;
+  disabled: boolean;
   scope: ReviewScope;
   sort: ReviewSort;
   onChange: (scope: ReviewScope, sort: ReviewSort) => void;
@@ -32,6 +36,7 @@ export function ReviewControls({
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <ToggleGroup
+        disabled={disabled}
         type="single"
         variant="outline"
         value={scope}
@@ -58,6 +63,7 @@ export function ReviewControls({
           <Trans id="reviews.sortLabel">Sort by</Trans>
         </Label>
         <Select
+          disabled={disabled}
           value={sort}
           onValueChange={(value) => onChange(scope, value as ReviewSort)}
         >
@@ -69,7 +75,7 @@ export function ReviewControls({
               <CalendarDays aria-hidden="true" />
               <Trans id="reviews.sortDate">Next release first</Trans>
             </SelectItem>
-            {scope !== "watch" ? (
+            {scope !== "watch" && !partial ? (
               <SelectItem value="weight">
                 <ArrowDownWideNarrow aria-hidden="true" />
                 <Trans id="reviews.sortWeight">Highest weight</Trans>

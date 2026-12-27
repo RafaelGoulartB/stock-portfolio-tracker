@@ -3,6 +3,7 @@ import { transactionBrokerNoteSchema } from "./broker-note-formats";
 import { type Currency, currencySchema, DEFAULT_CURRENCY } from "./currency";
 import { isoDate, nonNegativeDecimal, positiveDecimal } from "./decimal";
 
+export const TRANSACTION_NOTES_MAX = 280;
 export const TRANSACTION_SIDES = ["buy", "sell"] as const;
 export const transactionSideSchema = z.enum(TRANSACTION_SIDES);
 export type TransactionSide = z.infer<typeof transactionSideSchema>;
@@ -116,7 +117,11 @@ export const createTransactionInput = z
      * BCB PTAX of `tradedAt`; an explicit value (a broker's rate) wins.
      */
     usdBrlRate: optionalPositiveDecimal,
-    notes: z.string().trim().max(280, "Use at most 280 characters").optional(),
+    notes: z
+      .string()
+      .trim()
+      .max(TRANSACTION_NOTES_MAX, "Use at most 280 characters")
+      .optional(),
   })
   .superRefine((input, ctx) => {
     if (input.assetClass === "cash") {

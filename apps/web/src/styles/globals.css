@@ -1,6 +1,10 @@
 @import "tailwindcss";
 @import "./theme-palettes.css";
 
+/* The component test build starts in playwright/ instead of the app root.
+   Generate the same utilities for the application components in both. */
+@source "../**/*.{ts,tsx}";
+
 @custom-variant dark (&:is(.dark *));
 
 :root,
@@ -29,6 +33,10 @@
   /* Mid-band for grades 4–6: yellow, distinct from `--gain` / `--loss` and
      from `--chart-3` (the watch-next marker). */
   --caution: oklch(0.79 0.145 95);
+  /* Labels need more contrast than fills on light cards and striped rows. */
+  --caution-text: oklch(0.46 0.105 69);
+  --gain-text: oklch(0.47 0.132 149);
+  --loss-text: oklch(0.51 0.198 27);
   /* Categorical palette: even hue steps, matched lightness and chroma so no
      slice shouts louder than the others. `--chart-10` is the neutral tail. */
   --chart-1: oklch(0.58 0.17 258);
@@ -72,6 +80,9 @@
   --gain: oklch(0.723 0.191 150.813);
   --loss: oklch(0.704 0.191 22.216);
   --caution: oklch(0.85 0.15 95);
+  --caution-text: var(--caution);
+  --gain-text: var(--gain);
+  --loss-text: oklch(0.77 0.158 22);
   --chart-1: oklch(0.68 0.16 258);
   --chart-2: oklch(0.72 0.13 172);
   --chart-3: oklch(0.79 0.15 62);
@@ -109,6 +120,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --text-color-gain: var(--gain-text);
+  --text-color-loss: var(--loss-text);
+  --text-color-caution: var(--caution-text);
   --color-gain: var(--gain);
   --color-loss: var(--loss);
   --color-caution: var(--caution);

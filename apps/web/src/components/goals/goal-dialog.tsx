@@ -14,11 +14,13 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -31,13 +33,15 @@ import {
 } from "@/components/ui/select";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { trpc } from "@/lib/api";
+import { formatMoney } from "@/lib/format";
 import {
   formatDecimalInput,
   formatPercentInput,
-  parseMoneyInput,
   parsePercentInput,
 } from "@/lib/numeric-input";
 import { queryErrorMessage } from "@/lib/trpcErrors";
+import { goalTargetValue } from "../../../../api/src/domain/goals";
+import { trialAmount } from "./types";
 
 type RateField =
   | "withdrawalRate"
@@ -62,37 +66,42 @@ function returnLabel(field: (typeof RETURN_FIELDS)[number]) {
   }
 }
 
-/**
- * Creates, edits or removes the account's goal. A new goal starts from the
- * display currency, the recent average contribution and the default real
- * returns.
- */
+/** Imported positions are not evidence of how much a user can afford. */
 export function GoalDialog({
-  goal,
+  goal: initialGoal,
   displayCurrency,
-  suggestedContribution,
   onClose,
   onSaved,
 }: {
   goal: GoalSettings | null;
   displayCurrency: Currency;
-  /** Recent average monthly contribution, offered for a new goal. */
-  suggestedContribution: string | null;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
+  // A refetch must not silently advance the revision of an open draft.
+  const [goal] = useState(initialGoal);
+  const [confirming, setConfirming] = useState(false);
   const [currency, setCurrency] = useState<Currency>(
     goal?.currency ?? displayCurrency,
   );
   const [targetKind, setTargetKind] = useState<GoalTargetKind>(
     goal?.targetKind ?? "income",
   );
-  const [targetAmount, setTargetAmount] = useState(
-    formatDecimalInput(goal?.targetAmount ?? null),
-  );
-  const [monthlyContribution, setMonthlyContribution] = useState(
-    formatDecimalInput(goal?.monthlyContribution ?? suggestedContribution),
-  );
+  // Switching units never reinterprets income as capital, or reais as dollars.
+  // Keeping the typed drafts separate also makes a switch reversible.
+  const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const targetKey = `${currency}-${targetKind}`;
+  const savedTarget =
+    goal?.currency === currency && goal.targetKind === targetKind
+      ? goal.targetAmount
+      : null;
+  const savedMonthly =
+    goal?.currency === currency ? goal.monthlyContribution : null;
+  const targetAmount = amounts[targetKey] ?? formatDecimalInput(savedTarget);
+  const monthlyContribution =
+    amounts[currency] ?? formatDecimalInput(savedMonthly);
+  const changeAmount = (key: string, value: string) =>
+    setAmounts((current) => ({ ...current, [key]: value }));
   const [targetMonth, setTargetMonth] = useState(goal?.targetMonth ?? "");
   const [rates, setRates] = useState<Record<RateField, string>>(() => ({
     withdrawalRate: formatPercentInput(
@@ -109,13 +118,22 @@ export function GoalDialog({
     ),
   }));
 
+  function onError(error: { message: string }) {
+    if (error.message === "GOAL_CHANGED") {
+      setConfirming(false);
+      void onSaved();
+    } else {
+      toast.error(queryErrorMessage(error));
+    }
+  }
+
   const save = trpc.goals.save.useMutation({
     onSuccess: async () => {
       toast.success(t({ id: "goals.saved", message: "Goal saved" }));
       await onSaved();
       onClose();
     },
-    onError: (error) => toast.error(queryErrorMessage(error)),
+    onError,
   });
   const remove = trpc.goals.remove.useMutation({
     onSuccess: async () => {
@@ -123,17 +141,22 @@ export function GoalDialog({
       await onSaved();
       onClose();
     },
-    onError: (error) => toast.error(queryErrorMessage(error)),
+    onError,
   });
 
   const parsed = goalSettingsInput.safeParse({
     currency,
     targetKind,
-    targetAmount: parseMoneyInput(targetAmount) ?? "",
+    targetAmount:
+      (amounts[targetKey] === undefined
+        ? savedTarget
+        : trialAmount(targetAmount, currency)) ?? "",
     monthlyContribution:
       monthlyContribution.trim() === ""
         ? "0"
-        : (parseMoneyInput(monthlyContribution) ?? ""),
+        : ((amounts[currency] === undefined
+            ? savedMonthly
+            : trialAmount(monthlyContribution, currency)) ?? ""),
     withdrawalRate: parsePercentInput(rates.withdrawalRate) ?? "",
     conservativeReturn: parsePercentInput(rates.conservativeReturn) ?? "",
     baseReturn: parsePercentInput(rates.baseReturn) ?? "",
@@ -147,18 +170,34 @@ export function GoalDialog({
   );
   const returnsInvalid = RETURN_FIELDS.some((field) => invalid.has(field));
   const busy = save.isPending || remove.isPending;
+  const stale =
+    save.error?.message === "GOAL_CHANGED" ||
+    remove.error?.message === "GOAL_CHANGED" ||
+    initialGoal?.updatedAt !== goal?.updatedAt;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (parsed.success) save.mutate(parsed.data);
+    if (parsed.success && !busy && !stale && !confirming)
+      save.mutate({
+        ...parsed.data,
+        expectedUpdatedAt: goal?.updatedAt ?? null,
+      });
   }
 
   const setRate = (field: RateField, value: string) =>
     setRates((current) => ({ ...current, [field]: value }));
 
   return (
-    <Dialog open onOpenChange={(next) => (next ? undefined : onClose())}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next && !busy) onClose();
+      }}
+    >
+      <DialogContent
+        showCloseButton={!busy}
+        className="max-h-[90dvh] overflow-y-auto sm:max-w-lg"
+      >
         <form onSubmit={submit} className="space-y-5">
           <DialogHeader>
             <DialogTitle>
@@ -170,13 +209,14 @@ export function GoalDialog({
             </DialogTitle>
             <DialogDescription>
               <Trans id="goals.dialogDescription">
-                State the goal in today&apos;s money. Returns are real (above
-                inflation), so the projection needs no inflation guess.
+                Use today&apos;s money. Enter annual returns after inflation,
+                fees and taxes. Use a minus sign to test a loss of purchasing
+                power.
               </Trans>
             </DialogDescription>
           </DialogHeader>
 
-          <fieldset className="space-y-2">
+          <fieldset className="min-w-0 space-y-2">
             <legend className="text-sm font-medium">
               <Trans id="goals.targetKind">The goal is</Trans>
             </legend>
@@ -184,6 +224,7 @@ export function GoalDialog({
               type="single"
               variant="outline"
               size="sm"
+              aria-label={t({ id: "goals.targetKind", message: "The goal is" })}
               value={targetKind}
               onValueChange={(value) =>
                 value && setTargetKind(value as GoalTargetKind)
@@ -217,8 +258,13 @@ export function GoalDialog({
                 id="goal-target-amount"
                 inputMode="decimal"
                 value={targetAmount}
-                onChange={(event) => setTargetAmount(event.target.value)}
-                aria-invalid={invalid.has("targetAmount") || undefined}
+                onChange={(event) =>
+                  changeAmount(targetKey, event.target.value)
+                }
+                aria-invalid={
+                  (targetAmount !== "" && invalid.has("targetAmount")) ||
+                  undefined
+                }
                 autoFocus
               />
             </div>
@@ -256,7 +302,8 @@ export function GoalDialog({
                 inputMode="decimal"
                 placeholder="0"
                 value={monthlyContribution}
-                onChange={(event) => setMonthlyContribution(event.target.value)}
+                onChange={(event) => changeAmount(currency, event.target.value)}
+                aria-describedby="goal-budget-hint"
                 aria-invalid={invalid.has("monthlyContribution") || undefined}
               />
             </div>
@@ -272,6 +319,34 @@ export function GoalDialog({
                 aria-invalid={invalid.has("targetMonth") || undefined}
               />
             </div>
+          </div>
+
+          <div className="-mt-2 space-y-1.5 text-xs text-muted-foreground">
+            <p id="goal-budget-hint">
+              <Trans id="goals.budgetHint">
+                Use what you can set aside each month after expenses and
+                reserves. Leave blank for zero. Imported purchases can distort
+                the historical average.
+              </Trans>
+            </p>
+            {currency !== (goal?.currency ?? displayCurrency) ||
+            targetKind !== (goal?.targetKind ?? "income") ? (
+              <p role="status">
+                <Trans id="goals.amountUnits">
+                  Enter amounts for the selected goal and currency. Switch back
+                  to recover what you typed earlier.
+                </Trans>
+              </p>
+            ) : null}
+            {(targetAmount && invalid.has("targetAmount")) ||
+            invalid.has("monthlyContribution") ? (
+              <p role="alert" className="text-destructive">
+                <Trans id="goals.invalidMoney">
+                  Enter a positive target and a monthly contribution of zero or
+                  more in {currency}, with up to two decimal places.
+                </Trans>
+              </p>
+            ) : null}
           </div>
 
           <div className="space-y-2">
@@ -296,8 +371,8 @@ export function GoalDialog({
               className="text-xs text-muted-foreground"
             >
               <Trans id="goals.withdrawalHint">
-                Share of the portfolio you would live on each year. 4% is a
-                common rule of thumb for decades of withdrawals.
+                Share of your starting balance for the first year. The default
+                of 4% is an example. The money can run out.
               </Trans>
             </p>
           </div>
@@ -317,7 +392,7 @@ export function GoalDialog({
                   </Label>
                   <Input
                     id={`goal-${field}`}
-                    inputMode="decimal"
+                    inputMode="text"
                     value={rates[field]}
                     onChange={(event) => setRate(field, event.target.value)}
                     aria-invalid={returnsInvalid || undefined}
@@ -328,33 +403,108 @@ export function GoalDialog({
             {returnsInvalid ? (
               <p className="text-xs text-destructive" role="alert">
                 <Trans id="goals.returnsInvalid">
-                  Use returns from 0% to 20%, ordered from conservative to
+                  Use returns from −100% to 20%, ordered from conservative to
                   optimistic.
                 </Trans>
               </p>
             ) : null}
           </fieldset>
 
+          {parsed.success ? (
+            <p
+              className="rounded-lg bg-muted/60 px-3 py-2 text-sm tabular-nums"
+              role="status"
+            >
+              <Trans id="goals.confirmBudget">
+                Portfolio target{" "}
+                {formatMoney(
+                  goalTargetValue(
+                    targetKind,
+                    parsed.data.targetAmount,
+                    parsed.data.withdrawalRate,
+                  ),
+                  currency,
+                )}{" "}
+                · Monthly contribution{" "}
+                {formatMoney(parsed.data.monthlyContribution, currency)}
+              </Trans>
+            </p>
+          ) : null}
+          {stale ? (
+            <p
+              role="alert"
+              className="rounded-md border border-caution/40 bg-caution/5 p-3 text-sm"
+            >
+              <Trans id="goals.stale">
+                Your goal changed elsewhere. Close this draft and reopen the
+                current goal to edit it.
+              </Trans>
+            </p>
+          ) : null}
           <DialogFooter className="gap-2 sm:justify-between">
             {goal ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive hover:text-destructive"
-                onClick={() => remove.mutate()}
-                disabled={busy}
+              <Dialog
+                open={confirming && !stale}
+                onOpenChange={(open) => {
+                  if (!busy) setConfirming(open);
+                }}
               >
-                <Trash2 aria-hidden="true" />
-                <Trans id="goals.remove">Remove goal</Trans>
-              </Button>
+                <DialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="text-destructive hover:text-destructive"
+                    disabled={busy || stale}
+                  >
+                    <Trash2 aria-hidden="true" />
+                    <Trans id="goals.remove">Remove goal</Trans>
+                  </Button>
+                </DialogTrigger>
+                <DialogContent showCloseButton={!busy}>
+                  <DialogHeader>
+                    <DialogTitle>
+                      <Trans id="goals.removeTitle">Remove your goal?</Trans>
+                    </DialogTitle>
+                    <DialogDescription>
+                      <Trans id="goals.removeDescription">
+                        This removes your savings plan and projections. Your
+                        investments, cash balance and statement adjustments stay
+                        in your account.
+                      </Trans>
+                    </DialogDescription>
+                  </DialogHeader>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button variant="outline" type="button" disabled={busy}>
+                        <Trans id="goals.keep">Keep goal</Trans>
+                      </Button>
+                    </DialogClose>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      disabled={busy || stale}
+                      onClick={() =>
+                        remove.mutate({ expectedUpdatedAt: goal.updatedAt })
+                      }
+                    >
+                      <Trans id="goals.remove">Remove goal</Trans>
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             ) : (
               <span />
             )}
             <div className="flex flex-col-reverse gap-2 sm:flex-row">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
+                disabled={busy}
+              >
                 <Trans id="goals.cancel">Cancel</Trans>
               </Button>
-              <Button type="submit" disabled={!parsed.success || busy}>
+              <Button type="submit" disabled={!parsed.success || busy || stale}>
                 {save.isPending ? (
                   <Loader2 className="animate-spin" aria-hidden="true" />
                 ) : null}

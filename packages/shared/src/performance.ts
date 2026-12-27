@@ -24,6 +24,11 @@ export const performanceHistoryInput = z.object({
   displayCurrency: currencySchema.default("BRL"),
   /** Number of monthly returns to compute, ending in the current month. */
   months: z.number().int().min(3).max(60).default(DEFAULT_PERFORMANCE_WINDOW),
+  /** Measure from this completed month's closing value, inside the window. */
+  afterMonth: z
+    .string()
+    .regex(/^\d{4}-(0[1-9]|1[0-2])$/)
+    .optional(),
   quoteSource: quoteSourceSchema.default("yahoo"),
   /** Per-ticker native prices for `manual` quotes, keyed by upper-case ticker. */
   manualPrices: z.record(z.string(), positiveDecimal).optional(),

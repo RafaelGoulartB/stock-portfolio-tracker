@@ -1,4 +1,5 @@
 import type {
+  ContributionAdjustment,
   Currency,
   GoalScenario,
   GoalTargetKind,
@@ -9,7 +10,6 @@ import {
   type Decimal,
   div,
   formatDecimal,
-  isZero,
   mul,
   sub,
   toDecimal,
@@ -24,6 +24,7 @@ import {
 const MONEY_PLACES = 2;
 const RATE_PLACES = 6;
 const ONE = toDecimal("1");
+const CENT = toDecimal("0.01");
 const TWELVE = toDecimal("12");
 const MONTHS_PER_YEAR = 12;
 /** Shortest chart, so a goal already in reach still shows a trajectory. */
@@ -44,7 +45,7 @@ export function addMonths(month: string, count: number): string {
   const shiftedYear = Math.floor(total / MONTHS_PER_YEAR);
   const shiftedMonth = (total % MONTHS_PER_YEAR) + 1;
 
-  return `${shiftedYear}-${String(shiftedMonth).padStart(2, "0")}`;
+  return `${String(shiftedYear).padStart(4, "0")}-${String(shiftedMonth).padStart(2, "0")}`;
 }
 
 /** Whole months from `from` to `to`, negative when `to` is earlier. */
@@ -60,7 +61,7 @@ export function monthsBetween(from: string, to: string): number {
 export type ContributionMonth = {
   /** `YYYY-MM`. */
   key: string;
-  /** Net new money: buys (with fees) minus sale proceeds. */
+  /** Net purchases, recorded cash flows and the optional statement correction. */
   amount: string;
 };
 
@@ -80,16 +81,63 @@ export type ContributionHistory = {
     /** Months among them with a positive net contribution. */
     monthsWithContribution: number;
   };
+  currentMonthKey: string;
+  adjustments: (ContributionAdjustment & {
+    /** Both the subtotal and reconciled net use the original statement currency. */
+    estimate: string;
+    net: string;
+    /** Whole reconciled month converted once into the display currency. */
+    converted: string | null;
+  })[];
+  incompleteMonths: string[];
+  estimatedMonths: string[];
   /** The running month so far. */
   currentMonth: string;
   /** Foreign trades without their own rate, converted at today's rate. */
   approximatedTrades: number;
   /** Foreign trades left out because no rate is known at all. */
   unconvertedTrades: number;
+  approximatedCash: number;
+  unconvertedCash: number;
+  currentMonthIncomplete: boolean;
+  /** At least one current-month entry uses today's FX as a fallback. */
+  currentMonthEstimated: boolean;
 };
 
+/**
+ * A net sale can be a withdrawal for living expenses. It never increases a
+ * planned savings budget. A partial month cannot support a suggested amount.
+ */
+export function remainingMonthlyContribution(
+  planned: string | null,
+  history: Pick<ContributionHistory, "currentMonth" | "currentMonthIncomplete">,
+): string | null {
+  if (planned === null || history.currentMonthIncomplete) return null;
+  const budget = toDecimal(planned);
+  if (budget <= ZERO) return null;
+  const net = toDecimal(history.currentMonth);
+  const available =
+    net <= ZERO ? budget : net >= budget ? ZERO : sub(budget, net);
+  return formatDecimal(available, MONEY_PLACES);
+}
+
 export type ContributionHistoryInput = {
-  transactions: readonly ConsolidationInput[];
+  transactions: readonly Pick<
+    ConsolidationInput,
+    | "currency"
+    | "side"
+    | "quantity"
+    | "price"
+    | "fees"
+    | "tradedAt"
+    | "usdBrlRate"
+  >[];
+  adjustments?: readonly ContributionAdjustment[];
+  cashMovements?: readonly {
+    appliedOn: string;
+    amountBrl: string;
+    usdBrlRate: string | null;
+  }[];
   displayCurrency: Currency;
   /** Today's BRL per USD, the fallback for trades without their own rate. */
   usdBrlRate: string | null;
@@ -103,56 +151,215 @@ export type ContributionHistoryInput = {
  * classes count, fixed income included, because a deposit there is new
  * money too.
  *
- * Without a cash ledger this cannot tell a sale reinvested next month from a
+ * An explicit addition counts. Spending previously invested cash offsets
+ * purchases in the same month. Balance corrections never count.
+ * This still cannot tell a sale reinvested next month from a
  * withdrawal followed by a new contribution, nor reinvested dividends from
  * fresh money; month totals are honest about trades, not about the bank.
  */
-export function contributionHistory(
+function ledgerByMonth(
   input: ContributionHistoryInput,
-): ContributionHistory {
-  const currentMonth = monthOf(input.today);
+  statements?: ReadonlyMap<string, ContributionAdjustment>,
+) {
   const byMonth = new Map<string, Decimal>();
   let approximatedTrades = 0;
   let unconvertedTrades = 0;
-  let firstMonth: string | null = null;
+  const incomplete = new Set<string>();
+  const estimated = new Set<string>();
+  let approximatedCash = 0;
+  let unconvertedCash = 0;
+
+  for (const flow of input.cashMovements ?? []) {
+    if (flow.appliedOn > input.today) continue;
+    const key = monthOf(flow.appliedOn);
+    let delta = toDecimal(flow.amountBrl);
+    const statement = statements?.get(key);
+    if ((statement?.currency ?? input.displayCurrency) === "USD") {
+      const rate = flow.usdBrlRate ?? statement?.usdBrlRate ?? input.usdBrlRate;
+      if (rate === null) {
+        unconvertedCash++;
+        incomplete.add(key);
+        continue;
+      }
+      if (flow.usdBrlRate === null) {
+        approximatedCash++;
+        estimated.add(key);
+      }
+      delta = div(delta, toDecimal(rate));
+    }
+    byMonth.set(key, add(byMonth.get(key) ?? ZERO, delta));
+  }
 
   for (const entry of input.transactions) {
     if (entry.tradedAt > input.today) {
       continue;
     }
 
+    const key = monthOf(entry.tradedAt);
+    const statement = statements?.get(key);
+    const currency = statement?.currency ?? input.displayCurrency;
     const native = tradeCashTotal(entry);
     let amount: Decimal;
 
-    if (entry.currency === input.displayCurrency) {
+    if (entry.currency === currency) {
       amount = toDecimal(native);
     } else {
-      const rate = entry.usdBrlRate ?? input.usdBrlRate;
+      const rate =
+        entry.usdBrlRate ?? statement?.usdBrlRate ?? input.usdBrlRate;
 
       if (rate == null) {
         unconvertedTrades += 1;
+        incomplete.add(key);
         continue;
       }
 
       if (entry.usdBrlRate == null) {
         approximatedTrades += 1;
+        estimated.add(key);
       }
 
-      amount = toDecimal(
-        convertMoney(native, entry.currency, input.displayCurrency, rate),
-      );
+      amount = toDecimal(convertMoney(native, entry.currency, currency, rate));
     }
 
-    const key = monthOf(entry.tradedAt);
     const signed = entry.side === "buy" ? amount : -amount;
 
     byMonth.set(key, add(byMonth.get(key) ?? ZERO, signed));
-
-    if (firstMonth === null || key < firstMonth) {
-      firstMonth = key;
-    }
   }
 
+  return {
+    byMonth,
+    estimated,
+    incomplete,
+    approximatedTrades,
+    unconvertedTrades,
+    approximatedCash,
+    unconvertedCash,
+  };
+}
+
+/** Recheck the exact subtotal shown in the editor, without an earlier correction. */
+export function contributionEstimate(
+  input: ContributionHistoryInput,
+  month: string,
+) {
+  const { byMonth, incomplete } = ledgerByMonth(input);
+  return incomplete.has(month)
+    ? null
+    : formatDecimal(byMonth.get(month) ?? ZERO, MONEY_PLACES);
+}
+
+/** A difference, so later trades are counted and no imported holding is rewritten. */
+export function contributionDifference(actualNet: string, estimate: string) {
+  return formatDecimal(
+    sub(toDecimal(actualNet), toDecimal(estimate)),
+    MONEY_PLACES,
+  );
+}
+
+/**
+ * Treat the plan's currency as the unit of the savings decision. Converting
+ * each receipt directly for a foreign display can make a fully funded month
+ * appear short. Reuse the same flow rules on this month only.
+ */
+export function monthlyBudget(
+  input: ContributionHistoryInput,
+  history: ContributionHistory,
+  goal: { currency: Currency; monthlyContribution: string },
+) {
+  const key = history.currentMonthKey;
+  const source =
+    goal.currency === input.displayCurrency
+      ? history
+      : contributionHistory({
+          ...input,
+          displayCurrency: goal.currency,
+          transactions: input.transactions.filter(
+            (entry) => monthOf(entry.tradedAt) === key,
+          ),
+          cashMovements: input.cashMovements?.filter(
+            (entry) => monthOf(entry.appliedOn) === key,
+          ),
+          adjustments: input.adjustments?.filter(
+            (entry) => entry.month === key,
+          ),
+        });
+  const toDisplay = (value: string | null) =>
+    value === null
+      ? null
+      : goal.currency === input.displayCurrency
+        ? value
+        : input.usdBrlRate
+          ? convertMoney(
+              value,
+              goal.currency,
+              input.displayCurrency,
+              input.usdBrlRate,
+            )
+          : null;
+  const nativeAmount = source.currentMonthIncomplete
+    ? null
+    : source.currentMonth;
+  return {
+    nativeAmount,
+    amount: toDisplay(nativeAmount),
+    estimated: source.currentMonthEstimated,
+    remaining: toDisplay(
+      remainingMonthlyContribution(goal.monthlyContribution, source),
+    ),
+  };
+}
+
+export function contributionHistory(
+  input: ContributionHistoryInput,
+): ContributionHistory {
+  const currentMonth = monthOf(input.today);
+  const {
+    byMonth,
+    estimated,
+    incomplete,
+    approximatedTrades,
+    unconvertedTrades,
+    approximatedCash,
+    unconvertedCash,
+  } = ledgerByMonth(
+    input,
+    new Map(input.adjustments?.map((entry) => [entry.month, entry])),
+  );
+  const adjustments: ContributionHistory["adjustments"] = [];
+  for (const adjustment of input.adjustments ?? []) {
+    const key = adjustment.month;
+    if (key > currentMonth) continue;
+    const estimate = formatDecimal(byMonth.get(key) ?? ZERO, MONEY_PLACES);
+    // The statement reconciles a whole month. Converting its signed difference
+    // alone mixes the statement FX with individual trade rates a second time.
+    const net = formatDecimal(
+      add(toDecimal(estimate), toDecimal(adjustment.amount)),
+      MONEY_PLACES,
+    );
+    const rate = adjustment.usdBrlRate ?? input.usdBrlRate;
+    const foreign = adjustment.currency !== input.displayCurrency;
+    const converted =
+      foreign && !rate
+        ? null
+        : convertMoney(
+            net,
+            adjustment.currency,
+            input.displayCurrency,
+            rate ?? "1",
+          );
+    adjustments.push({ ...adjustment, estimate, net, converted });
+    if (converted === null) {
+      byMonth.delete(key);
+      incomplete.add(key);
+      continue;
+    }
+    if (foreign && !adjustment.usdBrlRate) estimated.add(key);
+    byMonth.set(key, toDecimal(converted));
+  }
+
+  let firstMonth: string | null = null;
+  for (const key of byMonth.keys())
+    if (firstMonth === null || key < firstMonth) firstMonth = key;
   const months: ContributionMonth[] = [];
 
   if (firstMonth !== null) {
@@ -212,6 +419,14 @@ export function contributionHistory(
     ),
     approximatedTrades,
     unconvertedTrades,
+    approximatedCash,
+    unconvertedCash,
+    currentMonthKey: currentMonth,
+    adjustments,
+    incompleteMonths: [...incomplete].sort(),
+    estimatedMonths: [...estimated].sort(),
+    currentMonthIncomplete: incomplete.has(currentMonth),
+    currentMonthEstimated: estimated.has(currentMonth),
   };
 }
 
@@ -236,16 +451,23 @@ export function goalTargetValue(
   );
 }
 
-/**
- * Monthly rate equivalent to a yearly one, `(1 + yearly)^(1/12) - 1`. The
- * twelfth root has no exact decimal form, so it is taken on a float and
- * rounded to the ledger's 8 places; over the longest projection the error
- * stays below a millionth of the value.
- */
+/** Round the twelfth root of yearly growth once, at ledger precision. */
 export function monthlyRate(yearly: string): Decimal {
-  const rate = (1 + Number(yearly)) ** (1 / MONTHS_PER_YEAR) - 1;
+  const annual = toDecimal(yearly);
+  if (annual < -ONE)
+    throw new RangeError("Annual returns cannot be below -100%");
 
-  return toDecimal(rate.toFixed(8));
+  // Compare midpoint powers as integers. Multiplying by 2^12 keeps the
+  // half-unit used for rounding exact even for very small annual returns.
+  const scaledGrowth = (ONE + annual) * ONE ** 11n * 2n ** 12n;
+  let low = annual < ZERO ? ONE + annual : ONE;
+  let high = annual < ZERO ? ONE : ONE + annual;
+  while (low < high) {
+    const middle = (low + high) / 2n;
+    if ((2n * middle + 1n) ** 12n <= scaledGrowth) low = middle + 1n;
+    else high = middle;
+  }
+  return low - ONE;
 }
 
 export type GoalProjectionPoint = {
@@ -258,15 +480,15 @@ export type GoalScenarioProjection = {
   scenario: GoalScenario;
   /** Real yearly return assumed. */
   annualReturn: string;
-  /** Months from now until the goal is reached, `0` if it already is. */
+  /** Months to the first crossing, `0` if the balance already reaches the goal. */
   monthsToTarget: number | null;
   /** `YYYY-MM` the goal is reached, `null` past the longest projection. */
   reachMonth: string | null;
   /** Value at the target month with the planned contribution. */
   valueAtTargetMonth: string | null;
-  /** Monthly contribution that reaches the goal exactly at the target month. */
+  /** Least whole-cent payment that funds the goal by the deadline, after any pause. */
   requiredMonthlyContribution: string | null;
-  /** Whether the planned contribution reaches the goal by the target month. */
+  /** Whether the balance covers the goal at the deadline, even after an earlier crossing. */
   onTrack: boolean | null;
   /** Yearly points from now to the horizon. */
   points: GoalProjectionPoint[];
@@ -274,10 +496,10 @@ export type GoalScenarioProjection = {
 
 export type GoalProjection = {
   targetValue: string;
-  /** Monthly income the target value pays at the withdrawal rate. */
-  targetMonthlyIncome: string;
-  /** Monthly income today's value would pay at the withdrawal rate. */
-  sustainableMonthlyIncome: string;
+  /** Initial monthly withdrawal at the target balance. */
+  targetMonthlyWithdrawal: string;
+  /** Initial monthly withdrawal at the current balance, not earned income. */
+  currentMonthlyWithdrawal: string;
   /** Current value over the target value, not capped at 1. */
   progress: string;
   /** Months from now until the target month, `null` without one. */
@@ -295,6 +517,8 @@ export type GoalProjectionInput = {
   scenarios: readonly { scenario: GoalScenario; annualReturn: string }[];
   /** `YYYY-MM`, optional. */
   targetMonth: string | null;
+  /** Number of initial months with no contributions, for a what-if run. */
+  pauseMonths?: number;
   /** `YYYY-MM` the projection starts from. */
   currentMonth: string;
 };
@@ -316,6 +540,7 @@ function simulate(
   rate: Decimal,
   target: Decimal,
   months: number,
+  pauseMonths: number,
 ): Simulation {
   const growth = add(ONE, rate);
   const values: Decimal[] = [start];
@@ -323,7 +548,7 @@ function simulate(
   let value = start;
 
   for (let month = 1; month <= months; month += 1) {
-    value = add(mul(value, growth), contribution);
+    value = add(mul(value, growth), month <= pauseMonths ? ZERO : contribution);
     values.push(value);
 
     if (monthsToTarget === null && value >= target) {
@@ -335,34 +560,50 @@ function simulate(
 }
 
 /**
- * Contribution per month that turns `start` into `target` in `months`
- * months at `rate`: `(target - start * g) * rate / (g - 1)` with
- * `g = (1 + rate)^months`, or the straight split at a zero rate. Never
- * negative: a goal growth alone reaches needs nothing more.
+ * Solve the ordinary annuity in ledger units with the very same monthly
+ * rate as the chart. Keep both powers exact until the final division.
+ * Rounding each month's growth is equivalent to adding at most half a
+ * ledger unit to each payment. This bounds the first possible cent from
+ * below. Replay it once. One more cent exceeds the entire rounding interval.
  */
 function requiredContribution(
   start: Decimal,
   target: Decimal,
   rate: Decimal,
   months: number,
-): Decimal {
-  let compounded = ONE;
+): string | null {
+  if (months === 0) return start >= target ? "0.00" : null;
+  if (rate >= ZERO && start >= target) return "0.00";
 
+  const growth = add(ONE, rate);
+  const n = BigInt(months);
+  if (rate === ZERO) {
+    const divisor = n * CENT;
+    return formatDecimal(
+      ((target - start + divisor - 1n) / divisor) * CENT,
+      MONEY_PLACES,
+    );
+  }
+  const numerator = growth ** n;
+  const denominator = ONE ** n;
+  // Payment before rounding = (target - start * g^n) * (g - 1) / (g^n - 1).
+  // With negative growth both rate and power difference change sign.
+  // Keep the divisor positive for the lower bound and its ceiling in cents.
+  const gap =
+    (target * denominator - start * numerator) * (rate < ZERO ? -rate : rate);
+  const factor =
+    (rate < ZERO ? denominator - numerator : numerator - denominator) * ONE;
+  const lower = gap - factor / 2n;
+  const step = CENT * factor;
+  const payment = lower <= ZERO ? ZERO : ((lower + step - 1n) / step) * CENT;
+  let balance = start;
   for (let month = 0; month < months; month += 1) {
-    compounded = mul(compounded, add(ONE, rate));
+    balance = add(mul(balance, growth), payment);
   }
-
-  const gap = sub(target, mul(start, compounded));
-
-  if (gap <= ZERO) {
-    return ZERO;
-  }
-
-  if (isZero(rate)) {
-    return div(gap, toDecimal(String(months)));
-  }
-
-  return div(mul(gap, rate), sub(compounded, ONE));
+  return formatDecimal(
+    balance >= target ? payment : payment + CENT,
+    MONEY_PLACES,
+  );
 }
 
 /**
@@ -376,6 +617,11 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
   const contribution = toDecimal(input.monthlyContribution);
   const target = toDecimal(input.targetValue);
   const withdrawal = toDecimal(input.withdrawalRate);
+  const pause = input.pauseMonths ?? 0;
+  if (!Number.isInteger(pause) || pause < 0 || pause > MAX_MONTHS) {
+    throw new RangeError("Invalid contribution pause");
+  }
+  if (target <= ZERO) throw new RangeError("Expected a positive goal");
   const toTargetMonth =
     input.targetMonth === null
       ? null
@@ -387,7 +633,7 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
     return {
       scenario,
       rate,
-      run: simulate(current, contribution, rate, target, MAX_MONTHS),
+      run: simulate(current, contribution, rate, target, MAX_MONTHS, pause),
     };
   });
 
@@ -437,16 +683,17 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
           ? formatDecimal(run.values[toTargetMonth], MONEY_PLACES)
           : null,
         requiredMonthlyContribution: datedTarget
-          ? formatDecimal(
-              requiredContribution(current, target, rate, toTargetMonth),
-              MONEY_PLACES,
+          ? requiredContribution(
+              run.values[Math.min(pause, toTargetMonth)],
+              target,
+              rate,
+              Math.max(0, toTargetMonth - pause),
             )
           : null,
         onTrack:
-          toTargetMonth === null
+          toTargetMonth === null || toTargetMonth > MAX_MONTHS
             ? null
-            : run.monthsToTarget !== null &&
-              run.monthsToTarget <= Math.max(0, toTargetMonth),
+            : run.values[Math.max(0, toTargetMonth)] >= target,
         points,
       };
     },
@@ -454,11 +701,11 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
 
   return {
     targetValue: formatDecimal(target, MONEY_PLACES),
-    targetMonthlyIncome: formatDecimal(
+    targetMonthlyWithdrawal: formatDecimal(
       div(mul(target, withdrawal), TWELVE),
       MONEY_PLACES,
     ),
-    sustainableMonthlyIncome: formatDecimal(
+    currentMonthlyWithdrawal: formatDecimal(
       div(mul(current, withdrawal), TWELVE),
       MONEY_PLACES,
     ),

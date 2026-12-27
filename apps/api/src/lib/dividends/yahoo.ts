@@ -32,6 +32,8 @@ export class YahooDividendProvider implements DividendProvider {
         request.ticker,
         request.start,
         request.end,
+        false,
+        request.currency,
       );
 
       return dividends

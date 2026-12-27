@@ -96,19 +96,33 @@ export type Trim = {
   partial: boolean;
 };
 
+export type Dilution = {
+  ticker: string;
+  /** Required net growth outside this holding, rounded up to cents. */
+  amount: string;
+  /** Minimum whole deposits of the chosen size, or unknown without a budget. */
+  months: string | null;
+  fillBefore: string;
+  weight: string;
+  destination: string;
+};
+
 export type TrimPlan = {
+  withoutSales: Dilution[];
   trims: Trim[];
   /** Exempt sales still planned for this month, in the display currency. */
   room: string | null;
   soldThisMonth: string | null;
 };
 
+function ceilPositive(numerator: bigint, denominator: bigint): bigint {
+  return (numerator + denominator - 1n) / denominator;
+}
+
 /**
  * What selling oversized positions back toward the plan would look like.
  *
- * This is a size check, not a view on price, and it is information: in one
- * market model trimming paid for itself in lower risk, in another it cost
- * wealth by cutting winners. A holding above `trimAbove` times its target
+ * Compare two paths for a holding above `trimAbove` times its target. It
  * would go back to `trimTo` times. Brazilian shares are fitted, most
  * oversized first, inside what is left of the month's exemption, with a
  * margin because passing the limit by one cent taxes the whole month.
@@ -117,6 +131,8 @@ export function planTrims(input: {
   rows: readonly TrimRow[];
   /** Whole portfolio in the display currency, cash included. */
   portfolioValue: string;
+  /** In the same display currency as the portfolio. */
+  monthlyContribution?: string | null;
   displayCurrency: Currency;
   usdBrlRate: string | null;
   /** Gross BRL sales of exempt shares already made this month. */
@@ -157,26 +173,51 @@ export function planTrims(input: {
           : 1;
     });
   const trims: Trim[] = [];
+  const withoutSales: Dilution[] = [];
+  const monthly = toDecimal(input.monthlyContribution ?? "0");
+  const cent = toDecimal("0.01");
+  // A partial denominator can manufacture an oversized holding.
+  if (input.rows.some((row) => row.marketValue === null))
+    return { withoutSales, trims, room: null, soldThisMonth: null };
 
   for (const row of oversized) {
-    if (
-      row.marketValue === null ||
-      row.marketPrice === null ||
-      row.target === null ||
-      row.fill === null
-    ) {
+    if (row.marketValue === null || row.target === null || row.fill === null) {
       continue;
     }
 
     const value = toDecimal(row.marketValue);
+    const target = toDecimal(row.target);
+    if (value <= ZERO || target <= ZERO || portfolio <= ZERO) continue;
+    // Solve value / (portfolio + deposits) <= target * trimTo.
+    // Keep the denominator exact until the required amount is rounded up.
+    const destination = target * toDecimal(CONTRIBUTION_POLICY.trimTo);
+    const excessNumerator = value * UNIT * UNIT - portfolio * destination;
+    if (excessNumerator <= ZERO) continue;
+    const cents = ceilPositive(excessNumerator, destination * cent);
+    withoutSales.push({
+      ticker: row.ticker,
+      amount: formatDecimal(cents * cent, MONEY_PLACES),
+      months:
+        monthly > ZERO
+          ? String(ceilPositive(excessNumerator, destination * monthly))
+          : null,
+      fillBefore: row.fill,
+      weight: formatDecimal(div(value, portfolio), RATIO_PLACES),
+      destination: formatDecimal(
+        mul(target, toDecimal(CONTRIBUTION_POLICY.trimTo)),
+        RATIO_PLACES,
+      ),
+    });
+    if (
+      row.marketPrice === null ||
+      row.assetClass === "fixed_income" ||
+      row.assetClass === "cash"
+    )
+      continue;
     const quantity = toDecimal(row.quantity);
-    if (value <= ZERO || quantity <= ZERO || portfolio <= ZERO) continue;
-
+    if (quantity <= ZERO) continue;
     const nativePrice = toDecimal(row.marketPrice);
-    const keep = mul(
-      mul(toDecimal(row.target), toDecimal(CONTRIBUTION_POLICY.trimTo)),
-      portfolio,
-    );
+    const keep = (destination * portfolio + (UNIT * UNIT) / 2n) / (UNIT * UNIT);
     const excess = sub(value, keep);
     if (excess <= ZERO || nativePrice <= ZERO) continue;
 
@@ -211,6 +252,7 @@ export function planTrims(input: {
   }
 
   return {
+    withoutSales,
     trims,
     room: room === null ? null : formatDecimal(room, MONEY_PLACES),
     soldThisMonth: (() => {

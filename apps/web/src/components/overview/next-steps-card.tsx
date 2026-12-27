@@ -4,7 +4,6 @@ import { Trans } from "@lingui/react/macro";
 import type { NextStep } from "@portifolio-tracker/shared";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import {
-  Calculator,
   ChevronRight,
   CircleCheck,
   Flag,
@@ -27,7 +26,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatMoney, formatSignedPercent, formatWeight } from "@/lib/format";
+import { formatSignedPercent, formatWeight } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Tickers named on one step before the rest is only counted. */
@@ -140,8 +139,8 @@ function NextStepItem({ step }: { step: NextStep }) {
           action={<Trans id="overview.missingQuotesAction">Set a value</Trans>}
         >
           <Trans id="overview.missingQuotesBody">
-            They are left out of the total and of every weight until a quote
-            arrives or you type a value.
+            The total is partial. Refresh quotes or enter the missing values to
+            restore weights and suggested orders.
           </Trans>
           <TickerList items={step.tickers.map((ticker) => ({ ticker }))} />
         </Step>
@@ -166,9 +165,9 @@ function NextStepItem({ step }: { step: NextStep }) {
           to="/allocation"
           action={<Trans id="overview.oversizedAction">Review sizes</Trans>}
         >
-          <Trans id="overview.oversizedBody">
-            A single company now decides more of your result than you planned.
-            Raise the target if that is what you want.
+          <Trans id="overview.oversizedCheck">
+            Check the risk before changing targets or selling. Compare what
+            future contributions to other assets would do.
           </Trans>
           <TickerList
             items={step.items.map((item) => ({
@@ -183,29 +182,6 @@ function NextStepItem({ step }: { step: NextStep }) {
           />
         </Step>
       );
-    case "contribute": {
-      const remaining = formatMoney(step.remaining, step.currency);
-      const planned = formatMoney(step.planned, step.currency);
-      const done = formatMoney(step.done, step.currency);
-
-      return (
-        <Step
-          icon={Calculator}
-          tone="primary"
-          title={
-            <Trans id="overview.contributeTitle">
-              {remaining} left of this month's contribution
-            </Trans>
-          }
-          to="/contribute"
-          action={<Trans id="overview.contributeAction">See where</Trans>}
-        >
-          <Trans id="overview.contributeBody">
-            You planned {planned} and have added {done} so far.
-          </Trans>
-        </Step>
-      );
-    }
     case "set-goal":
       return (
         <Step
@@ -222,7 +198,7 @@ function NextStepItem({ step }: { step: NextStep }) {
         </Step>
       );
     case "grade-results": {
-      const weight = formatWeight(step.weight);
+      const weight = step.weight === null ? null : formatWeight(step.weight);
 
       return (
         <Step
@@ -243,10 +219,12 @@ function NextStepItem({ step }: { step: NextStep }) {
           to="/reviews"
           action={<Trans id="overview.gradeAction">Start grading</Trans>}
         >
-          <Trans id="overview.gradeBodyV4">
-            They are {weight} of the portfolio. Reading the result while it is
-            fresh is how you notice when the case for owning it has changed.
-          </Trans>
+          {weight !== null ? (
+            <Trans id="overview.gradeBodyV4">
+              They are {weight} of the portfolio. Reading the result while it is
+              fresh is how you notice when the case for owning it has changed.
+            </Trans>
+          ) : null}
           <TickerList items={step.items} />
         </Step>
       );

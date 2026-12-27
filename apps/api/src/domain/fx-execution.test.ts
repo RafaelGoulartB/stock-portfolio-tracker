@@ -1,8 +1,31 @@
 import { describe, expect, it } from "vitest";
-import { executionPrice, usdBrlExecutionRate } from "./fx-execution";
+import {
+  defaultExecutionCost,
+  executionPrice,
+  usdBrlExecutionRate,
+} from "./fx-execution";
 
 describe("usdBrlExecutionRate", () => {
-  it("applies the 1.5% spread and 1.1% IOF on top of spot", () => {
+  it("replaces both assumptions when an all-in cost is known", () => {
+    expect(defaultExecutionCost()).toBe("0.02616500");
+    expect(usdBrlExecutionRate("5", "0.004")).toBe("5.02000000");
+    expect(usdBrlExecutionRate("5", "0")).toBe("5.00000000");
+    expect(() => usdBrlExecutionRate("5", "-0.001")).toThrow(RangeError);
+    expect(executionPrice("99.9999", "USD", "BRL", "5", "0.004").price).toBe(
+      "501.99949800",
+    );
+    expect(executionPrice("100", "BRL", "USD", "5", "0.01").price).toBe(
+      "20.00000000",
+    );
+    expect(executionPrice("100", "USD", "USD", "5", "0.01").price).toBe(
+      "100.00000000",
+    );
+    expect(executionPrice("100", "USD", "BRL", null, "0")).toEqual({
+      price: null,
+      fxApplied: false,
+    });
+  });
+  it("applies the default spread and tax assumptions on top of spot", () => {
     // 5 * 1.015 * 1.011 = 5.130825
     expect(usdBrlExecutionRate("5")).toBe("5.13082500");
   });

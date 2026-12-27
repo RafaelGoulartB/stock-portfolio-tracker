@@ -160,6 +160,43 @@ describe("lastContributions", () => {
 });
 
 describe("buildAllocationRows", () => {
+  it("carries the actual price sources for held and watch-only tickers", () => {
+    const held = { source: "yahoo", asOf: "2026-09-04", stale: true } as const;
+    const watched = { source: "manual", asOf: null, stale: false } as const;
+    const rows = buildAllocationRows({
+      positions: [position()],
+      heldQuotes: new Map([
+        [
+          "DLO",
+          { ticker: "DLO", price: "76.45", asOf: held.asOf, observation: held },
+        ],
+      ]),
+      assets: [
+        asset(),
+        asset({ ticker: "NEW" }),
+        asset({ ticker: "UNPRICED" }),
+      ],
+      watchQuotes: new Map([
+        ["NEW", { price: "3", currency: "USD", observation: watched }],
+      ]),
+      manualValuedTickers: new Set(["NEW"]),
+      reviews: [],
+      lastContributionByTicker: new Map(),
+      displayCurrency: "BRL",
+      usdBrlRate: "5",
+      today: TODAY,
+    });
+    expect(rows.find((row) => row.ticker === "DLO")?.quoteObservation).toEqual(
+      held,
+    );
+    expect(rows.find((row) => row.ticker === "NEW")?.quoteObservation).toEqual(
+      watched,
+    );
+    expect(
+      rows.find((row) => row.ticker === "UNPRICED")?.quoteObservation,
+    ).toBeUndefined();
+  });
+
   it("joins position, metadata and reviews into a planned row", () => {
     const [row] = buildAllocationRows({
       positions: [position()],

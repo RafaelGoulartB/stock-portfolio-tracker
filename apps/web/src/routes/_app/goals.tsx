@@ -4,6 +4,7 @@ import { Flag, Pencil, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { ContributionsCard } from "@/components/goals/contributions-card";
 import { GoalDialog } from "@/components/goals/goal-dialog";
+import { GoalExplorer } from "@/components/goals/goal-explorer";
 import { GoalSummary } from "@/components/goals/goal-summary";
 import { ProjectionCard } from "@/components/goals/projection-card";
 import {
@@ -31,24 +32,12 @@ export const Route = createFileRoute("/_app/goals")({
   component: GoalsPage,
 });
 
-/** Whole currency units of a decimal string, for a friendlier suggestion. */
-function wholeUnits(value: string | null): string | null {
-  if (value === null || value.startsWith("-")) {
-    return null;
-  }
-
-  const whole = value.split(".")[0] ?? "0";
-
-  return whole === "0" ? null : whole;
-}
-
 function GoalsPage() {
   const portfolioInput = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const [editing, setEditing] = useState(false);
   const overview = trpc.goals.overview.useQuery(portfolioInput, {
     staleTime: OVERVIEW_FRESH_MS,
-    placeholderData: (previous) => previous,
   });
   const data = overview.data;
   const missingManualRate =
@@ -119,16 +108,23 @@ function GoalsPage() {
       ) : null}
 
       {data ? (
-        <div
-          className={cn(
-            "space-y-5 transition-opacity",
-            overview.isFetching && overview.isPlaceholderData && "opacity-60",
-          )}
-        >
+        <div className="space-y-5">
           {data.goal ? (
             <>
               <GoalSummary overview={data} />
-              <ProjectionCard overview={data} />
+              {data.projection && data.plannedMonthlyContribution !== null ? (
+                <GoalExplorer
+                  key={`${data.goal.updatedAt}-${data.displayCurrency}`}
+                  projection={data.projection}
+                  currency={data.displayCurrency}
+                  currentValue={data.currentValue}
+                  currentMonth={data.contributions.currentMonthKey}
+                  monthly={data.plannedMonthlyContribution}
+                  goal={data.goal}
+                >
+                  <ProjectionCard overview={data} />
+                </GoalExplorer>
+              ) : null}
             </>
           ) : (
             <Card>
@@ -157,10 +153,7 @@ function GoalsPage() {
             </Card>
           )}
 
-          <ContributionsCard
-            contributions={data.contributions}
-            planned={data.plannedMonthlyContribution}
-          />
+          <ContributionsCard key={data.displayCurrency} overview={data} />
         </div>
       ) : null}
 
@@ -168,11 +161,13 @@ function GoalsPage() {
         <GoalDialog
           goal={data.goal}
           displayCurrency={data.displayCurrency}
-          suggestedContribution={wholeUnits(
-            data.contributions.recent.monthlyAverage,
-          )}
           onClose={() => setEditing(false)}
-          onSaved={() => utils.goals.invalidate()}
+          onSaved={async () => {
+            await Promise.all([
+              utils.goals.invalidate(),
+              utils.data.summary.invalidate(),
+            ]);
+          }}
         />
       ) : null}
     </div>

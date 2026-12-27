@@ -1,8 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { tickerSchema } from "@portifolio-tracker/shared";
-import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
+import { CASH_TICKER, tickerSchema } from "@portifolio-tracker/shared";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useRouter,
+} from "@tanstack/react-router";
 import { ArrowLeft, Pause } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import {
@@ -39,6 +44,7 @@ import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
 import { useReviewMutations } from "@/lib/use-review-mutations";
 import { cn } from "@/lib/utils";
+import { TradeComparison } from "./trade-comparison";
 
 export function AssetDetailPage() {
   const { i18n } = useLingui();
@@ -155,6 +161,9 @@ export function AssetDetailPage() {
                 <AssetClassLabel assetClass={row.assetClass} />
               </Badge>
               <CurrencyBadge currency={row.currency} />
+              {allocation.data && !allocation.error ? (
+                <TradeComparison data={allocation.data} row={row} />
+              ) : null}
             </div>
             <p className="max-w-3xl text-sm text-muted-foreground">
               {planReason(row, i18n)}
@@ -339,6 +348,20 @@ export function AssetDetailPage() {
             />
           ) : null}
 
+          {row.ticker !== CASH_TICKER ? (
+            <Button type="button" asChild variant="outline" size="sm">
+              <Link
+                to="/reviews"
+                search={{
+                  ticker: row.ticker,
+                  scope: row.hasPosition ? undefined : "watch",
+                }}
+              >
+                <Trans id="reviews.openManual">Review a quarter</Trans>
+              </Link>
+            </Button>
+          ) : null}
+
           {reviews.length === 0 ? (
             <section className="space-y-3">
               <h2 className="text-lg font-semibold tracking-tight">
@@ -356,8 +379,9 @@ export function AssetDetailPage() {
               row={row}
               series={history.data?.series}
               locale={i18n.locale}
-              onSave={(input) => upsertReview.mutate(input)}
-              onRemove={(input) => removeReview.mutate(input)}
+              saving={upsertReview.isPending || removeReview.isPending}
+              onSave={upsertReview.mutate}
+              onRemove={removeReview.mutate}
             />
           )}
 

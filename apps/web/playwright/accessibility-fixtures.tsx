@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { THEME_PALETTES } from "@/lib/theme-palette";
 
 export function DialogFixture() {
   return (
@@ -81,5 +82,30 @@ export function MenuFixture() {
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+export function FinancialLabelsFixture() {
+  return (
+    <main>
+      {THEME_PALETTES.map(({ id }) =>
+        ["light", "dark"].map((scheme) => (
+          <div
+            key={`${id}-${scheme}`}
+            className={scheme}
+            data-theme-palette={id}
+            data-scheme={scheme}
+          >
+            {["bg-background", "bg-card", "bg-muted"].map((surface) => (
+              <p className={`${surface} text-xs`} key={surface}>
+                <span className="text-gain">+3%</span>{" "}
+                <span className="text-loss">−5%</span>{" "}
+                <span className="text-caution">Manual price</span>
+              </p>
+            ))}
+          </div>
+        )),
+      )}
+    </main>
   );
 }

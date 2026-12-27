@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { AllocationRow, NextResult } from "@portifolio-tracker/shared";
+import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { AssetLink } from "@/components/asset-link";
 import { AssetLogo } from "@/components/asset-logo";
@@ -67,8 +68,9 @@ export function AgendaCard({
                 The results calendar could not be loaded.
               </Trans>
             ) : (
-              <Trans id="overview.agendaEmpty">
-                No scheduled results for the companies you hold.
+              <Trans id="overview.agendaUnknown">
+                No upcoming dates are available for your holdings. Some
+                companies may be missing from the calendar.
               </Trans>
             )}
           </p>
@@ -89,9 +91,11 @@ export function AgendaCard({
                     {row.ticker}
                   </AssetLink>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    <Trans id="overview.agendaWeight">
-                      {formatWeight(row.currentWeight)} of the portfolio
-                    </Trans>
+                    {row.plan.weight !== null ? (
+                      <Trans id="overview.agendaWeight">
+                        {formatWeight(row.plan.weight)} of the portfolio
+                      </Trans>
+                    ) : null}
                   </p>
                 </div>
                 <span className="text-right tabular-nums">
@@ -106,6 +110,12 @@ export function AgendaCard({
             ))}
           </ul>
         )}
+        <Link
+          to="/reviews"
+          className="mt-4 inline-block text-sm font-medium underline-offset-4 hover:underline"
+        >
+          <Trans id="overview.openReviews">Review companies</Trans>
+        </Link>
       </CardContent>
     </Card>
   );

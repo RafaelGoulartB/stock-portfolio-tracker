@@ -121,6 +121,7 @@ function CategoriesPage() {
     // the daily breakdown sums the day per category there too.
     void utils.allocation.finder.invalidate();
     void utils.positions.daily.invalidate();
+    void utils.risk.invalidate();
   }
 
   const create = trpc.categories.create.useMutation({

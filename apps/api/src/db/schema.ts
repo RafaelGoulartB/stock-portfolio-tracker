@@ -15,6 +15,7 @@ import {
   numeric,
   pgEnum,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -282,12 +283,35 @@ export const cashBalances = pgTable("cash_balances", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   amount: numeric("amount", DECIMAL).notNull().default("0"),
-  /** Id of the latest addition, so a retry or second tab adds it once. */
+  /** Retry guard for the last checklist addition made before cash movements. */
   lastAdditionId: uuid("last_addition_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
 });
+
+/**
+ * Only explicit changes made through a contribution checklist. A manual
+ * balance edit can be interest or a correction and never creates a flow.
+ * The client operation ID survives backup and prevents delayed retries.
+ */
+export const cashMovements = pgTable(
+  "cash_movements",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    operationId: uuid("operation_id").notNull(),
+    amountBrl: numeric("amount_brl", DECIMAL).notNull(),
+    usdBrlRate: numeric("usd_brl_rate", DECIMAL),
+    appliedOn: date("applied_on").notNull(),
+    reversedAt: timestamp("reversed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.operationId] })],
+);
 
 /**
  * Opening balances of the income tax assessment: the first assessed year and
@@ -550,6 +574,29 @@ export const userContributionPlanConfigs = pgTable(
       .notNull()
       .defaultNow(),
   },
+);
+
+/**
+ * The user's signed correction to one month's estimated net contributions.
+ * Never changes positions or cash. New ledger activity still counts normally.
+ */
+export const contributionAdjustments = pgTable(
+  "contribution_adjustments",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    revision: uuid("revision").notNull().defaultRandom(),
+    currency: currencyEnum("currency").notNull(),
+    amount: numeric("amount", DECIMAL).notNull(),
+    usdBrlRate: numeric("usd_brl_rate", DECIMAL),
+    note: text("note"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.month] })],
 );
 
 /**

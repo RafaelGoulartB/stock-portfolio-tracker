@@ -5,6 +5,7 @@ import {
   formatPercentInput,
   multiplyToCents,
   parseDecimalInput,
+  parseLedgerInput,
   parseMoneyInput,
   parsePercentInput,
   shiftDecimalPoint,
@@ -53,10 +54,15 @@ describe("parsePercentInput", () => {
   it("turns a typed percent into its ratio", () => {
     expect(parsePercentInput("1,5")).toBe("0.015");
     expect(parsePercentInput("100")).toBe("1");
+    expect(parsePercentInput("−2,5%")).toBe("-0.025");
+    expect(parsePercentInput("--5%")).toBeNull();
   });
 
   it("returns null for invalid input", () => {
     expect(parsePercentInput("abc")).toBeNull();
+    expect(parsePercentInput("10%0")).toBeNull();
+    expect(parsePercentInput("50%%")).toBeNull();
+    expect(parsePercentInput("0,125 %")).toBe("0.00125");
   });
 });
 
@@ -106,7 +112,36 @@ describe("parseMoneyInput", () => {
     ["", null],
     ["abc", null],
   ])("reads %j as %j", (typed, value) => {
-    expect(parseMoneyInput(typed)).toBe(value);
+    expect(parseMoneyInput(typed, "BRL")).toBe(value);
+  });
+});
+
+describe("financial entry precision and currency", () => {
+  it("accepts broker money in the selected currency only", () => {
+    expect(parseMoneyInput("R$ 1.000,50", "BRL")).toBe("1000.5");
+    expect(parseMoneyInput("US$ 1,000.50", "USD")).toBe("1000.5");
+    expect(parseMoneyInput("$ 12.05", "USD")).toBe("12.05");
+    expect(parseMoneyInput("R$ 1.000,50", "USD")).toBeNull();
+    expect(parseMoneyInput("US$ 1,000.50", "BRL")).toBeNull();
+    expect(parseMoneyInput("$ 12.05", "BRL")).toBeNull();
+    expect(parseMoneyInput("2 000,20", "BRL")).toBe("2000.2");
+  });
+  it.each([
+    "4%",
+    "12%5",
+    "1 2",
+    "1,23.50",
+    "1.234,56.3",
+    "0.123456789",
+    "12,000000001",
+  ])("never silently rewrites %j", (text) => {
+    expect(parseMoneyInput(text, "BRL")).toBeNull();
+    expect(parseLedgerInput(text)).toBeNull();
+  });
+  it("separates a quantity from a grouped money amount", () => {
+    expect(parseLedgerInput("1,234")).toBe("1.234");
+    expect(parseLedgerInput("1.200,12345678")).toBe("1200.12345678");
+    expect(parseMoneyInput("1,234", "USD")).toBe("1234");
   });
 });
 
@@ -118,7 +153,7 @@ describe("formatMoneyInput", () => {
   ])("groups %j and reads it back", (value, pt, en) => {
     expect(formatMoneyInput(value, "pt-BR")).toBe(pt);
     expect(formatMoneyInput(value, "en")).toBe(en);
-    expect(Number(parseMoneyInput(pt))).toBe(Number(value));
-    expect(Number(parseMoneyInput(en))).toBe(Number(value));
+    expect(Number(parseMoneyInput(pt, "BRL"))).toBe(Number(value));
+    expect(Number(parseMoneyInput(en, "USD"))).toBe(Number(value));
   });
 });

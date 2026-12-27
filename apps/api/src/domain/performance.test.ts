@@ -6,6 +6,7 @@ import {
   liveFixedIncome,
   moneyWeightedReturn,
   type PerformanceBuildInput,
+  performancePeriod,
   performanceSnapshots,
   withLiveBalances,
 } from "./performance";
@@ -78,6 +79,80 @@ describe("performanceSnapshots", () => {
       "2026-01-31",
       "2026-02-10",
     ]);
+  });
+});
+
+describe("performance after a bulk opening balance", () => {
+  const now = at("2026-03-15");
+  const opening = [
+    tx({ ticker: "XYZ", side: "buy", tradedAt: "2026-02-01" }),
+    tx({
+      ticker: "LCI",
+      assetClass: "fixed_income",
+      side: "buy",
+      tradedAt: "2025-12-03",
+    }),
+    tx({ side: "buy", ticker: "A" }),
+    tx({ side: "buy", ticker: "B" }),
+    tx({ side: "buy", ticker: "A" }),
+  ];
+
+  it("offers only closed months in the window and counts first-day tickers once", () => {
+    const period = performancePeriod(opening, 6, "2026-01", now);
+    expect(period?.measurement).toEqual({
+      firstDay: "2026-01-15",
+      firstDayAssets: 2,
+      baselineAsOf: "2026-01-31",
+      windowBaseline: "2025-09-30",
+      closingMonths: ["2026-01", "2026-02"],
+    });
+    expect(period?.snapshots).toEqual(performanceSnapshots(2, now));
+    expect(performancePeriod(opening, 6, undefined, now)?.snapshots).toEqual(
+      performanceSnapshots(6, now),
+    );
+    for (const invalid of ["2025-12", "2026-03", "2026-04"])
+      expect(performancePeriod(opening, 6, invalid, now)).toBeNull();
+    expect(
+      performancePeriod([], 6, undefined, now)?.measurement.firstDay,
+    ).toBeNull();
+    expect(
+      performancePeriod(
+        [tx({ side: "buy", tradedAt: "2026-03-12" })],
+        6,
+        undefined,
+        now,
+      )?.measurement.closingMonths,
+    ).toEqual([]);
+  });
+
+  it("keeps the original cost but measures only price changes since the chosen close", () => {
+    const entries = [tx({ side: "buy", price: "3" })];
+    const prices = {
+      ACME: { "2026-01-31": "10", "2026-02-28": "11", "2026-03-15": "12" },
+    };
+    const measured = performancePeriod(entries, 6, "2026-01", now);
+    if (!measured) throw new Error("Missing period");
+    const result = build(entries, prices, { snapshots: measured.snapshots });
+    expect(result.opening).toMatchObject({
+      key: "2026-01",
+      marketValue: "1000.00",
+      investedCost: "300.00",
+      unrealizedPnl: "700.00",
+      openPositions: 1,
+      byAssetClass: [{ marketValue: "1000.00" }],
+    });
+    expect(result.opening).not.toHaveProperty("netFlow");
+    expect(result.summary).toMatchObject({
+      currentValue: "1200.00",
+      investedCost: "300.00",
+      netInvested: "0.00",
+      unrealizedPnl: "900.00",
+      windowResult: "200.00",
+      cumulativeReturn: "0.200000",
+      months: 2,
+    });
+    expect(result.months.map((m) => m.key)).toEqual(["2026-02", "2026-03"]);
+    expect(result.years[0]?.result).toBe("200.00");
   });
 });
 

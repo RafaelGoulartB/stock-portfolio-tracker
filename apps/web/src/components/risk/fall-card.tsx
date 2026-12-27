@@ -8,7 +8,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { formatTradeDate } from "@/lib/format";
+import { formatMoney, formatTradeDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ExcludedList } from "./excluded-list";
 import { FallChart } from "./fall-chart";
@@ -36,7 +36,13 @@ export function FallCard({
     data.displayCurrency,
     i18n.locale,
   );
-  const measured = plainPercent(coverage, i18n.locale);
+  const coveredValue = formatMoney(
+    measurement.measuredValue,
+    data.displayCurrency,
+  );
+  const measured =
+    coverage === null ? null : plainPercent(coverage, i18n.locale);
+  const partial = data.excluded.length > 0;
   const share =
     dominantWeek && plainPercent(dominantWeek.varianceShare, i18n.locale, 0);
   const week = dominantWeek && formatTradeDate(dominantWeek.weekEnd);
@@ -44,27 +50,63 @@ export function FallCard({
   return (
     <Card>
       <CardHeader className="space-y-1.5">
+        {partial && (
+          <p
+            className={cn(
+              "text-sm font-medium",
+              (coverage === null || Number(coverage) < RISK_LOW_COVERAGE) &&
+                "text-caution",
+            )}
+          >
+            {measured === null ? (
+              <Trans id="risk.unknownCoverage">
+                Only {coveredValue} measured. At least one current price is
+                missing, so the share of the full portfolio is unknown.
+              </Trans>
+            ) : measured === plainPercent("1", i18n.locale) ? (
+              <Trans id="risk.roundedCoverage">
+                Partial history. Only the measured {coveredValue} is included
+                below.
+              </Trans>
+            ) : (
+              <Trans id="risk.partialCoverage">
+                Measured {coveredValue} · {measured} of your portfolio. All
+                figures below refer to this part.
+              </Trans>
+            )}
+          </p>
+        )}
         <CardTitle className="text-xl leading-snug text-balance">
           <h2>
             {fell ? (
-              <Trans id="risk.fallTitle">
-                In the last two years, today&apos;s mix would have fallen up to{" "}
-                {percent}, about {money}
+              <Trans id="risk.measuredFall">
+                The largest simulated drop over two years was {percent}, about{" "}
+                {money}
               </Trans>
             ) : (
-              <Trans id="risk.neverFell">
-                In the last two years, today&apos;s mix never closed a week
-                below its previous high
+              <Trans id="risk.measuredFlat">
+                In this simulation the measured holdings never closed a week
+                below their previous high
               </Trans>
             )}
           </h2>
         </CardTitle>
         <CardDescription className="max-w-3xl">
           {fell ? <FallDates fall={maxDrawdown} /> : null}{" "}
-          <Trans id="risk.fallHypothesis">
-            The calculation uses what you hold now, in the same proportions, at
-            past prices. It is not your real history.
+          <Trans id="risk.simulation">
+            This simulation applies today’s weights to historical prices each
+            week. It excludes the actual timing of your trades.
           </Trans>
+          {partial && (
+            <details className="mt-2 text-sm">
+              <summary className="cursor-pointer rounded-sm font-medium text-foreground focus-visible:outline-2">
+                <Trans id="risk.omitted">
+                  Excluded holdings ({data.excluded.length})
+                </Trans>
+              </summary>
+              <ExcludedList excluded={data.excluded} />
+            </details>
+          )}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -88,22 +130,6 @@ export function FallCard({
                 swings of the dollar are not counted here.
               </Trans>
             </p>
-          ) : null}
-          {data.excluded.length > 0 ? (
-            <div
-              className={cn(
-                Number(coverage) < RISK_LOW_COVERAGE &&
-                  "text-sm font-medium text-foreground",
-              )}
-            >
-              <p>
-                <Trans id="risk.coverage">
-                  Measured on {measured} of the portfolio. Every percentage and
-                  amount here refers to that part. Left out:
-                </Trans>
-              </p>
-              <ExcludedList excluded={data.excluded} />
-            </div>
           ) : null}
         </div>
       </CardContent>

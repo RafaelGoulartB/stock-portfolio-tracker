@@ -39,6 +39,10 @@ describe("latestPublishedQuarter", () => {
     expect(latestPublishedQuarter("2026-11-12", "2026-10-20")).toBe("2026Q2");
   });
 
+  it("does not treat a distant calendar entry as evidence of future reports", () => {
+    expect(latestPublishedQuarter("2027-11-12", "2026-10-20")).toBe("2026Q3");
+  });
+
   it("counts the quarter from its release day on", () => {
     expect(latestPublishedQuarter("2026-11-12", "2026-11-12")).toBe("2026Q3");
   });

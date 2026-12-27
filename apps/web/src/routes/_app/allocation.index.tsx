@@ -10,6 +10,7 @@ import {
   CASH_TICKER,
   nonNegativeDecimal,
   positiveDecimal,
+  unpricedHolding,
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -70,6 +71,7 @@ import {
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { useSettings } from "@/lib/settings";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
 import { useReviewMutations } from "@/lib/use-review-mutations";
 
 export const Route = createFileRoute("/_app/allocation/")({
@@ -159,7 +161,6 @@ function AllocationPage() {
   const utils = trpc.useUtils();
   const { displayCurrency, quoteSource } = useSettings();
   const fx = useFxQuote();
-  const [isRefreshingQuotes, setIsRefreshingQuotes] = useState(false);
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<AllocationSort>({
@@ -207,19 +208,8 @@ function AllocationPage() {
     [nextResultsQuery.data?.results],
   );
 
-  async function refreshQuotes() {
-    const forcedInput = { ...allocationListInput, forceRefresh: true };
-    setIsRefreshingQuotes(true);
-    try {
-      await utils.allocation.list.invalidate(forcedInput);
-      const refreshed = await utils.allocation.list.fetch(forcedInput);
-      utils.allocation.list.setData(allocationListInput, refreshed);
-    } catch (error) {
-      reportError(error);
-    } finally {
-      setIsRefreshingQuotes(false);
-    }
-  }
+  const { isRefreshingQuotes, refreshQuotes } =
+    useRefreshQuotes(allocationListInput);
   /** Latest in-flight mark write per ticker — older failures must not rollback. */
   const markWriteGeneration = useRef(new Map<string, number>());
 
@@ -245,7 +235,9 @@ function AllocationPage() {
       utils.positions.daily.invalidate(),
       utils.positions.finder.invalidate(),
       utils.positions.finderWindows.invalidate(),
-      utils.performance.history.invalidate(),
+      utils.performance.invalidate(),
+      utils.risk.invalidate(),
+      utils.goals.overview.invalidate(),
     ]);
   }
 
@@ -276,7 +268,10 @@ function AllocationPage() {
         await utils.allocation.nextResults.invalidate();
       }
       if (input.categoryId !== undefined) {
-        await utils.positions.daily.invalidate();
+        await Promise.all([
+          utils.positions.daily.invalidate(),
+          utils.risk.invalidate(),
+        ]);
       }
     },
     onError: reportError,
@@ -360,6 +355,8 @@ function AllocationPage() {
     upsertAsset.isPending ||
     removeAsset.isPending ||
     reorder.isPending ||
+    upsertReview.isPending ||
+    removeReview.isPending ||
     setManualValue.isPending ||
     setCashBalance.isPending;
 
@@ -473,7 +470,8 @@ function AllocationPage() {
   /** Market value of an unquoted position. Empty clears the stored override. */
   function editValue(ticker: string, text: string) {
     if (ticker === CASH_TICKER) {
-      const parsed = text.trim().length === 0 ? "0" : parseMoneyInput(text);
+      const parsed =
+        text.trim().length === 0 ? "0" : parseMoneyInput(text, displayCurrency);
 
       if (parsed === null || !nonNegativeDecimal.safeParse(parsed).success) {
         toast.error(
@@ -506,7 +504,7 @@ function AllocationPage() {
       return;
     }
 
-    const parsed = parseMoneyInput(text);
+    const parsed = parseMoneyInput(text, displayCurrency);
 
     if (parsed === null || !positiveDecimal.safeParse(parsed).success) {
       toast.error(
@@ -540,6 +538,10 @@ function AllocationPage() {
       ),
     );
   }
+
+  const unpriced =
+    allocation.data?.rows.filter(unpricedHolding).map((row) => row.ticker) ??
+    [];
 
   return (
     <PageContent width="wide" className="space-y-4">
@@ -576,14 +578,7 @@ function AllocationPage() {
             </Link>
           </Button>
           <TargetsEditorButton data={allocation.data} onSaved={refresh} />
-          {allocation.data ? (
-            <SizeCheckButton
-              rows={allocation.data.rows}
-              displayCurrency={allocation.data.summary.displayCurrency}
-              usdBrlRate={allocation.data.fx.usdBrlRate}
-              soldThisMonthBrl={allocation.data.sales.exemptSoldThisMonthBrl}
-            />
-          ) : null}
+          {allocation.data ? <SizeCheckButton data={allocation.data} /> : null}
           <AllocationDeepFinderButton
             rows={allocation.data?.rows ?? []}
             categories={categoryOptions}
@@ -632,6 +627,24 @@ function AllocationPage() {
         }}
       />
 
+      {unpriced.length ? (
+        <p
+          className="flex items-start gap-2 rounded-xl border bg-card px-4 py-3 text-sm"
+          role="status"
+        >
+          <TriangleAlert
+            className="mt-0.5 size-4 shrink-0 text-caution"
+            aria-hidden="true"
+          />
+          <span>
+            <Trans id="allocation.partialWeights">
+              Partial value. Refresh quotes or enter a value for{" "}
+              {unpriced.join(", ")} to see weights and compare them with your
+              targets.
+            </Trans>
+          </span>
+        </p>
+      ) : null}
       {allocation.data ? <TargetsNotice data={allocation.data} /> : null}
 
       {allocation.data ? (
@@ -698,7 +711,7 @@ function AllocationPage() {
         />
       ) : null}
 
-      {visibleSummary ? (
+      {visibleSummary && !unpriced.length ? (
         <p className="text-xs text-muted-foreground">
           <Trans id="allocation.footnoteV4">
             {visibleSummary.investedAssets} invested ·{" "}

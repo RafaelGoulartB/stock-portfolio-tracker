@@ -156,7 +156,7 @@ const NAV_GROUPS: NavGroup[] = [
 // secondary section; from `lg` it becomes an inline row in the header, where
 // labels alone have to fit beside the brand and the account buttons.
 const NAV_ITEM_CLASS =
-  "flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-md px-1 py-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring lg:flex-row lg:gap-1.5 lg:px-2 lg:py-2 lg:text-sm xl:px-3";
+  "flex min-w-0 shrink-0 flex-col items-center justify-center gap-1 rounded-md px-0.5 py-1.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring sm:px-1 lg:flex-row lg:gap-1.5 lg:px-2 lg:py-2 lg:text-sm xl:px-3";
 
 function isActivePath(pathname: string, to: string): boolean {
   return pathname === to || pathname.startsWith(`${to}/`);
@@ -311,7 +311,7 @@ export function AppNav() {
         label={<Trans id="nav.more">More</Trans>}
         groups={NAV_GROUPS}
         pathname={pathname}
-        className="lg:hidden"
+        className="min-w-11 lg:hidden"
       />
     </>
   );

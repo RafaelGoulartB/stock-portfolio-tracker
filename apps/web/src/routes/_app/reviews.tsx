@@ -1,9 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { unpricedHolding } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, CircleCheck } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ErrorCard,
   PerformanceSkeleton,
@@ -13,6 +14,7 @@ import {
   matchesScope,
   type ReviewScope,
   type ReviewSort,
+  selectReview,
 } from "@/components/reviews/queue";
 import { ReviewControls } from "@/components/reviews/review-controls";
 import { ReviewDesk } from "@/components/reviews/review-desk";
@@ -32,6 +34,7 @@ const RESULTS_FRESH_MS = 30 * 60 * 1_000;
 
 type ReviewSearch = {
   ticker?: string;
+  period?: string;
   scope?: ReviewScope;
   sort?: ReviewSort;
 };
@@ -41,6 +44,10 @@ export const Route = createFileRoute("/_app/reviews")({
     ticker:
       typeof search.ticker === "string"
         ? search.ticker.toUpperCase()
+        : undefined,
+    period:
+      typeof search.period === "string" && /^\d{4}Q[1-4]$/.test(search.period)
+        ? search.period
         : undefined,
     scope:
       search.scope === "all" || search.scope === "watch"
@@ -71,14 +78,17 @@ function ReviewsPage() {
     staleTime: RESULTS_FRESH_MS,
   });
   const { upsertReview, removeReview } = useReviewMutations(input);
+  const saving = upsertReview.isPending || removeReview.isPending;
   const today = ledgerToday();
   const scope = search.scope ?? "held";
+  const partial = allocation.data?.rows.some(unpricedHolding) ?? false;
   const sort =
-    scope === "watch" && search.sort === "weight"
+    (scope === "watch" || partial) && search.sort === "weight"
       ? "date"
       : (search.sort ?? "date");
 
-  const { scheduled, due, unscheduled } = useMemo(
+  const [revision, setRevision] = useState(0);
+  const queue = useMemo(
     () =>
       buildReviewQueue(
         allocation.data?.rows ?? [],
@@ -89,39 +99,40 @@ function ReviewsPage() {
       ),
     [allocation.data, results.data, today, scope, sort],
   );
-  const selected =
-    scheduled.find((item) => item.row.ticker === search.ticker) ??
-    due[0] ??
-    null;
+  const { scheduled, due, unscheduled } = queue;
+  const selected = selectReview(queue, today, search.ticker, search.period);
   const total = scheduled.length;
   const graded = total - due.length;
-  const dueWeight = due.reduce(
-    (sum, item) => sum + Number(item.row.currentWeight),
-    0,
-  );
+  const dueWeight = partial
+    ? null
+    : due.reduce((sum, item) => sum + Number(item.row.plan.weight), 0);
   const loading = allocation.isPending || results.isPending;
 
   function select(
     ticker: string | undefined,
     nextScope = scope,
     nextSort = sort,
+    period?: string,
+    afterSave = false,
   ) {
     void navigate({
       search: {
         ticker,
+        period,
         scope: nextScope === "held" ? undefined : nextScope,
         sort: nextSort === "date" ? undefined : nextSort,
       },
       replace: true,
+      ignoreBlocker: afterSave,
       resetScroll: false,
     });
   }
 
   /** The next one still due, wrapping so a skipped company comes back. */
-  function advance(from: string) {
+  function advance(from: string, afterSave = false) {
     const index = due.findIndex((item) => item.row.ticker === from);
     const rest = [...due.slice(index + 1), ...due.slice(0, Math.max(index, 0))];
-    select(rest[0]?.row.ticker);
+    select(rest[0]?.row.ticker, scope, sort, undefined, afterSave);
   }
 
   return (
@@ -139,6 +150,8 @@ function ReviewsPage() {
       </header>
 
       <ReviewControls
+        partial={partial}
+        disabled={saving}
         scope={scope}
         sort={sort}
         onChange={(nextScope, nextSort) => {
@@ -147,9 +160,26 @@ function ReviewsPage() {
             selected && matchesScope(selected.row, nextScope)
               ? selected.row.ticker
               : undefined;
-          select(ticker, nextScope, nextSort);
+          select(
+            ticker,
+            nextScope,
+            nextSort,
+            ticker ? search.period : undefined,
+          );
         }}
       />
+
+      {partial && scope !== "watch" ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          <Trans id="reviews.partialBook">
+            Portfolio weights and sorting by weight are unavailable until all
+            holdings have a price.
+          </Trans>{" "}
+          <Link to="/allocation" className="underline underline-offset-4">
+            <Trans id="contribute.fixPrices">Review prices</Trans>
+          </Link>
+        </p>
+      ) : null}
 
       {loading ? <PerformanceSkeleton /> : null}
       {allocation.error ? (
@@ -158,7 +188,7 @@ function ReviewsPage() {
         <ErrorCard>{queryErrorMessage(results.error)}</ErrorCard>
       ) : null}
 
-      {!loading && allocation.data && results.data ? (
+      {!loading && allocation.data && (results.data || results.error) ? (
         total === 0 && unscheduled.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center text-sm text-muted-foreground">
@@ -183,7 +213,7 @@ function ReviewsPage() {
                       </span>
                     ) : null}
                   </p>
-                  {dueWeight > 0 ? (
+                  {dueWeight !== null && dueWeight > 0 ? (
                     <p className="text-muted-foreground tabular-nums">
                       <Trans id="reviews.progressLeft">
                         {formatWeight(String(dueWeight))} of the portfolio still
@@ -219,26 +249,40 @@ function ReviewsPage() {
                 scheduled={scheduled}
                 unscheduled={unscheduled}
                 selected={selected?.row.ticker ?? null}
+                disabled={saving}
                 onSelect={select}
               />
               {selected ? (
                 <ReviewDesk
-                  key={`${selected.row.ticker}-${selected.cycle.period}`}
+                  key={`${selected.row.ticker}-${selected.period}-${revision}`}
+                  onPeriodChange={(period) =>
+                    select(selected.row.ticker, scope, sort, period)
+                  }
                   item={selected}
-                  saving={upsertReview.isPending || removeReview.isPending}
+                  saving={saving}
                   onSave={(review) => {
-                    upsertReview.mutate(review);
-                    // A note without a grade is saved but stays in the queue.
-                    if (
-                      review.grade !== null &&
-                      selected.cycle.status === "due"
-                    ) {
-                      advance(review.ticker);
-                    }
+                    upsertReview.mutate(review, {
+                      onSuccess: () => {
+                        setRevision((value) => value + 1);
+                        // Notes and edits to older quarters stay on screen.
+                        if (
+                          review.grade !== null &&
+                          selected.period === selected.cycle.period &&
+                          selected.cycle.status === "due"
+                        )
+                          advance(review.ticker, true);
+                      },
+                    });
                   }}
-                  onRemove={removeReview.mutate}
+                  onRemove={(review) =>
+                    removeReview.mutate(review, {
+                      onSuccess: () => setRevision((value) => value + 1),
+                    })
+                  }
                   onSkip={
-                    due.length > 1 && selected.cycle.status === "due"
+                    due.length > 1 &&
+                    selected.period === selected.cycle.period &&
+                    selected.cycle.status === "due"
                       ? () => advance(selected.row.ticker)
                       : undefined
                   }
@@ -246,9 +290,9 @@ function ReviewsPage() {
               ) : total === 0 ? (
                 <Card>
                   <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                    <Trans id="reviews.noCalendar">
-                      No upcoming dates are available. Open an asset to review a
-                      quarter manually.
+                    <Trans id="reviews.chooseManually">
+                      No release dates are available. Select an asset to review
+                      a quarter manually.
                     </Trans>
                   </CardContent>
                 </Card>

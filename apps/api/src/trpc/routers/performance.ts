@@ -28,7 +28,7 @@ import {
   liveFixedIncome,
   type PerformanceRateLookup,
   type PortfolioReturnWindow,
-  performanceSnapshots,
+  performancePeriod,
   portfolioReturnWindow,
   withLiveBalances,
 } from "../../domain/performance";
@@ -174,12 +174,23 @@ async function resolveRates(
 }
 
 /** Dates of the window and the assets it values. Fixed income is not quoted. */
-function windowOf(transactions: ConsolidationInput[], months: number) {
-  const snapshots = performanceSnapshots(months);
+function windowOf(transactions: ConsolidationInput[], input: PerformanceInput) {
+  const period = performancePeriod(
+    transactions,
+    input.months,
+    input.afterMonth,
+  );
+  if (!period)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: "INVALID_OPENING_MONTH",
+    });
+  const { snapshots, measurement } = period;
   const baseline = snapshots[0];
 
   return {
     snapshots,
+    measurement,
     baselineAsOf: baseline.asOf,
     start: shiftDays(baseline.asOf, -SERIES_LEAD_DAYS),
     end: snapshots[snapshots.length - 1].asOf,
@@ -197,26 +208,38 @@ async function loadPrices(
 ) {
   const provider = getQuoteProvider(input.quoteSource);
   const lookups = new Map<string, (day: string) => string | null>();
-  const missing: string[] = [];
+  const missing = new Set<string>();
+  const manual = new Set<string>();
+  const carried = new Set<string>();
   let providerFailures = 0;
   let lastProviderError: string | null = null;
 
   await Promise.all(
     assets.map(async (asset) => {
       try {
-        const { points } = await getSeriesWithManualFallback(provider, {
-          ticker: asset.ticker,
-          assetClass: asset.assetClass,
-          currency: asset.currency,
-          start,
-          end,
-          manualPrice: manualPrices[asset.ticker],
-        });
+        const { points, manual: userPrice } = await getSeriesWithManualFallback(
+          provider,
+          {
+            ticker: asset.ticker,
+            assetClass: asset.assetClass,
+            currency: asset.currency,
+            start,
+            end,
+            manualPrice: manualPrices[asset.ticker],
+          },
+        );
         const lookup = createSeriesLookup(points);
 
-        lookups.set(asset.ticker, (day) => lookup(day)?.close ?? null);
+        lookups.set(asset.ticker, (day) => {
+          const point = lookup(day);
+          if (!point) missing.add(asset.ticker);
+          else if (userPrice) manual.add(asset.ticker);
+          else if (point.asOf.slice(0, 7) !== day.slice(0, 7))
+            carried.add(asset.ticker);
+          return point?.close ?? null;
+        });
       } catch (error) {
-        missing.push(asset.ticker);
+        missing.add(asset.ticker);
 
         if (!(error instanceof QuoteUnavailableError)) {
           providerFailures += 1;
@@ -235,7 +258,12 @@ async function loadPrices(
   }
 
   return {
-    missing: missing.sort(),
+    // Resolve after replay, so even one missing opening quote is disclosed.
+    coverage: () => ({
+      missing: [...missing].sort(),
+      manual: [...manual].sort(),
+      carried: [...carried].sort(),
+    }),
     priceAt: (ticker: string, day: string) =>
       lookups.get(ticker)?.(day) ?? null,
   };
@@ -345,7 +373,7 @@ export const performanceRouter = router({
       ]);
       const cashBrl = cashAmount ?? "0";
       const hasCash = Number(cashBrl) !== 0;
-      const window = windowOf(history, input.months);
+      const window = windowOf(history, input);
       const { snapshots, assets, start, end } = window;
       const manualPrices = manualPricesOf(storedManualPrices, input);
       const needsFx =
@@ -365,7 +393,7 @@ export const performanceRouter = router({
 
       // The FX history and the price histories are independent upstream
       // calls, so they are requested together rather than one after another.
-      const [rateAt, { missing, priceAt }] = await Promise.all([
+      const [rateAt, { coverage, priceAt }] = await Promise.all([
         needsFx ? resolveRates(input, start, end) : () => null,
         loadPrices(input, manualPrices, window),
       ]);
@@ -403,9 +431,10 @@ export const performanceRouter = router({
 
         return {
           ...result,
+          measurement: window.measurement,
           quotes: {
             source: input.quoteSource,
-            missing,
+            ...coverage(),
           },
           fx: {
             source: input.fxSource,
@@ -438,7 +467,7 @@ export const performanceRouter = router({
         loadTransactions(ctx.user.id),
         loadStoredManualPrices(ctx.user.id),
       ]);
-      const window = windowOf(transactions, input.months);
+      const window = windowOf(transactions, input);
       const { snapshots, assets, baselineAsOf, start, end } = window;
       const needsFx = assets.some(
         (asset) => asset.currency !== input.displayCurrency,
@@ -448,32 +477,33 @@ export const performanceRouter = router({
         requireManualRate(input);
       }
 
-      const [rates, { priceAt }, payouts, ...series] = await Promise.all([
-        // Without foreign assets a missing rate only costs the benchmarks
-        // that need converting, not the whole comparison.
-        resolveRates(input, start, end).catch((error: unknown) => {
-          if (needsFx) {
-            throw error;
-          }
+      const [rates, { priceAt, coverage }, payouts, ...series] =
+        await Promise.all([
+          // Without foreign assets a missing rate only costs the benchmarks
+          // that need converting, not the whole comparison.
+          resolveRates(input, start, end).catch((error: unknown) => {
+            if (needsFx) {
+              throw error;
+            }
 
-          return (() => null) satisfies PerformanceRateLookup;
-        }),
-        loadPrices(input, manualPricesOf(storedManualPrices, input), window),
-        loadPayouts(transactions, window),
-        ...BENCHMARK_IDS.map((id) =>
-          BENCHMARK_PROVIDERS[id]
-            .getSeries({ start, end })
-            .catch((error: unknown) =>
-              error instanceof BenchmarkUnavailableError
-                ? error
-                : new BenchmarkUnavailableError(
-                    id,
-                    "provider",
-                    error instanceof Error ? error.message : "Failed",
-                  ),
-            ),
-        ),
-      ]);
+            return (() => null) satisfies PerformanceRateLookup;
+          }),
+          loadPrices(input, manualPricesOf(storedManualPrices, input), window),
+          loadPayouts(transactions, window),
+          ...BENCHMARK_IDS.map((id) =>
+            BENCHMARK_PROVIDERS[id]
+              .getSeries({ start, end })
+              .catch((error: unknown) =>
+                error instanceof BenchmarkUnavailableError
+                  ? error
+                  : new BenchmarkUnavailableError(
+                      id,
+                      "provider",
+                      error instanceof Error ? error.message : "Failed",
+                    ),
+              ),
+          ),
+        ]);
 
       try {
         const build = {
@@ -506,6 +536,7 @@ export const performanceRouter = router({
           displayCurrency: input.displayCurrency,
           baselineAsOf,
           asOf: end,
+          quotes: coverage(),
           /** Which portfolio return the benchmarks are measured against. */
           basis: total ? ("total" as const) : ("price" as const),
           price: serializeCurve(price),

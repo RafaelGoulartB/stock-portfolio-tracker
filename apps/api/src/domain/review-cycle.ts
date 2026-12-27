@@ -69,7 +69,10 @@ export function latestPublishedQuarter(
 ): ReviewPeriod {
   const covered = lastCompletedQuarter(resultDate);
 
-  return resultDate > today ? shiftQuarter(covered, -1) : covered;
+  // A provider can skip releases. Never make a quarter due before it ends.
+  const inferred = resultDate > today ? shiftQuarter(covered, -1) : covered;
+  const lastClosed = lastCompletedQuarter(today);
+  return inferred > lastClosed ? lastClosed : inferred;
 }
 
 export function reviewCycle(

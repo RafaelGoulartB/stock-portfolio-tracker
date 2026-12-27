@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/experimental-ct-react";
 import {
   DialogFixture,
+  FinancialLabelsFixture,
   MenuFixture,
   TableFixture,
 } from "./accessibility-fixtures";
@@ -77,4 +78,49 @@ test("dropdown menu supports keyboard focus and passes axe", async ({
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
   await expect(trigger).toBeFocused();
+});
+
+test("small gain, loss and warning labels keep contrast on every surface", async ({
+  mount,
+  page,
+}) => {
+  await mount(<FinancialLabelsFixture />);
+  const lowContrast = await page.locator("main span").evaluateAll((labels) => {
+    // Resolve the generated OKLCH colors through the same browser as the UI.
+    const ctx = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true });
+    if (!ctx || !labels.length) throw new Error("No rendered labels");
+    function luminance(color: string) {
+      if (!ctx) throw new Error("No canvas");
+      ctx.fillStyle = color;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = Array.from(
+        ctx.getImageData(0, 0, 1, 1).data,
+        (value) => {
+          const c = value / 255;
+          return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        },
+      );
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    return labels.flatMap((label) => {
+      const surface = label.parentElement;
+      if (!surface) throw new Error("Missing surface");
+      const a = luminance(getComputedStyle(label).color);
+      const b = luminance(getComputedStyle(surface).backgroundColor);
+      const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      return contrast < 4.5
+        ? [
+            {
+              ...surface.parentElement?.dataset,
+              label: label.className,
+              surface: surface.className,
+              contrast,
+            },
+          ]
+        : [];
+    });
+  });
+  expect(lowContrast).toEqual([]);
 });

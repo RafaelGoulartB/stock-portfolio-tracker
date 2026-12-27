@@ -50,16 +50,13 @@ describe("groupExposure", () => {
     });
   });
 
-  it("counts an unpriced holding without inventing a weight for it", () => {
-    expect(group([row("AAA3", null, "0.4"), row("BBB3", "1", "0.6")])).toEqual([
-      {
-        key: "br",
-        current: "1.00000000",
-        target: "1.00000000",
-        gap: "0.00000000",
-        held: 2,
-      },
-    ]);
+  it("withholds every comparison until the full portfolio is priced", () => {
+    expect(group([row("AAA3", null, "0.4"), row("MU", "1", "0.6")])).toEqual(
+      [],
+    );
+    expect(
+      group([row("AAA3", "0", "0.4", false), row("MU", "1", "0.6")]),
+    ).toHaveLength(2);
   });
 
   it("keeps a held group without targets and drops an empty one", () => {

@@ -32,6 +32,16 @@ function ratio(value: Decimal): string {
   return formatDecimal(value, RATIO_PLACES);
 }
 
+/** Normalize weights only once so small targets survive both views. */
+export function targetFill(
+  value: Decimal,
+  target: Decimal,
+  book: Decimal,
+  plan: Decimal,
+): Decimal {
+  return book > ZERO && target > ZERO ? div(value * plan, book * target) : ZERO;
+}
+
 function statusOf(fill: Decimal): PlanStatus {
   const band = toDecimal(CONTRIBUTION_POLICY.onPlanBand);
 
@@ -46,28 +56,26 @@ function statusOf(fill: Decimal): PlanStatus {
  * whole book. Cash takes what the other targets leave free, so targets only
  * need scaling when the user assigned more than 100%.
  *
- * A holding nobody could price is left out of both sides. Keeping its target
- * while its value is missing would make every other asset look fuller.
+ * A missing value makes every current weight unknown. Keep the declared
+ * targets in the same proportions until the whole portfolio can be valued.
  */
 export function planPositions(
   inputs: readonly PlanPositionInput[],
 ): PlanPosition[] {
+  const complete = inputs.every((input) => input.marketValue !== null);
   const held = inputs.reduce(
     (sum, input) => add(sum, toDecimal(input.marketValue ?? "0")),
     ZERO,
   );
   const planned = inputs.reduce(
-    (sum, input) =>
-      input.marketValue === null
-        ? sum
-        : add(sum, toDecimal(input.targetWeight ?? "0")),
+    (sum, input) => add(sum, toDecimal(input.targetWeight ?? "0")),
     ZERO,
   );
   const drift = toDecimal(CONTRIBUTION_POLICY.reviewDrift);
 
   return inputs.map((input): PlanPosition => {
     const weight =
-      input.marketValue === null
+      !complete || input.marketValue === null
         ? null
         : held > ZERO
           ? div(toDecimal(input.marketValue), held)
@@ -75,15 +83,11 @@ export function planPositions(
     const own =
       input.targetWeight === null ? null : toDecimal(input.targetWeight);
     const target =
-      own === null || weight === null
-        ? null
-        : planned > ZERO
-          ? div(own, planned)
-          : ZERO;
+      own === null ? null : planned > ZERO ? div(own, planned) : ZERO;
     const fill =
-      weight === null || target === null || target <= ZERO
+      !complete || input.marketValue === null || own === null || own <= ZERO
         ? null
-        : div(weight, target);
+        : targetFill(toDecimal(input.marketValue), own, held, planned);
     const moved =
       input.marketPrice !== null &&
       input.referencePrice !== null &&

@@ -28,6 +28,8 @@ export function DevSeedSection() {
         utils.allocation.invalidate(),
         utils.dividends.invalidate(),
         utils.performance.invalidate(),
+        utils.risk.invalidate(),
+        utils.goals.overview.invalidate(),
         utils.incomeTax.invalidate(),
         utils.categories.invalidate(),
         utils.corporateActions.invalidate(),

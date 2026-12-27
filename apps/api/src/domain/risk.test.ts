@@ -245,6 +245,29 @@ describe("measureRisk", () => {
     ]);
   });
 
+  it("does not claim portfolio coverage or weights when any held price is missing", () => {
+    const weeks = weeksOf(20);
+    const full = closesOf(noise(1, 20), weeks);
+    const { excluded, measurement } = measure(
+      [
+        holding("FULL", "600", full),
+        holding("UNPRICED", null, full),
+        holding("IPO", "200", full.slice(12)),
+        cash("0", weeks),
+      ],
+      weeks,
+    );
+    expect(excluded).toMatchObject([
+      { ticker: "IPO", reason: "short_history", weight: null },
+      { ticker: "UNPRICED", reason: "no_price", weight: null },
+    ]);
+    expect(measurement).toMatchObject({
+      coverage: null,
+      measuredValue: "600.00",
+      assets: [{ ticker: "FULL", weight: "1.00000000" }],
+    });
+  });
+
   it("leaves out and reports what has no complete history", () => {
     const weekEnds = weeksOf(20);
     const full = closesOf(noise(1, 20), weekEnds);
@@ -254,7 +277,6 @@ describe("measureRisk", () => {
         holding("IPO", "200", full.slice(12)),
         holding("DOWN", "150", null),
         holding("HOLE", "50", [...full.slice(0, 8), ...full.slice(12)]),
-        holding("UNPRICED", null, full),
       ],
       weekEnds,
     );
@@ -272,11 +294,6 @@ describe("measureRisk", () => {
         weight: "0.15000000",
       }),
       expect.objectContaining({ ticker: "HOLE", reason: "gaps" }),
-      expect.objectContaining({
-        ticker: "UNPRICED",
-        reason: "no_price",
-        weight: null,
-      }),
     ]);
     expect(measurement).toMatchObject({
       coverage: "0.60000000",

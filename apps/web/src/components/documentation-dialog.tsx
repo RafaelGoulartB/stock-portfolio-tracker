@@ -37,7 +37,7 @@ export function DocumentationDialog() {
           <BookOpen className="size-4" aria-hidden="true" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="flex h-[min(46rem,calc(100svh-2rem))] max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl sm:flex-row">
+      <DialogContent className="flex h-[min(46rem,calc(100svh-2rem))] max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl md:flex-row">
         <DialogBodyBoundary title={title}>
           <Suspense fallback={<DialogBodyFallback title={title} />}>
             <DocumentationDialogBody />

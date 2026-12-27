@@ -1,12 +1,16 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { type AllocationRow, CASH_TICKER } from "@portifolio-tracker/shared";
+import {
+  type AllocationRow,
+  type AssetClass,
+  CASH_TICKER,
+} from "@portifolio-tracker/shared";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import { assetClassText } from "@/components/asset-labels";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardFooter,
@@ -18,7 +22,7 @@ import { trpc } from "@/lib/api";
 import { formatWeight, formatWeightPoints } from "@/lib/format";
 import { groupExposure } from "../../../../api/src/domain/exposure";
 
-type Grouping = "category" | "currency";
+type Grouping = "class" | "category" | "currency";
 
 const CASH_GROUP = "cash";
 const NO_CATEGORY = "none";
@@ -30,8 +34,10 @@ const NO_CATEGORY = "none";
  */
 export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
   const { i18n } = useLingui();
-  const categories = trpc.categories.list.useQuery();
-  const [grouping, setGrouping] = useState<Grouping>("category");
+  const [grouping, setGrouping] = useState<Grouping>("class");
+  const categories = trpc.categories.list.useQuery(undefined, {
+    enabled: grouping === "category",
+  });
 
   const categoryByTicker = useMemo(
     () =>
@@ -46,11 +52,13 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
   const groups = useMemo(
     () =>
       groupExposure(rows, (row) =>
-        row.ticker === CASH_TICKER
-          ? CASH_GROUP
-          : grouping === "currency"
-            ? row.currency
-            : (categoryByTicker.get(row.ticker) ?? NO_CATEGORY),
+        grouping === "class"
+          ? row.assetClass
+          : row.ticker === CASH_TICKER
+            ? CASH_GROUP
+            : grouping === "currency"
+              ? row.currency
+              : (categoryByTicker.get(row.ticker) ?? NO_CATEGORY),
       ),
     [rows, grouping, categoryByTicker],
   );
@@ -58,13 +66,15 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
     categories.data?.categories.map((category) => [category.id, category.name]),
   );
   const label = (key: string) =>
-    key === CASH_GROUP
-      ? i18n._(t({ id: "assetClass.cash", message: "Cash" }))
-      : key === NO_CATEGORY
-        ? i18n._(
-            t({ id: "overview.exposureNoCategory", message: "No category" }),
-          )
-        : (nameByCategory.get(key) ?? key);
+    grouping === "class"
+      ? assetClassText(key as AssetClass, i18n)
+      : key === CASH_GROUP
+        ? i18n._(t({ id: "assetClass.cash", message: "Cash" }))
+        : key === NO_CATEGORY
+          ? i18n._(
+              t({ id: "overview.exposureNoCategory", message: "No category" }),
+            )
+          : (nameByCategory.get(key) ?? key);
   const scale = Math.max(
     0.01,
     ...groups.flatMap((group) => [Number(group.current), Number(group.target)]),
@@ -83,7 +93,7 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
             How the portfolio is divided. The mark is your target.
           </Trans>
         </CardDescription>
-        <CardAction>
+        <div className="mt-2">
           <ToggleGroup
             type="single"
             size="sm"
@@ -96,6 +106,9 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
               t({ id: "overview.exposureGroupBy", message: "Group by" }),
             )}
           >
+            <ToggleGroupItem value="class" className="flex-none px-2.5">
+              <Trans id="contribute.class">Class</Trans>
+            </ToggleGroupItem>
             <ToggleGroupItem value="category" className="flex-none px-2.5">
               <Trans id="overview.exposureByCategory">Category</Trans>
             </ToggleGroupItem>
@@ -103,60 +116,70 @@ export function ExposureCard({ rows }: { rows: AllocationRow[] }) {
               <Trans id="overview.exposureByCurrency">Currency</Trans>
             </ToggleGroupItem>
           </ToggleGroup>
-        </CardAction>
+        </div>
       </CardHeader>
       <CardContent className="flex-1">
-        <ul className="space-y-4">
-          {groups.map((group) => {
-            const name = label(group.key);
-            const points = formatWeightPoints(group.gap);
+        {grouping === "category" && !categories.data ? (
+          <p className="text-sm text-muted-foreground">
+            {categories.isError ? (
+              <Trans id="overview.unavailable">Unavailable</Trans>
+            ) : (
+              <Trans id="overview.loadingCategories">Loading categories…</Trans>
+            )}
+          </p>
+        ) : (
+          <ul className="space-y-4">
+            {groups.map((group) => {
+              const name = label(group.key);
+              const points = formatWeightPoints(group.gap);
 
-            return (
-              <li key={group.key}>
-                <div className="flex items-baseline justify-between gap-3 text-sm">
-                  <span className="truncate font-medium">{name}</span>
-                  <span className="shrink-0 tabular-nums">
-                    {formatWeight(group.current)}{" "}
-                    <span className="text-muted-foreground">
-                      <Trans id="overview.exposureOfTarget">
-                        of {formatWeight(group.target)}
-                      </Trans>
+              return (
+                <li key={group.key}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="truncate font-medium">{name}</span>
+                    <span className="shrink-0 tabular-nums">
+                      {formatWeight(group.current)}{" "}
+                      <span className="text-muted-foreground">
+                        <Trans id="overview.exposureOfTarget">
+                          of {formatWeight(group.target)}
+                        </Trans>
+                      </span>
                     </span>
-                  </span>
-                </div>
-                <div className="relative mt-1.5 h-2" aria-hidden="true">
-                  <div className="h-full overflow-hidden rounded-full bg-muted">
-                    <div
-                      className="h-full rounded-full bg-primary/70"
+                  </div>
+                  <div className="relative mt-1.5 h-2" aria-hidden="true">
+                    <div className="h-full overflow-hidden rounded-full bg-muted">
+                      <div
+                        className="h-full rounded-full bg-primary/70"
+                        style={{
+                          width: `${(Number(group.current) / scale) * 100}%`,
+                        }}
+                      />
+                    </div>
+                    <span
+                      className="absolute -top-0.5 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
                       style={{
-                        width: `${(Number(group.current) / scale) * 100}%`,
+                        left: `${(Number(group.target) / scale) * 100}%`,
                       }}
                     />
                   </div>
-                  <span
-                    className="absolute -top-0.5 h-3 w-0.5 -translate-x-1/2 rounded-full bg-foreground"
-                    style={{
-                      left: `${(Number(group.target) / scale) * 100}%`,
-                    }}
-                  />
-                </div>
-                <p className="mt-1 text-xs text-muted-foreground tabular-nums">
-                  {points === formatWeightPoints("0") ? (
-                    <Trans id="overview.exposureOnTarget">on target</Trans>
-                  ) : group.gap.startsWith("-") ? (
-                    <Trans id="overview.exposureAbove">
-                      {points} p.p. above the target
-                    </Trans>
-                  ) : (
-                    <Trans id="overview.exposureBelow">
-                      {points} p.p. below the target
-                    </Trans>
-                  )}
-                </p>
-              </li>
-            );
-          })}
-        </ul>
+                  <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    {points === formatWeightPoints("0") ? (
+                      <Trans id="overview.exposureOnTarget">on target</Trans>
+                    ) : group.gap.startsWith("-") ? (
+                      <Trans id="overview.exposureAbove">
+                        {points} p.p. above the target
+                      </Trans>
+                    ) : (
+                      <Trans id="overview.exposureBelow">
+                        {points} p.p. below the target
+                      </Trans>
+                    )}
+                  </p>
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </CardContent>
       <CardFooter>
         <Link

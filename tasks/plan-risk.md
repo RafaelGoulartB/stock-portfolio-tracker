@@ -13,7 +13,11 @@ portfolio fall, what drives that, and which holdings are really the same bet.
 - **Nothing is filled in.** A holding without a price for every week is left
   out and named, with the reason. Percentages, weights and money then refer to
   the measured part (cash included), so no loss is extrapolated to the rest.
-  Typed prices have no past, so they are never used as history.
+  Typed prices have no past, so they are never used as history. If any held
+  price is missing, the denominator for the whole portfolio is unknown.
+  Report the measured amount and the reason for exclusions. Overall coverage
+  and the portfolio weights of omitted positions are then null. An empty
+  cash row carries no exposure and never enters the calculation.
 - **Cash keeps its value in BRL.** It is still in BRL and moves with the dollar
   when the display currency is USD.
 - **One joint regression for stress**, not three. The Ibovespa, the S&P 500 and
@@ -46,7 +50,7 @@ portfolio fall, what drives that, and which holdings are really the same bet.
 
 - Two years hold few crises. Bigger falls are possible, and the page says so.
 - Holding weights constant assumes rebalancing every week.
-- Closes exclude dividends, which slightly overstates falls.
+- Closes exclude dividends. Reinvested income could change the measured falls.
 - One week can dominate the variance. When it holds 20% or more, it is named.
 - Betas are linear and measured on small moves; a real crisis can be worse, and
   factors rarely stand still while another one falls.

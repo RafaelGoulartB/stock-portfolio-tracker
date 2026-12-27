@@ -64,22 +64,32 @@ function returnPoints(
     value == null ? null : Number(value);
 
   return rows
-    .map((row) => ({
-      label: row.label,
-      fullLabel: row.fullLabel,
-      portfolio: withDividends
-        ? ratio(total.get(row.key)?.cumulativeReturn)
-        : row.cumulativeReturn,
-      drawdown: withDividends
-        ? ratio(total.get(row.key)?.drawdown)
-        : row.drawdown,
-      ...Object.fromEntries(
-        benchmarks.map(({ id, byKey }) => [
-          id,
-          ratio(byKey.get(row.key)?.cumulativeReturn),
-        ]),
-      ),
-    }))
+    .map((row) =>
+      row.opening
+        ? {
+            label: row.label,
+            fullLabel: row.fullLabel,
+            portfolio: 0,
+            drawdown: 0,
+            ...Object.fromEntries(benchmarks.map(({ id }) => [id, 0])),
+          }
+        : {
+            label: row.label,
+            fullLabel: row.fullLabel,
+            portfolio: withDividends
+              ? ratio(total.get(row.key)?.cumulativeReturn)
+              : row.cumulativeReturn,
+            drawdown: withDividends
+              ? ratio(total.get(row.key)?.drawdown)
+              : row.drawdown,
+            ...Object.fromEntries(
+              benchmarks.map(({ id, byKey }) => [
+                id,
+                ratio(byKey.get(row.key)?.cumulativeReturn),
+              ]),
+            ),
+          },
+    )
     .filter((point) => point.portfolio != null);
 }
 
@@ -122,7 +132,7 @@ export function CumulativeChart({
     ),
   };
 
-  if (points.length === 0) {
+  if (points.length === 0 || (rows[0]?.opening && points.length === 1)) {
     return <NoReturnYet />;
   }
 
@@ -245,7 +255,7 @@ export function CumulativeChart({
           type="monotone"
           stroke="var(--chart-primary)"
           strokeWidth={2.5}
-          dot={false}
+          dot={points.length === 1 ? { r: 3 } : false}
           activeDot={{ r: 3 }}
           isAnimationActive={false}
         />
@@ -269,7 +279,7 @@ export function MonthlyReturnChart({
     },
   };
 
-  if (points.length === 0) {
+  if (points.length === 0 || (rows[0]?.opening && points.length === 1)) {
     return <NoReturnYet />;
   }
 

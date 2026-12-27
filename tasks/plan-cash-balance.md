@@ -17,10 +17,13 @@ It competes for each contribution by the same rule as every other asset
 contribution; the choice is never remembered, so cash cannot stay ignored
 without anyone noticing.
 
-A contribution adds to the balance in the database (`allocation.addCash`)
-instead of writing a total. With no cash ledger to compare with, the row keeps
-the id of its latest addition, which makes a repeated request harmless. That id
-is transport state: it is not part of the backup.
+Confirmed changes from a checklist update the balance and insert a signed
+`cash_movements` row in one transaction. Additions count toward net monthly
+contributions. Reusing cash offsets purchases. A withdrawal checks the exact
+BRL balance shown when planning. A reversal adjusts the current balance and
+marks the original movement as reversed. Neither can overdraw the balance.
+The operation ID is unique per account so later retries cannot repeat a
+movement. The old latest-addition ID remains a guard for pre-v15 checklists.
 
 A separate reserve goal, outside the targets, was tried in 2026-12 and
 removed: with no goal set, cash received nothing even at half of what the plan
@@ -30,7 +33,7 @@ plan. Migrations `0017` and `0019` add and drop its columns.
 The cash amount is stored as `numeric(22, 8)`. Editing it in USD converts the
 display amount back to BRL with the explicit USD/BRL rate. Live portfolio
 totals and weights include cash; historical snapshots do not, because this
-model stores the current balance rather than a cash ledger. Performance adds
+model has no history of interest or manual adjustments. Performance adds
 the live balance to today's totals only (portfolio value, cost basis, the
 open-result percent base and a `cash` category) so they match Positions;
 its monthly values, returns and drawdown stay cash-free and say so.

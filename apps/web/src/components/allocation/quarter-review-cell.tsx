@@ -4,8 +4,9 @@ import type { AssetReview } from "@portifolio-tracker/shared";
 import { Eye, Maximize2, Minimize2 } from "lucide-react";
 import { memo, useState } from "react";
 import {
+  type RemoveReview,
   ReviewEditorForm,
-  type ReviewSaveInput,
+  type SaveReview,
 } from "@/components/allocation/review-editor-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,8 +111,8 @@ export type QuarterReviewCellProps = {
   /** Grade of the quarter that raised {@link watched}, for matching color. */
   watchedGrade?: string | null;
   saving?: boolean;
-  onSave: (input: ReviewSaveInput) => void;
-  onRemove: (input: { ticker: string; period: string }) => void;
+  onSave: SaveReview;
+  onRemove: RemoveReview;
 };
 
 /**
@@ -294,12 +295,10 @@ function QuarterReviewCellComponent({
           saving={saving}
           layout={expanded ? "wide" : "compact"}
           onSave={(input) => {
-            onSave(input);
-            closeEditor();
+            onSave(input, { onSuccess: closeEditor });
           }}
           onRemove={(input) => {
-            onRemove(input);
-            closeEditor();
+            onRemove(input, { onSuccess: closeEditor });
           }}
         />
       </PopoverContent>

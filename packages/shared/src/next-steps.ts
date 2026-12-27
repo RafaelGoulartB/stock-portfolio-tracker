@@ -1,5 +1,4 @@
 import type { ReviewPeriod } from "./allocation";
-import type { Currency } from "./currency";
 
 /**
  * The overview's to-do list, most important first. The API domain decides
@@ -7,7 +6,6 @@ import type { Currency } from "./currency";
  *
  * - `missing-quotes` — held assets nobody could price, so totals are partial.
  * - `oversized` — holdings far above their target.
- * - `contribute` — this month's planned contribution is not complete.
  * - `set-goal` — no goal, so there is no planned contribution to follow.
  * - `grade-results` — companies whose latest results are out and ungraded.
  * - `check-thesis` — targets whose price halved in a year: new money waits.
@@ -16,7 +14,6 @@ import type { Currency } from "./currency";
 export const NEXT_STEP_KINDS = [
   "missing-quotes",
   "oversized",
-  "contribute",
   "set-goal",
   "grade-results",
   "check-thesis",
@@ -32,22 +29,13 @@ export type NextStep =
       /** Largest `weight / target` first. */
       items: { ticker: string; fill: string }[];
     }
-  | {
-      kind: "contribute";
-      currency: Currency;
-      planned: string;
-      /** Net new money this month; negative after net sales. */
-      done: string;
-      /** `planned - done`, always positive here. */
-      remaining: string;
-    }
   | { kind: "set-goal" }
   | {
       kind: "grade-results";
       /** Largest positions first. */
       items: { ticker: string; period: ReviewPeriod }[];
-      /** Share of the portfolio held in these companies, `0`–`1`. */
-      weight: string;
+      /** Share of the portfolio held in these companies, unknown with partial prices. */
+      weight: string | null;
     }
   | {
       kind: "check-thesis";

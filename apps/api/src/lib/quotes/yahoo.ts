@@ -24,6 +24,7 @@ export type YahooDividendPoint = { exDate: string; amount: string };
 export type YahooSplitPoint = { effectiveAt: string; from: string; to: string };
 
 type SeriesCacheEntry = {
+  currency?: string;
   points: QuoteSeriesPoint[];
   dividends: YahooDividendPoint[];
   splits: YahooSplitPoint[];
@@ -39,6 +40,7 @@ type FailureEntry = { ticker: string; message: string; expiresAt: number };
 
 type ChartResult = {
   meta?: {
+    currency?: string;
     regularMarketPrice?: number;
     regularMarketTime?: number;
   };
@@ -54,6 +56,7 @@ type ChartResult = {
 };
 
 type YahooQuoteResult = {
+  currency?: string;
   symbol?: string;
   regularMarketPrice?: number;
   regularMarketTime?: number;
@@ -88,7 +91,7 @@ const BATCH_ERROR_BACKOFF_MS = 2 * 60 * 1_000;
 /** A few sessions back covers weekends and holidays for the previous close. */
 const SPOT_CHART_RANGE = "5d";
 const QUOTE_FIELDS =
-  "symbol,regularMarketPrice,regularMarketTime,regularMarketPreviousClose";
+  "symbol,currency,regularMarketPrice,regularMarketTime,regularMarketPreviousClose";
 const CANONICAL_LOOKBACK_MONTHS = 36;
 const SERIES_LEAD_DAYS = 12;
 const QUOTE_BATCH_SIZE = 40;
@@ -146,7 +149,9 @@ function toPriceString(raw: number, ticker: string): string {
   if (!Number.isFinite(raw) || raw <= 0) {
     throw new QuoteUnavailableError(ticker);
   }
-  return formatDecimal(toDecimal(raw.toFixed(8)), 8);
+  const price = toDecimal(raw.toFixed(8));
+  if (price <= 0n) throw new QuoteUnavailableError(ticker);
+  return formatDecimal(price, 8);
 }
 
 /** True once the chart was downloaded after `asOf`'s UTC day had ended. */
@@ -309,11 +314,12 @@ export function toYahooSymbol(
     return null;
   }
   if (assetClass === "crypto") {
+    const compact = normalized.replaceAll(/[^A-Z0-9]/g, "");
     const base =
-      normalized.endsWith("USD") && normalized.length > 3
-        ? normalized.slice(0, -3).replaceAll(/[^A-Z0-9]/g, "")
-        : normalized.replaceAll(/[^A-Z0-9]/g, "");
-    return base ? `${base}-USD` : null;
+      compact.length >= 6 || /-(USD|BRL)$/.test(normalized)
+        ? compact.replace(/(USD|BRL)$/, "")
+        : compact;
+    return base ? `${base}-${currency}` : null;
   }
   if (currency === "BRL") {
     return normalized.includes(".") ? normalized : `${normalized}.SA`;
@@ -329,7 +335,7 @@ function parseChart(result: ChartResult, ticker: string) {
   for (let index = 0; index < timestamps.length; index += 1) {
     const timestamp = timestamps[index];
     const close = closes[index];
-    if (timestamp == null || close == null || close <= 0) {
+    if (!hasQuoteTime(timestamp) || close == null || close <= 0) {
       continue;
     }
     points.push({
@@ -484,11 +490,33 @@ async function fetchQuoteBatch(
   return quoted;
 }
 
+function hasQuoteTime(timestamp?: number): timestamp is number {
+  return (
+    typeof timestamp === "number" &&
+    Number.isSafeInteger(timestamp) &&
+    timestamp > 0 &&
+    timestamp <= Math.floor(Date.now() / 1_000)
+  );
+}
+
+function requireCurrency(ticker: string, expected: Currency, actual?: string) {
+  if (actual !== expected)
+    throw new QuoteUnavailableError(
+      ticker,
+      `Missing or unexpected currency for ${ticker} (expected ${expected})`,
+      { transient: true },
+    );
+}
+
 function quoteFromBatch(
   request: QuoteRequest,
   raw: YahooQuoteResult,
 ): MarketQuote | null {
-  if (raw.regularMarketPrice == null) {
+  if (
+    raw.regularMarketPrice == null ||
+    raw.currency !== request.currency ||
+    !hasQuoteTime(raw.regularMarketTime)
+  ) {
     return null;
   }
   try {
@@ -496,9 +524,7 @@ function quoteFromBatch(
       ticker: request.ticker,
       price: toPriceString(raw.regularMarketPrice, request.ticker),
       currency: request.currency,
-      asOf: raw.regularMarketTime
-        ? unixToDay(raw.regularMarketTime)
-        : todayUtc(),
+      asOf: unixToDay(raw.regularMarketTime),
       previousClose:
         raw.regularMarketPreviousClose != null &&
         raw.regularMarketPreviousClose > 0
@@ -590,6 +616,7 @@ async function loadSeriesEntry(
       }
       pruneStale(seriesCache);
       const entry: SeriesCacheEntry = {
+        currency: chart.meta?.currency,
         points: parsed.points,
         dividends: parsed.dividends,
         splits: parsed.splits,
@@ -614,12 +641,14 @@ export async function loadYahooChart(
   start: string,
   end: string,
   forceRefresh = false,
+  currency?: Currency,
 ): Promise<{
   points: QuoteSeriesPoint[];
   dividends: YahooDividendPoint[];
   splits: YahooSplitPoint[];
 }> {
   const entry = await loadSeriesEntry(symbol, ticker, start, end, forceRefresh);
+  if (currency) requireCurrency(ticker, currency, entry.currency);
   return {
     points: entry.points.filter(
       (point) => point.asOf >= start && point.asOf <= end,
@@ -636,7 +665,7 @@ export async function loadYahooChart(
 function cacheSpot(request: QuoteRequest, symbol: string, quote: MarketQuote) {
   const ttl = spotTtlMs(request.assetClass, request.currency);
   pruneStale(cache);
-  cache.set(symbol, {
+  cache.set(`${symbol}|${request.currency}`, {
     quote,
     expiresAt: Date.now() + ttl,
     staleUntil:
@@ -672,15 +701,21 @@ async function resolveSpotFromChart(item: PendingSpot): Promise<MarketQuote> {
   if (!result) {
     throw new QuoteUnavailableError(item.request.ticker);
   }
+  requireCurrency(
+    item.request.ticker,
+    item.request.currency,
+    result.meta?.currency,
+  );
   const parsed = parseChart(result, item.request.ticker);
+  // Without the trade time the latest dated close is the only defensible price.
+  if (!hasQuoteTime(result.meta?.regularMarketTime)) {
+    return quoteFromSeries(item.request, parsed.points, todayUtc());
+  }
   const spotPrice =
     parsed.spotPrice != null && parsed.spotPrice > 0
       ? parsed.spotPrice
       : undefined;
-  const asOf =
-    result.meta?.regularMarketTime != null
-      ? unixToDay(result.meta.regularMarketTime)
-      : todayUtc();
+  const asOf = unixToDay(result.meta.regularMarketTime);
   return quoteFromSeries(item.request, parsed.points, asOf, spotPrice);
 }
 
@@ -764,7 +799,8 @@ export class YahooProvider implements QuoteProvider {
     }
 
     const now = Date.now();
-    const hit = request.forceRefresh ? undefined : cachedSpot(symbol);
+    const key = `${symbol}|${request.currency}`;
+    const hit = request.forceRefresh ? undefined : cachedSpot(key);
     if (hit && hit.expiresAt > now) {
       return hit.quote;
     }
@@ -775,7 +811,7 @@ export class YahooProvider implements QuoteProvider {
           refreshingSpots.delete(symbol);
         });
       }
-      return hit.quote;
+      return { ...hit.quote, stale: true };
     }
 
     const remembered = request.forceRefresh ? null : cachedFailure(symbol);
@@ -785,7 +821,7 @@ export class YahooProvider implements QuoteProvider {
 
     return coalesce(
       pendingQuotes,
-      symbol,
+      key,
       () =>
         new Promise<MarketQuote>((resolve, reject) => {
           enqueueSpot({ request, symbol, resolve, reject });
@@ -811,6 +847,7 @@ export class YahooProvider implements QuoteProvider {
       request.start,
       request.end,
       request.forceRefresh,
+      request.currency,
     );
     if (points.length === 0) {
       throw new QuoteUnavailableError(request.ticker);
@@ -827,7 +864,7 @@ export class YahooProvider implements QuoteProvider {
     if (remembered) {
       throw remembered;
     }
-    const key = `${symbol}|${asOf}`;
+    const key = `${symbol}|${request.currency}|${asOf}`;
     const hit = request.forceRefresh ? undefined : cache.get(key);
     if (hit && hit.expiresAt > Date.now()) {
       return hit.quote;
@@ -854,6 +891,7 @@ export class YahooProvider implements QuoteProvider {
           true,
         );
       }
+      requireCurrency(request.ticker, request.currency, entry.currency);
       const quote = quoteFromSeries(request, entry.points, asOf);
       const ttl = barIsFinal(entry, asOf)
         ? HISTORY_TTL_MS

@@ -42,11 +42,12 @@ const DAYS = Array.from({ length: 1_100 }, (_, index) =>
 let down: string[] = [];
 
 /** A deterministic wave, so every symbol moves on its own rhythm. */
-function chart(period: number, days = DAYS) {
+function chart(period: number, currency: "BRL" | "USD", days = DAYS) {
   return {
     chart: {
       result: [
         {
+          meta: { currency },
           timestamp: days.map((day) => Date.parse(`${day}T15:00:00Z`) / 1_000),
           indicators: {
             quote: [
@@ -75,11 +76,12 @@ function answer(url: string): unknown {
     };
   }
 
-  if (url.includes("NEWCO3.SA")) return chart(13, DAYS.slice(-60));
-  if (url.includes("^BVSP")) return chart(11);
-  if (url.includes("^SP500TR")) return chart(17);
+  if (url.includes("NEWCO3.SA")) return chart(13, "BRL", DAYS.slice(-60));
+  if (url.includes("^BVSP")) return chart(11, "BRL");
+  if (url.includes("^SP500TR")) return chart(17, "USD");
 
-  return url.includes("ACME3.SA") ? chart(9) : chart(31);
+  // BAD3.SA deliberately returns a quote in the wrong currency.
+  return url.includes("ACME3.SA") ? chart(9, "BRL") : chart(31, "USD");
 }
 
 async function withUsers(
@@ -169,6 +171,22 @@ describeIntegration("risk.overview", () => {
         status: "empty",
         measurement: null,
       });
+    });
+  });
+
+  it("excludes an incorrectly denominated quote without hiding the rest of the account", async () => {
+    await withUsers(1, async ([owner]) => {
+      await buy(owner as string, "BAD3", "BRL");
+      await buy(owner as string, "ACME3", "BRL");
+      const result = await callerFor(owner as string).overview({});
+      expect(result.status).toBe("ok");
+      expect(result.measurement?.coverage).toBeNull();
+      expect(result.excluded).toMatchObject([
+        { ticker: "BAD3", reason: "no_price", weight: null },
+      ]);
+      expect(result.measurement?.assets.map((asset) => asset.ticker)).toEqual([
+        "ACME3",
+      ]);
     });
   });
 

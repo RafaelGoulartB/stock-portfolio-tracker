@@ -1,9 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import type { AllocationRow } from "@portifolio-tracker/shared";
-import { ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { gradeToneClass } from "@/components/allocation/quarter-review-cell";
-import { AssetLink } from "@/components/asset-link";
 import { AssetLogo } from "@/components/asset-logo";
 import { Card } from "@/components/ui/card";
 import { formatWeight } from "@/lib/format";
@@ -55,9 +54,13 @@ function QueueAsset({
         </span>
         <span className="block text-xs text-muted-foreground tabular-nums">
           {row.hasPosition ? (
-            <Trans id="overview.agendaWeight">
-              {formatWeight(row.currentWeight)} of the portfolio
-            </Trans>
+            row.plan.weight === null ? (
+              <Trans id="reviews.held">In portfolio</Trans>
+            ) : (
+              <Trans id="overview.agendaWeight">
+                {formatWeight(row.plan.weight)} of the portfolio
+              </Trans>
+            )
           ) : (
             <Trans id="reviews.watch">Watch only</Trans>
           )}
@@ -75,7 +78,9 @@ export function ReviewQueue({
   unscheduled,
   selected,
   onSelect,
+  disabled,
 }: {
+  disabled: boolean;
   scheduled: ReviewItem[];
   unscheduled: AllocationRow[];
   selected: string | null;
@@ -116,6 +121,7 @@ export function ReviewQueue({
             <button
               ref={selected === row.ticker ? activeButton : undefined}
               type="button"
+              disabled={disabled}
               aria-current={selected === row.ticker ? "true" : undefined}
               onClick={() => onSelect(row.ticker)}
               className={cn(
@@ -132,16 +138,22 @@ export function ReviewQueue({
         ))}
         {unscheduled.map((row) => (
           <li key={row.ticker}>
-            <AssetLink
-              ticker={row.ticker}
-              className={cn(rowClass, "rounded-none hover:no-underline")}
+            <button
+              ref={selected === row.ticker ? activeButton : undefined}
+              type="button"
+              disabled={disabled}
+              aria-current={selected === row.ticker ? "true" : undefined}
+              onClick={() => onSelect(row.ticker)}
+              className={cn(
+                rowClass,
+                selected === row.ticker && "border-primary bg-accent",
+              )}
             >
               <QueueAsset row={row} />
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Trans id="reviews.noDate">No date available</Trans>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </span>
-            </AssetLink>
+            </button>
           </li>
         ))}
       </ul>

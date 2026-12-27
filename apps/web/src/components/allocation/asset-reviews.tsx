@@ -15,8 +15,9 @@ import {
   gradeWatchTone,
 } from "@/components/allocation/quarter-review-cell";
 import {
+  type RemoveReview,
   ReviewEditorForm,
-  type ReviewSaveInput,
+  type SaveReview,
 } from "@/components/allocation/review-editor-form";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -100,8 +101,8 @@ export function AssetReviews({
   series: { asOf: string; close: string }[] | undefined;
   locale: string;
   saving?: boolean;
-  onSave: (input: ReviewSaveInput) => void;
-  onRemove: (input: { ticker: string; period: string }) => void;
+  onSave: SaveReview;
+  onRemove: RemoveReview;
 }) {
   const latestPeriod = reviews[0]?.period;
   const years = groupByYear(reviews);
@@ -175,12 +176,20 @@ export function AssetReviews({
                   )
                 }
                 onSave={(input) => {
-                  onSave(input);
-                  setExpandedPeriod(null);
+                  onSave(input, {
+                    onSuccess: () =>
+                      setExpandedPeriod((current) =>
+                        current === review.period ? null : current,
+                      ),
+                  });
                 }}
                 onRemove={(input) => {
-                  onRemove(input);
-                  setExpandedPeriod(null);
+                  onRemove(input, {
+                    onSuccess: () =>
+                      setExpandedPeriod((current) =>
+                        current === review.period ? null : current,
+                      ),
+                  });
                 }}
                 onCollapse={() => setExpandedPeriod(null)}
               />
@@ -213,8 +222,8 @@ function ReviewCard({
   expanded: boolean;
   saving: boolean;
   onToggle: () => void;
-  onSave: (input: ReviewSaveInput) => void;
-  onRemove: (input: { ticker: string; period: string }) => void;
+  onSave: SaveReview;
+  onRemove: RemoveReview;
   onCollapse: () => void;
 }) {
   const { i18n } = useLingui();

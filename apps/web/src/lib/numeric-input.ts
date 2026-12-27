@@ -1,3 +1,4 @@
+import type { Currency } from "@portifolio-tracker/shared";
 import { i18n } from "@/i18n";
 
 /**
@@ -89,19 +90,40 @@ export function parseDecimalInput(text: string): string | null {
 }
 
 /**
+ * Financial amounts must not silently lose digits, drop a percent sign or
+ * turn "1 2" into 12. Validate grouping before accepting a pasted figure.
+ */
+export function parseLedgerInput(text: string): string | null {
+  const raw = text.trim();
+  if (/\s/.test(raw) && !/^-?\d{1,3}(?:\s\d{3})+(?:[.,]\d{0,8})?$/.test(raw))
+    return null;
+  const amount = raw.replace(/\s/g, "");
+  if (
+    !/^-?\d*(?:[.,]\d{0,8})?$/.test(amount) &&
+    !/^-?\d{1,3}(?:\.\d{3})+,\d{0,8}$/.test(amount) &&
+    !/^-?\d{1,3}(?:,\d{3})+\.\d{0,8}$/.test(amount)
+  )
+    return null;
+  return parseDecimalInput(amount);
+}
+
+/**
  * An amount of money as people type it. Money has two decimals at most, so a
  * lone separator followed by exactly three digits can only group thousands:
  * `5.000` is five thousand reais, not five. Quantities and unit prices keep
  * {@link parseDecimalInput}, where `0.125` is a real value.
  */
-export function parseMoneyInput(text: string): string | null {
-  const cleaned = text
-    .trim()
-    .replace(/^(R\$|US\$|\$)/, "")
-    .replace(/\s/g, "");
+export function parseMoneyInput(
+  text: string,
+  currency: Currency,
+): string | null {
+  const value = text.trim();
+  const symbol = value.match(/^(R\$|US\$|\$)/)?.[0];
+  if (symbol && (symbol === "R$" ? "BRL" : "USD") !== currency) return null;
+  const cleaned = value.slice(symbol?.length ?? 0).trim();
 
-  return parseDecimalInput(
-    /^[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(cleaned)
+  return parseLedgerInput(
+    /^-?[1-9]\d{0,2}([.,])\d{3}(\1\d{3})*$/.test(cleaned)
       ? cleaned.replace(/[.,]/g, "")
       : cleaned,
   );
@@ -122,7 +144,9 @@ export function formatMoneyInput(
 
 /** `"1,5"` typed as a percent becomes the ratio `"0.015"`. */
 export function parsePercentInput(text: string): string | null {
-  const value = parseDecimalInput(text);
+  const value = parseLedgerInput(
+    text.trim().replace(/^−/, "-").replace(/%$/, ""),
+  );
 
   return value === null ? null : shiftDecimalPoint(value, -2);
 }

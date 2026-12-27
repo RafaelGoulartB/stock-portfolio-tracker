@@ -426,10 +426,21 @@ describeIntegration("transactions router (Postgres integration)", () => {
           .where(eq(transactions.userId, userId)),
       ).toEqual([{ id: trade.id }]);
 
-      // The same id for something else must not look like a success.
       await expect(
-        caller.create({ ...trade, quantity: "12" }),
-      ).rejects.toMatchObject({ code: "CONFLICT" });
+        caller.create({ ...trade, fees: "0.000", usdBrlRate: "5.00000000" }),
+      ).resolves.toMatchObject({ id: trade.id });
+      // A delayed tab must not report a changed cost or rationale as saved.
+      for (const patch of [
+        { quantity: "12" },
+        { fees: "1.01" },
+        { usdBrlRate: "5.1" },
+        { assetClass: "etf" as const },
+        { notes: "An exception to the plan" },
+      ]) {
+        await expect(
+          caller.create({ ...trade, ...patch }),
+        ).rejects.toMatchObject({ code: "CONFLICT" });
+      }
       await withUser(async (otherId) => {
         await expect(callerFor(otherId).create(trade)).rejects.toMatchObject({
           code: "CONFLICT",

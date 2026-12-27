@@ -1,7 +1,6 @@
 import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import type { PerformanceWindow } from "@portifolio-tracker/shared";
 import { Stat, StatStrip } from "@/components/analysis/primitives";
 import {
   formatMoney,
@@ -15,10 +14,12 @@ import { type PerformanceSummary, signedOrZero } from "./types";
 
 export function SummaryStrip({
   summary,
-  months,
+  estimated,
+  flatFx,
 }: {
   summary: PerformanceSummary;
-  months: PerformanceWindow;
+  estimated: boolean;
+  flatFx: boolean;
 }) {
   const { i18n } = useLingui();
   const currency = summary.displayCurrency;
@@ -26,6 +27,7 @@ export function SummaryStrip({
   const cash = formatMoney(summary.cashValue, currency);
   const fixedIncome = formatMoney(summary.fixedIncomeValue, currency);
 
+  const moneyReturn = estimated ? null : summary.moneyWeightedReturn;
   const meta = [
     i18n._(
       t({
@@ -56,19 +58,27 @@ export function SummaryStrip({
     summary.usdBrlRate
       ? `1 USD = ${formatQuantity(summary.usdBrlRate)} BRL`
       : null,
+    flatFx
+      ? i18n._(
+          t({
+            id: "performance.flatRate",
+            message: "A single manual exchange rate applies to every month-end",
+          }),
+        )
+      : null,
     Number(summary.cashValue) !== 0
       ? i18n._(
           t({
-            id: "performance.cashIncluded",
-            message: `Today's totals include ${cash} of cash; monthly charts and returns do not, because only the current cash balance is stored`,
+            id: "performance.cashToday",
+            message: `Cash (${cash}) is in today’s totals only. Cash movements alone do not show interest earned`,
           }),
         )
       : null,
     Number(summary.fixedIncomeValue) !== 0
       ? i18n._(
           t({
-            id: "performance.fixedIncomeIncluded",
-            message: `Fixed income (${fixedIncome}) counts in today's value only: it is a balance you maintain, with no calculated return or monthly history`,
+            id: "performance.fixedToday",
+            message: `Fixed income (${fixedIncome}) is in today’s value only, with no monthly valuation history`,
           }),
         )
       : null,
@@ -86,7 +96,7 @@ export function SummaryStrip({
       />
       <Stat
         label={
-          <Trans id="performance.windowReturn">Return in the window</Trans>
+          <Trans id="performance.periodPrice">Price return in the period</Trans>
         }
         value={
           summary.cumulativeReturn == null
@@ -99,7 +109,7 @@ export function SummaryStrip({
             : pnlClassName(summary.cumulativeReturn)
         }
         hint={
-          <span className="space-x-1.5">
+          <span className="flex flex-wrap gap-x-1.5">
             {summary.windowResult ? (
               <span
                 className={cn(
@@ -111,7 +121,11 @@ export function SummaryStrip({
               </span>
             ) : null}
             <span>
-              {summary.annualizedReturn == null ? (
+              {estimated ? (
+                <Trans id="performance.estimatedPrice">
+                  Includes estimates.
+                </Trans>
+              ) : summary.annualizedReturn == null ? (
                 <Trans id="performance.timeWeighted">
                   Time-weighted, contributions removed.
                 </Trans>
@@ -131,23 +145,25 @@ export function SummaryStrip({
           </Trans>
         }
         value={
-          summary.moneyWeightedReturn == null ? (
+          moneyReturn == null ? (
             "—"
           ) : (
             <Trans id="performance.perYearValue">
-              {formatSignedPercent(summary.moneyWeightedReturn)}/yr
+              {formatSignedPercent(moneyReturn)}/yr
             </Trans>
           )
         }
         valueClassName={
-          summary.moneyWeightedReturn == null
-            ? undefined
-            : pnlClassName(summary.moneyWeightedReturn)
+          moneyReturn == null ? undefined : pnlClassName(moneyReturn)
         }
         hint={
-          summary.moneyWeightedReturn == null ? (
-            <Trans id="performance.moneyWeightedShort">
-              Needs a window of 6 months or more.
+          estimated ? (
+            <Trans id="performance.noExtrapolation">
+              Annual rates hidden due to price gaps.
+            </Trans>
+          ) : moneyReturn == null ? (
+            <Trans id="performance.xirrUnavailable">
+              Needs six months of cash flows and a solution.
             </Trans>
           ) : (
             <Trans id="performance.moneyWeightedHint">
@@ -157,7 +173,7 @@ export function SummaryStrip({
         }
       />
       <Stat
-        label={<Trans id="performance.openResult">Open result</Trans>}
+        label={<Trans id="performance.totalOpen">Open gain vs. cost</Trans>}
         value={signedOrZero(summary.unrealizedPnl, currency)}
         valueClassName={pnlClassName(summary.unrealizedPnl)}
         hint={
@@ -171,7 +187,11 @@ export function SummaryStrip({
         }
       />
       <Stat
-        label={<Trans id="performance.netInvested">Net contributions</Trans>}
+        label={
+          <Trans id="performance.periodTrades">
+            Net purchases in the period
+          </Trans>
+        }
         value={formatMoney(summary.netInvested, currency)}
         hint={
           <Trans id="performance.realizedInWindow">
@@ -198,9 +218,7 @@ export function SummaryStrip({
               {formatSignedPercent(summary.worstMonth.returnPercent)}.
             </Trans>
           ) : (
-            <Trans id="performance.lastMonths">
-              Over the last {months} months.
-            </Trans>
+            <Trans id="performance.periodOnly">In the selected period.</Trans>
           )
         }
       />
