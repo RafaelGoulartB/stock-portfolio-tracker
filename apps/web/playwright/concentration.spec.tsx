@@ -71,3 +71,36 @@ test("the draft ranks direct stocks independently and opens the chosen stress te
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
+
+test("the start action remains visible on keyboard focus in a short sticky summary", async ({
+  page,
+  mount,
+}) => {
+  await page.setViewportSize({ width: 1080, height: 650 });
+  await mount(<ConcentrationFixture summary />);
+  const area = page.getByRole("region", { name: "Summary" });
+  const summary = area.locator("summary");
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(area).toHaveCSS("position", "sticky");
+  await expect
+    .poll(() => area.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBeGreaterThan(0);
+  await page.keyboard.press("Tab");
+  const start = page.getByRole("button", { name: "Use this plan" });
+  await expect(start).toBeFocused();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(summary).toBeFocused();
+  await expect(summary).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Shift+Tab");
+  await expect(area).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(area.getByRole("heading", { name: "Summary" })).toBeInViewport({
+    ratio: 1,
+  });
+  await page.setViewportSize({ width: 375, height: 650 });
+  await expect
+    .poll(() => area.evaluate((el) => el.scrollHeight - el.clientHeight))
+    .toBe(0);
+});

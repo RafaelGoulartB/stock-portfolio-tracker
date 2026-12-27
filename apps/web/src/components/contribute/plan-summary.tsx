@@ -1,6 +1,6 @@
 import { Trans } from "@lingui/react/macro";
 import type { Currency } from "@portifolio-tracker/shared";
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { StockExposureDetails } from "@/components/allocation/stock-exposure";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +52,7 @@ export function PlanSummary({
   displayCurrency: Currency;
   onStart: () => void;
 }) {
+  const title = useId();
   const { brazil, abroad } = purchaseFunding(plan.orders, displayCurrency, fx);
   const cash = Number(plan.cashTotal);
   const canStart = plan.orders.length > 0 || (cash > 0 && !ignoreCash);
@@ -69,10 +70,16 @@ export function PlanSummary({
     before !== after &&
     Number(plan.distanceAfter) > Number(plan.distanceBefore);
   return (
-    <Card className="lg:sticky lg:top-20">
+    <Card
+      role="region"
+      aria-labelledby={title}
+      // This sticky region can scroll independently on short laptop screens.
+      tabIndex={0}
+      className="scroll-mt-20 focus-visible:outline-2 focus-visible:outline-offset-2 lg:sticky lg:top-20 lg:max-h-[calc(100svh-6rem)] lg:overflow-y-auto"
+    >
       <CardHeader>
         <CardTitle>
-          <h2>
+          <h2 id={title}>
             <Trans id="contribute.summaryTitle">Summary</Trans>
           </h2>
         </CardTitle>
