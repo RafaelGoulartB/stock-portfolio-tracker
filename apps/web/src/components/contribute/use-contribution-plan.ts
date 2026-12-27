@@ -13,6 +13,10 @@ import {
   planContribution,
 } from "../../../../api/src/domain/contribution";
 import {
+  executionPrice,
+  usdBrlExecutionRate,
+} from "../../../../api/src/domain/fx-execution";
+import {
   div,
   formatDecimal,
   mul,
@@ -29,6 +33,38 @@ export const ALL_ORDERS = 500;
 /** A deliberate 100% cash plan has explicit zeroes, unlike an unset plan. */
 export function hasAssignedTargets(data: AllocationData) {
   return assignedTargets(data.rows);
+}
+
+/** Reprice new USD purchases only. Leave the shared quote cache and book at spot. */
+export function withExecutionCost(
+  data: AllocationData,
+  totalCost: string | undefined,
+): AllocationData {
+  const spot = data.fx.usdBrlRate;
+  const currency = data.summary.displayCurrency;
+  if (totalCost === undefined || !spot || currency !== "BRL") return data;
+  return {
+    ...data,
+    fx: {
+      ...data.fx,
+      executionUsdBrlRate: usdBrlExecutionRate(spot, totalCost),
+    },
+    rows: data.rows.map((row) => {
+      if (!row.executionFxApplied || row.currency !== "USD") return row;
+      const price = executionPrice(
+        row.marketPrice,
+        row.currency,
+        currency,
+        spot,
+        totalCost,
+      );
+      return {
+        ...row,
+        executionPrice: price.price,
+        executionFxApplied: price.fxApplied,
+      };
+    }),
+  };
 }
 
 export type PlanOptions = {

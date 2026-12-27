@@ -175,6 +175,13 @@ export function RecordOrder({
               </Trans>
             )}
           </p>
+          {order.plannedUsdBrlRate && (
+            <p className="text-xs text-muted-foreground tabular-nums">
+              <Trans id="contribute.plannedFx">
+                Planned rate {formatQuantity(order.plannedUsdBrlRate)} BRL/USD
+              </Trans>
+            </p>
+          )}
           {order.quoteObservation && order.status === "pending" ? (
             <p className="text-xs text-muted-foreground">
               <PriceSource quote={order.quoteObservation} />

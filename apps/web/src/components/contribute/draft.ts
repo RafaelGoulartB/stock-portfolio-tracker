@@ -34,6 +34,7 @@ const draftOrderSchema = z.object({
   price: positiveDecimal.nullable(),
   /** The original source stays with the frozen price across reloads. */
   quoteObservation: quoteObservationSchema.optional(),
+  plannedUsdBrlRate: positiveDecimal.optional(),
   /** Why the plan chose it, saved with the trade as its note. */
   reason: z.string(),
   reviewedPause: z.boolean().optional(),

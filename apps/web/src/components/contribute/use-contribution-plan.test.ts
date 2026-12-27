@@ -8,6 +8,7 @@ import {
   onHoldRows,
   type PlanOptions,
   pauseKey,
+  withExecutionCost,
 } from "./use-contribution-plan";
 
 const pause = { reason: "deep-fall", change: "-0.6" } as const;
@@ -227,5 +228,62 @@ describe("cash", () => {
     expect(simulate({ reuseCash: "280" }).cashAvailable).toBe("279.99");
     input.fx.usdBrlRate = null;
     expect(simulate({ reuseCash: "280" }).cashUsed).toBe("0.00");
+  });
+});
+
+describe("changing the cost of converting new money", () => {
+  const overseas = asset("OVER", {
+    targetWeight: "1",
+    assetClass: "stock_us",
+    currency: "USD",
+    marketPrice: "100",
+    executionFxApplied: true,
+    executionPrice: "513.08250000",
+    plan: { pause: null },
+  });
+  const original = data([overseas]);
+  it("buys more with a lower rate, and leaves the book, the default and domestic prices alone", () => {
+    const adjusted = withExecutionCost(original, "0.004");
+    expect(adjusted.fx).toMatchObject({
+      usdBrlRate: "5",
+      executionUsdBrlRate: "5.02000000",
+    });
+    expect(adjusted.rows[0]?.executionPrice).toBe("502.00000000");
+    expect(adjusted.rows[0]?.marketPrice).toBe("100");
+    expect(adjusted.rows[1]).toBe(original.rows[1]);
+    expect(adjusted.summary).toBe(original.summary);
+    expect(original.rows[0]?.executionPrice).toBe("513.08250000");
+    const plan = buildContributionPlan(adjusted, options({ amount: "502" }));
+    expect(plan.orders[0]).toMatchObject({
+      ticker: "OVER",
+      amount: "502.00",
+      units: "1.0000",
+    });
+    expect(plan.fxCost).toBe("2.00");
+    expect(
+      buildContributionPlan(
+        withExecutionCost(original, "0"),
+        options({ amount: "500" }),
+      ).fxCost,
+    ).toBe("0.00");
+  });
+  it("does not invent a conversion for a USD view or a missing rate", () => {
+    const usd = data([overseas], { summary: { displayCurrency: "USD" } });
+    const missing = data([overseas], { fx: { usdBrlRate: null } });
+    expect(withExecutionCost(original, undefined)).toBe(original);
+    expect(withExecutionCost(usd, "0.01")).toBe(usd);
+    expect(withExecutionCost(missing, "0.02")).toBe(missing);
+  });
+  it("requires a new pause decision when the assumed execution price changes", () => {
+    const book = data([{ ...overseas, plan: { ...overseas.plan, pause } }]);
+    const [row] = book.rows;
+    if (!row) throw new Error("Expected a USD target");
+    const reviews = new Map([
+      ["OVER", { key: pauseKey(row), note: "Checked the thesis" }],
+    ]);
+    expect(includedTickers(book.rows, reviews).size).toBe(1);
+    expect(
+      includedTickers(withExecutionCost(book, "0.004").rows, reviews).size,
+    ).toBe(0);
   });
 });

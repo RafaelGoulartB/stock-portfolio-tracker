@@ -63,6 +63,13 @@ ranking nor a change in distance predicts returns.
    price served during revalidation carries a warning. A refresh requests new
    spot quotes and leaves manual prices and a started checklist untouched.
    Failure of the 12-month check is visible separately from a missing quote.
+9. **Conversion cost.** For USD purchases funded in BRL, the default
+   estimate combines two factors (1.5% and 1.1%) multiplicatively. This is
+   an illustrative cost, not a determination of the tax due. An optional
+   all-in percentage over spot replaces both factors for this plan only.
+   A zero cost uses spot. This changes the units the plan can afford and
+   can redistribute change. It never revalues existing assets. The frozen
+   checklist shows the assumed rate separately from the actual trade rate.
 
 `apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
 decides what waits, `plan-position.ts` compares holdings with targets, and

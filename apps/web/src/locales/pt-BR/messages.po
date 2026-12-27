@@ -3204,7 +3204,7 @@ msgstr "{0} unidades · {1}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatSignedMoney(cost.difference, displayCurrency)
-#: src/components/contribute/record-order.tsx:367
+#: src/components/contribute/record-order.tsx:374
 msgid "contribute.costDifference"
 msgstr "{0} em relação ao plano"
 
@@ -3751,7 +3751,7 @@ msgid "guide.ordersTitle"
 msgstr "4. Confira o que dá para comprar"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:393
+#: src/routes/_app/contribute.tsx:430
 msgid "contribute.amountPlaceholder"
 msgstr "5.000"
 
@@ -4053,12 +4053,12 @@ msgid "guidedGrade.thesisEvidence"
 msgstr "Mesmo considerando as evidências contrárias, a tese de investimento se sustenta?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:223
+#: src/components/contribute/record-order.tsx:230
 msgid "contribute.manualBalance"
 msgstr "Depois de investir, atualize o saldo de renda fixa em Alocação ou registre um novo saldo em Transações. Alterar um saldo por si só não conta como aporte. Confira o mês com o extrato em Metas."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:594
+#: src/routes/_app/contribute.tsx:631
 msgid "contribute.allOrders"
 msgstr "Todas"
 
@@ -4683,7 +4683,7 @@ msgid "currency.brl"
 msgstr "BRL — Real"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:324
+#: src/components/contribute/record-order.tsx:331
 msgid "contribute.brokerRate"
 msgstr "Reais por dólar"
 
@@ -4698,7 +4698,7 @@ msgid "incomeTax.profile.broker"
 msgstr "Corretora"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:304
+#: src/components/contribute/record-order.tsx:311
 msgid "contribute.costs"
 msgstr "Taxas da corretora e câmbio"
 
@@ -4754,6 +4754,11 @@ msgid "documentation.formula.buyCost"
 msgstr "custo da compra = quantidade × preço + taxas"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:24
+msgid "contribute.fxHeading"
+msgstr "Compra de dólares"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/transaction-history.tsx:174
 msgid "transactions.sideBuys"
 msgstr "Compras"
@@ -4784,7 +4789,7 @@ msgid "daily.breakdownCategoryTitle"
 msgstr "Por categoria"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:501
+#: src/routes/_app/contribute.tsx:538
 msgid "contribute.reuseHint"
 msgstr "O cálculo já considera o novo aporte. Preserve a reserva de emergência e o dinheiro para despesas próximas."
 
@@ -4918,7 +4923,7 @@ msgstr "Fluxos de caixa e tempo"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.undeployed, currency)
-#: src/routes/_app/contribute.tsx:712
+#: src/routes/_app/contribute.tsx:760
 msgid "contribute.limitRemainder"
 msgstr "O caixa inclui {0} que sobraram pelos limites de compra."
 
@@ -4959,7 +4964,7 @@ msgid "statement.estimatedCash"
 msgstr "Movimentações de caixa e ajustes sem câmbio registrado usam a cotação de hoje."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:548
+#: src/routes/_app/contribute.tsx:585
 msgid "contribute.customCash"
 msgstr "Meta do caixa ignorada neste aporte"
 
@@ -5094,12 +5099,18 @@ msgid "sizeCheck.concentration"
 msgstr "Rever concentração"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:348
+#: src/components/contribute/conversion-cost.tsx:28
+#: src/routes/_app/contribute.tsx:792
+msgid "contribute.fxFix"
+msgstr "Revise o custo do câmbio"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:355
 msgid "contribute.invalidCosts"
 msgstr "Confira as taxas e o câmbio. As taxas podem ser zero e o câmbio, se informado, deve ser positivo."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:655
+#: src/routes/_app/contribute.tsx:703
 msgid "contribute.unpricedTitle"
 msgstr "Confira as cotações ausentes"
 
@@ -5511,7 +5522,7 @@ msgid "reviews.counterNote"
 msgstr "Evidência contrária — {counter}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:118
+#: src/routes/_app/contribute.tsx:126
 msgid "contribute.title"
 msgstr "Aportar"
 
@@ -5859,7 +5870,7 @@ msgid "transactions.currentValue"
 msgstr "Valor atual"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:553
+#: src/routes/_app/contribute.tsx:590
 msgid "contribute.customCount"
 msgstr "Quantidade de ordens personalizada"
 
@@ -5981,7 +5992,7 @@ msgstr "Data"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:208
-#: src/components/contribute/record-order.tsx:272
+#: src/components/contribute/record-order.tsx:279
 msgid "contribute.date"
 msgstr "Data"
 
@@ -6501,8 +6512,8 @@ msgstr "Informe uma porcentagem, ex.: 1,5 ou -20"
 #. js-lingui-explicit-id
 #: src/components/allocation/trade-comparison.tsx:226
 #: src/components/overview/contribute-card.tsx:164
-#: src/routes/_app/contribute.tsx:405
-#: src/routes/_app/contribute.tsx:524
+#: src/routes/_app/contribute.tsx:442
+#: src/routes/_app/contribute.tsx:561
 msgid "contribute.invalidCurrencyAmount"
 msgstr "Digite um valor positivo em {currency} com até duas casas decimais."
 
@@ -6562,7 +6573,7 @@ msgid "transactions.bookHint"
 msgstr "Informe o custo médio e a quantidade de vários tickers de uma vez, ou importe um CSV/TXT. Cada linha vira uma compra na data de abertura."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:339
+#: src/components/contribute/record-order.tsx:346
 msgid "contribute.rateHint"
 msgstr "Informe o câmbio efetivo sem repetir o custo cambial nas taxas. Se deixar em branco, o sistema tentará buscar a taxa de referência da data."
 
@@ -6570,6 +6581,11 @@ msgstr "Informe o câmbio efetivo sem repetir o custo cambial nas taxas. Se deix
 #: src/components/income-tax/report-sections.tsx:1310
 msgid "incomeTax.holdings.cashAdd"
 msgstr "Informar saldo em dólar"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:75
+msgid "contribute.fxInvalid"
+msgstr "Digite zero ou um percentual positivo com até seis casas decimais."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/transactions.tsx:405
@@ -6876,7 +6892,7 @@ msgstr "Taxas somam em uma compra e subtraem em uma venda."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: order.currency
-#: src/components/contribute/record-order.tsx:309
+#: src/components/contribute/record-order.tsx:316
 msgid "contribute.fees"
 msgstr "Taxas em {0}"
 
@@ -7160,7 +7176,7 @@ msgid "settings.section.general"
 msgstr "Geral"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:357
+#: src/routes/_app/contribute.tsx:394
 msgid "contribute.noTargetsBody"
 msgstr "Dê a cada ativo uma meta de participação. A partir daí, cada aporte é dividido para você."
 
@@ -7402,7 +7418,7 @@ msgid "allocation.quarterWindowHelp"
 msgstr "Quantos trimestres o grid de reviews mostra, terminando em {0}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:379
+#: src/routes/_app/contribute.tsx:416
 msgid "contribute.amount"
 msgstr "Quanto você vai investir?"
 
@@ -7487,7 +7503,7 @@ msgid "decision.askPrice"
 msgstr "Se você não soubesse a variação recente nem o preço que pagou, quais fatos ainda sustentariam a decisão?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:383
+#: src/components/contribute/record-order.tsx:390
 msgid "contribute.brokerNoteInstead"
 msgstr "Se importar a nota de corretagem desta compra, pule este item para não registrar duas vezes."
 
@@ -7929,7 +7945,7 @@ msgid "daily.quotedAt"
 msgstr "Cotações mais recentes de {asOf}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:617
+#: src/routes/_app/contribute.tsx:654
 msgid "contribute.ignoreCash"
 msgstr "Deixar o caixa fora deste aporte"
 
@@ -8207,7 +8223,7 @@ msgid "performance.maxDrawdown"
 msgstr "Queda máxima"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:509
+#: src/routes/_app/contribute.tsx:546
 msgid "contribute.limit"
 msgstr "Limite de uso em {currency}"
 
@@ -8228,7 +8244,7 @@ msgstr "Sem preço ({missing})"
 
 #. js-lingui-explicit-id
 #: src/components/overview/contribute-card.tsx:112
-#: src/routes/_app/contribute.tsx:442
+#: src/routes/_app/contribute.tsx:479
 msgid "contribute.incomplete"
 msgstr "Faltam taxas de câmbio para fechar o mês. Informe um valor que caiba no orçamento."
 
@@ -8592,7 +8608,7 @@ msgid "incomeTax.foreign.net"
 msgstr "Resultado líquido"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:465
+#: src/routes/_app/contribute.tsx:502
 msgid "contribute.negativeMonth"
 msgstr "Resgates líquidos não aumentam o orçamento mensal de aportes."
 
@@ -8767,6 +8783,11 @@ msgid "goals.noFlows"
 msgstr "Ainda não há aportes para mostrar nesta moeda."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:60
+msgid "contribute.fxFree"
+msgstr "Sem custo de conversão"
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:304
 msgid "performance.benchmarkNoData"
 msgstr "Sem dados para este período"
@@ -8935,7 +8956,7 @@ msgid "allocation.valueManualTooltip"
 msgstr "Sem cotação pública. Este valor foi definido por você. Limpe a célula para removê-lo."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:689
+#: src/routes/_app/contribute.tsx:737
 msgid "contribute.noRoom"
 msgstr "Nenhuma compra cabe nas metas e pausas atuais. Você pode manter o valor em caixa e conferir os limites abaixo."
 
@@ -9204,7 +9225,7 @@ msgstr "Só {0}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.cashUsed, currency)
-#: src/routes/_app/contribute.tsx:534
+#: src/routes/_app/contribute.tsx:571
 msgid "contribute.needed"
 msgstr "Estas ordens usam {0} do caixa existente. A simulação não faz resgates."
 
@@ -9352,7 +9373,7 @@ msgid "scenario.optional"
 msgstr "Valor opcional"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:557
+#: src/routes/_app/contribute.tsx:594
 msgid "contribute.options"
 msgstr "Opções de ordens e caixa"
 
@@ -9584,7 +9605,7 @@ msgstr "Plano atualizado"
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(order.fillAtDeposit)
 #. placeholder {1}: fillPercent(order.fillAfter)
-#: src/routes/_app/contribute.tsx:324
+#: src/routes/_app/contribute.tsx:361
 msgid "contribute.tradeNoteV6"
 msgstr "Aporte planejado. Antes de distribuir o aporte, o ativo cobria {0} da meta. Com o plano, cobre {1}."
 
@@ -9602,6 +9623,12 @@ msgstr "Aporte mensal planejado"
 #: src/components/contribute/funding-receipt.tsx:48
 msgid "contribute.freshPlan"
 msgstr "Dinheiro novo planejado"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatQuantity(order.plannedUsdBrlRate)
+#: src/components/contribute/record-order.tsx:180
+msgid "contribute.plannedFx"
+msgstr "Câmbio planejado de {0} BRL/USD"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:121
@@ -9752,7 +9779,7 @@ msgid "contribute.exceptionAmount"
 msgstr "Compra possível de {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:568
+#: src/routes/_app/contribute.tsx:605
 msgid "contribute.preferredOrders"
 msgstr "Número desejado de ordens"
 
@@ -9798,7 +9825,7 @@ msgstr "Preço {0} · Quantidade atual {1}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: order.currency
-#: src/components/contribute/record-order.tsx:259
+#: src/components/contribute/record-order.tsx:266
 msgid "contribute.price"
 msgstr "Preço em {0}"
 
@@ -9961,7 +9988,7 @@ msgid "allocation.valueQuotedTooltip"
 msgstr "Quantidade × preço de mercado"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:246
+#: src/components/contribute/record-order.tsx:253
 msgid "contribute.quantity"
 msgstr "Quantidade comprada"
 
@@ -10104,7 +10131,7 @@ msgid "performance.changing"
 msgstr "Recalculando o período…"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:299
+#: src/components/contribute/record-order.tsx:306
 msgid "contribute.record"
 msgstr "Registrar"
 
@@ -10150,7 +10177,7 @@ msgstr "Registrar resgate"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:140
-#: src/components/contribute/record-order.tsx:201
+#: src/components/contribute/record-order.tsx:208
 msgid "contribute.statusRecorded"
 msgstr "Registrada"
 
@@ -10474,6 +10501,11 @@ msgid "documentation.performance.annualizedReturnDescription"
 msgstr "Reexpressa o crescimento acumulado como uma taxa de 12 meses. Intencionalmente, ele não é mostrado para janelas menores que 6 meses."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:69
+msgid "contribute.fxReset"
+msgstr "Restaurar estimativa"
+
+#. js-lingui-explicit-id
 #: src/components/contribute/skipped-list.tsx:81
 msgid "contribute.restorePause"
 msgstr "Retomar pausa"
@@ -10592,7 +10624,7 @@ msgid "contribute.reviewPause"
 msgstr "Rever pausa"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:671
+#: src/routes/_app/contribute.tsx:719
 msgid "contribute.fixPrices"
 msgstr "Revisar preços"
 
@@ -10622,7 +10654,7 @@ msgid "overview.revalueAction"
 msgstr "Rever fair value"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:318
+#: src/routes/_app/contribute.tsx:355
 msgid "contribute.exceptionNote"
 msgstr "Exceção revisada · {note}"
 
@@ -10684,7 +10716,7 @@ msgstr "Espaço até a meta da classe"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
-#: src/routes/_app/contribute.tsx:718
+#: src/routes/_app/contribute.tsx:766
 msgid "contribute.roundingRemainder"
 msgstr "Arredondamentos deixam {0} em caixa."
 
@@ -10815,7 +10847,7 @@ msgid "goals.emptyDescription"
 msgstr "Diga quanto a carteira deve te pagar por mês, ou o patrimônio que você quer atingir, e quanto pretende aportar por mês. A projeção mostra quando você chega lá."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:352
+#: src/routes/_app/contribute.tsx:389
 msgid "contribute.noTargetsTitle"
 msgstr "Primeiro diga o que você quer ter"
 
@@ -11213,8 +11245,8 @@ msgstr "Tamanho e posição"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:228
-#: src/components/contribute/record-order.tsx:232
-#: src/components/contribute/record-order.tsx:292
+#: src/components/contribute/record-order.tsx:239
+#: src/components/contribute/record-order.tsx:299
 msgid "contribute.skip"
 msgstr "Pular"
 
@@ -11268,7 +11300,7 @@ msgstr "Alguns dados não carregaram, então pode faltar algo nesta lista."
 #. js-lingui-explicit-id
 #: src/components/goals/statement-dialog.tsx:376
 #: src/components/overview/headline-strip.tsx:165
-#: src/routes/_app/contribute.tsx:457
+#: src/routes/_app/contribute.tsx:494
 msgid "contribute.estimatedRate"
 msgstr "Alguns lançamentos do mês usam o câmbio de hoje."
 
@@ -11396,7 +11428,7 @@ msgid "overview.gradeAction"
 msgstr "Começar a dar notas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:121
+#: src/routes/_app/contribute.tsx:129
 msgid "contribute.subtitleV6"
 msgstr "Priorize os ativos mais abaixo da meta, incluindo o caixa. Confira a divisão antes de enviar as ordens."
 
@@ -11473,7 +11505,7 @@ msgid "incomeTax.holdings.subtotal"
 msgstr "Subtotal"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:681
+#: src/routes/_app/contribute.tsx:729
 msgid "contribute.ordersV6"
 msgstr "Ordens sugeridas"
 
@@ -11671,7 +11703,7 @@ msgid "performance.methodCurrencyUsd"
 msgstr "O CDI, o Ibovespa e o IPCA são convertidos para dólares dia a dia, então eles perdem quando o dólar sobe."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:102
+#: src/routes/_app/contribute.tsx:110
 msgid "contribute.draftChanged"
 msgstr "A lista mudou em outra aba. Confira a versão mais recente antes de continuar."
 
@@ -11701,6 +11733,11 @@ msgstr "A contribuição exibida para um ativo ou classe é seu P&L não realiza
 #: src/components/contribution-documentation.tsx:45
 msgid "guide.recordReady"
 msgstr "A correlação entre os descontos estimados e a variação dos preços nos 12 meses seguintes foi de {ic}, com {0} observações em {1} trimestres. Os períodos podem se sobrepor. Esse histórico não comprova capacidade de previsão."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:84
+msgid "contribute.fxAssumption"
+msgstr "A estimativa padrão é de {example}%. Para substituí-la neste plano, informe o percentual total da corretora, incluindo taxas e impostos. Os ativos da carteira continuam avaliados pelo câmbio de referência."
 
 #. js-lingui-explicit-id
 #: src/components/contribution-documentation.tsx:136
@@ -11840,7 +11877,7 @@ msgstr "Dentro dos dois limites, o plano prioriza quem está proporcionalmente m
 
 #. js-lingui-explicit-id
 #. placeholder {0}: plan.unpriced.join(", ")
-#: src/routes/_app/contribute.tsx:663
+#: src/routes/_app/contribute.tsx:711
 msgid "contribute.unpriced"
 msgstr "Para verificar a concentração, o plano precisa do valor de cada posição. Atualize as cotações de {0}."
 
@@ -11972,7 +12009,7 @@ msgid "overview.missingQuotesBody"
 msgstr "Eles ficam fora do total e de todos os pesos até a cotação chegar ou você informar um valor."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:695
+#: src/routes/_app/contribute.tsx:743
 msgid "contribute.tooSmall"
 msgstr "Este valor não compra uma ação inteira dos ativos mais longe da meta. Junte com o próximo aporte."
 
@@ -11982,7 +12019,7 @@ msgid "decision.lot"
 msgstr "O valor é pequeno demais para uma operação com a precisão disponível."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:137
+#: src/routes/_app/contribute.tsx:145
 msgid "contribute.draftTemporary"
 msgstr "O navegador não conseguiu salvar a lista. Mantenha esta aba aberta até terminar. As compras e movimentações de caixa confirmadas continuam na sua conta."
 
@@ -12012,7 +12049,7 @@ msgid "incomeTax.profile.cnpjInvalid"
 msgstr "Este CNPJ não é válido."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:376
+#: src/components/contribute/record-order.tsx:383
 msgid "contribute.checkRemaining"
 msgstr "O custo supera o planejado. Confira o saldo disponível antes de enviar outras ordens."
 
@@ -12037,7 +12074,7 @@ msgid "goals.flowLimits"
 msgstr "A estimativa pode diferir dos depósitos. Posições importadas e dividendos reinvestidos podem parecer dinheiro novo. Uma venda e a recompra podem cair em meses diferentes. Saldos anteriores e edições manuais de caixa ficam de fora."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:449
+#: src/routes/_app/contribute.tsx:486
 msgid "contribute.overPlan"
 msgstr "Este valor supera o que falta no plano do mês. Confira as despesas e a reserva antes de usar dinheiro extra."
 
@@ -12414,13 +12451,18 @@ msgid "allocation.total"
 msgstr "Total"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/conversion-cost.tsx:38
+msgid "contribute.fxRateLabel"
+msgstr "Custo total sobre o câmbio de referência (%)"
+
+#. js-lingui-explicit-id
 #: src/components/allocation/asset-movements.tsx:119
 msgid "allocation.detailTotalResult"
 msgstr "Resultado total"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(cost.native, order.currency)
-#: src/components/contribute/record-order.tsx:357
+#: src/components/contribute/record-order.tsx:364
 msgid "contribute.actualCost"
 msgstr "Total com taxas de {0}"
 
@@ -12520,7 +12562,7 @@ msgid "incomeTax.exempt.stockGain"
 msgstr "Tipo 20 – vendas de ações até R$ 20.000 no mês"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:743
+#: src/routes/_app/contribute.tsx:794
 msgid "contribute.waiting"
 msgstr "Digite um valor para ver a divisão."
 
@@ -12581,7 +12623,7 @@ msgstr "Desfazer ajuste"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:150
-#: src/components/contribute/record-order.tsx:211
+#: src/components/contribute/record-order.tsx:218
 msgid "contribute.undoSkip"
 msgstr "Retomar item"
 
@@ -12621,7 +12663,7 @@ msgid "transactions.updateFixedIncomeValue"
 msgstr "Atualizar valor atual"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:235
+#: src/components/contribute/record-order.tsx:242
 msgid "contribute.updatedOutside"
 msgstr "Atualizei à parte"
 
@@ -12808,7 +12850,7 @@ msgstr "Use valores a partir de zero em {currency} com até duas casas decimais.
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.cashAvailable, currency)
-#: src/routes/_app/contribute.tsx:493
+#: src/routes/_app/contribute.tsx:530
 msgid "contribute.reuse"
 msgstr "Usar parte dos {0} acima da meta de caixa"
 
@@ -12819,7 +12861,7 @@ msgstr "Use retornos de 0% a 20%, em ordem do conservador ao otimista."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining, currency)
-#: src/routes/_app/contribute.tsx:423
+#: src/routes/_app/contribute.tsx:460
 msgid "contribute.useBudget"
 msgstr "Usar os {0} estimados para completar o mês"
 
@@ -13429,7 +13471,7 @@ msgstr "Yield on cost"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(surplus, currency)
-#: src/routes/_app/contribute.tsx:431
+#: src/routes/_app/contribute.tsx:468
 msgid "contribute.surplusV5"
 msgstr "Você também tem {0} em caixa acima da meta dele."
 

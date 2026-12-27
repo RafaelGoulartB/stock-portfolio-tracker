@@ -5,6 +5,8 @@ import {
   CASH_TICKER,
   CONTRIBUTION_POLICY,
   type Currency,
+  nonNegativeDecimal,
+  positiveDecimal,
 } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -14,6 +16,7 @@ import {
   TargetsNotice,
 } from "@/components/allocation/targets-editor";
 import { ContributionChecklist } from "@/components/contribute/checklist";
+import { ConversionCost } from "@/components/contribute/conversion-cost";
 import {
   type ContributionDraft,
   newId,
@@ -37,6 +40,7 @@ import {
   type PauseReview,
   pauseKey,
   useContributionPlan,
+  withExecutionCost,
 } from "@/components/contribute/use-contribution-plan";
 import { StatementDialog } from "@/components/goals/statement-dialog";
 import {
@@ -53,7 +57,11 @@ import { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
-import { formatMoneyInput, parseMoneyInput } from "@/lib/numeric-input";
+import {
+  formatMoneyInput,
+  parseMoneyInput,
+  parsePercentInput,
+} from "@/lib/numeric-input";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { queryErrorMessage } from "@/lib/trpcErrors";
 import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
@@ -172,7 +180,7 @@ function ContributePage() {
 }
 
 function Planner({
-  data,
+  data: book,
   fetching,
   onRefresh,
   onStart,
@@ -188,7 +196,26 @@ function Planner({
   const { refreshQuotes, isRefreshingQuotes, refreshFailed } =
     useRefreshQuotes(input);
   const updatingPrices = fetching || isRefreshingQuotes;
-  const currency: Currency = data.summary.displayCurrency;
+  const currency: Currency = book.summary.displayCurrency;
+  const [conversion, setConversion] = useState("");
+  const showConversion =
+    currency === "BRL" &&
+    !!book.fx.usdBrlRate &&
+    book.rows.some(
+      (row) => row.executionFxApplied && Number(row.targetWeight) > 0,
+    );
+  const custom = showConversion && conversion.trim() !== "";
+  const parsedCost = custom
+    ? nonNegativeDecimal.safeParse(parsePercentInput(conversion)).data
+    : undefined;
+  const data = useMemo(
+    () => withExecutionCost(book, parsedCost),
+    [book, parsedCost],
+  );
+  const invalidCost =
+    custom &&
+    (parsedCost === undefined ||
+      !positiveDecimal.safeParse(data.fx.executionUsdBrlRate).success);
   const search = Route.useSearch();
   const [amountText, setAmountText] = useState(() =>
     search.amount && (!search.currency || search.currency === currency)
@@ -233,7 +260,7 @@ function Planner({
     Number(parsed) > 0;
   const amount = valid ? parsed : "0";
   const options = { amount, reuseCash, maxOrders, ignoreCash, included };
-  const flexible = useContributionPlan(data, options);
+  const flexible = useContributionPlan(invalidCost ? undefined : data, options);
   const compare =
     flexible &&
     maxOrders !== ALL_ORDERS &&
@@ -289,7 +316,14 @@ function Planner({
   }
 
   function start() {
-    if (!plan || plan.unpriced.length || invalidLimit || updatingPrices) return;
+    if (
+      !plan ||
+      plan.unpriced.length ||
+      invalidLimit ||
+      invalidCost ||
+      updatingPrices
+    )
+      return;
     const debit = Number(plan.cashUsed) > 0;
 
     onStart({
@@ -312,6 +346,9 @@ function Planner({
             units: order.units,
             price: row.marketPrice,
             quoteObservation: row.quoteObservation,
+            plannedUsdBrlRate: row.executionFxApplied
+              ? (data.fx.executionUsdBrlRate ?? undefined)
+              : undefined,
             reviewedPause: !!note,
             reason: note
               ? i18n._(
@@ -622,6 +659,17 @@ function Planner({
                   ) : null}
                 </div>
               </details>
+              {showConversion && data.fx.executionUsdBrlRate && (
+                <ConversionCost
+                  text={conversion}
+                  invalid={invalidCost}
+                  executionRate={data.fx.executionUsdBrlRate}
+                  onChange={(value) => {
+                    setConversion(value);
+                    setReviews(new Map());
+                  }}
+                />
+              )}
               {plan ? (
                 <PriceCheck
                   data={data}
@@ -740,9 +788,13 @@ function Planner({
             />
           ) : (
             <p className="rounded-xl border border-dashed px-5 py-8 text-center text-sm text-muted-foreground">
-              <Trans id="contribute.waiting">
-                Type an amount to see the split.
-              </Trans>
+              {invalidCost ? (
+                <Trans id="contribute.fxFix">Check conversion cost</Trans>
+              ) : (
+                <Trans id="contribute.waiting">
+                  Type an amount to see the split.
+                </Trans>
+              )}
             </p>
           )}
         </div>
@@ -751,13 +803,15 @@ function Planner({
           {plan && !plan.unpriced.length ? (
             <PlanMix plan={plan} currency={currency} />
           ) : null}
-          <OnHoldCard
-            rows={onHold}
-            data={data}
-            options={{ ...options, enforceOrderLimit }}
-            reviews={reviews}
-            onReview={reviewPause}
-          />
+          {!invalidCost && (
+            <OnHoldCard
+              rows={onHold}
+              data={data}
+              options={{ ...options, enforceOrderLimit }}
+              reviews={reviews}
+              onReview={reviewPause}
+            />
+          )}
           {plan && !plan.unpriced.length ? <LeftOut plan={plan} /> : null}
         </div>
       </div>

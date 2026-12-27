@@ -44,7 +44,9 @@ describe("contribution draft", () => {
     };
     const frozen = {
       ...draft,
-      orders: [{ ...order(first), quoteObservation }],
+      orders: [
+        { ...order(first), quoteObservation, plannedUsdBrlRate: "5.02000000" },
+      ],
     };
     expect(parseDraft(JSON.stringify(frozen))).toEqual(frozen);
   });
