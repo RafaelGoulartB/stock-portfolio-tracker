@@ -20,22 +20,31 @@ import {
 import {
   formatMoney,
   formatSignedPercent,
-  formatTradeDate,
   formatWeight,
   pnlClassName,
 } from "@/lib/format";
+import { formatDecimalInput } from "@/lib/numeric-input";
 import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { cn } from "@/lib/utils";
-import type { ReviewItem } from "./types";
+import type { ReviewItem } from "./queue";
+import { ReviewDate } from "./review-date";
 
 /** Earlier quarters shown next to the form. */
 const HISTORY = 4;
 
-function Fact({ label, children }: { label: ReactNode; children: ReactNode }) {
+function Fact({
+  label,
+  children,
+  className,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <div className="min-w-0">
+    <div className={cn("min-w-0", className)}>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 truncate text-sm font-medium tabular-nums">
+      <dd className="mt-0.5 break-words text-sm font-medium tabular-nums">
         {children}
       </dd>
     </div>
@@ -70,14 +79,14 @@ export function ReviewDesk({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle className="flex flex-wrap items-center gap-2">
+      <CardHeader className="px-3 sm:px-6">
+        <CardTitle className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <AssetLogo
             ticker={row.ticker}
             assetClass={row.assetClass}
             currency={row.currency}
           />
-          <h2 className="text-lg">
+          <h2 className="text-base sm:text-lg">
             <AssetLink ticker={row.ticker}>{row.ticker}</AssetLink>
           </h2>
           <ExternalAssetLinksMenu
@@ -86,52 +95,76 @@ export function ReviewDesk({
             currency={row.currency}
           />
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="col-span-full">
           <Trans id="reviews.deskDescription">
             {quarter} results. Use the links to open the company&apos;s investor
             relations page.
           </Trans>
         </CardDescription>
         {onSkip ? (
-          <CardAction>
-            <Button type="button" variant="ghost" size="sm" onClick={onSkip}>
+          <CardAction className="row-span-1">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="max-sm:px-1.5 max-sm:text-xs"
+              onClick={onSkip}
+            >
               <Trans id="reviews.skip">Skip for now</Trans>
             </Button>
           </CardAction>
         ) : null}
       </CardHeader>
-      <CardContent className="space-y-6">
-        <dl className="grid grid-cols-2 gap-4 rounded-lg border bg-muted/30 px-4 py-3 sm:grid-cols-4">
-          <Fact
-            label={<Trans id="reviews.factWeight">Weight and target</Trans>}
-          >
-            {formatWeight(row.currentWeight)}{" "}
-            <span className="font-normal text-muted-foreground">
+      <CardContent className="space-y-6 px-3 sm:px-6">
+        <dl className="grid grid-cols-2 gap-x-2 gap-y-4 rounded-lg border bg-muted/30 px-2.5 py-3 sm:grid-cols-4 sm:gap-x-4 sm:px-4">
+          {row.hasPosition ? (
+            <>
+              <Fact
+                label={<Trans id="reviews.factWeight">Weight and target</Trans>}
+              >
+                {formatWeight(row.currentWeight)}{" "}
+                {row.targetWeight === null ? null : (
+                  <span className="font-normal text-muted-foreground">
+                    <Trans id="overview.exposureOfTarget">
+                      of {formatWeight(row.targetWeight)}
+                    </Trans>
+                  </span>
+                )}
+              </Fact>
+              <Fact label={<Trans id="reviews.factResult">Open result</Trans>}>
+                {row.unrealizedPnlPercent === null ? (
+                  "—"
+                ) : (
+                  <span className={pnlClassName(row.unrealizedPnlPercent)}>
+                    <span className="text-[color-mix(in_oklab,currentColor_75%,var(--foreground))]">
+                      {formatSignedPercent(row.unrealizedPnlPercent)}
+                    </span>
+                  </span>
+                )}
+              </Fact>
+            </>
+          ) : (
+            <Fact
+              className="col-span-2"
+              label={<Trans id="reviews.factPosition">Position</Trans>}
+            >
+              <Trans id="reviews.watch">Watch only</Trans>
               {row.targetWeight === null ? null : (
-                <Trans id="overview.exposureOfTarget">
-                  of {formatWeight(row.targetWeight)}
-                </Trans>
+                <span className="ml-2 font-normal text-muted-foreground">
+                  <Trans id="reviews.watchTarget">
+                    Target {formatWeight(row.targetWeight)}
+                  </Trans>
+                </span>
               )}
-            </span>
-          </Fact>
-          <Fact label={<Trans id="reviews.factResult">Open result</Trans>}>
-            {row.unrealizedPnlPercent === null ? (
-              "—"
-            ) : (
-              <span className={pnlClassName(row.unrealizedPnlPercent)}>
-                {formatSignedPercent(row.unrealizedPnlPercent)}
-              </span>
-            )}
-          </Fact>
+            </Fact>
+          )}
           <Fact label={<Trans id="reviews.factPrice">Price now</Trans>}>
             {row.marketPrice === null
               ? "—"
               : formatMoney(row.marketPrice, row.currency)}
           </Fact>
           <Fact label={<Trans id="reviews.factNext">Next results</Trans>}>
-            {cycle.nextResultDate === null
-              ? "—"
-              : formatTradeDate(cycle.nextResultDate)}
+            <ReviewDate cycle={cycle} />
           </Fact>
         </dl>
 
@@ -174,7 +207,9 @@ export function ReviewDesk({
                         : gradeToneClass(review.grade),
                     )}
                   >
-                    {review.grade === null ? "—" : Number(review.grade)}
+                    {review.grade === null
+                      ? "—"
+                      : formatDecimalInput(review.grade)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="font-medium">
