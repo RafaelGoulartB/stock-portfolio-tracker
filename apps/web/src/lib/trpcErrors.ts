@@ -413,3 +413,43 @@ export function removeBrokerNoteErrorMessage(error: unknown): string {
 
   return i18n._(unknownError);
 }
+
+export function cashErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  switch (message) {
+    case "CASH_CONFLICT":
+      return i18n._(
+        msg({
+          id: "cashHistory.conflict",
+          message:
+            "This cash operation was reversed or recorded with different values. Check cash movements in Goals.",
+        }),
+      );
+    case "CASH_INSUFFICIENT":
+      return i18n._(
+        msg({
+          id: "cashHistory.insufficient",
+          message:
+            "This would leave a negative cash balance. Check the balance in Allocation.",
+        }),
+      );
+    case "CASH_STALE":
+      return i18n._(
+        msg({
+          id: "cashHistory.stale",
+          message:
+            "The cash balance has changed. Check it before recording the withdrawal.",
+        }),
+      );
+    case "CASH_INVALID":
+      return i18n._(
+        msg({
+          id: "cashHistory.invalid",
+          message:
+            "Check the cash amount and date. Future entries are unavailable.",
+        }),
+      );
+    default:
+      return queryErrorMessage(error);
+  }
+}

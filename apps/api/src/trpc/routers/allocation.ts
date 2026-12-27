@@ -1,5 +1,4 @@
 import {
-  addCashInput,
   allocationFinderInput,
   allocationHistoryInput,
   allocationListInput,
@@ -69,6 +68,7 @@ import {
   today,
 } from "./allocation-helpers";
 import { loadMarketSignals } from "./allocation-market";
+import { cashProcedures } from "./cash";
 import {
   loadAccountSplits,
   loadTransactions,
@@ -201,6 +201,7 @@ export const allocationRouter = router({
       return {
         rows,
         summary: summarizeAllocation(rows, input.displayCurrency),
+        cashBalanceBrl: cash ?? "0",
         valuationSkill: signals.skill,
         sales: {
           /** Gross BRL sales of exempt Brazilian stocks this month. */
@@ -658,47 +659,7 @@ export const allocationRouter = router({
       return { amount: row?.amount ?? amount, currency: "BRL" as const };
     }),
 
-  /**
-   * Adds to the balance in the database, so an amount planned in one currency
-   * or tab never overwrites a balance read in another. The balance has no
-   * ledger, so it remembers the id of its latest addition instead.
-   */
-  addCash: protectedProcedure
-    .input(addCashInput)
-    .mutation(async ({ ctx, input }) => {
-      if (input.displayCurrency === "USD" && input.usdBrlRate === undefined) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "An USD/BRL rate is required to add USD to the cash balance",
-        });
-      }
-
-      const amount = formatDecimal(
-        input.displayCurrency === "USD"
-          ? mul(toDecimal(input.amount), toDecimal(input.usdBrlRate ?? "1"))
-          : toDecimal(input.amount),
-        8,
-      );
-
-      const [row] = await db
-        .insert(cashBalances)
-        .values({ userId: ctx.user.id, amount, lastAdditionId: input.id })
-        .onConflictDoUpdate({
-          target: cashBalances.userId,
-          set: {
-            amount: sql`${cashBalances.amount} + ${amount}::numeric`,
-            lastAdditionId: input.id,
-            updatedAt: new Date(),
-          },
-          setWhere: sql`${cashBalances.lastAdditionId} is distinct from ${input.id}::uuid`,
-        })
-        .returning({ amount: cashBalances.amount });
-
-      // No row back means this id was already added.
-      const balance = row?.amount ?? (await loadCashAmount(ctx.user.id));
-
-      return { amount: balance ?? amount, currency: "BRL" as const };
-    }),
+  ...cashProcedures,
 
   /**
    * Stops tracking a ticker. A ticker with trades keeps its position row on

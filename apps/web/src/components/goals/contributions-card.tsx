@@ -44,6 +44,7 @@ import {
   formatSignedMoney,
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { CashHistory } from "./cash-history";
 import type { ContributionHistory } from "./types";
 
 /** Months shown in the bar chart; the yearly table covers the rest. */
@@ -153,17 +154,36 @@ export function ContributionsCard({
           <Trans id="goals.contributionsTitle">Contributions</Trans>
         </CardTitle>
         <CardDescription>
-          <Trans id="goals.contributionsDescription">
-            New money per month, from your transactions: buys with fees minus
-            sale proceeds.
+          <Trans id="goals.flowDescription">
+            Estimated net contributions include purchases and fees, less
+            proceeds from sales, plus cash added or minus cash reused in the
+            checklist.
           </Trans>
         </CardDescription>
+        <div className="mt-1">
+          <CashHistory />
+        </div>
+        {contributions.unconvertedCash > 0 ||
+        contributions.unconvertedTrades > 0 ? (
+          <p role="status" className="text-sm text-caution">
+            <Trans id="goals.missingFlowRate">
+              Partial totals. Some movements have no exchange rate.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.approximatedCash > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="goals.estimatedCash">
+              Cash movements without a recorded rate use today's rate.
+            </Trans>
+          </p>
+        ) : null}
       </CardHeader>
       {contributions.months.length === 0 ? (
         <CardContent className="flex flex-col items-center gap-3 py-10 text-center">
           <p className="text-sm text-muted-foreground">
-            <Trans id="goals.noContributions">
-              No transactions yet, so there is no contribution history.
+            <Trans id="goals.noFlows">
+              No contributions to display in this currency yet.
             </Trans>
           </p>
           <Button asChild size="sm">
@@ -351,11 +371,11 @@ export function ContributionsCard({
             </Table>
             <div className="space-y-2 text-xs text-muted-foreground">
               <p>
-                <Trans id="goals.contributionsCaveat">
-                  There is no cash ledger, so a sale reinvested in a later month
-                  shows as money taken out and then put back, and reinvested
-                  dividends count as new money. Cash balance changes are not
-                  trades and do not count.
+                <Trans id="goals.flowLimits">
+                  This estimate can differ from deposits. Imported holdings and
+                  reinvested dividends can look like new contributions. A sale
+                  and a later purchase may fall in different months. Manual cash
+                  balance edits and earlier balances are excluded.
                 </Trans>
               </p>
               {notes.map((note) => (

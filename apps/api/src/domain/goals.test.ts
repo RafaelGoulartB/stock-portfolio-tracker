@@ -42,6 +42,50 @@ describe("month arithmetic", () => {
 describe("contributionHistory", () => {
   const today = "2026-04-10";
 
+  it("offsets reinvested cash exactly once, at its recorded exchange rate", () => {
+    const movements = [
+      { appliedOn: "2026-03-12", amountBrl: "600", usdBrlRate: "6" },
+      { appliedOn: "2026-04-04", amountBrl: "-500", usdBrlRate: "5" },
+      { appliedOn: "2026-04-30", amountBrl: "3000", usdBrlRate: "6" },
+    ];
+    const result = contributionHistory({
+      transactions: [
+        tx({ side: "buy", tradedAt: "2026-04-04", usdBrlRate: "5" }),
+      ],
+      cashMovements: movements,
+      displayCurrency: "USD",
+      usdBrlRate: "7",
+      today,
+    });
+    expect(result.months).toEqual([
+      { key: "2026-03", amount: "100.00" },
+      { key: "2026-04", amount: "100.00" },
+    ]);
+    expect(result.recent.total).toBe("100.00");
+    expect(result.years).toEqual([{ year: 2026, amount: "200.00" }]);
+  });
+
+  it("flags estimated or missing cash conversion without inventing a rate", () => {
+    const input = {
+      transactions: [],
+      cashMovements: [
+        { appliedOn: "2026-04-05", amountBrl: "500", usdBrlRate: null },
+      ],
+      displayCurrency: "USD" as const,
+      today,
+    };
+    expect(contributionHistory({ ...input, usdBrlRate: null })).toMatchObject({
+      currentMonthIncomplete: true,
+      unconvertedCash: 1,
+      months: [],
+    });
+    expect(contributionHistory({ ...input, usdBrlRate: "5" })).toMatchObject({
+      currentMonthIncomplete: false,
+      approximatedCash: 1,
+      currentMonth: "100.00",
+    });
+  });
+
   it("nets buys with fees against sale proceeds, month by month", () => {
     const history = contributionHistory({
       transactions: [

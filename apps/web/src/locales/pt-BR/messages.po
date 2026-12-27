@@ -2581,6 +2581,21 @@ msgstr ""
 #~ msgstr "Digite quanto você vai investir e veja para onde vai: primeiro para o que está mais longe da meta, incluindo o caixa."
 
 #. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:156
+#~ msgid "goals.contributionsDescription"
+#~ msgstr "Dinheiro novo por mês, a partir das suas transações: compras com taxas menos o valor das vendas."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:165
+#~ msgid "goals.noContributions"
+#~ msgstr "Ainda não há transações, então não há histórico de aportes."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:354
+#~ msgid "goals.contributionsCaveat"
+#~ msgstr "Não há um extrato de caixa, então uma venda reinvestida num mês seguinte aparece como resgate e depois aporte, e proventos reinvestidos contam como dinheiro novo. Mudanças no saldo em caixa não são operações e não contam."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -2702,7 +2717,7 @@ msgstr "Faltam {0} no cenário base"
 #. js-lingui-explicit-id
 #. placeholder {0}: recent.monthsWithContribution
 #. placeholder {1}: recent.months
-#: src/components/goals/contributions-card.tsx:209
+#: src/components/goals/contributions-card.tsx:229
 msgid "goals.monthsOf"
 msgstr "{0} de {1}"
 
@@ -2957,12 +2972,12 @@ msgid "brokerNotes.sendFailed"
 msgstr "{count, plural, one {# arquivo não pôde ser enviado ao servidor.} other {# arquivos não puderam ser enviados ao servidor.}}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:134
+#: src/components/goals/contributions-card.tsx:135
 msgid "goals.contributionsUnconverted"
 msgstr "{count, plural, one {# operação no exterior ficou de fora: não há cotação USD/BRL disponível.} other {# operações no exterior ficaram de fora: não há cotação USD/BRL disponível.}}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:119
+#: src/components/goals/contributions-card.tsx:120
 msgid "goals.contributionsApproximated"
 msgstr "{count, plural, one {# operação no exterior sem PTAX própria foi convertida pela cotação de hoje.} other {# operações no exterior sem PTAX própria foram convertidas pela cotação de hoje.}}"
 
@@ -3576,6 +3591,11 @@ msgstr "Adicionar à lista"
 #: src/components/add-transaction-button.tsx:11
 msgid "nav.addTransaction"
 msgstr "Nova operação"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:71
+msgid "cashHistory.credit"
+msgstr "Entrada no caixa"
 
 #. js-lingui-explicit-id
 #: src/components/dev-seed-section.tsx:88
@@ -4259,6 +4279,7 @@ msgstr "Cancelar"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/review-editor-form.tsx:325
+#: src/components/goals/cash-history.tsx:107
 #: src/components/settings-data.tsx:295
 #: src/components/settings-data.tsx:356
 #: src/components/transactions/broker-note-list.tsx:282
@@ -4360,6 +4381,22 @@ msgid "validation.cashFromAllocation"
 msgstr "O caixa é mantido pela Alocação"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:33
+msgid "cashHistory.success"
+msgstr "Movimentação de caixa estornada"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:161
+#: src/components/goals/cash-history.tsx:167
+msgid "cashHistory.title"
+msgstr "Movimentações de caixa"
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:176
+msgid "goals.estimatedCash"
+msgstr "Movimentações de caixa sem câmbio registrado usam a cotação de hoje."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:310
 msgid "contribute.customCash"
 msgstr "Meta do caixa ignorada neste aporte"
@@ -4368,6 +4405,11 @@ msgstr "Meta do caixa ignorada neste aporte"
 #: src/components/contribute/checklist.tsx:52
 msgid "contribute.cashRecorded"
 msgstr "Caixa atualizado"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:67
+msgid "cashHistory.debit"
+msgstr "Caixa usado em compras"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:355
@@ -4489,6 +4531,11 @@ msgstr "Confira a quantidade e o preço médio de {0}."
 #: src/components/overview/next-steps-card.tsx:275
 msgid "overview.thesisAction"
 msgstr "Rever a tese"
+
+#. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:446
+msgid "cashHistory.invalid"
+msgstr "Confira o valor e a data da movimentação. Use uma data até hoje."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/reviews.tsx:134
@@ -4726,6 +4773,11 @@ msgid "positions.concentration"
 msgstr "Concentração"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:115
+msgid "cashHistory.confirm"
+msgstr "Confirmar estorno"
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:57
 #: src/components/goals/projection-card.tsx:61
 msgid "goals.scenario.conservative"
@@ -4753,9 +4805,9 @@ msgid "document.contribute"
 msgstr "Aportar"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:110
-#: src/components/goals/contributions-card.tsx:290
-#: src/components/goals/contributions-card.tsx:332
+#: src/components/goals/contributions-card.tsx:111
+#: src/components/goals/contributions-card.tsx:310
+#: src/components/goals/contributions-card.tsx:352
 msgid "goals.contributed"
 msgstr "Aportado"
 
@@ -4790,7 +4842,7 @@ msgid "performance.netFlow"
 msgstr "Aportes"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:153
+#: src/components/goals/contributions-card.tsx:154
 msgid "goals.contributionsTitle"
 msgstr "Aportes"
 
@@ -5738,6 +5790,11 @@ msgstr "Provento bruto estimado com base na posição mantida antes da data-ex."
 #: src/components/dividends/charts.tsx:115
 msgid "dividends.chartStackedHint"
 msgstr "Proventos brutos estimados em {currency}, pela data de pagamento quando conhecida. Barras claras são anunciadas, ainda não pagas."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:157
+msgid "goals.flowDescription"
+msgstr "A estimativa mensal soma compras, taxas e entradas no caixa. Desconta as vendas e o caixa reaproveitado na lista de execução."
 
 #. js-lingui-explicit-id
 #: src/components/dividends/badges.tsx:37
@@ -6801,7 +6858,7 @@ msgstr "Maiores perdas"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: recent.months
-#: src/components/goals/contributions-card.tsx:181
+#: src/components/goals/contributions-card.tsx:201
 msgid "goals.recentTotal"
 msgstr "Últimos {0} meses completos"
 
@@ -6884,6 +6941,11 @@ msgstr "Linha {line}: {detail}"
 #: src/routes/_app/positions.tsx:113
 msgid "positions.live"
 msgstr "Ao vivo"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:44
+msgid "cashHistory.loading"
+msgstr "Carregando movimentações…"
 
 #. js-lingui-explicit-id
 #: src/components/asset-logo.tsx:176
@@ -7116,7 +7178,7 @@ msgid "performance.subtitle"
 msgstr "Histórico de fechamento mensal: quanto a carteira valia, quanto disso é resultado e de onde ele vem."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:188
+#: src/components/goals/contributions-card.tsx:208
 msgid "goals.monthlyAverage"
 msgstr "Média mensal"
 
@@ -7152,7 +7214,7 @@ msgid "documentation.performance.monthlyTitle"
 msgstr "Performance mensal ponderada pelo tempo"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:204
+#: src/components/goals/contributions-card.tsx:224
 msgid "goals.monthsWithContribution"
 msgstr "Meses com dinheiro novo"
 
@@ -7331,7 +7393,7 @@ msgid "brokerNotes.net"
 msgstr "Líquido"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:225
+#: src/components/goals/contributions-card.tsx:245
 msgid "goals.contributionsChartLabel"
 msgstr "Aporte líquido por mês; a tabela anual abaixo traz os mesmos totais"
 
@@ -7349,11 +7411,6 @@ msgstr "Resultado líquido"
 #: src/components/allocation/asset-detail-page.tsx:169
 msgid "allocation.detailPaused"
 msgstr "Novos aportes estão em espera."
-
-#. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:156
-msgid "goals.contributionsDescription"
-msgstr "Dinheiro novo por mês, a partir das suas transações: compras com taxas menos o valor das vendas."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:401
@@ -7374,6 +7431,11 @@ msgstr "Nova operação"
 #: src/routes/_app/transactions.tsx:469
 msgid "transactions.newTrade"
 msgstr "Nova operação"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:135
+msgid "cashHistory.newer"
+msgstr "Mais recentes"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-list.tsx:230
@@ -7453,6 +7515,11 @@ msgid "allocation.detailMovementsEmpty"
 msgstr "Ainda não há compras ou vendas neste ticker."
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:51
+msgid "cashHistory.empty"
+msgstr "Nenhuma movimentação de caixa registrada por um aporte."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:410
 msgid "categories.empty"
 msgstr "Nenhuma categoria ainda. Adicione uma para começar a agrupar tickers."
@@ -7462,6 +7529,11 @@ msgstr "Nenhuma categoria ainda. Adicione uma para começar a agrupar tickers."
 #: src/components/risk/drivers-card.tsx:48
 msgid "overview.exposureNoCategory"
 msgstr "Sem categoria"
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:185
+msgid "goals.noFlows"
+msgstr "Ainda não há aportes para mostrar nesta moeda."
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:298
@@ -7702,11 +7774,6 @@ msgid "transactions.emptyFilters"
 msgstr "Nenhuma operação corresponde a estes filtros."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:165
-msgid "goals.noContributions"
-msgstr "Ainda não há transações, então não há histórico de aportes."
-
-#. js-lingui-explicit-id
 #: src/routes/_app/reviews.tsx:249
 msgid "reviews.noCalendar"
 msgstr "Ainda não há datas disponíveis. Abra um ativo para avaliar um trimestre manualmente."
@@ -7831,6 +7898,11 @@ msgid "splits.from"
 msgstr "Ações antigas"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:147
+msgid "cashHistory.older"
+msgstr "Mais antigas"
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:406
 msgid "incomeTax.darf.paidOnShort"
 msgstr "em {paidOn}"
@@ -7865,6 +7937,11 @@ msgstr "No caminho para {targetMonth}."
 #: src/components/positions/holdings-card.tsx:243
 msgid "positions.filteredBy"
 msgstr "Só {0}"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:170
+msgid "cashHistory.description"
+msgstr "Apenas os valores confirmados nas listas de aporte, em reais. Ajustes manuais de saldo ficam de fora."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:916
@@ -8058,6 +8135,11 @@ msgid "transactions.importParse"
 msgstr "Ler texto"
 
 #. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:169
+msgid "goals.missingFlowRate"
+msgstr "Totais parciais. Faltam cotações de câmbio para algumas movimentações."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/guided-grade.tsx:113
 msgid "guidedGrade.partly"
 msgstr "Em parte"
@@ -8166,8 +8248,8 @@ msgid "contribute.checklistTitle"
 msgstr "Faça as ordens na sua corretora"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:259
-#: src/components/goals/contributions-card.tsx:301
+#: src/components/goals/contributions-card.tsx:279
+#: src/components/goals/contributions-card.tsx:321
 msgid "goals.planLine"
 msgstr "Plano"
 
@@ -8212,7 +8294,7 @@ msgstr "Aporte mensal planejado"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(planned, currency)
-#: src/components/goals/contributions-card.tsx:196
+#: src/components/goals/contributions-card.tsx:216
 msgid "goals.plannedHint"
 msgstr "Planejado: {0}"
 
@@ -8723,7 +8805,7 @@ msgid "positions.registerTrade"
 msgstr "Registrar operação"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:172
+#: src/components/goals/contributions-card.tsx:192
 #: src/components/performance/performance-primitives.tsx:31
 msgid "performance.registerTrade"
 msgstr "Registrar operação"
@@ -8983,6 +9065,21 @@ msgstr "Rentabilidade no período"
 #: src/components/performance/evolution-card.tsx:66
 msgid "performance.cumulativeHint"
 msgstr "Retorno desde o início do período. Os aportes nunca inflam esse número."
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:87
+msgid "cashHistory.undo"
+msgstr "Estornar"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:94
+msgid "cashHistory.explain"
+msgstr "Desfazer esta alteração no saldo atual e retirá-la do total do mês? As operações na corretora ficam como registradas."
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:77
+msgid "cashHistory.void"
+msgstr "Estornada"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:332
@@ -9935,6 +10032,11 @@ msgid "risk.fallHypothesis"
 msgstr "O cálculo usa o que você tem hoje, nas mesmas proporções, com os preços do passado. Não é o seu histórico real."
 
 #. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:438
+msgid "cashHistory.stale"
+msgstr "O saldo de caixa mudou. Confira o valor antes de registrar a saída."
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:522
 msgid "performance.methodCurrencyUsd"
 msgstr "O CDI, o Ibovespa e o IPCA são convertidos para dólares dia a dia, então eles perdem quando o dólar sobe."
@@ -10119,11 +10221,6 @@ msgid "settings.appearance.themes"
 msgstr "Temas"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:354
-msgid "goals.contributionsCaveat"
-msgstr "Não há um extrato de caixa, então uma venda reinvestida num mês seguinte aparece como resgate e depois aporte, e proventos reinvestidos contam como dinheiro novo. Mudanças no saldo em caixa não são operações e não contam."
-
-#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:237
 msgid "splits.noHolding"
 msgstr "Não há operação deste ticker antes dessa data."
@@ -10164,6 +10261,11 @@ msgid "settings.data.deleteDescription"
 msgstr "Isso não pode ser desfeito. Exporte um backup antes se você puder precisar destes dados novamente."
 
 #. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:422
+msgid "cashHistory.conflict"
+msgstr "Esta movimentação foi estornada ou registrada com outros valores. Confira o histórico de caixa em Metas."
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/record-dialogs.tsx:276
 msgid "incomeTax.profile.cnpjInvalid"
 msgstr "Este CNPJ não é válido."
@@ -10177,6 +10279,11 @@ msgstr "Esta edição deixaria uma venda posterior sem quantidade suficiente. Aj
 #: src/lib/trpcErrors.ts:24
 msgid "auth.emailRegistered"
 msgstr "Este e-mail já está registrado."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:374
+msgid "goals.flowLimits"
+msgstr "A estimativa pode diferir dos depósitos. Posições importadas e dividendos reinvestidos podem parecer dinheiro novo. Uma venda e a recompra podem cair em meses diferentes. Saldos anteriores e edições manuais de caixa ficam de fora."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-labels.tsx:106
@@ -10204,7 +10311,7 @@ msgid "reviews.historyEmpty"
 msgstr "Esta é a primeira revisão desta empresa."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:215
+#: src/components/goals/contributions-card.tsx:235
 msgid "goals.thisMonth"
 msgstr "Este mês até agora"
 
@@ -10272,6 +10379,11 @@ msgstr "Este valor é mantido por você. Atualize-o depois na página de Alocaç
 #: src/lib/trpcErrors.ts:247
 msgid "splits.oversells"
 msgstr "Isso deixaria uma venda posterior sem quantidade suficiente na nova unidade."
+
+#. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:430
+msgid "cashHistory.insufficient"
+msgstr "A operação deixaria o caixa negativo. Confira o saldo em Alocação."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:713
@@ -11264,7 +11376,7 @@ msgid "incomeTax.monthly.total"
 msgstr "Ano"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:329
+#: src/components/goals/contributions-card.tsx:349
 msgid "goals.table.year"
 msgstr "Ano"
 

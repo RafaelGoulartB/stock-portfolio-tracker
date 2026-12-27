@@ -22,13 +22,14 @@
 - **Today's value** is `summarizePositions(...).totalMarketValue` of the live
   book: quoted holdings, fixed-income balances and cash. Unquoted holdings are
   left out and disclosed.
-- **Contributions are derived, not recorded**: per month, buys with fees minus
-  sale proceeds across every asset class, fixed income included, converted at
-  each trade's stored rate or today's rate when it has none (disclosed). There
-  is no cash ledger, so a sale reinvested in a later month reads as a
-  withdrawal then a contribution, reinvested dividends count as new money, and
-  cash balance edits do not count. The UI says so. The "last 12 months"
-  figures use complete months only.
+- **Contributions are estimates.** Each month includes buys with fees less
+  sale proceeds, plus signed, unreversed cash movements from contribution
+  checklists. Reusing cash offsets the associated purchases. Trades and
+  movements use their own exchange rate, then the current rate if missing.
+  Imported balances, currency conversion costs, reinvested dividends and
+  transactions across month boundaries can differ from bank deposits.
+  Editing a cash balance directly does not count. A missing rate is disclosed.
+  The last twelve months include only complete months.
 - **Money-weighted return (XIRR)** sits next to the time-weighted return on
   Performance, over the same flows and values: the baseline month-end value as
   a contribution on the baseline day, every non-fixed-income trade on its day,

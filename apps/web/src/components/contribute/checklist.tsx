@@ -15,7 +15,7 @@ import {
 import type { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { trpc } from "@/lib/api";
 import { formatMoney, formatTradeDate } from "@/lib/format";
-import { queryErrorMessage } from "@/lib/trpcErrors";
+import { cashErrorMessage } from "@/lib/trpcErrors";
 import { usePortfolioRefresh } from "@/lib/use-portfolio-refresh";
 import {
   type ContributionDraft,
@@ -54,7 +54,7 @@ function CashLine({
       onStatus("recorded");
       await refresh();
     },
-    onError: (error) => toast.error(queryErrorMessage(error)),
+    onError: (error) => toast.error(cashErrorMessage(error)),
   });
   const amount = formatMoney(cash.amount, displayCurrency);
 

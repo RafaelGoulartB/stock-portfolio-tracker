@@ -2,7 +2,12 @@ import { z } from "zod";
 import { categoryIdSchema } from "./categories";
 import { planPositionSchema } from "./contribution";
 import { currencySchema } from "./currency";
-import { nonNegativeDecimal, positiveDecimal, signedDecimal } from "./decimal";
+import {
+  isoDate,
+  nonNegativeDecimal,
+  positiveDecimal,
+  signedDecimal,
+} from "./decimal";
 import { fxResolutionFields } from "./fx";
 import { quoteSourceSchema } from "./quotes";
 import { gradeSchema } from "./score";
@@ -226,7 +231,8 @@ export type SetCashBalanceInput = z.input<typeof setCashBalanceInput>;
 
 /** Adds money to the cash balance, whatever it is by the time this arrives. */
 export const addCashInput = z.object({
-  /** Chosen by the client; repeating the latest addition changes nothing. */
+  appliedOn: isoDate.optional(),
+  /** Stable across retries of the same checklist line. */
   id: z.uuid(),
   amount: positiveDecimal,
   displayCurrency: currencySchema,
@@ -235,6 +241,15 @@ export const addCashInput = z.object({
 });
 
 export type AddCashInput = z.input<typeof addCashInput>;
+
+/** A debit must still refer to the exact balance used in the projection. */
+export const reuseCashInput = addCashInput.extend({
+  expectedBalanceBrl: nonNegativeDecimal,
+});
+export const reverseCashInput = z.object({ id: z.uuid() });
+export const cashHistoryInput = z.object({
+  page: z.number().int().min(0).max(100000),
+});
 
 /**
  * Drops the analysis metadata of a ticker. Transactions and quarterly

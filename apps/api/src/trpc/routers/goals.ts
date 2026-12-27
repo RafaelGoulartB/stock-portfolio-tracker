@@ -5,9 +5,9 @@ import {
   goalSettingsInput,
 } from "@portifolio-tracker/shared";
 import { TRPCError } from "@trpc/server";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../../db";
-import { financialGoals } from "../../db/schema";
+import { cashMovements, financialGoals } from "../../db/schema";
 import {
   contributionHistory,
   goalTargetValue,
@@ -83,9 +83,22 @@ export const goalsRouter = router({
   overview: protectedProcedure
     .input(goalOverviewInput)
     .query(async ({ ctx, input }) => {
-      const [goal, transactions] = await Promise.all([
+      const [goal, transactions, flows] = await Promise.all([
         readGoal(ctx.user.id),
         loadTransactions(ctx.user.id),
+        db
+          .select({
+            appliedOn: cashMovements.appliedOn,
+            amountBrl: cashMovements.amountBrl,
+            usdBrlRate: cashMovements.usdBrlRate,
+          })
+          .from(cashMovements)
+          .where(
+            and(
+              eq(cashMovements.userId, ctx.user.id),
+              isNull(cashMovements.reversedAt),
+            ),
+          ),
       ]);
       const valued = await loadValuedPortfolio({
         userId: ctx.user.id,
@@ -110,12 +123,15 @@ export const goalsRouter = router({
       // trades without a stored rate still need one to count as contributions.
       const needsRate =
         goalIsForeign ||
+        (input.displayCurrency === "USD" &&
+          flows.some((flow) => flow.usdBrlRate === null)) ||
         transactions.some((entry) => entry.currency !== input.displayCurrency);
       const usdBrlRate =
         valued.usdBrlRate ??
         (needsRate ? ((await resolveUsdBrlRate(input)) ?? null) : null);
       const today = apiToday();
       const contributions = contributionHistory({
+        cashMovements: flows,
         transactions,
         displayCurrency: input.displayCurrency,
         usdBrlRate,

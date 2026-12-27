@@ -283,7 +283,7 @@ export const cashBalances = pgTable("cash_balances", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   amount: numeric("amount", DECIMAL).notNull().default("0"),
-  /** Id of the latest addition, so a retry or second tab adds it once. */
+  /** Retry guard for the last checklist addition made before cash movements. */
   lastAdditionId: uuid("last_addition_id"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()

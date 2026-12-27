@@ -11,6 +11,7 @@ import {
 } from "../../db/schema";
 import type { Context } from "../context";
 import { allocationRouter } from "./allocation";
+import { goalsRouter } from "./goals";
 
 /**
  * Opt-in Postgres integration coverage for the allocation metadata write.
@@ -291,6 +292,91 @@ describeIntegration("allocation router (Postgres integration)", () => {
     });
   });
 
+  it("counts only new cash and rejects stale withdrawals, changed retries and cross-account reversals", async () => {
+    await withUser(async (userId) => {
+      const caller = callerFor(userId);
+      const goals = goalsRouter.createCaller({
+        user: { id: userId },
+      } as Context);
+      const progress = async () =>
+        (
+          await goals.overview({
+            displayCurrency: "BRL",
+            quoteSource: "manual",
+          })
+        ).contributions.currentMonth;
+      await caller.setCashBalance({
+        marketValue: "1000",
+        displayCurrency: "BRL",
+      });
+      expect(await progress()).toBe("0.00");
+      const input = {
+        id: randomUUID(),
+        amount: "50",
+        displayCurrency: "BRL" as const,
+      };
+      await caller.addCash(input);
+      await caller.addCash({ ...input, id: randomUUID(), amount: "10" });
+      expect((await caller.addCash(input)).amount).toBe("1060.00000000");
+      await expect(caller.addCash({ ...input, amount: "55" })).rejects.toThrow(
+        "CASH_CONFLICT",
+      );
+      await expect(
+        caller.addCash({ ...input, id: randomUUID(), appliedOn: "2999-01-01" }),
+      ).rejects.toThrow("CASH_INVALID");
+      await withUser(async (stranger) => {
+        const other = callerFor(stranger);
+        expect((await other.cashHistory({ page: 0 })).items).toEqual([]);
+        await expect(other.reverseCash({ id: input.id })).rejects.toMatchObject(
+          { code: "NOT_FOUND" },
+        );
+        expect((await other.addCash(input)).amount).toBe("50.00000000");
+      });
+      expect(await progress()).toBe("60.00");
+      const use = {
+        ...input,
+        id: randomUUID(),
+        expectedBalanceBrl: "1060",
+        amount: "8",
+        displayCurrency: "USD" as const,
+        usdBrlRate: "5",
+      };
+      await expect(
+        caller.reuseCash({ ...use, expectedBalanceBrl: "1000" }),
+      ).rejects.toThrow("CASH_STALE");
+      await expect(caller.reuseCash({ ...use, amount: "300" })).rejects.toThrow(
+        "CASH_INSUFFICIENT",
+      );
+      const concurrent = await Promise.all([
+        caller.reuseCash(use),
+        caller.reuseCash(use),
+      ]);
+      expect(concurrent.map((res) => res.amount)).toEqual([
+        "1020.00000000",
+        "1020.00000000",
+      ]);
+      await expect(
+        caller.reuseCash({ ...use, id: randomUUID() }),
+      ).rejects.toThrow("CASH_STALE");
+      expect((await caller.cashHistory({ page: 0 })).items).toHaveLength(3);
+      expect(await progress()).toBe("20.00");
+      const reversals = await Promise.all([
+        caller.reverseCash({ id: use.id }),
+        caller.reverseCash({ id: use.id }),
+      ]);
+      expect(reversals.map((res) => res.amount)).toEqual([
+        "1060.00000000",
+        "1060.00000000",
+      ]);
+      await expect(caller.reuseCash(use)).rejects.toThrow("CASH_CONFLICT");
+      expect(await progress()).toBe("60.00");
+      await caller.setCashBalance({ displayCurrency: "BRL", marketValue: "1" });
+      await expect(caller.reverseCash({ id: input.id })).rejects.toThrow(
+        "CASH_INSUFFICIENT",
+      );
+      expect(await progress()).toBe("60.00");
+    });
+  });
   it("prices a first purchase abroad while everything held is in reais", async () => {
     await withUser(async (userId) => {
       const caller = callerFor(userId);

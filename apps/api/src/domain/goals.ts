@@ -60,7 +60,7 @@ export function monthsBetween(from: string, to: string): number {
 export type ContributionMonth = {
   /** `YYYY-MM`. */
   key: string;
-  /** Net new money: buys (with fees) minus sale proceeds. */
+  /** Net purchases plus recorded changes in cash. */
   amount: string;
 };
 
@@ -86,10 +86,18 @@ export type ContributionHistory = {
   approximatedTrades: number;
   /** Foreign trades left out because no rate is known at all. */
   unconvertedTrades: number;
+  approximatedCash: number;
+  unconvertedCash: number;
+  currentMonthIncomplete: boolean;
 };
 
 export type ContributionHistoryInput = {
   transactions: readonly ConsolidationInput[];
+  cashMovements?: readonly {
+    appliedOn: string;
+    amountBrl: string;
+    usdBrlRate: string | null;
+  }[];
   displayCurrency: Currency;
   /** Today's BRL per USD, the fallback for trades without their own rate. */
   usdBrlRate: string | null;
@@ -103,7 +111,9 @@ export type ContributionHistoryInput = {
  * classes count, fixed income included, because a deposit there is new
  * money too.
  *
- * Without a cash ledger this cannot tell a sale reinvested next month from a
+ * An explicit addition counts. Spending previously invested cash offsets
+ * purchases in the same month. Balance corrections never count.
+ * This still cannot tell a sale reinvested next month from a
  * withdrawal followed by a new contribution, nor reinvested dividends from
  * fresh money; month totals are honest about trades, not about the bank.
  */
@@ -115,6 +125,27 @@ export function contributionHistory(
   let approximatedTrades = 0;
   let unconvertedTrades = 0;
   let firstMonth: string | null = null;
+  let currentMonthIncomplete = false;
+  let approximatedCash = 0;
+  let unconvertedCash = 0;
+
+  for (const flow of input.cashMovements ?? []) {
+    if (flow.appliedOn > input.today) continue;
+    const key = monthOf(flow.appliedOn);
+    let delta = toDecimal(flow.amountBrl);
+    if (input.displayCurrency === "USD") {
+      const rate = flow.usdBrlRate ?? input.usdBrlRate;
+      if (rate === null) {
+        unconvertedCash++;
+        if (key === currentMonth) currentMonthIncomplete = true;
+        continue;
+      }
+      if (flow.usdBrlRate === null) approximatedCash++;
+      delta = div(delta, toDecimal(rate));
+    }
+    byMonth.set(key, add(byMonth.get(key) ?? ZERO, delta));
+    if (firstMonth === null || key < firstMonth) firstMonth = key;
+  }
 
   for (const entry of input.transactions) {
     if (entry.tradedAt > input.today) {
@@ -131,6 +162,8 @@ export function contributionHistory(
 
       if (rate == null) {
         unconvertedTrades += 1;
+        if (monthOf(entry.tradedAt) === currentMonth)
+          currentMonthIncomplete = true;
         continue;
       }
 
@@ -212,6 +245,9 @@ export function contributionHistory(
     ),
     approximatedTrades,
     unconvertedTrades,
+    approximatedCash,
+    unconvertedCash,
+    currentMonthIncomplete,
   };
 }
 

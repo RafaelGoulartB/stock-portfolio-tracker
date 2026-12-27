@@ -2581,6 +2581,21 @@ msgstr ""
 #~ msgstr "Type how much you are investing and see where it goes: first to whatever is furthest below its target, cash included."
 
 #. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:156
+#~ msgid "goals.contributionsDescription"
+#~ msgstr "New money per month, from your transactions: buys with fees minus sale proceeds."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:165
+#~ msgid "goals.noContributions"
+#~ msgstr "No transactions yet, so there is no contribution history."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:354
+#~ msgid "goals.contributionsCaveat"
+#~ msgstr "There is no cash ledger, so a sale reinvested in a later month shows as money taken out and then put back, and reinvested dividends count as new money. Cash balance changes are not trades and do not count."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -2702,7 +2717,7 @@ msgstr "{0} left in the base scenario"
 #. js-lingui-explicit-id
 #. placeholder {0}: recent.monthsWithContribution
 #. placeholder {1}: recent.months
-#: src/components/goals/contributions-card.tsx:209
+#: src/components/goals/contributions-card.tsx:229
 msgid "goals.monthsOf"
 msgstr "{0} of {1}"
 
@@ -2957,12 +2972,12 @@ msgid "brokerNotes.sendFailed"
 msgstr "{count, plural, one {# file could not be sent to the server.} other {# files could not be sent to the server.}}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:134
+#: src/components/goals/contributions-card.tsx:135
 msgid "goals.contributionsUnconverted"
 msgstr "{count, plural, one {# foreign trade is left out: no USD/BRL rate is available.} other {# foreign trades are left out: no USD/BRL rate is available.}}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:119
+#: src/components/goals/contributions-card.tsx:120
 msgid "goals.contributionsApproximated"
 msgstr "{count, plural, one {# foreign trade without its own rate is converted at today's rate.} other {# foreign trades without their own rate are converted at today's rate.}}"
 
@@ -3576,6 +3591,11 @@ msgstr "Add to list"
 #: src/components/add-transaction-button.tsx:11
 msgid "nav.addTransaction"
 msgstr "Add transaction"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:71
+msgid "cashHistory.credit"
+msgstr "Added to cash"
 
 #. js-lingui-explicit-id
 #: src/components/dev-seed-section.tsx:88
@@ -4259,6 +4279,7 @@ msgstr "Cancel"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/review-editor-form.tsx:325
+#: src/components/goals/cash-history.tsx:107
 #: src/components/settings-data.tsx:295
 #: src/components/settings-data.tsx:356
 #: src/components/transactions/broker-note-list.tsx:282
@@ -4360,6 +4381,22 @@ msgid "validation.cashFromAllocation"
 msgstr "Cash is maintained from Allocation"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:33
+msgid "cashHistory.success"
+msgstr "Cash movement reversed"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:161
+#: src/components/goals/cash-history.tsx:167
+msgid "cashHistory.title"
+msgstr "Cash movements"
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:176
+msgid "goals.estimatedCash"
+msgstr "Cash movements without a recorded rate use today's rate."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:310
 msgid "contribute.customCash"
 msgstr "Cash target skipped this time"
@@ -4368,6 +4405,11 @@ msgstr "Cash target skipped this time"
 #: src/components/contribute/checklist.tsx:52
 msgid "contribute.cashRecorded"
 msgstr "Cash updated"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:67
+msgid "cashHistory.debit"
+msgstr "Cash used for purchases"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:355
@@ -4489,6 +4531,11 @@ msgstr "Check quantity and average price for {0}."
 #: src/components/overview/next-steps-card.tsx:275
 msgid "overview.thesisAction"
 msgstr "Check the case"
+
+#. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:446
+msgid "cashHistory.invalid"
+msgstr "Check the cash amount and date. Future entries are unavailable."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/reviews.tsx:134
@@ -4726,6 +4773,11 @@ msgid "positions.concentration"
 msgstr "Concentration"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:115
+msgid "cashHistory.confirm"
+msgstr "Confirm reversal"
+
+#. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:57
 #: src/components/goals/projection-card.tsx:61
 msgid "goals.scenario.conservative"
@@ -4753,9 +4805,9 @@ msgid "document.contribute"
 msgstr "Contribute"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:110
-#: src/components/goals/contributions-card.tsx:290
-#: src/components/goals/contributions-card.tsx:332
+#: src/components/goals/contributions-card.tsx:111
+#: src/components/goals/contributions-card.tsx:310
+#: src/components/goals/contributions-card.tsx:352
 msgid "goals.contributed"
 msgstr "Contributed"
 
@@ -4790,7 +4842,7 @@ msgid "performance.netFlow"
 msgstr "Contributions"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:153
+#: src/components/goals/contributions-card.tsx:154
 msgid "goals.contributionsTitle"
 msgstr "Contributions"
 
@@ -5738,6 +5790,11 @@ msgstr "Estimated gross income based on the position held before the ex-date."
 #: src/components/dividends/charts.tsx:115
 msgid "dividends.chartStackedHint"
 msgstr "Estimated gross income in {currency}, by payment date when known. Faded bars are announced, not paid yet."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:157
+msgid "goals.flowDescription"
+msgstr "Estimated net contributions include purchases and fees, less proceeds from sales, plus cash added or minus cash reused in the checklist."
 
 #. js-lingui-explicit-id
 #: src/components/dividends/badges.tsx:37
@@ -6801,7 +6858,7 @@ msgstr "Largest losses"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: recent.months
-#: src/components/goals/contributions-card.tsx:181
+#: src/components/goals/contributions-card.tsx:201
 msgid "goals.recentTotal"
 msgstr "Last {0} full months"
 
@@ -6884,6 +6941,11 @@ msgstr "Line {line}: {detail}"
 #: src/routes/_app/positions.tsx:113
 msgid "positions.live"
 msgstr "Live"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:44
+msgid "cashHistory.loading"
+msgstr "Loading cash movements…"
 
 #. js-lingui-explicit-id
 #: src/components/asset-logo.tsx:176
@@ -7116,7 +7178,7 @@ msgid "performance.subtitle"
 msgstr "Month-end history of what the portfolio was worth, how much of it is result, and where that result comes from."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:188
+#: src/components/goals/contributions-card.tsx:208
 msgid "goals.monthlyAverage"
 msgstr "Monthly average"
 
@@ -7152,7 +7214,7 @@ msgid "documentation.performance.monthlyTitle"
 msgstr "Monthly time-weighted performance"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:204
+#: src/components/goals/contributions-card.tsx:224
 msgid "goals.monthsWithContribution"
 msgstr "Months with new money"
 
@@ -7331,7 +7393,7 @@ msgid "brokerNotes.net"
 msgstr "Net"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:225
+#: src/components/goals/contributions-card.tsx:245
 msgid "goals.contributionsChartLabel"
 msgstr "Net contribution per month; the yearly table below lists the same totals"
 
@@ -7349,11 +7411,6 @@ msgstr "Net result"
 #: src/components/allocation/asset-detail-page.tsx:169
 msgid "allocation.detailPaused"
 msgstr "New contributions are on hold."
-
-#. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:156
-msgid "goals.contributionsDescription"
-msgstr "New money per month, from your transactions: buys with fees minus sale proceeds."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-splits.tsx:401
@@ -7374,6 +7431,11 @@ msgstr "New trade"
 #: src/routes/_app/transactions.tsx:469
 msgid "transactions.newTrade"
 msgstr "New trade"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:135
+msgid "cashHistory.newer"
+msgstr "Newer"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-list.tsx:230
@@ -7453,6 +7515,11 @@ msgid "allocation.detailMovementsEmpty"
 msgstr "No buys or sells yet for this ticker."
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:51
+msgid "cashHistory.empty"
+msgstr "No cash movements recorded from a contribution yet."
+
+#. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:410
 msgid "categories.empty"
 msgstr "No categories yet. Add one to start grouping tickers."
@@ -7462,6 +7529,11 @@ msgstr "No categories yet. Add one to start grouping tickers."
 #: src/components/risk/drivers-card.tsx:48
 msgid "overview.exposureNoCategory"
 msgstr "No category"
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:185
+msgid "goals.noFlows"
+msgstr "No contributions to display in this currency yet."
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:298
@@ -7702,11 +7774,6 @@ msgid "transactions.emptyFilters"
 msgstr "No trades match these filters."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:165
-msgid "goals.noContributions"
-msgstr "No transactions yet, so there is no contribution history."
-
-#. js-lingui-explicit-id
 #: src/routes/_app/reviews.tsx:249
 msgid "reviews.noCalendar"
 msgstr "No upcoming dates are available. Open an asset to review a quarter manually."
@@ -7831,6 +7898,11 @@ msgid "splits.from"
 msgstr "Old shares"
 
 #. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:147
+msgid "cashHistory.older"
+msgstr "Older"
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:406
 msgid "incomeTax.darf.paidOnShort"
 msgstr "on {paidOn}"
@@ -7865,6 +7937,11 @@ msgstr "On track for {targetMonth}."
 #: src/components/positions/holdings-card.tsx:243
 msgid "positions.filteredBy"
 msgstr "Only {0}"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:170
+msgid "cashHistory.description"
+msgstr "Only cash confirmed on contribution checklists, shown in BRL. Direct balance edits are excluded."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:916
@@ -8058,6 +8135,11 @@ msgid "transactions.importParse"
 msgstr "Parse text"
 
 #. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:169
+msgid "goals.missingFlowRate"
+msgstr "Partial totals. Some movements have no exchange rate."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/guided-grade.tsx:113
 msgid "guidedGrade.partly"
 msgstr "Partly"
@@ -8166,8 +8248,8 @@ msgid "contribute.checklistTitle"
 msgstr "Place the orders at your broker"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:259
-#: src/components/goals/contributions-card.tsx:301
+#: src/components/goals/contributions-card.tsx:279
+#: src/components/goals/contributions-card.tsx:321
 msgid "goals.planLine"
 msgstr "Plan"
 
@@ -8212,7 +8294,7 @@ msgstr "Planned monthly contribution"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(planned, currency)
-#: src/components/goals/contributions-card.tsx:196
+#: src/components/goals/contributions-card.tsx:216
 msgid "goals.plannedHint"
 msgstr "Planned: {0}"
 
@@ -8723,7 +8805,7 @@ msgid "positions.registerTrade"
 msgstr "Register a trade"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:172
+#: src/components/goals/contributions-card.tsx:192
 #: src/components/performance/performance-primitives.tsx:31
 msgid "performance.registerTrade"
 msgstr "Register a trade"
@@ -8983,6 +9065,21 @@ msgstr "Return in the window"
 #: src/components/performance/evolution-card.tsx:66
 msgid "performance.cumulativeHint"
 msgstr "Time-weighted return since the start of the window, so contributions never inflate it."
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:87
+msgid "cashHistory.undo"
+msgstr "Reverse"
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:94
+msgid "cashHistory.explain"
+msgstr "Reverse this change to the current balance and remove it from the monthly total? Trades stay as recorded."
+
+#. js-lingui-explicit-id
+#: src/components/goals/cash-history.tsx:77
+msgid "cashHistory.void"
+msgstr "Reversed"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:332
@@ -9935,6 +10032,11 @@ msgid "risk.fallHypothesis"
 msgstr "The calculation uses what you hold now, in the same proportions, at past prices. It is not your real history."
 
 #. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:438
+msgid "cashHistory.stale"
+msgstr "The cash balance has changed. Check it before recording the withdrawal."
+
+#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:522
 msgid "performance.methodCurrencyUsd"
 msgstr "The CDI, the Ibovespa and the IPCA are converted to dollars day by day, so they lose when the dollar rises."
@@ -10119,11 +10221,6 @@ msgid "settings.appearance.themes"
 msgstr "Themes"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:354
-msgid "goals.contributionsCaveat"
-msgstr "There is no cash ledger, so a sale reinvested in a later month shows as money taken out and then put back, and reinvested dividends count as new money. Cash balance changes are not trades and do not count."
-
-#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:237
 msgid "splits.noHolding"
 msgstr "There is no trade of this ticker before that date."
@@ -10164,6 +10261,11 @@ msgid "settings.data.deleteDescription"
 msgstr "This cannot be undone. Export a backup first if you may need this data again."
 
 #. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:422
+msgid "cashHistory.conflict"
+msgstr "This cash operation was reversed or recorded with different values. Check cash movements in Goals."
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/record-dialogs.tsx:276
 msgid "incomeTax.profile.cnpjInvalid"
 msgstr "This CNPJ is not valid."
@@ -10177,6 +10279,11 @@ msgstr "This edit would leave a later sale without enough shares. Adjust or remo
 #: src/lib/trpcErrors.ts:24
 msgid "auth.emailRegistered"
 msgstr "This email is already registered."
+
+#. js-lingui-explicit-id
+#: src/components/goals/contributions-card.tsx:374
+msgid "goals.flowLimits"
+msgstr "This estimate can differ from deposits. Imported holdings and reinvested dividends can look like new contributions. A sale and a later purchase may fall in different months. Manual cash balance edits and earlier balances are excluded."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-labels.tsx:106
@@ -10204,7 +10311,7 @@ msgid "reviews.historyEmpty"
 msgstr "This is the first review of this company."
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:215
+#: src/components/goals/contributions-card.tsx:235
 msgid "goals.thisMonth"
 msgstr "This month so far"
 
@@ -10272,6 +10379,11 @@ msgstr "This value is maintained by you. Update it later from the Allocation pag
 #: src/lib/trpcErrors.ts:247
 msgid "splits.oversells"
 msgstr "This would leave a later sale without enough shares in the new units."
+
+#. js-lingui-explicit-id
+#: src/lib/trpcErrors.ts:430
+msgid "cashHistory.insufficient"
+msgstr "This would leave a negative cash balance. Check the balance in Allocation."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/categories.tsx:713
@@ -11264,7 +11376,7 @@ msgid "incomeTax.monthly.total"
 msgstr "Year"
 
 #. js-lingui-explicit-id
-#: src/components/goals/contributions-card.tsx:329
+#: src/components/goals/contributions-card.tsx:349
 msgid "goals.table.year"
 msgstr "Year"
 
