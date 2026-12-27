@@ -1,8 +1,13 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { tickerSchema } from "@portifolio-tracker/shared";
-import { useNavigate, useParams, useRouter } from "@tanstack/react-router";
+import { CASH_TICKER, tickerSchema } from "@portifolio-tracker/shared";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useRouter,
+} from "@tanstack/react-router";
 import { ArrowLeft, Pause } from "lucide-react";
 import { type ReactNode, useMemo } from "react";
 import {
@@ -337,6 +342,20 @@ export function AssetDetailPage() {
               series={history.data.series}
               currency={history.data.currency}
             />
+          ) : null}
+
+          {row.ticker !== CASH_TICKER ? (
+            <Button type="button" asChild variant="outline" size="sm">
+              <Link
+                to="/reviews"
+                search={{
+                  ticker: row.ticker,
+                  scope: row.hasPosition ? undefined : "watch",
+                }}
+              >
+                <Trans id="reviews.openManual">Review a quarter</Trans>
+              </Link>
+            </Button>
           ) : null}
 
           {reviews.length === 0 ? (

@@ -1,5 +1,6 @@
 import { Trans } from "@lingui/react/macro";
-import type { ReactNode } from "react";
+import { useBlocker } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
 import { gradeToneClass } from "@/components/allocation/quarter-review-cell";
 import {
   ReviewEditorForm,
@@ -18,6 +19,22 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
   formatMoney,
   formatSignedPercent,
   formatWeight,
@@ -26,7 +43,7 @@ import {
 import { formatDecimalInput } from "@/lib/numeric-input";
 import { formatQuarterTitle, toQuarter } from "@/lib/quarters";
 import { cn } from "@/lib/utils";
-import type { ReviewItem } from "./queue";
+import type { selectReview } from "./queue";
 import { ReviewDate } from "./review-date";
 
 /** Earlier quarters shown next to the form. */
@@ -54,23 +71,30 @@ function Fact({
 /** Everything needed to grade one company's quarter without leaving it. */
 export function ReviewDesk({
   item,
+  onPeriodChange,
   saving,
   onSave,
   onRemove,
   onSkip,
 }: {
-  item: ReviewItem;
+  item: NonNullable<ReturnType<typeof selectReview>>;
+  onPeriodChange: (period: string) => void;
   saving: boolean;
   onSave: (input: ReviewSaveInput) => void;
   onRemove: (input: { ticker: string; period: string }) => void;
   onSkip?: () => void;
 }) {
-  const { row, cycle } = item;
-  const period = cycle.period;
-
-  if (period === null) return null;
-
-  const quarter = formatQuarterTitle(toQuarter(period));
+  const { row, cycle, period, periods } = item;
+  const [dirty, setDirty] = useState(false);
+  const blocker = useBlocker({
+    disabled: !dirty,
+    withResolver: true,
+    enableBeforeUnload: dirty,
+    shouldBlockFn: ({ next }) =>
+      next.fullPath !== "/reviews" ||
+      next.search.ticker !== row.ticker ||
+      (next.search.period ?? cycle.period ?? periods[0]) !== period,
+  });
   const current = row.reviews.find((review) => review.period === period);
   const history = row.reviews
     .filter((review) => review.period < period)
@@ -79,6 +103,41 @@ export function ReviewDesk({
 
   return (
     <Card>
+      <Dialog
+        open={blocker.status === "blocked"}
+        onOpenChange={(open) => {
+          if (!open) blocker.reset?.();
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              <Trans id="reviews.unsavedTitle">
+                Discard your edits to {row.ticker}?
+              </Trans>
+            </DialogTitle>
+            <DialogDescription>
+              <Trans id="reviews.unsavedText">
+                You have unsaved changes for{" "}
+                {formatQuarterTitle(toQuarter(period))}. Leaving now will
+                discard them.
+              </Trans>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={blocker.reset}>
+              <Trans id="reviews.keepEditing">Keep editing</Trans>
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              onClick={blocker.proceed}
+            >
+              <Trans id="reviews.discard">Discard changes</Trans>
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <CardHeader className="px-3 sm:px-6">
         <CardTitle className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <AssetLogo
@@ -96,9 +155,9 @@ export function ReviewDesk({
           />
         </CardTitle>
         <CardDescription className="col-span-full">
-          <Trans id="reviews.deskDescription">
-            {quarter} results. Use the links to open the company&apos;s investor
-            relations page.
+          <Trans id="reviews.verifyQuarter">
+            Check the published report and confirm the quarter. The calendar can
+            be an estimate.
           </Trans>
         </CardDescription>
         {onSkip ? (
@@ -117,6 +176,32 @@ export function ReviewDesk({
         ) : null}
       </CardHeader>
       <CardContent className="space-y-6 px-3 sm:px-6">
+        <div className="flex flex-wrap items-center gap-2">
+          <Label htmlFor="reviews-quarter">
+            <Trans id="reviews.quarter">Review quarter</Trans>
+          </Label>
+          <Select
+            value={period}
+            disabled={saving}
+            onValueChange={onPeriodChange}
+          >
+            <SelectTrigger id="reviews-quarter" size="sm">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {periods.map((entry) => (
+                <SelectItem key={entry} value={entry}>
+                  {formatQuarterTitle(toQuarter(entry))}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {period !== cycle.period ? (
+            <span className="text-xs text-muted-foreground">
+              <Trans id="reviews.manualQuarter">Manual review</Trans>
+            </span>
+          ) : null}
+        </div>
         <dl className="grid grid-cols-2 gap-x-2 gap-y-4 rounded-lg border bg-muted/30 px-2.5 py-3 sm:grid-cols-4 sm:gap-x-4 sm:px-4">
           {row.hasPosition ? (
             <>
@@ -165,12 +250,16 @@ export function ReviewDesk({
               : formatMoney(row.marketPrice, row.currency)}
           </Fact>
           <Fact label={<Trans id="reviews.factNext">Next results</Trans>}>
-            <ReviewDate cycle={cycle} />
+            {cycle.nextResultDate ? (
+              <ReviewDate cycle={cycle} />
+            ) : (
+              <Trans id="reviews.noDate">No date available</Trans>
+            )}
           </Fact>
         </dl>
 
         <ReviewEditorForm
-          key={current ? "saved" : "new"}
+          onDirtyChange={setDirty}
           ticker={row.ticker}
           period={period}
           review={current}

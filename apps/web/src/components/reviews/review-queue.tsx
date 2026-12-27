@@ -1,9 +1,8 @@
 import { Trans } from "@lingui/react/macro";
 import type { AllocationRow } from "@portifolio-tracker/shared";
-import { ArrowUpRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import { gradeToneClass } from "@/components/allocation/quarter-review-cell";
-import { AssetLink } from "@/components/asset-link";
 import { AssetLogo } from "@/components/asset-logo";
 import { Card } from "@/components/ui/card";
 import { formatWeight } from "@/lib/format";
@@ -135,16 +134,22 @@ export function ReviewQueue({
         ))}
         {unscheduled.map((row) => (
           <li key={row.ticker}>
-            <AssetLink
-              ticker={row.ticker}
-              className={cn(rowClass, "rounded-none hover:no-underline")}
+            <button
+              ref={selected === row.ticker ? activeButton : undefined}
+              type="button"
+              disabled={disabled}
+              aria-current={selected === row.ticker ? "true" : undefined}
+              onClick={() => onSelect(row.ticker)}
+              className={cn(
+                rowClass,
+                selected === row.ticker && "border-primary bg-accent",
+              )}
             >
               <QueueAsset row={row} />
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Trans id="reviews.noDate">No date available</Trans>
-                <ArrowUpRight className="size-3.5" aria-hidden="true" />
               </span>
-            </AssetLink>
+            </button>
           </li>
         ))}
       </ul>

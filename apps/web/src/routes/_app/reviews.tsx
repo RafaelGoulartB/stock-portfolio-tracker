@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, CircleCheck } from "lucide-react";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   ErrorCard,
   PerformanceSkeleton,
@@ -13,6 +13,7 @@ import {
   matchesScope,
   type ReviewScope,
   type ReviewSort,
+  selectReview,
 } from "@/components/reviews/queue";
 import { ReviewControls } from "@/components/reviews/review-controls";
 import { ReviewDesk } from "@/components/reviews/review-desk";
@@ -32,6 +33,7 @@ const RESULTS_FRESH_MS = 30 * 60 * 1_000;
 
 type ReviewSearch = {
   ticker?: string;
+  period?: string;
   scope?: ReviewScope;
   sort?: ReviewSort;
 };
@@ -41,6 +43,10 @@ export const Route = createFileRoute("/_app/reviews")({
     ticker:
       typeof search.ticker === "string"
         ? search.ticker.toUpperCase()
+        : undefined,
+    period:
+      typeof search.period === "string" && /^\d{4}Q[1-4]$/.test(search.period)
+        ? search.period
         : undefined,
     scope:
       search.scope === "all" || search.scope === "watch"
@@ -79,7 +85,8 @@ function ReviewsPage() {
       ? "date"
       : (search.sort ?? "date");
 
-  const { scheduled, due, unscheduled } = useMemo(
+  const [revision, setRevision] = useState(0);
+  const queue = useMemo(
     () =>
       buildReviewQueue(
         allocation.data?.rows ?? [],
@@ -90,10 +97,8 @@ function ReviewsPage() {
       ),
     [allocation.data, results.data, today, scope, sort],
   );
-  const selected =
-    scheduled.find((item) => item.row.ticker === search.ticker) ??
-    due[0] ??
-    null;
+  const { scheduled, due, unscheduled } = queue;
+  const selected = selectReview(queue, today, search.ticker, search.period);
   const total = scheduled.length;
   const graded = total - due.length;
   const dueWeight = due.reduce(
@@ -106,23 +111,27 @@ function ReviewsPage() {
     ticker: string | undefined,
     nextScope = scope,
     nextSort = sort,
+    period?: string,
+    afterSave = false,
   ) {
     void navigate({
       search: {
         ticker,
+        period,
         scope: nextScope === "held" ? undefined : nextScope,
         sort: nextSort === "date" ? undefined : nextSort,
       },
       replace: true,
+      ignoreBlocker: afterSave,
       resetScroll: false,
     });
   }
 
   /** The next one still due, wrapping so a skipped company comes back. */
-  function advance(from: string) {
+  function advance(from: string, afterSave = false) {
     const index = due.findIndex((item) => item.row.ticker === from);
     const rest = [...due.slice(index + 1), ...due.slice(0, Math.max(index, 0))];
-    select(rest[0]?.row.ticker);
+    select(rest[0]?.row.ticker, scope, sort, undefined, afterSave);
   }
 
   return (
@@ -149,7 +158,12 @@ function ReviewsPage() {
             selected && matchesScope(selected.row, nextScope)
               ? selected.row.ticker
               : undefined;
-          select(ticker, nextScope, nextSort);
+          select(
+            ticker,
+            nextScope,
+            nextSort,
+            ticker ? search.period : undefined,
+          );
         }}
       />
 
@@ -160,7 +174,7 @@ function ReviewsPage() {
         <ErrorCard>{queryErrorMessage(results.error)}</ErrorCard>
       ) : null}
 
-      {!loading && allocation.data && results.data ? (
+      {!loading && allocation.data && (results.data || results.error) ? (
         total === 0 && unscheduled.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center text-sm text-muted-foreground">
@@ -226,24 +240,35 @@ function ReviewsPage() {
               />
               {selected ? (
                 <ReviewDesk
-                  key={`${selected.row.ticker}-${selected.cycle.period}`}
+                  key={`${selected.row.ticker}-${selected.period}-${revision}`}
+                  onPeriodChange={(period) =>
+                    select(selected.row.ticker, scope, sort, period)
+                  }
                   item={selected}
                   saving={saving}
                   onSave={(review) => {
                     upsertReview.mutate(review, {
                       onSuccess: () => {
-                        // Notes without a grade stay in the queue.
+                        setRevision((value) => value + 1);
+                        // Notes and edits to older quarters stay on screen.
                         if (
                           review.grade !== null &&
+                          selected.period === selected.cycle.period &&
                           selected.cycle.status === "due"
                         )
-                          advance(review.ticker);
+                          advance(review.ticker, true);
                       },
                     });
                   }}
-                  onRemove={removeReview.mutate}
+                  onRemove={(review) =>
+                    removeReview.mutate(review, {
+                      onSuccess: () => setRevision((value) => value + 1),
+                    })
+                  }
                   onSkip={
-                    due.length > 1 && selected.cycle.status === "due"
+                    due.length > 1 &&
+                    selected.period === selected.cycle.period &&
+                    selected.cycle.status === "due"
                       ? () => advance(selected.row.ticker)
                       : undefined
                   }
@@ -251,9 +276,9 @@ function ReviewsPage() {
               ) : total === 0 ? (
                 <Card>
                   <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                    <Trans id="reviews.noCalendar">
-                      No upcoming dates are available. Open an asset to review a
-                      quarter manually.
+                    <Trans id="reviews.chooseManually">
+                      No release dates are available. Select an asset to review
+                      a quarter manually.
                     </Trans>
                   </CardContent>
                 </Card>

@@ -8,7 +8,7 @@ import {
   gradeSchema,
 } from "@portifolio-tracker/shared";
 import { ExternalLink } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { GuidedGrade } from "@/components/allocation/guided-grade";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,7 +50,9 @@ export function ReviewEditorForm({
   onSave,
   onRemove,
   onCancel,
+  onDirtyChange,
 }: {
+  onDirtyChange?: (dirty: boolean) => void;
   ticker: string;
   period: string;
   review: AssetReview | undefined;
@@ -89,6 +91,14 @@ export function ReviewEditorForm({
     watchNext
   );
   const hasFairValueRef = (review?.fairValueRef ?? "").trim().length > 0;
+
+  const dirty =
+    grade !== formatDecimalInput(review?.grade ?? null, i18n.locale) ||
+    notes !== (review?.notes ?? "") ||
+    fairValue !== formatDecimalInput(review?.fairValue ?? null, i18n.locale) ||
+    fairValueRef !== (review?.fairValueRef ?? "") ||
+    watchNext !== (review?.watchNext ?? false);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
 
   function save() {
     if (empty || saving) return;
