@@ -3717,7 +3717,7 @@ msgid "incomeTax.holdings.groupAbroad"
 msgstr "Abroad"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:121
+#: src/components/contribute/plan-summary.tsx:137
 msgid "contribute.toAbroad"
 msgstr "Abroad"
 
@@ -5985,7 +5985,7 @@ msgid "settings.description"
 msgstr "Display currency, exchange-rate source, and market-quote source used to consolidate the portfolio."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:151
+#: src/components/contribute/plan-summary.tsx:167
 #: src/components/contribute/purchase-limit.tsx:63
 msgid "contribute.drift"
 msgstr "Distance from targets"
@@ -6319,9 +6319,9 @@ msgstr "Estimated eligible quantity is the consolidated position from trades str
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.fxCost, displayCurrency)
-#. placeholder {1}: formatQuantity(rate.toFixed(4))
-#. placeholder {2}: formatQuantity(Number(fx.usdBrlRate).toFixed(4))
-#: src/components/contribute/plan-summary.tsx:186
+#. placeholder {1}: formatQuantity(fx.executionUsdBrlRate)
+#. placeholder {2}: formatQuantity(fx.usdBrlRate)
+#: src/components/contribute/plan-summary.tsx:208
 msgid "contribute.fxCost"
 msgstr "Estimated exchange cost of {0} included. USD at {1} versus {2} at spot. Confirm with your broker."
 
@@ -6788,7 +6788,7 @@ msgstr "Free order"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:114
-#: src/components/contribute/plan-summary.tsx:87
+#: src/components/contribute/plan-summary.tsx:92
 msgid "contribute.existing"
 msgstr "From existing cash"
 
@@ -7181,7 +7181,7 @@ msgid "trial.balanceAt"
 msgstr "In {deadline}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:113
+#: src/components/contribute/plan-summary.tsx:124
 msgid "contribute.toBrazil"
 msgstr "In Brazil"
 
@@ -8184,7 +8184,7 @@ msgid "allocation.detailPaused"
 msgstr "New contributions are on hold."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:79
+#: src/components/contribute/plan-summary.tsx:84
 msgid "contribute.fresh"
 msgstr "New money"
 
@@ -8857,7 +8857,7 @@ msgid "transactions.openingDate"
 msgstr "Opening date"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:177
+#: src/components/contribute/plan-summary.tsx:199
 msgid "contribute.startHint"
 msgstr "Opens a checklist to record each purchase. Nothing is bought or saved until then."
 
@@ -10469,7 +10469,7 @@ msgid "dividends.shareOfIncome"
 msgstr "Share"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:160
+#: src/components/contribute/plan-summary.tsx:173
 msgid "contribute.distanceHintV5"
 msgstr "Share of the portfolio that is not where your targets want it."
 
@@ -10846,7 +10846,7 @@ msgid "dividends.status"
 msgstr "Status"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:134
+#: src/components/contribute/plan-summary.tsx:150
 msgid "contribute.toCash"
 msgstr "Stays in cash"
 
@@ -10887,7 +10887,7 @@ msgid "incomeTax.nav.summary"
 msgstr "Summary"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:70
+#: src/components/contribute/plan-summary.tsx:75
 msgid "contribute.summaryTitle"
 msgstr "Summary"
 
@@ -11435,7 +11435,12 @@ msgid "transactions.removeDescription"
 msgstr "This permanently removes the trade and recalculates positions and results. This action cannot be undone."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:142
+#: src/components/contribute/plan-summary.tsx:179
+msgid "contribute.movesAway"
+msgstr "This plan increases the distance from your targets. Check the amount left in cash, purchase limits and pauses before continuing."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/plan-summary.tsx:158
 msgid "contribute.untrackedCash"
 msgstr "This remainder counts as cash in the estimate. The checklist will leave it out as requested."
 
@@ -12110,7 +12115,7 @@ msgid "validation.quarterFormat"
 msgstr "Use the YYYYQn format, e.g. 2026Q1"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:174
+#: src/components/contribute/plan-summary.tsx:196
 msgid "contribute.start"
 msgstr "Use this plan"
 

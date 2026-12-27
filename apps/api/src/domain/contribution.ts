@@ -784,6 +784,35 @@ export function planContribution(input: ContributionInput): ContributionPlan {
   };
 }
 
+/** Purchase funding by native currency. Cash has a separate confirmation. */
+export function purchaseFunding(
+  orders: readonly Pick<ContributionOrder, "ticker" | "currency" | "amount">[],
+  displayCurrency: Currency,
+  fx: { usdBrlRate: string | null; executionUsdBrlRate: string | null },
+) {
+  const subtotal = (currency: Currency, rate: string | null) => {
+    const value = sum(
+      orders
+        .filter(
+          (order) =>
+            order.ticker !== CASH_TICKER && order.currency === currency,
+        )
+        .map((order) => toDecimal(order.amount)),
+    );
+    if (value === ZERO) return null;
+    const amount = formatDecimal(value, MONEY_PLACES);
+    const native =
+      displayCurrency !== currency && rate && toDecimal(rate) > ZERO
+        ? convertMoney(amount, displayCurrency, currency, rate)
+        : null;
+    return { amount, native };
+  };
+  return {
+    brazil: subtotal("BRL", fx.usdBrlRate),
+    abroad: subtotal("USD", fx.executionUsdBrlRate),
+  };
+}
+
 /** Compare a broker fill with a frozen order using the ledger's money rules. */
 export function compareOrderCost(input: {
   planned: string;

@@ -1,10 +1,13 @@
 import { Trans } from "@lingui/react/macro";
-import { CASH_TICKER, type Currency } from "@portifolio-tracker/shared";
+import type { Currency } from "@portifolio-tracker/shared";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatMoney, formatQuantity, formatWeight } from "@/lib/format";
-import type { ContributionPlan } from "../../../../api/src/domain/contribution";
+import { formatMoney, formatQuantity, formatWeightPrecise } from "@/lib/format";
+import {
+  type ContributionPlan,
+  purchaseFunding,
+} from "../../../../api/src/domain/contribution";
 import type { AllocationData } from "./use-contribution-plan";
 
 function Line({
@@ -48,20 +51,22 @@ export function PlanSummary({
   displayCurrency: Currency;
   onStart: () => void;
 }) {
-  const total = (currency: Currency) =>
-    plan.orders
-      .filter(
-        (order) => order.currency === currency && order.ticker !== CASH_TICKER,
-      )
-      .reduce((sum, order) => sum + Number(order.amount), 0);
-  const brazil = total("BRL");
-  const abroad = total("USD");
+  const { brazil, abroad } = purchaseFunding(plan.orders, displayCurrency, fx);
   const cash = Number(plan.cashTotal);
   const canStart = plan.orders.length > 0 || (cash > 0 && !ignoreCash);
-  const rate = Number(fx.executionUsdBrlRate);
-  const money = (value: number) =>
-    formatMoney(value.toFixed(2), displayCurrency);
-
+  const before =
+    plan.distanceBefore === null
+      ? null
+      : formatWeightPrecise(plan.distanceBefore);
+  const after =
+    plan.distanceAfter === null
+      ? null
+      : formatWeightPrecise(plan.distanceAfter);
+  const movesAway =
+    before !== null &&
+    after !== null &&
+    before !== after &&
+    Number(plan.distanceAfter) > Number(plan.distanceBefore);
   return (
     <Card className="lg:sticky lg:top-20">
       <CardHeader>
@@ -96,34 +101,45 @@ export function PlanSummary({
           className="flex h-2 gap-px overflow-hidden rounded-full"
           aria-hidden="true"
         >
-          {brazil > 0 ? (
-            <span className="bg-primary" style={{ flex: brazil }} />
+          {brazil ? (
+            <span
+              className="bg-primary"
+              style={{ flex: Number(brazil.amount) }}
+            />
           ) : null}
-          {abroad > 0 ? (
-            <span className="bg-chart-2" style={{ flex: abroad }} />
+          {abroad ? (
+            <span
+              className="bg-chart-2"
+              style={{ flex: Number(abroad.amount) }}
+            />
           ) : null}
           {cash > 0 ? (
             <span className="bg-muted-foreground/50" style={{ flex: cash }} />
           ) : null}
         </div>
         <dl className="space-y-2.5">
-          {brazil > 0 ? (
+          {brazil ? (
             <Line
               mark="bg-primary"
               label={<Trans id="contribute.toBrazil">In Brazil</Trans>}
             >
-              {money(brazil)}
+              {formatMoney(brazil.amount, displayCurrency)}
+              {brazil.native ? (
+                <span className="block text-xs font-normal text-muted-foreground">
+                  ≈ {formatMoney(brazil.native, "BRL")}
+                </span>
+              ) : null}
             </Line>
           ) : null}
-          {abroad > 0 ? (
+          {abroad ? (
             <Line
               mark="bg-chart-2"
               label={<Trans id="contribute.toAbroad">Abroad</Trans>}
             >
-              {money(abroad)}
-              {displayCurrency === "BRL" && rate > 0 ? (
+              {formatMoney(abroad.amount, displayCurrency)}
+              {abroad.native ? (
                 <span className="block text-xs font-normal text-muted-foreground">
-                  ≈ {formatMoney((abroad / rate).toFixed(2), "USD")}
+                  ≈ {formatMoney(abroad.native, "USD")}
                 </span>
               ) : null}
             </Line>
@@ -133,7 +149,7 @@ export function PlanSummary({
               mark="bg-muted-foreground/50"
               label={<Trans id="contribute.toCash">Stays in cash</Trans>}
             >
-              {money(cash)}
+              {formatMoney(plan.cashTotal, displayCurrency)}
             </Line>
           ) : null}
         </dl>
@@ -151,16 +167,22 @@ export function PlanSummary({
               <Trans id="contribute.drift">Distance from targets</Trans>
             </p>
             <p className="mt-0.5 text-xl font-semibold tracking-tight tabular-nums">
-              {plan.distanceBefore === null
-                ? "—"
-                : formatWeight(plan.distanceBefore)}{" "}
-              → {formatWeight(plan.distanceAfter)}
+              {before ?? "—"} → {after}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               <Trans id="contribute.distanceHintV5">
                 Share of the portfolio that is not where your targets want it.
               </Trans>
             </p>
+            {movesAway ? (
+              <p role="status" className="mt-2 text-sm text-caution">
+                <Trans id="contribute.movesAway">
+                  This plan increases the distance from your targets. Check the
+                  amount left in cash, purchase limits and pauses before
+                  continuing.
+                </Trans>
+              </p>
+            ) : null}
           </div>
         ) : null}
         {canStart ? (
@@ -181,14 +203,13 @@ export function PlanSummary({
             </p>
           </div>
         ) : null}
-        {abroad > 0 && displayCurrency === "BRL" && rate > 0 ? (
+        {abroad?.native && fx.executionUsdBrlRate && fx.usdBrlRate ? (
           <p className="border-t pt-4 text-xs text-muted-foreground tabular-nums">
             <Trans id="contribute.fxCost">
               Estimated exchange cost of{" "}
               {formatMoney(plan.fxCost, displayCurrency)} included. USD at{" "}
-              {formatQuantity(rate.toFixed(4))} versus{" "}
-              {formatQuantity(Number(fx.usdBrlRate).toFixed(4))} at spot.
-              Confirm with your broker.
+              {formatQuantity(fx.executionUsdBrlRate)} versus{" "}
+              {formatQuantity(fx.usdBrlRate)} at spot. Confirm with your broker.
             </Trans>
           </p>
         ) : null}

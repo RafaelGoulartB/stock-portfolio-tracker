@@ -5,6 +5,7 @@ import {
   type ContributionPlan,
   compareOrderCost,
   planContribution,
+  purchaseFunding,
   reconcileCash,
 } from "./contribution";
 
@@ -675,6 +676,40 @@ describe("binding purchase count", () => {
     expect(amounts(result)).toEqual({ BIG: "80.00" });
     expect(result.change).toBe("20.00");
     expect(result.cashTotal).toBe("20.00");
+  });
+});
+
+describe("purchaseFunding", () => {
+  const orders = [
+    { ticker: "A", currency: "BRL", amount: "100.12" },
+    { ticker: "B", currency: "USD", amount: "15.43" },
+    { ticker: "C", currency: "USD", amount: "10.22" },
+    { ticker: "CASH", currency: "BRL", amount: "12" },
+  ] as const;
+  const fx = { usdBrlRate: "5", executionUsdBrlRate: "5.13" };
+  it("excludes cash and uses the execution rate for USD purchases from BRL", () => {
+    expect(purchaseFunding(orders, "BRL", fx)).toEqual({
+      brazil: { amount: "100.12", native: null },
+      abroad: { amount: "25.65", native: "5.00" },
+    });
+  });
+  it("uses spot for the BRL equivalent in USD view and reports missing conversions", () => {
+    expect(purchaseFunding(orders, "USD", fx).brazil).toEqual({
+      amount: "100.12",
+      native: "500.60",
+    });
+    expect(
+      purchaseFunding(orders, "USD", { ...fx, usdBrlRate: null }).brazil
+        ?.native,
+    ).toBeNull();
+    expect(
+      purchaseFunding(orders, "BRL", { ...fx, executionUsdBrlRate: null })
+        .abroad?.native,
+    ).toBeNull();
+    expect(purchaseFunding([], "BRL", fx)).toEqual({
+      brazil: null,
+      abroad: null,
+    });
   });
 });
 
