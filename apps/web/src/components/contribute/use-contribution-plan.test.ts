@@ -3,6 +3,7 @@ import {
   type AllocationData,
   buildContributionPlan,
   cashAboveTarget,
+  hasAssignedTargets,
   onHoldRows,
   type PlanOptions,
 } from "./use-contribution-plan";
@@ -101,6 +102,21 @@ describe("cash", () => {
       book("0.1"),
       options({ amount: "100", ...overrides }),
     ).orders.map((order) => [order.ticker, order.amount]);
+
+  it("keeps an explicit 100% cash target usable", () => {
+    const input = book("0.9");
+    input.rows = input.rows.map((row) => ({
+      ...row,
+      targetWeight: row.ticker === "CASH" ? "1" : null,
+    }));
+    expect(hasAssignedTargets(input)).toBe(false);
+    input.rows = input.rows.map((row) => ({
+      ...row,
+      targetWeight: row.targetWeight ?? "0",
+    }));
+    expect(hasAssignedTargets(input)).toBe(true);
+    expect(buildContributionPlan(input, options()).cashTotal).toBe("300.00");
+  });
 
   it("is bought like any asset while it is below its target", () => {
     expect(bought()).toEqual([["CASH", "100.00"]]);

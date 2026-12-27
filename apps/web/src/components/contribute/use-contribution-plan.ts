@@ -24,6 +24,13 @@ export type AllocationData = RouterOutputs["allocation"]["list"];
 /** A cheque large enough to never be limited by the number of orders. */
 export const ALL_ORDERS = 500;
 
+/** A deliberate 100% cash plan has explicit zeroes, unlike an unset plan. */
+export function hasAssignedTargets(data: AllocationData) {
+  return data.rows.some(
+    (row) => row.ticker !== CASH_TICKER && row.targetWeight !== null,
+  );
+}
+
 export type PlanOptions = {
   /** Plain decimal in the display currency. */
   amount: string;

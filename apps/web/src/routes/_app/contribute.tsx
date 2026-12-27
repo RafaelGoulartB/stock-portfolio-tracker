@@ -25,6 +25,7 @@ import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
   cashAboveTarget,
+  hasAssignedTargets,
   onHoldRows,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
@@ -94,9 +95,7 @@ function ContributePage() {
             </Trans>
           </p>
         </div>
-        {draft ||
-        !data ||
-        Number(data.summary.totalTargetWeight) === 0 ? null : (
+        {draft || !data || !hasAssignedTargets(data) ? null : (
           <TargetsEditorButton data={data} onSaved={refresh} />
         )}
       </header>
@@ -195,7 +194,7 @@ function Planner({
   const history = goals.data?.contributions;
   const withinBudget =
     remaining !== null && valid && Number(amount) <= Number(remaining);
-  const hasTargets = Number(data.summary.totalTargetWeight) > 0;
+  const hasTargets = hasAssignedTargets(data);
   const cash = rowByTicker.get(CASH_TICKER);
   const surplus = !plan ? cashAboveTarget(data) : null;
   const canReuse = plan && Number(plan.cashAvailable) > 0 && !ignoreCash;
@@ -494,7 +493,8 @@ function Planner({
                       ))}
                     </ToggleGroup>
                   </div>
-                  {Number(cash?.targetWeight ?? 0) > 0 ? (
+                  {Number(cash?.targetWeight ?? 0) > 0 &&
+                  Number(data.summary.totalTargetWeight) > 0 ? (
                     <div className="flex items-center gap-2 self-end pb-1.5">
                       <Checkbox
                         id="contribute-ignore-cash"
