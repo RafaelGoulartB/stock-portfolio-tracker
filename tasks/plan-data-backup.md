@@ -70,3 +70,12 @@ always comes from the session. A restore inserts the movements without
 applying them to the restored balance again. The parser rejects a repeated
 operation ID and movements without a balance. Backups through v14 have
 zero movements. There is no inference of past deposits from a balance.
+## Contribution adjustments in v16
+
+Each signed difference between a statement and the estimated monthly flow
+has a currency, optional USD/BRL rate, optional explanation, revision and
+edit timestamp. Export includes one record per adjusted month. Restoring a
+record never modifies a transaction or the cash balance. The parser rejects
+duplicate months, fractional cents, zero corrections, invalid rates and
+adjustment records in an earlier format. Backups through v15 default to zero
+adjustments. Replacement and deletion clear only the authenticated account.

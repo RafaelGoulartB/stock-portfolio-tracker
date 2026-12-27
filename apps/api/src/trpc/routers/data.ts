@@ -11,6 +11,7 @@ import {
   cashBalances,
   cashMovements,
   categories,
+  contributionAdjustments,
   corporateActions,
   darfPayments,
   financialGoals,
@@ -40,7 +41,8 @@ async function countForUser(
     | typeof darfPayments
     | typeof assetTaxProfiles
     | typeof foreignCashBalances
-    | typeof financialGoals,
+    | typeof financialGoals
+    | typeof contributionAdjustments,
   userId: string,
 ) {
   const [row] = await db
@@ -70,6 +72,7 @@ export const dataRouter = router({
       assetTaxProfileCount,
       foreignCashBalanceCount,
       financialGoalCount,
+      contributionAdjustmentCount,
     ] = await Promise.all([
       countForUser(transactions, ctx.user.id),
       countForUser(allocationAssets, ctx.user.id),
@@ -88,6 +91,7 @@ export const dataRouter = router({
       countForUser(assetTaxProfiles, ctx.user.id),
       countForUser(foreignCashBalances, ctx.user.id),
       countForUser(financialGoals, ctx.user.id),
+      countForUser(contributionAdjustments, ctx.user.id),
     ]);
 
     return {
@@ -108,6 +112,7 @@ export const dataRouter = router({
       assetTaxProfiles: assetTaxProfileCount,
       foreignCashBalances: foreignCashBalanceCount,
       financialGoals: financialGoalCount,
+      contributionAdjustments: contributionAdjustmentCount,
     };
   }),
 
@@ -124,6 +129,9 @@ export const dataRouter = router({
         await tx
           .delete(allocationAssets)
           .where(eq(allocationAssets.userId, ctx.user.id));
+        await tx
+          .delete(contributionAdjustments)
+          .where(eq(contributionAdjustments.userId, ctx.user.id));
         await tx
           .delete(cashMovements)
           .where(eq(cashMovements.userId, ctx.user.id));

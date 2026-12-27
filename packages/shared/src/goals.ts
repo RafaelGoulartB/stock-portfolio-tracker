@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { currencySchema } from "./currency";
-import { nonNegativeDecimal, positiveDecimal } from "./decimal";
+import {
+  isoDate,
+  nonNegativeDecimal,
+  positiveDecimal,
+  signedDecimal,
+} from "./decimal";
 import { positionsListInput } from "./fx";
 
 /**
@@ -80,3 +85,23 @@ export type GoalSettings = GoalSettingsInput & { updatedAt: string };
 export const goalOverviewInput = positionsListInput.omit({ asOf: true });
 
 export type GoalOverviewInput = z.input<typeof goalOverviewInput>;
+/** One signed difference from the ledger, expressed in the statement's currency. */
+export const ADJUSTMENT_NOTE_MAX = 160;
+const statementMonth = goalMonthSchema.refine(
+  (month) => isoDate.safeParse(`${month}-01`).success,
+);
+const signedMoney = signedDecimal.refine(
+  (value) => /^-?\d+(?:\.\d{1,2}0*)?$/.test(value),
+  "Use whole cents",
+);
+export const contributionAdjustmentSchema = z.strictObject({
+  month: statementMonth,
+  revision: z.uuid(),
+  amount: signedMoney.refine((value) => /[1-9]/.test(value)),
+  currency: currencySchema,
+  usdBrlRate: positiveDecimal.nullable(),
+  note: z.string().trim().max(ADJUSTMENT_NOTE_MAX).nullable(),
+});
+export type ContributionAdjustment = z.infer<
+  typeof contributionAdjustmentSchema
+>;

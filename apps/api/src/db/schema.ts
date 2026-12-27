@@ -577,6 +577,29 @@ export const userContributionPlanConfigs = pgTable(
 );
 
 /**
+ * The user's signed correction to one month's estimated net contributions.
+ * Never changes positions or cash. New ledger activity still counts normally.
+ */
+export const contributionAdjustments = pgTable(
+  "contribution_adjustments",
+  {
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    month: text("month").notNull(),
+    revision: uuid("revision").notNull().defaultRandom(),
+    currency: currencyEnum("currency").notNull(),
+    amount: numeric("amount", DECIMAL).notNull(),
+    usdBrlRate: numeric("usd_brl_rate", DECIMAL),
+    note: text("note"),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.month] })],
+);
+
+/**
  * The account's long-term goal: planned monthly contribution, target (as a
  * monthly income or a portfolio value) and real-return scenarios. One row
  * per account; absence means no goal yet. Projections are derived on read.

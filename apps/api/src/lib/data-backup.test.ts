@@ -54,7 +54,7 @@ describe("portable data backups", () => {
       },
     });
 
-    expect(manifest.version).toBe(15);
+    expect(manifest.version).toBe(16);
     if (record.entity !== "transactions") {
       throw new Error("expected transaction record");
     }
@@ -153,6 +153,48 @@ describe("portable data backups", () => {
         exportedAt: data.createdAt,
         counts,
       }).counts.cashMovements,
+    ).toBe(0);
+  });
+
+  it("keeps signed adjustments at cent precision and accepts v15 without them", () => {
+    const data = {
+      month: "2026-11",
+      currency: "USD",
+      amount: "-35.31000000",
+      note: "Reinvested dividends",
+      revision: "d92ccdb5-3fb8-4a1b-a820-d8be7a94219a",
+      usdBrlRate: "5.12345678",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+    };
+    const parse = (patch: Record<string, unknown>) =>
+      backupRecordSchema.parse({
+        type: "record",
+        entity: "contributionAdjustments",
+        data: { ...data, ...patch },
+      });
+    expect(parse({}).data).toMatchObject({
+      amount: data.amount,
+      revision: data.revision,
+    });
+    for (const patch of [
+      { month: "2026-13" },
+      { revision: "not-an-id" },
+      { amount: "0" },
+      { amount: "1.001" },
+      { amount: "-1.000000000" },
+      { usdBrlRate: "0" },
+      { userId: data.revision },
+    ])
+      expect(() => parse(patch)).toThrow();
+    const { contributionAdjustments: _, ...counts } = emptyBackupCounts();
+    expect(
+      manifestSchema.parse({
+        type: "manifest",
+        format: BACKUP_FORMAT,
+        version: 15,
+        exportedAt: data.updatedAt,
+        counts,
+      }).counts.contributionAdjustments,
     ).toBe(0);
   });
 

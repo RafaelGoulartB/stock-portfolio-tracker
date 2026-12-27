@@ -13,6 +13,7 @@ import {
   cashBalances,
   cashMovements,
   categories,
+  contributionAdjustments,
   corporateActions,
   darfPayments,
   financialGoals,
@@ -141,6 +142,7 @@ const BACKUP_TABLES: Record<BackupEntity, string> = {
   assetTaxProfiles: "asset_tax_profiles",
   foreignCashBalances: "foreign_cash_balances",
   financialGoals: "financial_goals",
+  contributionAdjustments: "contribution_adjustments",
 };
 
 async function* exportBackup(userId: string): AsyncGenerator<string> {
@@ -459,6 +461,20 @@ async function* exportBackup(userId: string): AsyncGenerator<string> {
       }
     }
 
+    for await (const rows of connection`
+      select month, revision, currency, amount, usd_brl_rate as "usdBrlRate",
+        note, updated_at as "updatedAt"
+      from contribution_adjustments where user_id = ${userId} order by month
+    `.cursor(BATCH_SIZE)) {
+      for (const data of rows) {
+        yield emit({
+          type: "record",
+          entity: "contributionAdjustments",
+          data: serializeRow(data),
+        });
+      }
+    }
+
     yield encodeBackupLine({
       type: "checksum",
       algorithm: "sha256",
@@ -499,6 +515,7 @@ type ParsedBackup = {
   assetTaxProfiles: RecordData<"assetTaxProfiles">[];
   foreignCashBalances: RecordData<"foreignCashBalances">[];
   financialGoals: RecordData<"financialGoals">[];
+  contributionAdjustments: RecordData<"contributionAdjustments">[];
 };
 
 /**
@@ -551,6 +568,7 @@ async function parseBackup(
     assetTaxProfiles: [],
     foreignCashBalances: [],
     financialGoals: [],
+    contributionAdjustments: [],
   };
   let lastEntityIndex = 0;
   let totalRecords = 0;
@@ -651,6 +669,11 @@ async function parseBackup(
       case "foreignCashBalances":
         parsed.foreignCashBalances.push(record.data);
         break;
+      case "contributionAdjustments":
+        if (manifest.version < 16)
+          throw new Error("Contribution adjustments require backup v16");
+        parsed.contributionAdjustments.push(record.data);
+        break;
       case "financialGoals":
         parsed.financialGoals.push(record.data);
         break;
@@ -678,6 +701,10 @@ async function parseBackup(
       throw new Error(`Backup repeats ${what}`);
     }
   };
+  unique(
+    parsed.contributionAdjustments.map((row) => row.month),
+    "a contribution month",
+  );
   if (parsed.cashMovements.length && !parsed.cashBalances.length) {
     throw new Error("Cash movements require a cash balance");
   }
@@ -748,6 +775,9 @@ async function replaceAccountData(parsed: ParsedBackup, userId: string) {
     await tx
       .delete(foreignCashBalances)
       .where(eq(foreignCashBalances.userId, userId));
+    await tx
+      .delete(contributionAdjustments)
+      .where(eq(contributionAdjustments.userId, userId));
     await tx.delete(financialGoals).where(eq(financialGoals.userId, userId));
 
     const categoryIdByRef = new Map<string, string>();
@@ -939,6 +969,20 @@ async function replaceAccountData(parsed: ParsedBackup, userId: string) {
       await tx
         .insert(foreignCashBalances)
         .values(parsed.foreignCashBalances.map((row) => ({ ...row, userId })));
+    }
+
+    for (
+      let index = 0;
+      index < parsed.contributionAdjustments.length;
+      index += BATCH_SIZE
+    ) {
+      await tx
+        .insert(contributionAdjustments)
+        .values(
+          parsed.contributionAdjustments
+            .slice(index, index + BATCH_SIZE)
+            .map((row) => ({ ...row, userId })),
+        );
     }
 
     if (parsed.financialGoals.length > 0) {

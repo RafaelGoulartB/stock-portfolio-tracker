@@ -5,6 +5,7 @@ import {
   brokerNoteDetailsSchema,
   CORPORATE_ACTION_KINDS,
   CURRENCIES,
+  contributionAdjustmentSchema,
   DEFAULT_CONTRIBUTION_PLAN_CONFIG,
   DEFAULT_SCORE_CONFIG,
   GOAL_TARGET_KINDS,
@@ -18,7 +19,7 @@ import { z } from "zod";
 import { formatDecimal, sub, toDecimal, ZERO } from "./decimal";
 
 export const BACKUP_FORMAT = "portifolio-tracker-backup";
-export const BACKUP_VERSION = 15;
+export const BACKUP_VERSION = 16;
 export const BACKUP_MEDIA_TYPE = "application/x-portifolio-backup+gzip";
 
 /**
@@ -57,6 +58,7 @@ export const BACKUP_ENTITIES = [
   "assetTaxProfiles",
   "foreignCashBalances",
   "financialGoals",
+  "contributionAdjustments",
 ] as const;
 
 export type BackupEntity = (typeof BACKUP_ENTITIES)[number];
@@ -104,6 +106,7 @@ const backupCountsSchema = z.strictObject({
   assetTaxProfiles: z.number().int().nonnegative().default(0),
   foreignCashBalances: z.number().int().nonnegative().default(0),
   financialGoals: z.number().int().nonnegative().default(0),
+  contributionAdjustments: z.number().int().nonnegative().default(0),
 });
 
 export const manifestSchema = z.object({
@@ -125,6 +128,7 @@ export const manifestSchema = z.object({
     z.literal(13),
     z.literal(14),
     z.literal(15),
+    z.literal(16),
   ]),
   exportedAt: timestamp,
   counts: backupCountsSchema,
@@ -536,6 +540,12 @@ const foreignCashBalanceRecord = z.strictObject({
 });
 
 /** Added in v14; older backups restore without a goal. */
+const contributionAdjustmentRecord = z.strictObject({
+  type: z.literal("record"),
+  entity: z.literal("contributionAdjustments"),
+  data: contributionAdjustmentSchema.extend({ updatedAt: databaseTimestamp }),
+});
+
 const financialGoalRecord = z.strictObject({
   type: z.literal("record"),
   entity: z.literal("financialGoals"),
@@ -578,6 +588,7 @@ export const backupRecordSchema = z.discriminatedUnion("entity", [
   assetTaxProfileRecord,
   foreignCashBalanceRecord,
   financialGoalRecord,
+  contributionAdjustmentRecord,
 ]);
 
 export type BackupRecord = z.infer<typeof backupRecordSchema>;
@@ -615,6 +626,7 @@ export function emptyBackupCounts(): BackupCounts {
     assetTaxProfiles: 0,
     foreignCashBalances: 0,
     financialGoals: 0,
+    contributionAdjustments: 0,
   };
 }
 
