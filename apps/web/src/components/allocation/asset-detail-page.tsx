@@ -356,8 +356,9 @@ export function AssetDetailPage() {
               row={row}
               series={history.data?.series}
               locale={i18n.locale}
-              onSave={(input) => upsertReview.mutate(input)}
-              onRemove={(input) => removeReview.mutate(input)}
+              saving={upsertReview.isPending || removeReview.isPending}
+              onSave={upsertReview.mutate}
+              onRemove={removeReview.mutate}
             />
           )}
 

@@ -75,7 +75,9 @@ export function ReviewQueue({
   unscheduled,
   selected,
   onSelect,
+  disabled,
 }: {
+  disabled: boolean;
   scheduled: ReviewItem[];
   unscheduled: AllocationRow[];
   selected: string | null;
@@ -116,6 +118,7 @@ export function ReviewQueue({
             <button
               ref={selected === row.ticker ? activeButton : undefined}
               type="button"
+              disabled={disabled}
               aria-current={selected === row.ticker ? "true" : undefined}
               onClick={() => onSelect(row.ticker)}
               className={cn(

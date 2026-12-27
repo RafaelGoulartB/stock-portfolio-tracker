@@ -49,6 +49,7 @@ import { formatQuarterLabel, type Quarter, shiftQuarter } from "@/lib/quarters";
 import { cn } from "@/lib/utils";
 import { InlineEditCell } from "./inline-edit-cell";
 import { QuarterReviewCell } from "./quarter-review-cell";
+import type { RemoveReview, SaveReview } from "./review-editor-form";
 import {
   ALLOCATION_COLUMNS,
   type AllocationColumn,
@@ -106,16 +107,8 @@ export type AllocationTableProps = {
     ticker: string,
     markColor: AllocationMarkColor | null,
   ) => void;
-  onSaveReview: (input: {
-    ticker: string;
-    period: string;
-    grade: string | null;
-    notes: string | null;
-    fairValue: string | null;
-    fairValueRef: string | null;
-    watchNext: boolean;
-  }) => void;
-  onRemoveReview: (input: { ticker: string; period: string }) => void;
+  onSaveReview: SaveReview;
+  onRemoveReview: RemoveReview;
   missing: string[];
   nextResults: ReadonlyMap<string, NextResult>;
   nextResultsLoading?: boolean;

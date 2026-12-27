@@ -71,6 +71,7 @@ function ReviewsPage() {
     staleTime: RESULTS_FRESH_MS,
   });
   const { upsertReview, removeReview } = useReviewMutations(input);
+  const saving = upsertReview.isPending || removeReview.isPending;
   const today = ledgerToday();
   const scope = search.scope ?? "held";
   const sort =
@@ -139,6 +140,7 @@ function ReviewsPage() {
       </header>
 
       <ReviewControls
+        disabled={saving}
         scope={scope}
         sort={sort}
         onChange={(nextScope, nextSort) => {
@@ -219,22 +221,25 @@ function ReviewsPage() {
                 scheduled={scheduled}
                 unscheduled={unscheduled}
                 selected={selected?.row.ticker ?? null}
+                disabled={saving}
                 onSelect={select}
               />
               {selected ? (
                 <ReviewDesk
                   key={`${selected.row.ticker}-${selected.cycle.period}`}
                   item={selected}
-                  saving={upsertReview.isPending || removeReview.isPending}
+                  saving={saving}
                   onSave={(review) => {
-                    upsertReview.mutate(review);
-                    // A note without a grade is saved but stays in the queue.
-                    if (
-                      review.grade !== null &&
-                      selected.cycle.status === "due"
-                    ) {
-                      advance(review.ticker);
-                    }
+                    upsertReview.mutate(review, {
+                      onSuccess: () => {
+                        // Notes without a grade stay in the queue.
+                        if (
+                          review.grade !== null &&
+                          selected.cycle.status === "due"
+                        )
+                          advance(review.ticker);
+                      },
+                    });
                   }}
                   onRemove={removeReview.mutate}
                   onSkip={

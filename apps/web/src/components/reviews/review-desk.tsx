@@ -108,6 +108,7 @@ export function ReviewDesk({
               variant="ghost"
               size="sm"
               className="max-sm:px-1.5 max-sm:text-xs"
+              disabled={saving}
               onClick={onSkip}
             >
               <Trans id="reviews.skip">Skip for now</Trans>
@@ -169,6 +170,7 @@ export function ReviewDesk({
         </dl>
 
         <ReviewEditorForm
+          key={current ? "saved" : "new"}
           ticker={row.ticker}
           period={period}
           review={current}

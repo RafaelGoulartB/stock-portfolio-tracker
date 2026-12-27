@@ -5,8 +5,7 @@ import type { AssetReview } from "@portifolio-tracker/shared";
 import {
   fairValueRefSchema,
   fairValueSchema,
-  GRADE_MAX,
-  GRADE_MIN,
+  gradeSchema,
 } from "@portifolio-tracker/shared";
 import { ExternalLink } from "lucide-react";
 import { type ReactNode, useState } from "react";
@@ -28,6 +27,16 @@ export type ReviewSaveInput = {
   fairValueRef: string | null;
   watchNext: boolean;
 };
+
+/** A cell stays open until the mutation confirms that the server saved it. */
+export type SaveReview = (
+  input: ReviewSaveInput,
+  options?: { onSuccess: () => void },
+) => void;
+export type RemoveReview = (
+  input: { ticker: string; period: string },
+  options?: { onSuccess: () => void },
+) => void;
 
 export function ReviewEditorForm({
   ticker,
@@ -71,9 +80,18 @@ export function ReviewEditorForm({
   const [invalidFairValue, setInvalidFairValue] = useState(false);
   const [invalidFairValueRef, setInvalidFairValueRef] = useState(false);
 
+  const [confirmClear, setConfirmClear] = useState(false);
+  const empty = !(
+    grade.trim() ||
+    notes.trim() ||
+    fairValue.trim() ||
+    fairValueRef.trim() ||
+    watchNext
+  );
   const hasFairValueRef = (review?.fairValueRef ?? "").trim().length > 0;
 
   function save() {
+    if (empty || saving) return;
     const parsedGrade =
       grade.trim().length === 0 ? null : parseDecimalInput(grade);
     const parsedFairValue =
@@ -85,9 +103,7 @@ export function ReviewEditorForm({
 
     if (
       grade.trim().length > 0 &&
-      (parsedGrade === null ||
-        Number(parsedGrade) < GRADE_MIN ||
-        Number(parsedGrade) > GRADE_MAX)
+      !gradeSchema.safeParse(parsedGrade).success
     ) {
       setInvalidGrade(true);
       hasError = true;
@@ -115,20 +131,6 @@ export function ReviewEditorForm({
     }
 
     const trimmedNotes = notes.trim();
-
-    if (
-      parsedGrade === null &&
-      trimmedNotes.length === 0 &&
-      parsedFairValue === null &&
-      parsedFairValueRef === null &&
-      !watchNext
-    ) {
-      if (review) {
-        onRemove({ ticker, period });
-      }
-
-      return;
-    }
 
     onSave({
       ticker,
@@ -262,7 +264,7 @@ export function ReviewEditorForm({
   );
 
   return (
-    <div className="space-y-3">
+    <fieldset className="min-w-0 space-y-3" disabled={saving}>
       {showHint ? (
         <p className="text-xs text-muted-foreground">
           <Trans id="allocation.reviewHintV4">
@@ -303,33 +305,70 @@ export function ReviewEditorForm({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          disabled={!review || saving}
-          onClick={() => onRemove({ ticker, period })}
-        >
-          <Trans id="allocation.reviewClear">Clear</Trans>
-        </Button>
-        <div className="flex items-center gap-2">
-          {onCancel ? (
+      {confirmClear ? (
+        <div className="space-y-2 rounded-lg border p-3 text-xs">
+          <p role="alert">
+            <Trans id="reviews.confirmClear">
+              Remove the grade, notes, fair value and reminder for {ticker} this
+              quarter?
+            </Trans>
+          </p>
+          <div className="flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               size="sm"
-              variant="ghost"
-              disabled={saving}
-              onClick={onCancel}
+              variant="outline"
+              onClick={() => setConfirmClear(false)}
             >
               <Trans id="common.cancel">Cancel</Trans>
             </Button>
-          ) : null}
-          <Button type="button" size="sm" disabled={saving} onClick={save}>
-            {saveLabel ?? <Trans id="allocation.reviewSave">Save</Trans>}
-          </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="destructive"
+              onClick={() => {
+                setConfirmClear(false);
+                onRemove({ ticker, period });
+              }}
+            >
+              <Trans id="reviews.clearThisQuarter">Remove review</Trans>
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      ) : (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={!review || saving}
+            onClick={() => setConfirmClear(true)}
+          >
+            <Trans id="allocation.reviewClear">Clear</Trans>
+          </Button>
+          <div className="flex items-center gap-2">
+            {onCancel ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                disabled={saving}
+                onClick={onCancel}
+              >
+                <Trans id="common.cancel">Cancel</Trans>
+              </Button>
+            ) : null}
+            <Button
+              type="button"
+              size="sm"
+              disabled={saving || empty}
+              onClick={save}
+            >
+              {saveLabel ?? <Trans id="allocation.reviewSave">Save</Trans>}
+            </Button>
+          </div>
+        </div>
+      )}
+    </fieldset>
   );
 }

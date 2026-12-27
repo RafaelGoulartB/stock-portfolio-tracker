@@ -1,85 +1,71 @@
+import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import { toast } from "sonner";
 import type { usePortfolioQueryInput } from "@/lib/allocation-query";
 import {
-  findReview,
   removeReviewFromList,
-  restoreReviewInList,
-  reviewFromUpsertInput,
   upsertReviewInList,
 } from "@/lib/allocation-review-cache";
 import { trpc } from "@/lib/api";
-import { queryErrorMessage } from "@/lib/trpcErrors";
 
 /**
- * Saves and clears quarterly reviews. The edited cell changes at once and
- * rolls back alone if the server refuses it; the scores that depend on it
- * arrive with the refetch that follows every write.
+ * Changing a grade can move the review queue and unmount its editor.
+ * Publish only confirmed edits. A rejected write must leave the draft open.
  */
 export function useReviewMutations(
   queryInput: ReturnType<typeof usePortfolioQueryInput>,
 ) {
+  const { i18n } = useLingui();
   const utils = trpc.useUtils();
-
-  async function currentReview(ticker: string, period: string) {
-    await utils.allocation.list.cancel(queryInput);
-
-    return findReview(
-      utils.allocation.list.getData(queryInput),
-      ticker,
-      period,
-    );
-  }
-
-  function rollback(
-    error: unknown,
-    input: { ticker: string; period: string },
-    context: { previous: ReturnType<typeof findReview> } | undefined,
-  ) {
-    utils.allocation.list.setData(queryInput, (current) =>
-      restoreReviewInList(
-        current,
-        input.ticker,
-        input.period,
-        context?.previous,
+  const onError = () =>
+    toast.error(
+      i18n._(
+        t({
+          id: "reviews.failedWrite",
+          message:
+            "Could not confirm the review change. Check your connection and try again.",
+        }),
       ),
     );
-    toast.error(queryErrorMessage(error));
-  }
 
   function refresh() {
     void utils.allocation.list.invalidate();
     void utils.allocation.history.invalidate();
+    void utils.data.summary.invalidate();
   }
 
   const upsertReview = trpc.allocation.upsertReview.useMutation({
-    onMutate: async (input) => {
-      const previous = await currentReview(input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        upsertReviewInList(
-          current,
-          input.ticker,
-          reviewFromUpsertInput(input, previous),
-        ),
-      );
-
-      return { previous };
+    onSuccess: async (saved) => {
+      await utils.allocation.list.cancel(queryInput);
+      if (saved) {
+        const { ticker, ...review } = saved;
+        toast.success(
+          i18n._(
+            t({ id: "reviews.saved", message: `Review saved for ${ticker}` }),
+          ),
+        );
+        utils.allocation.list.setData(queryInput, (current) =>
+          upsertReviewInList(current, ticker, review),
+        );
+      }
+      refresh();
     },
-    onError: rollback,
-    onSettled: refresh,
+    onError,
   });
   const removeReview = trpc.allocation.removeReview.useMutation({
-    onMutate: async (input) => {
-      const previous = await currentReview(input.ticker, input.period);
-
-      utils.allocation.list.setData(queryInput, (current) =>
-        removeReviewFromList(current, input.ticker, input.period),
+    onSuccess: async ({ ticker, period }) => {
+      await utils.allocation.list.cancel(queryInput);
+      toast.success(
+        i18n._(
+          t({ id: "reviews.removed", message: `Review removed for ${ticker}` }),
+        ),
       );
-
-      return { previous };
+      utils.allocation.list.setData(queryInput, (current) =>
+        removeReviewFromList(current, ticker, period),
+      );
+      refresh();
     },
-    onError: rollback,
-    onSettled: refresh,
+    onError,
   });
 
   return { upsertReview, removeReview };

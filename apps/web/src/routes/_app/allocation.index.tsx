@@ -360,6 +360,8 @@ function AllocationPage() {
     upsertAsset.isPending ||
     removeAsset.isPending ||
     reorder.isPending ||
+    upsertReview.isPending ||
+    removeReview.isPending ||
     setManualValue.isPending ||
     setCashBalance.isPending;
 

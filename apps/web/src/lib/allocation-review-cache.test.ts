@@ -2,10 +2,7 @@ import type { AssetReview } from "@portifolio-tracker/shared";
 import { describe, expect, it } from "vitest";
 import type { RouterOutputs } from "@/lib/api";
 import {
-  findReview,
   removeReviewFromList,
-  restoreReviewInList,
-  reviewFromUpsertInput,
   upsertReviewInList,
 } from "./allocation-review-cache";
 
@@ -28,39 +25,6 @@ function makeData(reviews: AssetReview[]): AllocationListData {
   } as unknown as AllocationListData;
 }
 
-describe("reviewFromUpsertInput", () => {
-  it("keeps previous values for fields the input omits", () => {
-    const previous = review("2026Q1", "8");
-    const merged = reviewFromUpsertInput(
-      { ticker: "PETR4", period: "2026Q1", notes: "updated" },
-      previous,
-    );
-
-    expect(merged.grade).toBe("8");
-    expect(merged.notes).toBe("updated");
-    expect(merged.watchNext).toBe(false);
-  });
-
-  it("defaults missing fields when there is no previous review", () => {
-    const merged = reviewFromUpsertInput(
-      { ticker: "PETR4", period: "2026Q1" },
-      undefined,
-    );
-
-    expect(merged).toEqual(review("2026Q1", null));
-  });
-});
-
-describe("findReview", () => {
-  it("locates a review by ticker and period", () => {
-    const data = makeData([review("2026Q1", "8"), review("2026Q2", "7")]);
-
-    expect(findReview(data, "PETR4", "2026Q2")?.grade).toBe("7");
-    expect(findReview(data, "PETR4", "2099Q1")).toBeUndefined();
-    expect(findReview(undefined, "PETR4", "2026Q1")).toBeUndefined();
-  });
-});
-
 describe("upsertReviewInList", () => {
   it("replaces an existing quarter and keeps chronological order", () => {
     const data = makeData([review("2026Q1", "8")]);
@@ -73,7 +37,10 @@ describe("upsertReviewInList", () => {
 
     const periods = inserted?.rows[0]?.reviews.map((r) => r.period);
     expect(periods).toEqual(["2025Q4", "2026Q1"]);
-    expect(findReview(inserted, "PETR4", "2026Q1")?.grade).toBe("9");
+    expect(
+      inserted?.rows[0]?.reviews.find((review) => review.period === "2026Q1")
+        ?.grade,
+    ).toBe("9");
   });
 
   it("returns the data unchanged when it is undefined", () => {
@@ -92,23 +59,15 @@ describe("removeReviewFromList", () => {
   });
 });
 
-describe("restoreReviewInList", () => {
-  it("re-inserts a previous review when one existed", () => {
-    const data = makeData([review("2026Q1", "9")]);
-    const restored = restoreReviewInList(
-      data,
-      "PETR4",
-      "2026Q1",
-      review("2026Q1", "8"),
-    );
-
-    expect(findReview(restored, "PETR4", "2026Q1")?.grade).toBe("8");
-  });
-
-  it("removes the review when there was no previous value", () => {
-    const data = makeData([review("2026Q1", "9")]);
-    const restored = restoreReviewInList(data, "PETR4", "2026Q1", undefined);
-
-    expect(restored?.rows[0]?.reviews).toEqual([]);
-  });
+it("keeps confirmed updates on other rows and periods when another review is cleared", () => {
+  const book = makeData([review("2026Q1", "7")]);
+  const other = makeData([review("2026Q3", "6")]);
+  const data = {
+    ...book,
+    rows: [...book.rows, ...other.rows.map((row) => ({ ...row, ticker: "B" }))],
+  };
+  const updated = upsertReviewInList(data, "B", review("2026Q3", "9"));
+  const cleared = removeReviewFromList(updated, "PETR4", "2026Q1");
+  expect(cleared?.rows[0]?.reviews).toEqual([]);
+  expect(cleared?.rows[1]?.reviews).toEqual([review("2026Q3", "9")]);
 });
