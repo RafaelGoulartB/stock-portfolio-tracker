@@ -54,7 +54,7 @@ type ProjectionRow = {
   band: [number, number];
 };
 
-function scenarioLabel(scenario: GoalScenario): ReactNode {
+export function scenarioLabel(scenario: GoalScenario): ReactNode {
   switch (scenario) {
     case "conservative":
       return <Trans id="goals.scenario.conservative">Conservative</Trans>;

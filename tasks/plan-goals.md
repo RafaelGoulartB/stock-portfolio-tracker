@@ -6,22 +6,38 @@
   stores the planned monthly contribution, the target as a monthly income or a
   portfolio value (`target_kind` + `target_amount`), the yearly withdrawal
   rate, three real yearly returns (conservative ≤ base ≤ optimistic, 0–20%)
-  and an optional `YYYY-MM` target month. Amounts carry their own currency;
-  the overview converts them into the display currency at today's rate.
-  Defaults: 4% withdrawal, 2% / 4% / 6% real returns.
-- **Real terms.** Returns are above inflation, so every projected amount is in
-  today's money and no inflation series or provider is needed. An income goal
-  becomes a value goal as `income × 12 / withdrawal rate`.
-- **Projection** (`domain/goals.ts`): month by month the value grows at
-  `(1 + yearly)^(1/12) − 1`, then the month's contribution lands. The monthly
-  rate is the only float (the twelfth root) and is rounded to 8 places;
-  compounding is decimal. It runs up to `GOAL_MAX_YEARS` (60): a goal beyond
-  that is "not reached". With a target month it also reports the value at
-  that month and the contribution that reaches the goal exactly then
-  (annuity formula, never negative).
-- **Today's value** is `summarizePositions(...).totalMarketValue` of the live
-  book: quoted holdings, fixed-income balances and cash. Unquoted holdings are
-  left out and disclosed.
+  and an optional `YYYY-MM` target month. Convert the whole capital target
+  into the display currency at today's exchange rate. This avoids amplifying
+  rounding errors on monthly income. The editable examples are a 4% initial
+  withdrawal and real annual returns of 2%, 4% and 6%.
+- **Real terms.** Enter constant annual returns after inflation, fees and
+  taxes. Amounts are in today's money. An income goal implies a capital
+  target of `income × 12 / withdrawal rate`. Multiplying a balance by the
+  withdrawal rate and dividing by 12 illustrates a first monthly draw.
+  It says nothing about earned dividends or the durability of that draw.
+- **Projection.** In `domain/goals.ts` integer midpoint comparisons give the
+  twelfth root of yearly growth rounded to eight places. Each month grows
+  the balance and then credits the payment. A local trial can skip initial
+  payments while continuing growth. For a deadline within 60 years the
+  solver starts at the lowest whole cent that could reach the target given
+  monthly rounding. It replays that amount and increases it a cent if needed.
+  Rounding can change each effective payment by at most half a ledger unit.
+  Zero is a valid answer if growth alone suffices. A deadline before payments
+  restart has no required amount if growth falls short.
+- **Incomplete valuation.** The live book includes quoted holdings, fixed
+  income and cash. A missing holding price or a target below the display
+  currency's rounding threshold withholds projections and progress. A missing
+  exchange rate for a foreign goal requires a rate before consolidation.
+- **Retirement trial.** In `domain/withdrawals.ts` the selected starting
+  balance is either today's portfolio or the target. Apply one extra loss
+  to the entire balance before growth in month one or the first month of
+  the last year. Compare both with a path without the shock. Monthly growth
+  can be negative. Pay a constant real withdrawal at each month-end and stop
+  at the first shortfall. Binary search finds the largest whole-cent payment
+  each path can sustain through its last month, permitting a terminal value
+  of zero. There is no mortality, bequest, tax or future exchange-rate model.
+  Both trials run in memory, preserve inputs between tabs and reset on a
+  saved goal or currency change.
 - **Contributions are estimates.** Each month includes buys with fees less
   sale proceeds, plus signed, unreversed cash movements from contribution
   checklists. Reusing cash offsets the associated purchases. Trades and
@@ -56,6 +72,18 @@
   the last month-end value as the end. Bisection on `[-99%, +1000%]` a year;
   `null` under 182 days or without a root. Floats are confined to the root
   search; the result is a display ratio, never stored.
+
+## Evidence and limits
+
+[Goda, Manchester and Sojourner (2014)](https://doi.org/10.1016/j.jpubeco.2014.08.005)
+found that the assumptions used to present retirement projections affected
+saving decisions. Keep the assumptions and the saved plan visible next to
+the alternatives. The retirement trial illustrates [sequence risk](https://doi.org/10.2469/faj.v73.n4.5)
+by holding the shock size fixed and changing its timing. [International
+evidence on withdrawal rates](https://www.cambridge.org/core/journals/journal-of-pension-economics-and-finance/article/abs/safe-withdrawal-rate-evidence-from-a-broad-sample-of-developed-markets/5D6C1EBBAFE135FC27D236C9F46E677F)
+depends on market history, lifespan and spending rules. None of these
+papers establishes a safe rate for a specific Brazilian investor. The
+default values illustrate the mechanics. No path is assigned a probability.
 
 ## Persistence
 

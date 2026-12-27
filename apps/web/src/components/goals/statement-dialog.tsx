@@ -24,16 +24,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/api";
 import { formatMoney, formatSignedMoney } from "@/lib/format";
-import { formatDecimalInput, parseMoneyInput } from "@/lib/numeric-input";
+import { formatDecimalInput } from "@/lib/numeric-input";
 import { contributionDifference } from "../../../../api/src/domain/goals";
-import { type GoalOverview, monthKeyLabel } from "./types";
+import { type GoalOverview, monthKeyLabel, trialAmount } from "./types";
 
 function money(text: string) {
-  if (!text.trim()) return "0";
-  const value = parseMoneyInput(text);
-  return value && /^\d{1,14}(\.\d{1,2})?$/.test(value) && !text.includes("%")
-    ? value
-    : null;
+  return text.trim() ? trialAmount(text) : "0";
 }
 
 /** Keep the displayed estimate and revision frozen until the user closes the dialog. */

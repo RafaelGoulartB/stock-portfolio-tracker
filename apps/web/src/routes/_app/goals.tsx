@@ -4,6 +4,7 @@ import { Flag, Pencil, RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { ContributionsCard } from "@/components/goals/contributions-card";
 import { GoalDialog } from "@/components/goals/goal-dialog";
+import { GoalExplorer } from "@/components/goals/goal-explorer";
 import { GoalSummary } from "@/components/goals/goal-summary";
 import { ProjectionCard } from "@/components/goals/projection-card";
 import {
@@ -122,7 +123,19 @@ function GoalsPage() {
           {data.goal ? (
             <>
               <GoalSummary overview={data} />
-              <ProjectionCard overview={data} />
+              {data.projection && data.plannedMonthlyContribution !== null ? (
+                <GoalExplorer
+                  key={`${data.goal.updatedAt}-${data.displayCurrency}`}
+                  projection={data.projection}
+                  currency={data.displayCurrency}
+                  currentValue={data.currentValue}
+                  currentMonth={data.contributions.currentMonthKey}
+                  monthly={data.plannedMonthlyContribution}
+                  goal={data.goal}
+                >
+                  <ProjectionCard overview={data} />
+                </GoalExplorer>
+              ) : null}
             </>
           ) : (
             <Card>

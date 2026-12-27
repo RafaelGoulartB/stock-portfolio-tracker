@@ -1,0 +1,56 @@
+import { I18nProvider } from "@lingui/react";
+import {
+  DEFAULT_GOAL_RATES,
+  type GoalSettingsInput,
+} from "@portifolio-tracker/shared";
+import { useEffect, useState } from "react";
+import { GoalExplorer } from "@/components/goals/goal-explorer";
+import { type AppLocale, activateLocale, i18n } from "@/i18n";
+import { projectGoal } from "../../api/src/domain/goals";
+
+export function GoalFixture({ locale = "en" }: { locale?: AppLocale }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    void activateLocale(locale).then(() => setReady(true));
+  }, [locale]);
+  if (!ready) return null;
+  const goal: GoalSettingsInput = {
+    ...DEFAULT_GOAL_RATES,
+    currency: locale === "en" ? "USD" : "BRL",
+    targetKind: "income",
+    targetAmount: "6000",
+    targetMonth: "2046-12",
+    monthlyContribution: "5000",
+  };
+  const currentMonth = "2026-12";
+  const currentValue = "108571.42";
+  const projection = projectGoal({
+    currentMonth,
+    currentValue,
+    monthlyContribution: goal.monthlyContribution,
+    targetValue: "1800000",
+    targetMonth: goal.targetMonth,
+    withdrawalRate: goal.withdrawalRate,
+    scenarios: [
+      { scenario: "conservative", annualReturn: goal.conservativeReturn },
+      { scenario: "base", annualReturn: goal.baseReturn },
+      { scenario: "optimistic", annualReturn: goal.optimisticReturn },
+    ],
+  });
+  return (
+    <I18nProvider i18n={i18n}>
+      <main className="p-4">
+        <GoalExplorer
+          currency={goal.currency}
+          currentMonth={currentMonth}
+          currentValue={currentValue}
+          monthly={goal.monthlyContribution}
+          goal={goal}
+          projection={projection}
+        >
+          <p>Saved projection</p>
+        </GoalExplorer>
+      </main>
+    </I18nProvider>
+  );
+}
