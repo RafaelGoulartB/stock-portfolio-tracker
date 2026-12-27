@@ -1,6 +1,6 @@
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import type { NextStep } from "@portifolio-tracker/shared";
+import { type NextStep, unpricedHolding } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChartNoAxesCombined, Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -74,9 +74,7 @@ function OverviewPage() {
   const today = ledgerToday();
   const data = allocation.data;
 
-  const partialBook =
-    data?.rows.some((row) => row.hasPosition && row.marketValue === null) ??
-    false;
+  const partialBook = data?.rows.some(unpricedHolding) ?? false;
   const partialIncome =
     !!dividends.data &&
     (dividends.data.provider.missing.length > 0 ||
@@ -220,11 +218,12 @@ function OverviewPage() {
           />
           <div
             className={cn(
-              "grid items-stretch gap-5 lg:grid-cols-2",
-              showDaily && "xl:grid-cols-3",
+              "grid items-stretch gap-5",
+              (!partialBook || showDaily) && "lg:grid-cols-2",
+              showDaily && !partialBook && "xl:grid-cols-3",
             )}
           >
-            <ExposureCard rows={data.rows} />
+            {partialBook ? null : <ExposureCard rows={data.rows} />}
             <AgendaCard
               rows={data.rows}
               results={results.data?.results ?? null}

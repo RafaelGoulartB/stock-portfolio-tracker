@@ -91,9 +91,11 @@ export function AgendaCard({
                     {row.ticker}
                   </AssetLink>
                   <p className="text-xs text-muted-foreground tabular-nums">
-                    <Trans id="overview.agendaWeight">
-                      {formatWeight(row.currentWeight)} of the portfolio
-                    </Trans>
+                    {row.plan.weight !== null ? (
+                      <Trans id="overview.agendaWeight">
+                        {formatWeight(row.plan.weight)} of the portfolio
+                      </Trans>
+                    ) : null}
                   </p>
                 </div>
                 <span className="text-right tabular-nums">

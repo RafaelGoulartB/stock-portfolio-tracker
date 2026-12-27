@@ -55,7 +55,9 @@ ranking nor a change in distance predicts returns.
    trade or tax exemption is guaranteed.
 7. **Missing data.** No grade, no fair value or less than a year of prices
    leaves that particular checkpoint unavailable. An unpriced holding stops
-   the plan. An unpriced watch-only asset keeps its target and receives no
+   the plan and hides portfolio weights, gaps and cash surplus estimates.
+   Its target still counts in the same proportions. An unpriced watch-only
+   asset keeps its target and receives no
    order. Rounding change and money without a destination increase the
    projected cash, even at a zero target. Cash alone absorbs surplus.
 8. **Price checks.** The plan and the local checklist show the source and

@@ -206,7 +206,18 @@ describe("cash", () => {
 
   it("knows how much of it is above the target", () => {
     expect(cashAboveTarget(book("0.1"))).toBeNull();
-    expect(cashAboveTarget(book("-0.05"))).toBe("50.00");
+    const input = book("-0.05");
+    input.rows = input.rows.map((row) => ({
+      ...row,
+      marketValue: row.ticker === "CASH" ? "250" : "750",
+    }));
+    expect(cashAboveTarget(input)).toBe("50.00");
+    input.cashBalanceBrl = "249.999";
+    expect(cashAboveTarget(input)).toBe("49.99");
+    input.rows = input.rows.map((row) =>
+      row.ticker === "CASH" ? row : { ...row, marketValue: null },
+    );
+    expect(cashAboveTarget(input)).toBeNull();
   });
 
   it("offers only post-deposit surplus and uses it by explicit request", () => {

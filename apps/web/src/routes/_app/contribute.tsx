@@ -7,6 +7,7 @@ import {
   type Currency,
   nonNegativeDecimal,
   positiveDecimal,
+  unpricedHolding,
 } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -302,7 +303,13 @@ function Planner({
     remaining !== null && valid && Number(amount) <= Number(remaining);
   const hasTargets = hasAssignedTargets(data);
   const cash = rowByTicker.get(CASH_TICKER);
-  const surplus = !plan ? cashAboveTarget(data) : null;
+  const unpriced =
+    plan?.unpriced ??
+    data.rows.filter(unpricedHolding).map((row) => row.ticker);
+  const surplus = useMemo(
+    () => (!plan && !unpriced.length ? cashAboveTarget(data) : null),
+    [plan, data, unpriced.length],
+  );
   const canReuse = plan && Number(plan.cashAvailable) > 0 && !ignoreCash;
   const invalidLimit = !!canReuse && reuseText !== null && !reuseCash;
 
@@ -670,7 +677,7 @@ function Planner({
                   }}
                 />
               )}
-              {plan ? (
+              {plan || unpriced.length ? (
                 <PriceCheck
                   data={data}
                   manualFx={input.fxSource === "manual"}
@@ -695,33 +702,7 @@ function Planner({
             </CardContent>
           </Card>
 
-          {plan?.unpriced.length ? (
-            <Card>
-              <CardHeader>
-                <CardTitle>
-                  <h2>
-                    <Trans id="contribute.unpricedTitle">
-                      Check missing prices first
-                    </Trans>
-                  </h2>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <p>
-                  <Trans id="contribute.unpriced">
-                    The plan needs a value for every holding to check
-                    concentration. Update the prices for{" "}
-                    {plan.unpriced.join(", ")}.
-                  </Trans>
-                </p>
-                <Button asChild variant="outline" size="sm">
-                  <Link to="/allocation">
-                    <Trans id="contribute.fixPrices">Review prices</Trans>
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ) : plan ? (
+          {plan && !unpriced.length ? (
             <Card>
               <CardHeader>
                 <CardTitle>
@@ -776,7 +757,32 @@ function Planner({
         </div>
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
-          {plan?.unpriced.length ? null : plan ? (
+          {unpriced.length ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>
+                    <Trans id="contribute.unpricedTitle">
+                      Check missing prices first
+                    </Trans>
+                  </h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <p>
+                  <Trans id="contribute.unpriced">
+                    The plan needs a value for every holding to check
+                    concentration. Update the prices for {unpriced.join(", ")}.
+                  </Trans>
+                </p>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/allocation">
+                    <Trans id="contribute.fixPrices">Review prices</Trans>
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : plan ? (
             <PlanSummary
               freshAmount={amount}
               disabled={invalidLimit || updatingPrices}
@@ -803,7 +809,7 @@ function Planner({
           {plan && !plan.unpriced.length ? (
             <PlanMix plan={plan} currency={currency} />
           ) : null}
-          {!invalidCost && (
+          {!unpriced.length && !invalidCost && (
             <OnHoldCard
               rows={onHold}
               data={data}

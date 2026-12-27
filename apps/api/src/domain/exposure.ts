@@ -32,6 +32,9 @@ export function groupExposure(
   rows: readonly AllocationRow[],
   groupOf: (row: AllocationRow) => string,
 ): ExposureGroup[] {
+  // Every bar needs the same fully priced denominator.
+  if (rows.some((row) => row.hasPosition && row.plan.weight === null))
+    return [];
   const groups = new Map<
     string,
     { current: Decimal; target: Decimal; held: number }

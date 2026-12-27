@@ -54,9 +54,13 @@ function QueueAsset({
         </span>
         <span className="block text-xs text-muted-foreground tabular-nums">
           {row.hasPosition ? (
-            <Trans id="overview.agendaWeight">
-              {formatWeight(row.currentWeight)} of the portfolio
-            </Trans>
+            row.plan.weight === null ? (
+              <Trans id="reviews.held">In portfolio</Trans>
+            ) : (
+              <Trans id="overview.agendaWeight">
+                {formatWeight(row.plan.weight)} of the portfolio
+              </Trans>
+            )
           ) : (
             <Trans id="reviews.watch">Watch only</Trans>
           )}

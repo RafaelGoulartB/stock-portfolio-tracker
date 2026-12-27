@@ -87,13 +87,15 @@ export function nextSteps(input: NextStepsInput): NextStep[] {
             ? []
             : [{ ticker: row.ticker, period: cycle.period }],
         ),
-        weight: formatDecimal(
-          due.reduce(
-            (sum, { row }) => add(sum, toDecimal(row.currentWeight)),
-            ZERO,
-          ),
-          WEIGHT_PLACES,
-        ),
+        weight: unquoted.length
+          ? null
+          : formatDecimal(
+              due.reduce(
+                (sum, { row }) => add(sum, toDecimal(row.currentWeight)),
+                ZERO,
+              ),
+              WEIGHT_PLACES,
+            ),
       });
     }
   }

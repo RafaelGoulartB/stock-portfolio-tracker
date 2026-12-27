@@ -397,6 +397,13 @@ export const allocationRowSchema = z.object({
 
 export type AllocationRow = z.infer<typeof allocationRowSchema>;
 
+/** Watch-only tickers have no money at stake even if a quote is missing. */
+export function unpricedHolding(
+  row: Pick<AllocationRow, "hasPosition" | "marketValue">,
+) {
+  return row.hasPosition && row.marketValue === null;
+}
+
 export const allocationSummarySchema = z.object({
   displayCurrency: currencySchema,
   /** Quoted market value backing the weights. */

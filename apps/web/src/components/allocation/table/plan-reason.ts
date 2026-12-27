@@ -96,6 +96,15 @@ export function planReason(row: AllocationRow, i18n: I18n): string {
         }),
       );
     case "no-price":
+      if (!row.hasPosition || row.marketValue !== null) {
+        return i18n._(
+          t({
+            id: "plan.partialWeights",
+            message:
+              "Portfolio weights are unavailable until every holding has a price.",
+          }),
+        );
+      }
       return i18n._(
         t({
           id: "plan.reasonNoPrice",

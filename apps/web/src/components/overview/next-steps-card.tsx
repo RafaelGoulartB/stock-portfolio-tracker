@@ -139,8 +139,8 @@ function NextStepItem({ step }: { step: NextStep }) {
           action={<Trans id="overview.missingQuotesAction">Set a value</Trans>}
         >
           <Trans id="overview.missingQuotesBody">
-            They are left out of the total and of every weight until a quote
-            arrives or you type a value.
+            The total is partial. Refresh quotes or enter the missing values to
+            restore weights and suggested orders.
           </Trans>
           <TickerList items={step.tickers.map((ticker) => ({ ticker }))} />
         </Step>
@@ -198,7 +198,7 @@ function NextStepItem({ step }: { step: NextStep }) {
         </Step>
       );
     case "grade-results": {
-      const weight = formatWeight(step.weight);
+      const weight = step.weight === null ? null : formatWeight(step.weight);
 
       return (
         <Step
@@ -219,10 +219,12 @@ function NextStepItem({ step }: { step: NextStep }) {
           to="/reviews"
           action={<Trans id="overview.gradeAction">Start grading</Trans>}
         >
-          <Trans id="overview.gradeBodyV4">
-            They are {weight} of the portfolio. Reading the result while it is
-            fresh is how you notice when the case for owning it has changed.
-          </Trans>
+          {weight !== null ? (
+            <Trans id="overview.gradeBodyV4">
+              They are {weight} of the portfolio. Reading the result while it is
+              fresh is how you notice when the case for owning it has changed.
+            </Trans>
+          ) : null}
           <TickerList items={step.items} />
         </Step>
       );

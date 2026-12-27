@@ -20,9 +20,7 @@ import {
   div,
   formatDecimal,
   mul,
-  sub,
   toDecimal,
-  ZERO,
 } from "../../../../api/src/lib/decimal";
 
 export type AllocationData = RouterOutputs["allocation"]["list"];
@@ -169,14 +167,15 @@ export function buildContributionPlan(
 
 /** Cash above its target, in the display currency; `null` when there is none. */
 export function cashAboveTarget(data: AllocationData): string | null {
-  const cash = data.rows.find((row) => row.ticker === CASH_TICKER);
-  const gap = toDecimal(cash?.plan.gap ?? "0");
-  if (gap >= ZERO) return null;
-
-  return formatDecimal(
-    mul(sub(ZERO, gap), toDecimal(data.summary.totalMarketValue)),
-    2,
-  );
+  // Use the same currency floor and raw balance as the order budget.
+  // Multiplying a displayed weight gap by book value can invent spare cents.
+  const { cashAvailable } = buildContributionPlan(data, {
+    amount: "0",
+    ignoreCash: false,
+    included: new Set(),
+    maxOrders: ALL_ORDERS,
+  });
+  return cashAvailable === "0.00" ? null : cashAvailable;
 }
 
 /**

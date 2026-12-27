@@ -5,6 +5,7 @@ import {
   type AllocationRow,
   CONTRIBUTION_POLICY,
   positiveDecimal,
+  unpricedHolding,
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { Link } from "@tanstack/react-router";
@@ -122,9 +123,7 @@ function ComparisonForm({ data, row }: Props) {
     ? formatPreciseMoney(row.marketPrice, row.currency)
     : null;
   const quoteMissing =
-    !nativePrice ||
-    !row.executionPrice ||
-    data.rows.some((item) => item.hasPosition && item.marketValue === null);
+    !nativePrice || !row.executionPrice || data.rows.some(unpricedHolding);
 
   return (
     <>

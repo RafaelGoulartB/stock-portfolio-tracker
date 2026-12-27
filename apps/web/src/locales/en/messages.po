@@ -3079,13 +3079,13 @@ msgstr "{0} in the plan currency"
 #. placeholder {1}: visibleSummary.watchOnlyAssets
 #. placeholder {2}: visibleSummary.belowPlan
 #. placeholder {3}: visibleSummary.paused
-#: src/routes/_app/allocation.index.tsx:693
+#: src/routes/_app/allocation.index.tsx:716
 msgid "allocation.footnoteV4"
 msgstr "{0} invested · {1} watch-only · {2} below target · {3} on hold"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: values.ticker
-#: src/routes/_app/allocation.index.tsx:533
+#: src/routes/_app/allocation.index.tsx:534
 msgid "allocation.added"
 msgstr "{0} is now on the table"
 
@@ -3122,9 +3122,9 @@ msgid "goals.progressHint"
 msgstr "{0} of the goal."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: formatWeight(row.currentWeight)
-#: src/components/overview/agenda-card.tsx:94
-#: src/components/reviews/review-queue.tsx:57
+#. placeholder {0}: formatWeight(row.plan.weight)
+#: src/components/overview/agenda-card.tsx:95
+#: src/components/reviews/review-queue.tsx:60
 msgid "overview.agendaWeight"
 msgstr "{0} of the portfolio"
 
@@ -3136,7 +3136,7 @@ msgstr "{0} of the portfolio exposed"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeight(String(dueWeight))
-#: src/routes/_app/reviews.tsx:204
+#: src/routes/_app/reviews.tsx:218
 msgid "reviews.progressLeft"
 msgstr "{0} of the portfolio still without a current grade"
 
@@ -3246,7 +3246,7 @@ msgstr "{0} was already recorded with other values. Check it in Transactions."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: unscheduled.length
-#: src/routes/_app/reviews.tsx:196
+#: src/routes/_app/reviews.tsx:210
 msgid "reviews.undatedCount"
 msgstr "{0} without a date"
 
@@ -3333,7 +3333,7 @@ msgid "positions.closedCount"
 msgstr "{count, plural, one {# closed position} other {# closed positions}}"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:238
+#: src/components/overview/next-steps-card.tsx:240
 msgid "overview.thesisTitle"
 msgstr "{count, plural, one {# company lost half its price in a year} other {# companies lost half their price in a year}}"
 
@@ -3343,7 +3343,7 @@ msgid "overview.gradeTitle"
 msgstr "{count, plural, one {# company reported and has no grade} other {# companies reported and have no grade}}"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:274
+#: src/components/overview/next-steps-card.tsx:276
 msgid "overview.revalueTitle"
 msgstr "{count, plural, one {# fair value needs a new look} other {# fair values need a new look}}"
 
@@ -3484,7 +3484,7 @@ msgid "dividends.summaryFooter"
 msgstr "{eventCount} events in the window, {total} in total · native: {nativeTotals}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:190
+#: src/routes/_app/reviews.tsx:204
 msgid "reviews.progress"
 msgstr "{graded} of {total} graded"
 
@@ -3636,7 +3636,7 @@ msgid "risk.togetherShare"
 msgstr "{weight} of the money and {risk} of the swings"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:108
+#: src/components/allocation/table/plan-reason.ts:117
 msgid "plan.reasonBelowV5"
 msgstr "{weight} of the portfolio against a target of {target}: {fill} filled."
 
@@ -3781,7 +3781,7 @@ msgid "guide.ordersTitle"
 msgstr "4. Check what you can place"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:430
+#: src/routes/_app/contribute.tsx:437
 msgid "contribute.amountPlaceholder"
 msgstr "5,000"
 
@@ -3899,7 +3899,7 @@ msgid "guide.size"
 msgstr "Above {trimAbove} times the target, compare how regular deposits could dilute a position with a hypothetical sale to {trimTo} times the target. The first estimate holds prices and FX constant. The second does not establish what taxes you owe."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:122
+#: src/components/allocation/table/plan-reason.ts:131
 msgid "plan.reasonAbove"
 msgstr "Above the plan: {weight} against a target of {target}. New contributions dilute it."
 
@@ -4068,12 +4068,12 @@ msgid "contribute.after"
 msgstr "After"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:420
+#: src/components/allocation/trade-comparison.tsx:419
 msgid "decision.up"
 msgstr "After +{percent}%"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:415
+#: src/components/allocation/trade-comparison.tsx:414
 msgid "decision.down"
 msgstr "After −{percent}%"
 
@@ -4088,7 +4088,7 @@ msgid "contribute.manualBalance"
 msgstr "After investing, update the fixed-income balance in Allocation, or record a new balance in Transactions. A balance edit alone does not count as a contribution. Check the month against your statement in Goals."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:631
+#: src/routes/_app/contribute.tsx:638
 msgid "contribute.allOrders"
 msgstr "All"
 
@@ -4098,7 +4098,7 @@ msgid "transactions.sideAll"
 msgstr "All"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:31
+#: src/components/reviews/review-controls.tsx:33
 msgid "reviews.all"
 msgstr "All"
 
@@ -4126,7 +4126,7 @@ msgid "deepFinder.allClasses"
 msgstr "All categories"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:344
+#: src/components/overview/next-steps-card.tsx:346
 msgid "overview.nextStepsEmpty"
 msgstr "All caught up. Come back on your next payday or when a company reports."
 
@@ -4176,7 +4176,7 @@ msgid "categories.filterAll"
 msgstr "All tickers"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:546
+#: src/routes/_app/allocation.index.tsx:551
 msgid "allocation.title"
 msgstr "Allocation"
 
@@ -4211,7 +4211,7 @@ msgid "contribute.allowOnce"
 msgstr "Allow this time"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:148
+#: src/components/allocation/table/plan-reason.ts:157
 msgid "allocation.resultSourceAlpha"
 msgstr "Alpha Vantage"
 
@@ -4318,7 +4318,7 @@ msgstr "Assessment starts in January {startYear} with what your {previousYear} d
 
 #. js-lingui-explicit-id
 #: src/components/allocation/table/columns.ts:37
-#: src/components/reviews/review-queue.tsx:108
+#: src/components/reviews/review-queue.tsx:112
 msgid "allocation.colTicker"
 msgstr "Asset"
 
@@ -4333,7 +4333,7 @@ msgid "daily.mapFilterClasses"
 msgstr "Asset class"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:322
+#: src/routes/_app/allocation.index.tsx:323
 msgid "allocation.removed"
 msgstr "Asset removed from the table"
 
@@ -4565,7 +4565,7 @@ msgid "incomeTax.review.label"
 msgstr "Before filing"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:133
+#: src/components/allocation/trade-comparison.tsx:132
 msgid "decision.title"
 msgstr "Before trading {ticker}"
 
@@ -4774,7 +4774,7 @@ msgid "side.buy"
 msgstr "Buy"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:157
+#: src/components/allocation/trade-comparison.tsx:156
 msgid "decision.buy"
 msgstr "Buy"
 
@@ -4819,7 +4819,7 @@ msgid "daily.breakdownCategoryTitle"
 msgstr "By category"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:538
+#: src/routes/_app/contribute.tsx:545
 msgid "contribute.reuseHint"
 msgstr "Calculated after this deposit. Leave emergency funds and upcoming expenses untouched."
 
@@ -4919,7 +4919,7 @@ msgid "assetClass.cash"
 msgstr "Cash"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:403
+#: src/components/allocation/trade-comparison.tsx:402
 #: src/components/contribute/cash-line.tsx:116
 msgid "contribute.cashTitle"
 msgstr "Cash"
@@ -4953,7 +4953,7 @@ msgstr "Cash flows and timing"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.undeployed, currency)
-#: src/routes/_app/contribute.tsx:760
+#: src/routes/_app/contribute.tsx:741
 msgid "contribute.limitRemainder"
 msgstr "Cash includes {0} left by purchase limits."
 
@@ -4994,7 +4994,7 @@ msgid "statement.estimatedCash"
 msgstr "Cash movements and adjustments without a recorded rate use today’s rate."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:585
+#: src/routes/_app/contribute.tsx:592
 msgid "contribute.customCash"
 msgstr "Cash target skipped this time"
 
@@ -5130,7 +5130,7 @@ msgstr "Check concentration"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/conversion-cost.tsx:28
-#: src/routes/_app/contribute.tsx:792
+#: src/routes/_app/contribute.tsx:798
 msgid "contribute.fxFix"
 msgstr "Check conversion cost"
 
@@ -5140,7 +5140,7 @@ msgid "contribute.invalidCosts"
 msgstr "Check fees and FX. Fees can be zero and the optional rate must be positive."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:703
+#: src/routes/_app/contribute.tsx:765
 msgid "contribute.unpricedTitle"
 msgstr "Check missing prices first"
 
@@ -5161,7 +5161,7 @@ msgid "sizeCheck.reviewTax"
 msgstr "Check tax on any gain"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:251
+#: src/components/overview/next-steps-card.tsx:253
 msgid "overview.thesisAction"
 msgstr "Check the case"
 
@@ -5186,7 +5186,7 @@ msgid "overview.oversizedCheck"
 msgstr "Check the risk before changing targets or selling. Compare what future contributions to other assets would do."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:144
+#: src/routes/_app/reviews.tsx:145
 msgid "reviews.subtitle"
 msgstr "Check upcoming earnings dates and grade each company's latest published results."
 
@@ -5360,7 +5360,7 @@ msgid "common.close"
 msgstr "Close"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:261
+#: src/components/allocation/trade-comparison.tsx:260
 msgid "decision.close"
 msgstr "Close"
 
@@ -5410,7 +5410,7 @@ msgid "deepFinder.matrixHint"
 msgstr "Color shows the percent move, scaled to each window. Select a column to rank by it. Period windows convert both ends at today's USD/BRL, so they show the price move; Cost includes FX."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:299
+#: src/routes/_app/reviews.tsx:313
 msgid "reviews.allDoneBody"
 msgstr "Come back when the next results are out."
 
@@ -5425,7 +5425,7 @@ msgid "allocation.compact"
 msgstr "Compact"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:217
+#: src/routes/_app/reviews.tsx:231
 msgid "reviews.progressLabel"
 msgstr "Companies graded"
 
@@ -5440,7 +5440,7 @@ msgid "trial.withdrawIntro"
 msgstr "Compare a single loss on the entire balance at the start of the first or last year. Withdrawals stay fixed in today’s money. Your saved plan stays unchanged."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:65
+#: src/components/allocation/trade-comparison.tsx:66
 msgid "decision.open"
 msgstr "Compare a trade"
 
@@ -5460,7 +5460,7 @@ msgid "limit.caption"
 msgstr "Compare the two purchase lists"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:136
+#: src/components/allocation/trade-comparison.tsx:135
 msgid "decision.intro"
 msgstr "Compare two choices at the same prices. This exercise does not place or save a trade."
 
@@ -5505,7 +5505,7 @@ msgid "documentation.comparisons.missingDataTitle"
 msgstr "Comparisons preserve missing data"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:166
+#: src/components/allocation/trade-comparison.tsx:165
 msgid "decision.missing"
 msgstr "Complete the prices and exchange rates for this asset and all holdings to compare choices."
 
@@ -5552,7 +5552,7 @@ msgid "reviews.counterNote"
 msgstr "Contrary evidence — {counter}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:126
+#: src/routes/_app/contribute.tsx:127
 msgid "contribute.title"
 msgstr "Contribute"
 
@@ -5614,7 +5614,7 @@ msgid "trials.deposit"
 msgstr "Contributions"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:253
+#: src/components/overview/next-steps-card.tsx:255
 msgid "overview.thesisBody"
 msgstr "Contributions wait until you say they still deserve money. A fall alone does not answer that."
 
@@ -5748,7 +5748,7 @@ msgid "settings.data.deleteError"
 msgstr "Could not delete the application data."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:637
+#: src/routes/_app/allocation.index.tsx:660
 #: src/routes/_app/detailed-positions.tsx:230
 #: src/routes/_app/positions.tsx:176
 msgid "positions.fxFailed"
@@ -5780,7 +5780,7 @@ msgid "transactions.ptaxUnavailable"
 msgstr "Could not reach the BCB PTAX service. Try again later."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:486
+#: src/components/allocation/trade-comparison.tsx:485
 msgid "decision.askMix"
 msgstr "Could planned deposits bring the position closer to target? Check the change in concentration and any costs first."
 
@@ -5900,7 +5900,7 @@ msgid "transactions.currentValue"
 msgstr "Current value"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:590
+#: src/routes/_app/contribute.tsx:597
 msgid "contribute.customCount"
 msgstr "Custom order count"
 
@@ -5910,7 +5910,7 @@ msgid "detailedPositions.customize"
 msgstr "Customize columns"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:145
+#: src/components/allocation/table/plan-reason.ts:154
 msgid "allocation.resultSourceCvm"
 msgstr "CVM/B3"
 
@@ -5936,7 +5936,7 @@ msgid "documentation.comparisons.dailyDescription"
 msgstr "Daily change is today's converted wealth minus yesterday's converted wealth. The previous close is converted at the previous weekday's USD/BRL rate, and today uses the live rate, so a foreign-currency holding includes both the asset move and the dollar. Switching the display currency inverts that conversion. Cash has no market previous close; in USD it still moves with the rate. A manual FX rate has no history, so both days share it."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:137
+#: src/routes/_app/overview.tsx:135
 msgid "overview.showDay"
 msgstr "Daily changes"
 
@@ -6300,7 +6300,7 @@ msgid "guide.distance"
 msgstr "Distance = half the sum of absolute gaps between portfolio weights and target weights"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:409
+#: src/components/allocation/trade-comparison.tsx:408
 #: src/components/contribute/plan-summary.tsx:167
 #: src/components/contribute/purchase-limit.tsx:63
 msgid "contribute.drift"
@@ -6515,7 +6515,7 @@ msgid "trial.end"
 msgstr "Ending balance"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:478
+#: src/routes/_app/allocation.index.tsx:479
 msgid "allocation.invalidCashValue"
 msgstr "Enter a cash value of zero or more."
 
@@ -6525,7 +6525,7 @@ msgid "contribute.pauseNeedsAmount"
 msgstr "Enter a contribution amount to see what would change first."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:511
+#: src/routes/_app/allocation.index.tsx:512
 msgid "allocation.invalidValue"
 msgstr "Enter a market value, e.g. 50000"
 
@@ -6535,15 +6535,15 @@ msgid "theme.editor.nameRequired"
 msgstr "Enter a name for this theme."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:456
+#: src/routes/_app/allocation.index.tsx:457
 msgid "allocation.invalidPercent"
 msgstr "Enter a percentage, e.g. 1,5 or -20"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:226
+#: src/components/allocation/trade-comparison.tsx:225
 #: src/components/overview/contribute-card.tsx:164
-#: src/routes/_app/contribute.tsx:442
-#: src/routes/_app/contribute.tsx:561
+#: src/routes/_app/contribute.tsx:449
+#: src/routes/_app/contribute.tsx:568
 msgid "contribute.invalidCurrencyAmount"
 msgstr "Enter a positive amount in {currency} with up to two decimal places."
 
@@ -6578,7 +6578,7 @@ msgid "validation.emailInvalid"
 msgstr "Enter a valid email"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:231
+#: src/components/allocation/trade-comparison.tsx:230
 msgid "decision.invalidUnits"
 msgstr "Enter a valid lot within your current holdings."
 
@@ -6623,7 +6623,7 @@ msgid "transactions.entryMode"
 msgstr "Entry mode"
 
 #. js-lingui-explicit-id
-#: src/components/overview/agenda-card.tsx:103
+#: src/components/overview/agenda-card.tsx:105
 msgid "overview.agendaEstimated"
 msgstr "estimated"
 
@@ -6639,7 +6639,7 @@ msgid "dividends.estimated"
 msgstr "Estimated"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:161
+#: src/components/allocation/table/plan-reason.ts:170
 msgid "allocation.resultEstimated"
 msgstr "Estimated date"
 
@@ -6723,7 +6723,7 @@ msgid "allocation.detailMovementsHint"
 msgstr "Every buy and sell that moved this position."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:294
+#: src/routes/_app/reviews.tsx:308
 msgid "reviews.allDoneTitle"
 msgstr "Every company is graded"
 
@@ -6984,7 +6984,7 @@ msgid "transactions.fxFilled"
 msgstr "Filled the trade-date PTAX of {updated} trades"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:45
+#: src/components/reviews/review-controls.tsx:47
 msgid "reviews.filterLabel"
 msgstr "Filter assets"
 
@@ -7093,7 +7093,7 @@ msgid "documentation.formula.flowWeight"
 msgstr "flow weight = days remaining in period / days in period"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:357
+#: src/components/allocation/trade-comparison.tsx:356
 msgid "decision.planned"
 msgstr "Follow plan"
 
@@ -7180,7 +7180,7 @@ msgid "allocation.openFundamentei"
 msgstr "Fundamentei"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:405
+#: src/components/allocation/trade-comparison.tsx:404
 #: src/components/contribute/purchase-limit.tsx:55
 msgid "limit.fees"
 msgstr "FX cost"
@@ -7212,7 +7212,7 @@ msgid "settings.section.general"
 msgstr "General"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:394
+#: src/routes/_app/contribute.tsx:401
 msgid "contribute.noTargetsBody"
 msgstr "Give each asset a target share. From then on every contribution is split for you."
 
@@ -7309,7 +7309,7 @@ msgstr "Gross estimates. Confirm net credits against your broker statement."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: money(result.amount)
-#: src/components/allocation/trade-comparison.tsx:323
+#: src/components/allocation/trade-comparison.tsx:322
 msgid "decision.proceeds"
 msgstr "Gross proceeds of {0} stay in cash. Taxes, fees and currency conversion costs are excluded."
 
@@ -7356,7 +7356,7 @@ msgid "performance.hideEstimated"
 msgstr "Hide estimated comparison"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:79
+#: src/components/reviews/review-controls.tsx:81
 msgid "reviews.sortWeight"
 msgstr "Highest weight"
 
@@ -7387,7 +7387,7 @@ msgid "performance.window"
 msgstr "History window"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:362
+#: src/components/allocation/trade-comparison.tsx:361
 msgid "decision.hold"
 msgstr "Hold"
 
@@ -7454,7 +7454,7 @@ msgid "allocation.quarterWindowHelp"
 msgstr "How many quarters the review grid shows, ending at {0}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:416
+#: src/routes/_app/contribute.tsx:423
 msgid "contribute.amount"
 msgstr "How much are you investing?"
 
@@ -7464,7 +7464,7 @@ msgid "scenario.tolerance"
 msgstr "How much could you afford to lose here in {currency}?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:481
+#: src/components/allocation/trade-comparison.tsx:480
 msgid "decision.askCash"
 msgstr "How much do you need, and by when? Compare the cash you can actually access with the settlement date and costs of a sale."
 
@@ -7499,7 +7499,7 @@ msgid "performance.methodTitle"
 msgstr "How this is calculated"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:148
+#: src/components/allocation/trade-comparison.tsx:147
 msgid "decision.side"
 msgstr "Hypothetical transaction"
 
@@ -7509,7 +7509,7 @@ msgid "goals.incomeToday"
 msgstr "Hypothetical withdrawal today"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:462
+#: src/components/allocation/trade-comparison.tsx:461
 msgid "decision.need"
 msgstr "I need cash"
 
@@ -7529,7 +7529,7 @@ msgid "risk.stressTitle"
 msgstr "If the market falls hard"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:471
+#: src/components/allocation/trade-comparison.tsx:470
 msgid "decision.askPrice"
 msgstr "If you could hide the recent price move and your purchase price, what facts would still support this decision?"
 
@@ -7605,7 +7605,8 @@ msgid "risk.swingsHint"
 msgstr "In most years the result stays within this distance of the average, up or down"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:29
+#: src/components/reviews/review-controls.tsx:31
+#: src/components/reviews/review-queue.tsx:58
 msgid "reviews.held"
 msgstr "In portfolio"
 
@@ -7866,7 +7867,7 @@ msgid "statement.keep"
 msgstr "Keep adjustment"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:359
+#: src/components/allocation/trade-comparison.tsx:358
 msgid "decision.keepCash"
 msgstr "Keep cash"
 
@@ -7946,7 +7947,7 @@ msgstr "Last month's movers"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: last.period
-#: src/components/allocation/trade-comparison.tsx:500
+#: src/components/allocation/trade-comparison.tsx:499
 msgid "decision.last"
 msgstr "Last note · {0}"
 
@@ -7971,7 +7972,7 @@ msgid "daily.quotedAt"
 msgstr "Latest quotes from {asOf}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:654
+#: src/routes/_app/contribute.tsx:661
 msgid "contribute.ignoreCash"
 msgstr "Leave cash out of this contribution"
 
@@ -8119,7 +8120,7 @@ msgid "positions.quoteSourceManualHint"
 msgstr "Manual prices are entered per ticker on the Positions page."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:725
+#: src/routes/_app/allocation.index.tsx:748
 msgid "allocation.signalsManualV4"
 msgstr "Manual quotes carry no price history, so nothing here can tell when a price halved in a year or moved away from your fair value."
 
@@ -8249,7 +8250,7 @@ msgid "performance.maxDrawdown"
 msgstr "Max drawdown"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:546
+#: src/routes/_app/contribute.tsx:553
 msgid "contribute.limit"
 msgstr "Maximum to use in {currency}"
 
@@ -8270,7 +8271,7 @@ msgstr "Missing ({missing})"
 
 #. js-lingui-explicit-id
 #: src/components/overview/contribute-card.tsx:112
-#: src/routes/_app/contribute.tsx:479
+#: src/routes/_app/contribute.tsx:486
 msgid "contribute.incomplete"
 msgstr "Missing FX rates make this month incomplete. Enter an amount you can afford."
 
@@ -8419,12 +8420,12 @@ msgid "nav.more"
 msgstr "More"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:129
+#: src/components/allocation/table/plan-reason.ts:138
 msgid "plan.reasonOversized"
 msgstr "More than twice its target: {weight} against {target}. Check whether you want a position this large."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:323
+#: src/components/overview/next-steps-card.tsx:325
 msgid "overview.nextStepsDescription"
 msgstr "Most important first. Nothing here buys or sells by itself."
 
@@ -8634,7 +8635,7 @@ msgid "incomeTax.foreign.net"
 msgstr "Net result"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:502
+#: src/routes/_app/contribute.tsx:509
 msgid "contribute.negativeMonth"
 msgstr "Net withdrawals do not increase your monthly savings plan."
 
@@ -8644,7 +8645,7 @@ msgid "allocation.detailPaused"
 msgstr "New contributions are on hold."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:459
+#: src/components/allocation/trade-comparison.tsx:458
 msgid "decision.new"
 msgstr "New evidence"
 
@@ -8654,12 +8655,12 @@ msgid "contribute.fresh"
 msgstr "New money"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:177
+#: src/components/allocation/trade-comparison.tsx:176
 msgid "decision.budget"
 msgstr "New money ({currency})"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:245
+#: src/components/allocation/trade-comparison.tsx:244
 msgid "decision.paused"
 msgstr "New purchases are paused in your plan. This comparison leaves the pause in place."
 
@@ -8720,7 +8721,7 @@ msgid "dividends.nextPage"
 msgstr "Next page"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:74
+#: src/components/reviews/review-controls.tsx:76
 msgid "reviews.sortDate"
 msgstr "Next release first"
 
@@ -8731,7 +8732,7 @@ msgstr "Next result"
 
 #. js-lingui-explicit-id
 #: src/components/reviews/review-desk.tsx:237
-#: src/components/reviews/review-queue.tsx:111
+#: src/components/reviews/review-queue.tsx:115
 msgid "reviews.factNext"
 msgstr "Next results"
 
@@ -8768,7 +8769,7 @@ msgid "daily.noRisers"
 msgstr "No asset rose today."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:181
+#: src/routes/_app/reviews.tsx:195
 msgid "reviews.empty"
 msgstr "No assets match this filter."
 
@@ -8820,7 +8821,7 @@ msgstr "No data for this window"
 
 #. js-lingui-explicit-id
 #: src/components/reviews/review-desk.tsx:241
-#: src/components/reviews/review-queue.tsx:150
+#: src/components/reviews/review-queue.tsx:154
 msgid "reviews.noDate"
 msgstr "No date available"
 
@@ -8952,7 +8953,7 @@ msgstr "No price"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
-#: src/routes/_app/allocation.index.tsx:730
+#: src/routes/_app/allocation.index.tsx:753
 msgid "allocation.signalsUnavailableV4"
 msgstr "No price history for {shown}{0}. The app cannot tell when that price halved in a year or moved away from your fair value."
 
@@ -8962,7 +8963,7 @@ msgid "allocation.detailChartEmpty"
 msgstr "No price history for this ticker yet."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:100
+#: src/components/allocation/table/plan-reason.ts:109
 msgid "plan.reasonNoPrice"
 msgstr "No price, so its size is unknown. Type a value to bring it back to the plan."
 
@@ -8982,7 +8983,7 @@ msgid "allocation.valueManualTooltip"
 msgstr "No public quote. This value is set by you. Clear the cell to remove it."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:737
+#: src/routes/_app/contribute.tsx:718
 msgid "contribute.noRoom"
 msgstr "No purchase fits your targets and current pauses. You can keep this amount in cash and review the limits below."
 
@@ -9013,7 +9014,7 @@ msgid "daily.mapEmpty"
 msgstr "No quoted holdings to map yet."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:279
+#: src/routes/_app/reviews.tsx:293
 msgid "reviews.chooseManually"
 msgstr "No release dates are available. Select an asset to review a quarter manually."
 
@@ -9219,7 +9220,7 @@ msgid "contribute.pausedTitle"
 msgstr "On hold"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:115
+#: src/components/allocation/table/plan-reason.ts:124
 msgid "plan.reasonOnPlan"
 msgstr "On plan: {weight} against a target of {target}."
 
@@ -9251,7 +9252,7 @@ msgstr "Only {0}"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.cashUsed, currency)
-#: src/routes/_app/contribute.tsx:571
+#: src/routes/_app/contribute.tsx:578
 msgid "contribute.needed"
 msgstr "Only {0} of existing cash is needed for these orders. Nothing is withdrawn here."
 
@@ -9261,7 +9262,7 @@ msgid "risk.unknownCoverage"
 msgstr "Only {coveredValue} measured. At least one current price is missing, so the share of the full portfolio is unknown."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:367
+#: src/components/allocation/trade-comparison.tsx:366
 msgid "decision.only"
 msgstr "Only {ticker}"
 
@@ -9291,7 +9292,7 @@ msgid "overview.resume"
 msgstr "Open checklist"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:271
+#: src/components/allocation/trade-comparison.tsx:270
 msgid "decision.comparePlan"
 msgstr "Open contribution plan"
 
@@ -9404,7 +9405,7 @@ msgid "scenario.optional"
 msgstr "Optional amount"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:594
+#: src/routes/_app/contribute.tsx:601
 msgid "contribute.options"
 msgstr "Order and cash options"
 
@@ -9430,7 +9431,7 @@ msgid "assetClass.other"
 msgstr "Other"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:340
+#: src/components/allocation/trade-comparison.tsx:339
 msgid "decision.class"
 msgstr "Other holdings leave too little room in this class for this purchase."
 
@@ -9445,7 +9446,7 @@ msgid "performance.tabOverTime"
 msgstr "Over time"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:119
+#: src/routes/_app/overview.tsx:117
 msgid "overview.title"
 msgstr "Overview"
 
@@ -9494,6 +9495,12 @@ msgstr "Partial history. Only the measured {coveredValue} is included below."
 #: src/components/goals/contributions-card.tsx:181
 msgid "goals.missingFlowRate"
 msgstr "Partial totals. Some movements have no exchange rate."
+
+#. js-lingui-explicit-id
+#. placeholder {0}: unpriced.join(", ")
+#: src/routes/_app/allocation.index.tsx:640
+msgid "allocation.partialWeights"
+msgstr "Partial value. Refresh quotes or enter a value for {0} to see weights and compare them with your targets."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/targets-editor.tsx:429
@@ -9617,7 +9624,7 @@ msgstr "Plan another contribution"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/size-check.tsx:181
-#: src/routes/_app/allocation.index.tsx:572
+#: src/routes/_app/allocation.index.tsx:577
 msgid "allocation.contribute"
 msgstr "Plan contribution"
 
@@ -9641,7 +9648,7 @@ msgstr "Plan updated"
 #. js-lingui-explicit-id
 #. placeholder {0}: fillPercent(order.fillAtDeposit)
 #. placeholder {1}: fillPercent(order.fillAfter)
-#: src/routes/_app/contribute.tsx:361
+#: src/routes/_app/contribute.tsx:368
 msgid "contribute.tradeNoteV6"
 msgstr "Planned contribution. Target fill before allocation {0}, after the plan {1}."
 
@@ -9705,7 +9712,7 @@ msgid "deepFinder.total"
 msgstr "Portfolio"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:349
+#: src/components/allocation/trade-comparison.tsx:348
 msgid "decision.table"
 msgstr "Portfolio after each choice"
 
@@ -9774,6 +9781,16 @@ msgid "goals.targetValue"
 msgstr "Portfolio value wanted"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/reviews.tsx:174
+msgid "reviews.partialBook"
+msgstr "Portfolio weights and sorting by weight are unavailable until all holdings have a price."
+
+#. js-lingui-explicit-id
+#: src/components/allocation/table/plan-reason.ts:101
+msgid "plan.partialWeights"
+msgstr "Portfolio weights are unavailable until every holding has a price."
+
+#. js-lingui-explicit-id
 #: src/components/reviews/review-desk.tsx:226
 msgid "reviews.factPosition"
 msgstr "Position"
@@ -9815,7 +9832,7 @@ msgid "contribute.exceptionAmount"
 msgstr "Possible order of {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:605
+#: src/routes/_app/contribute.tsx:612
 msgid "contribute.preferredOrders"
 msgstr "Preferred order count"
 
@@ -9855,7 +9872,7 @@ msgstr "Price"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(row.quantity)
-#: src/components/allocation/trade-comparison.tsx:208
+#: src/components/allocation/trade-comparison.tsx:207
 msgid "decision.price"
 msgstr "Price {0} · Held {1}"
 
@@ -9871,7 +9888,7 @@ msgid "daily.priceEffect"
 msgstr "Price move"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:196
+#: src/components/allocation/trade-comparison.tsx:195
 msgid "decision.move"
 msgstr "Price move (±%)"
 
@@ -9903,7 +9920,7 @@ msgid "performance.basisPrice"
 msgstr "Prices only"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:456
+#: src/components/allocation/trade-comparison.tsx:455
 msgid "decision.news"
 msgstr "Prices or headlines"
 
@@ -10014,7 +10031,7 @@ msgstr "Quantity"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(result.units)
 #. placeholder {1}: money(result.amount)
-#: src/components/allocation/trade-comparison.tsx:318
+#: src/components/allocation/trade-comparison.tsx:317
 msgid "decision.purchase"
 msgstr "Quantity · {0}. Cost · {1}. Unspent money stays in cash."
 
@@ -10157,7 +10174,7 @@ msgid "statement.why"
 msgstr "Reason (optional)"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:465
+#: src/components/allocation/trade-comparison.tsx:464
 msgid "decision.rebalance"
 msgstr "Rebalancing"
 
@@ -10276,11 +10293,11 @@ msgid "prices.refresh"
 msgstr "Refresh prices"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:567
+#: src/routes/_app/allocation.index.tsx:572
 #: src/routes/_app/daily.tsx:85
 #: src/routes/_app/deep-finder.tsx:117
 #: src/routes/_app/detailed-positions.tsx:205
-#: src/routes/_app/overview.tsx:153
+#: src/routes/_app/overview.tsx:151
 #: src/routes/_app/positions.tsx:149
 msgid "quotes.refresh"
 msgstr "Refresh quotes"
@@ -10294,7 +10311,7 @@ msgstr "Refresh rate"
 #: src/components/allocation/asset-movements.tsx:264
 #: src/components/positions/states.tsx:23
 #: src/routes/_app/detailed-positions.tsx:210
-#: src/routes/_app/overview.tsx:188
+#: src/routes/_app/overview.tsx:186
 #: src/routes/_app/positions.tsx:154
 msgid "positions.registerTrade"
 msgstr "Register a trade"
@@ -10346,7 +10363,7 @@ msgid "performance.empty"
 msgstr "Register trades to build a performance history."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:179
+#: src/routes/_app/overview.tsx:177
 msgid "overview.emptyDescription"
 msgstr "Register your trades or import a broker note. Then set a target for each asset and this page tells you what to do next."
 
@@ -10640,7 +10657,7 @@ msgid "incomeTax.review.title"
 msgstr "Review before filing"
 
 #. js-lingui-explicit-id
-#: src/components/overview/agenda-card.tsx:115
+#: src/components/overview/agenda-card.tsx:117
 msgid "overview.openReviews"
 msgstr "Review companies"
 
@@ -10660,7 +10677,8 @@ msgid "contribute.reviewPause"
 msgstr "Review pause"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:719
+#: src/routes/_app/contribute.tsx:780
+#: src/routes/_app/reviews.tsx:179
 msgid "contribute.fixPrices"
 msgstr "Review prices"
 
@@ -10685,17 +10703,17 @@ msgid "overview.oversizedAction"
 msgstr "Review sizes"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:287
+#: src/components/overview/next-steps-card.tsx:289
 msgid "overview.revalueAction"
 msgstr "Review value"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:355
+#: src/routes/_app/contribute.tsx:362
 msgid "contribute.exceptionNote"
 msgstr "Reviewed exception · {note}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:141
+#: src/routes/_app/reviews.tsx:142
 msgid "reviews.title"
 msgstr "Reviews"
 
@@ -10752,7 +10770,7 @@ msgstr "Room up to the class target"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.change, currency)
-#: src/routes/_app/contribute.tsx:766
+#: src/routes/_app/contribute.tsx:747
 msgid "contribute.roundingRemainder"
 msgstr "Rounding leaves {0} in cash."
 
@@ -10883,7 +10901,7 @@ msgid "goals.emptyDescription"
 msgstr "Say what the portfolio should pay you each month, or the value you want to reach, and how much you plan to add monthly. The projection shows when you get there."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:389
+#: src/routes/_app/contribute.tsx:396
 msgid "contribute.noTargetsTitle"
 msgstr "Say what you want to own first"
 
@@ -10956,7 +10974,7 @@ msgid "reviews.marketContext"
 msgstr "See price and open result"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/reviews.tsx:306
+#: src/routes/_app/reviews.tsx:320
 msgid "reviews.allDoneAction"
 msgstr "See the allocation"
 
@@ -11013,8 +11031,8 @@ msgid "side.sell"
 msgstr "Sell"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:160
-#: src/components/allocation/trade-comparison.tsx:369
+#: src/components/allocation/trade-comparison.tsx:159
+#: src/components/allocation/trade-comparison.tsx:368
 msgid "decision.sell"
 msgstr "Sell"
 
@@ -11046,7 +11064,7 @@ msgstr "Set a goal"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:99
-#: src/routes/_app/overview.tsx:162
+#: src/routes/_app/overview.tsx:160
 #: src/routes/_app/risk.tsx:87
 msgid "goals.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate the portfolio."
@@ -11334,14 +11352,14 @@ msgid "incomeTax.holdings.sold"
 msgstr "Sold during the year."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:352
+#: src/components/overview/next-steps-card.tsx:354
 msgid "overview.nextStepsIncomplete"
 msgstr "Some data could not be loaded, so this list may be missing items."
 
 #. js-lingui-explicit-id
 #: src/components/goals/statement-dialog.tsx:376
 #: src/components/overview/headline-strip.tsx:165
-#: src/routes/_app/contribute.tsx:494
+#: src/routes/_app/contribute.tsx:501
 msgid "contribute.estimatedRate"
 msgstr "Some entries this month use today’s exchange rate."
 
@@ -11386,7 +11404,7 @@ msgid "error.unknown"
 msgstr "Something went wrong. Try again."
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:61
+#: src/components/reviews/review-controls.tsx:63
 msgid "reviews.sortLabel"
 msgstr "Sort by"
 
@@ -11469,7 +11487,7 @@ msgid "overview.gradeAction"
 msgstr "Start grading"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:129
+#: src/routes/_app/contribute.tsx:130
 msgid "contribute.subtitleV6"
 msgstr "Start with what is furthest below target, including cash. Check the split before placing any orders."
 
@@ -11479,7 +11497,7 @@ msgid "guide.summary"
 msgstr "Start with what you can set aside after expenses and emergency savings. The planner ranks the gaps in your allocation. Your choices of assets and targets still determine your exposure to losses."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:176
+#: src/routes/_app/overview.tsx:174
 msgid "overview.emptyTitle"
 msgstr "Start with what you own"
 
@@ -11515,7 +11533,7 @@ msgid "contribute.toCash"
 msgstr "Stays in cash"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:453
+#: src/components/allocation/trade-comparison.tsx:452
 msgid "decision.undecided"
 msgstr "Still deciding"
 
@@ -11546,7 +11564,7 @@ msgid "incomeTax.holdings.subtotal"
 msgstr "Subtotal"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:729
+#: src/routes/_app/contribute.tsx:710
 msgid "contribute.ordersV6"
 msgstr "Suggested orders"
 
@@ -11604,8 +11622,8 @@ msgstr "Target {0}"
 #. js-lingui-explicit-id
 #. placeholder {0}: ratio(result.classTarget)
 #. placeholder {0}: ratio(result.target)
-#: src/components/allocation/trade-comparison.tsx:380
-#: src/components/allocation/trade-comparison.tsx:394
+#: src/components/allocation/trade-comparison.tsx:379
+#: src/components/allocation/trade-comparison.tsx:393
 msgid "decision.target"
 msgstr "Target {0}"
 
@@ -11739,7 +11757,7 @@ msgid "performance.methodCurrencyUsd"
 msgstr "The CDI, the Ibovespa and the IPCA are converted to dollars day by day, so they lose when the dollar rises."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:110
+#: src/routes/_app/contribute.tsx:111
 msgid "contribute.draftChanged"
 msgstr "The checklist changed in another tab. Check the latest version before continuing."
 
@@ -11854,7 +11872,7 @@ msgid "dividends.monthlyAverageHint"
 msgstr "The last 12 months divided by 12."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:427
+#: src/components/allocation/trade-comparison.tsx:426
 msgid "decision.hypothesis"
 msgstr "The last two rows show the total portfolio if only {ticker} moves. Other prices and FX stay fixed. Neither outcome is a forecast."
 
@@ -11917,8 +11935,8 @@ msgid "orders.priorityRule"
 msgstr "The plan first funds holdings furthest below their targets within both limits. The final weight accounts for estimated exchange costs."
 
 #. js-lingui-explicit-id
-#. placeholder {0}: plan.unpriced.join(", ")
-#: src/routes/_app/contribute.tsx:711
+#. placeholder {0}: unpriced.join(", ")
+#: src/routes/_app/contribute.tsx:773
 msgid "contribute.unpriced"
 msgstr "The plan needs a value for every holding to check concentration. Update the prices for {0}."
 
@@ -11928,7 +11946,7 @@ msgid "documentation.comparisons.dailyPercent"
 msgstr "The portfolio percentage is that change divided by yesterday's comparable value, including cash. It is not the same as each ticker's native-currency return, and it is not the open result against moving-average cost."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:289
+#: src/components/overview/next-steps-card.tsx:291
 msgid "overview.revalueBody"
 msgstr "The price moved a lot since you wrote them."
 
@@ -11966,6 +11984,11 @@ msgstr "The size of the swings is the annualized standard deviation of the weekl
 #: src/components/contribute/skipped-list.tsx:272
 msgid "contribute.leftUnit"
 msgstr "The smallest tradable quantity exceeds the available budget"
+
+#. js-lingui-explicit-id
+#: src/components/overview/next-steps-card.tsx:141
+msgid "overview.missingQuotesBody"
+msgstr "The total is partial. Refresh quotes or enter the missing values to restore weights and suggested orders."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-labels.tsx:159
@@ -12040,27 +12063,22 @@ msgid "statement.inHistory"
 msgstr "These totals include your statement adjustments. Review them after importing more trades or updating exchange rates."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:222
+#: src/components/overview/next-steps-card.tsx:223
 msgid "overview.gradeBodyV4"
 msgstr "They are {weight} of the portfolio. Reading the result while it is fresh is how you notice when the case for owning it has changed."
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:141
-msgid "overview.missingQuotesBody"
-msgstr "They are left out of the total and of every weight until a quote arrives or you type a value."
-
-#. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:743
+#: src/routes/_app/contribute.tsx:724
 msgid "contribute.tooSmall"
 msgstr "This amount does not buy a whole share of the assets furthest from their target. Add it to the next one."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:236
+#: src/components/allocation/trade-comparison.tsx:235
 msgid "decision.lot"
 msgstr "This amount is too small for a trade at the available precision."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:145
+#: src/routes/_app/contribute.tsx:146
 msgid "contribute.draftTemporary"
 msgstr "This browser could not save the checklist. Keep this tab open until you finish. Confirmed trades and cash movements remain in your account."
 
@@ -12115,7 +12133,7 @@ msgid "goals.flowLimits"
 msgstr "This estimate can differ from deposits. Imported holdings and reinvested dividends can look like new contributions. A sale and a later purchase may fall in different months. Manual cash balance edits and earlier balances are excluded."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:486
+#: src/routes/_app/contribute.tsx:493
 msgid "contribute.overPlan"
 msgstr "This exceeds the remaining monthly plan. Check your expenses and reserve before using extra money."
 
@@ -12200,12 +12218,12 @@ msgid "contribute.movesAway"
 msgstr "This plan increases the distance from your targets. Check the amount left in cash, purchase limits and pauses before continuing."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:332
+#: src/components/allocation/trade-comparison.tsx:331
 msgid "decision.both"
 msgstr "This purchase exceeds the budget for both the asset and its class."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:336
+#: src/components/allocation/trade-comparison.tsx:335
 msgid "decision.asset"
 msgstr "This purchase exceeds the budget for the asset."
 
@@ -12332,7 +12350,7 @@ msgid "allocation.addTicker"
 msgstr "Ticker"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:84
+#: src/components/reviews/review-controls.tsx:86
 msgid "reviews.sortTicker"
 msgstr "Ticker (A–Z)"
 
@@ -12608,7 +12626,7 @@ msgid "incomeTax.exempt.stockGain"
 msgstr "Type 20 – stock sales up to R$ 20,000 a month"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/contribute.tsx:794
+#: src/routes/_app/contribute.tsx:800
 msgid "contribute.waiting"
 msgstr "Type an amount to see the split."
 
@@ -12689,7 +12707,7 @@ msgid "validation.priceRequired"
 msgstr "Unit price is required"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:179
+#: src/components/allocation/trade-comparison.tsx:178
 msgid "decision.units"
 msgstr "Units to sell"
 
@@ -12769,7 +12787,7 @@ msgid "contribute.useActual"
 msgstr "Use {0}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:221
+#: src/components/allocation/trade-comparison.tsx:220
 msgid "decision.moveError"
 msgstr "Use a change above 0% and up to 100%."
 
@@ -12896,7 +12914,7 @@ msgstr "Use nonnegative amounts in {currency} with up to two decimal places."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(plan.cashAvailable, currency)
-#: src/routes/_app/contribute.tsx:530
+#: src/routes/_app/contribute.tsx:537
 msgid "contribute.reuse"
 msgstr "Use part of the {0} above the cash target"
 
@@ -12907,7 +12925,7 @@ msgstr "Use returns from 0% to 20%, ordered from conservative to optimistic."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining, currency)
-#: src/routes/_app/contribute.tsx:460
+#: src/routes/_app/contribute.tsx:467
 msgid "contribute.useBudget"
 msgstr "Use the estimated {0} left this month"
 
@@ -13105,9 +13123,9 @@ msgid "allocation.reviewWatchNextHint"
 msgstr "Watch next quarter"
 
 #. js-lingui-explicit-id
-#: src/components/reviews/review-controls.tsx:30
+#: src/components/reviews/review-controls.tsx:32
 #: src/components/reviews/review-desk.tsx:227
-#: src/components/reviews/review-queue.tsx:61
+#: src/components/reviews/review-queue.tsx:65
 msgid "reviews.watch"
 msgstr "Watch only"
 
@@ -13158,7 +13176,7 @@ msgid "reviews.factWeight"
 msgstr "Weight and target"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:476
+#: src/components/allocation/trade-comparison.tsx:475
 msgid "decision.askFacts"
 msgstr "What changed since your last review? Which piece of evidence would make you reconsider?"
 
@@ -13203,7 +13221,7 @@ msgid "performance.contributorsTitle"
 msgstr "What moves the result"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:445
+#: src/components/allocation/trade-comparison.tsx:444
 msgid "decision.reason"
 msgstr "What prompted the decision?"
 
@@ -13218,7 +13236,7 @@ msgid "guide.research"
 msgstr "What the research can tell us"
 
 #. js-lingui-explicit-id
-#: src/components/overview/next-steps-card.tsx:319
+#: src/components/overview/next-steps-card.tsx:321
 msgid "overview.nextStepsTitle"
 msgstr "What to do now"
 
@@ -13228,12 +13246,12 @@ msgid "reviews.checkQuestion"
 msgstr "What will you check in the next report?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/trade-comparison.tsx:491
+#: src/components/allocation/trade-comparison.tsx:490
 msgid "decision.ask"
 msgstr "What would make keeping the current position the better choice? What would make you change it?"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:549
+#: src/routes/_app/allocation.index.tsx:554
 msgid "allocation.subtitleV4"
 msgstr "What you own against what you planned to own. Edit any cell in the table; the emptiest targets come first."
 
@@ -13435,7 +13453,7 @@ msgid "performance.moneyWeightedHint"
 msgstr "XIRR: timing of each contribution included."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/table/plan-reason.ts:154
+#: src/components/allocation/table/plan-reason.ts:163
 msgid "allocation.resultSourceYahoo"
 msgstr "Yahoo Finance"
 
@@ -13517,7 +13535,7 @@ msgstr "Yield on cost"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(surplus, currency)
-#: src/routes/_app/contribute.tsx:468
+#: src/routes/_app/contribute.tsx:475
 msgid "contribute.surplusV5"
 msgstr "You also hold {0} in cash above its target."
 
@@ -13640,7 +13658,7 @@ msgstr "Your portfolio is level with the {name} in this window"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
-#: src/routes/_app/overview.tsx:122
+#: src/routes/_app/overview.tsx:120
 msgid "overview.subtitle"
 msgstr "Your portfolio on {0} and what deserves your attention."
 

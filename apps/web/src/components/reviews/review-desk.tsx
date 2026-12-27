@@ -213,7 +213,7 @@ export function ReviewDesk({
               <Fact
                 label={<Trans id="reviews.factWeight">Weight and target</Trans>}
               >
-                {formatWeight(row.currentWeight)}{" "}
+                {row.plan.weight === null ? "—" : formatWeight(row.plan.weight)}{" "}
                 {row.targetWeight === null ? null : (
                   <span className="font-normal text-muted-foreground">
                     <Trans id="overview.exposureOfTarget">

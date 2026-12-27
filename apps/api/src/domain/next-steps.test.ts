@@ -105,6 +105,22 @@ describe("nextSteps", () => {
     ).toEqual(["missing-quotes", "grade-results", "revalue"]);
   });
 
+  it("keeps earnings work visible without overstating its portfolio share", () => {
+    expect(
+      steps({
+        rows: [
+          row("AAA3", { marketValue: null }),
+          row("BBB3", { currentWeight: "1" }),
+        ],
+        nextResults: [result("BBB3")],
+      }),
+    ).toContainEqual({
+      kind: "grade-results",
+      items: [{ ticker: "BBB3", period: "2026Q3" }],
+      weight: null,
+    });
+  });
+
   it("waits for all prices before suggesting a position size review", () => {
     const large = row("LARGE3", { plan: { status: "oversized", fill: "3" } });
     expect(

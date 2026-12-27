@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { unpricedHolding } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronRight, CircleCheck } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -80,8 +81,9 @@ function ReviewsPage() {
   const saving = upsertReview.isPending || removeReview.isPending;
   const today = ledgerToday();
   const scope = search.scope ?? "held";
+  const partial = allocation.data?.rows.some(unpricedHolding) ?? false;
   const sort =
-    scope === "watch" && search.sort === "weight"
+    (scope === "watch" || partial) && search.sort === "weight"
       ? "date"
       : (search.sort ?? "date");
 
@@ -101,10 +103,9 @@ function ReviewsPage() {
   const selected = selectReview(queue, today, search.ticker, search.period);
   const total = scheduled.length;
   const graded = total - due.length;
-  const dueWeight = due.reduce(
-    (sum, item) => sum + Number(item.row.currentWeight),
-    0,
-  );
+  const dueWeight = partial
+    ? null
+    : due.reduce((sum, item) => sum + Number(item.row.plan.weight), 0);
   const loading = allocation.isPending || results.isPending;
 
   function select(
@@ -149,6 +150,7 @@ function ReviewsPage() {
       </header>
 
       <ReviewControls
+        partial={partial}
         disabled={saving}
         scope={scope}
         sort={sort}
@@ -166,6 +168,18 @@ function ReviewsPage() {
           );
         }}
       />
+
+      {partial && scope !== "watch" ? (
+        <p className="text-sm text-muted-foreground" role="status">
+          <Trans id="reviews.partialBook">
+            Portfolio weights and sorting by weight are unavailable until all
+            holdings have a price.
+          </Trans>{" "}
+          <Link to="/allocation" className="underline underline-offset-4">
+            <Trans id="contribute.fixPrices">Review prices</Trans>
+          </Link>
+        </p>
+      ) : null}
 
       {loading ? <PerformanceSkeleton /> : null}
       {allocation.error ? (
@@ -199,7 +213,7 @@ function ReviewsPage() {
                       </span>
                     ) : null}
                   </p>
-                  {dueWeight > 0 ? (
+                  {dueWeight !== null && dueWeight > 0 ? (
                     <p className="text-muted-foreground tabular-nums">
                       <Trans id="reviews.progressLeft">
                         {formatWeight(String(dueWeight))} of the portfolio still

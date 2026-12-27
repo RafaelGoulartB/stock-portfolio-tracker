@@ -10,6 +10,7 @@ import {
   CASH_TICKER,
   nonNegativeDecimal,
   positiveDecimal,
+  unpricedHolding,
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -538,6 +539,10 @@ function AllocationPage() {
     );
   }
 
+  const unpriced =
+    allocation.data?.rows.filter(unpricedHolding).map((row) => row.ticker) ??
+    [];
+
   return (
     <PageContent width="wide" className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-4">
@@ -622,6 +627,24 @@ function AllocationPage() {
         }}
       />
 
+      {unpriced.length ? (
+        <p
+          className="flex items-start gap-2 rounded-xl border bg-card px-4 py-3 text-sm"
+          role="status"
+        >
+          <TriangleAlert
+            className="mt-0.5 size-4 shrink-0 text-caution"
+            aria-hidden="true"
+          />
+          <span>
+            <Trans id="allocation.partialWeights">
+              Partial value. Refresh quotes or enter a value for{" "}
+              {unpriced.join(", ")} to see weights and compare them with your
+              targets.
+            </Trans>
+          </span>
+        </p>
+      ) : null}
       {allocation.data ? <TargetsNotice data={allocation.data} /> : null}
 
       {allocation.data ? (
@@ -688,7 +711,7 @@ function AllocationPage() {
         />
       ) : null}
 
-      {visibleSummary ? (
+      {visibleSummary && !unpriced.length ? (
         <p className="text-xs text-muted-foreground">
           <Trans id="allocation.footnoteV4">
             {visibleSummary.investedAssets} invested ·{" "}

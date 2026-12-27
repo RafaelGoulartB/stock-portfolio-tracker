@@ -54,7 +54,7 @@ export type ContributionPause = z.infer<typeof contributionPauseSchema>;
  * Where an asset stands against its target.
  *
  * - `no-target` — nothing to compare with; it receives no contribution.
- * - `no-price` — held but unpriced, so its size is unknown, not zero.
+ * - `no-price` — at least one holding is unpriced, so the total is unknown.
  * - `below`, `on-plan`, `above` — by {@link CONTRIBUTION_POLICY.onPlanBand}.
  * - `oversized` — past {@link CONTRIBUTION_POLICY.trimAbove} times the target.
  */
@@ -77,11 +77,11 @@ export type PlanStatus = z.infer<typeof planStatusSchema>;
  */
 export const planPositionSchema = z.object({
   status: planStatusSchema,
-  /** Share of the portfolio, `null` for an unpriced holding. */
+  /** Share of the portfolio, `null` if any held value is unknown. */
   weight: z.string().nullable(),
   /**
-   * Target once those of every priced asset are scaled to add up to 100%;
-   * `null` without a target or for an unpriced holding.
+   * Target after scaling all declared targets to add up to 100%.
+   * `null` when no target is assigned.
    */
   target: z.string().nullable(),
   /** `weight / target`: `1` is on plan, `0.5` is half of what it should be. */

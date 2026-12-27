@@ -48,23 +48,34 @@ describe("planPositions", () => {
     expect(asset?.status).toBe(status);
   });
 
-  it("tells an unknown size from an empty position", () => {
-    const [unpriced, empty] = planPositions([
+  it("keeps targets but suspends comparisons across the book if a holding is unpriced", () => {
+    const [unpriced, priced, empty, idea] = planPositions([
       input("0.5", null),
-      input("0.5", "0"),
+      input("0.2", "500"),
+      input("0.3", "0"),
       input(null, "100"),
     ]);
+    const unknown = { status: "no-price", weight: null, fill: null, gap: null };
+    expect(unpriced).toMatchObject({ ...unknown, target: "0.50000000" });
+    expect(priced).toMatchObject({ ...unknown, target: "0.20000000" });
+    expect(empty).toMatchObject({ ...unknown, target: "0.30000000" });
+    expect(idea).toMatchObject({
+      status: "no-target",
+      weight: null,
+      gap: null,
+    });
+  });
 
-    expect(unpriced).toMatchObject({
-      status: "no-price",
-      fill: null,
-      target: null,
-    });
-    expect(empty).toMatchObject({
-      status: "below",
-      fill: "0.00000000",
-      target: "1.00000000",
-    });
+  it("distinguishes a watch-only idea with zero units from a holding without a price", () => {
+    const [empty, held] = planPositions([
+      input("0.5", "0"),
+      input("0.5", "100"),
+    ]);
+    expect(empty).toMatchObject({ status: "below", fill: "0.00000000" });
+    expect(held).toMatchObject({ weight: "1.00000000", fill: "2.00000000" });
+    expect(
+      planPositions([input(null, null), input("1", "100")])[1]?.weight,
+    ).toBeNull();
   });
 
   it("reads the same fill the contribution plan starts from", () => {

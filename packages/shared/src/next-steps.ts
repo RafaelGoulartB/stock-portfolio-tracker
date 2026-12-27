@@ -34,8 +34,8 @@ export type NextStep =
       kind: "grade-results";
       /** Largest positions first. */
       items: { ticker: string; period: ReviewPeriod }[];
-      /** Share of the portfolio held in these companies, `0`–`1`. */
-      weight: string;
+      /** Share of the portfolio held in these companies, unknown with partial prices. */
+      weight: string | null;
     }
   | {
       kind: "check-thesis";

@@ -18,7 +18,9 @@ export function ReviewControls({
   sort,
   onChange,
   disabled,
+  partial,
 }: {
+  partial: boolean;
   disabled: boolean;
   scope: ReviewScope;
   sort: ReviewSort;
@@ -73,7 +75,7 @@ export function ReviewControls({
               <CalendarDays aria-hidden="true" />
               <Trans id="reviews.sortDate">Next release first</Trans>
             </SelectItem>
-            {scope !== "watch" ? (
+            {scope !== "watch" && !partial ? (
               <SelectItem value="weight">
                 <ArrowDownWideNarrow aria-hidden="true" />
                 <Trans id="reviews.sortWeight">Highest weight</Trans>
