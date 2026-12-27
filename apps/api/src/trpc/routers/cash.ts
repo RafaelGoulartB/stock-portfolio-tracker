@@ -80,6 +80,9 @@ async function recordCash(
       if (
         previous.reversedAt !== null ||
         toDecimal(previous.amountBrl) !== delta ||
+        // Equal BRL deposits at different rates represent different USD totals.
+        toDecimal(previous.usdBrlRate ?? "0") !==
+          toDecimal(input.usdBrlRate ?? "0") ||
         (input.appliedOn && previous.appliedOn !== appliedOn)
       ) {
         throw new TRPCError({ code: "CONFLICT", message: "CASH_CONFLICT" });

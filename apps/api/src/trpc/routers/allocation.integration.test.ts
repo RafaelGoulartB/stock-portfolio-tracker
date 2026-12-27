@@ -306,6 +306,19 @@ describeIntegration("allocation router (Postgres integration)", () => {
         "1100.00000000",
         "1100.00000000",
       ]);
+      expect(
+        (await caller.addCash({ ...addition, usdBrlRate: "5.0000" })).amount,
+      ).toBe("1100.00000000");
+      await expect(
+        caller.addCash({ ...addition, amount: "25", usdBrlRate: "4" }),
+      ).rejects.toThrow("CASH_CONFLICT");
+      await expect(
+        caller.addCash({
+          id: addition.id,
+          displayCurrency: "BRL",
+          amount: "100",
+        }),
+      ).rejects.toThrow("CASH_CONFLICT");
       await expect(
         caller.addCash({
           id: randomUUID(),
@@ -342,6 +355,9 @@ describeIntegration("allocation router (Postgres integration)", () => {
       await caller.addCash(input);
       await caller.addCash({ ...input, id: randomUUID(), amount: "10" });
       expect((await caller.addCash(input)).amount).toBe("1060.00000000");
+      await expect(
+        caller.addCash({ ...input, usdBrlRate: "5" }),
+      ).rejects.toThrow("CASH_CONFLICT");
       await expect(caller.addCash({ ...input, amount: "55" })).rejects.toThrow(
         "CASH_CONFLICT",
       );
