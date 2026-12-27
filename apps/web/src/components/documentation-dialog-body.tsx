@@ -110,15 +110,13 @@ export function DocumentationDialogBody() {
       <DocumentationSidebar section={section} onSectionChange={setSection} />
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <DialogHeader className="gap-1.5 border-b bg-muted/20 px-4 py-3 text-left md:px-6 md:py-5 md:pr-12">
-          <DialogTitle className="flex items-center gap-3 max-md:text-base">
+          <DialogTitle className="max-md:sr-only md:flex md:items-center md:gap-3">
             <DialogTitleIcon>
               <active.icon aria-hidden="true" />
             </DialogTitleIcon>
             <span id={title}>
-              <span className="max-md:sr-only">
-                <Trans id="documentation.title">Documentation</Trans>
-                <span className="text-muted-foreground"> / </span>
-              </span>
+              <Trans id="documentation.title">Documentation</Trans>
+              <span className="text-muted-foreground"> / </span>
               <DocumentationSectionLabel section={active.id} />
             </span>
           </DialogTitle>
