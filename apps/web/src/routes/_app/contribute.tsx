@@ -32,6 +32,7 @@ import {
   pauseKey,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
+import { StatementDialog } from "@/components/goals/statement-dialog";
 import {
   ErrorCard,
   PerformanceSkeleton,
@@ -368,7 +369,8 @@ function Planner({
                     ) : null}
                   </div>
                 ) : null}
-                {history?.currentMonthIncomplete ? (
+                {history?.currentMonthIncomplete ||
+                goals.data?.budget?.amount === null ? (
                   <p role="status" className="text-xs text-muted-foreground">
                     <Trans id="contribute.incomplete">
                       Missing FX rates make this month incomplete. Enter an
@@ -382,18 +384,24 @@ function Planner({
                       expenses and reserve before using extra money.
                     </Trans>
                   </p>
-                ) : history?.currentMonthEstimated ? (
+                ) : history?.currentMonthEstimated ||
+                  goals.data?.budget?.estimated ? (
                   <p className="text-xs text-muted-foreground">
                     <Trans id="contribute.estimatedRate">
                       Some entries this month use today’s exchange rate.
                     </Trans>
                   </p>
-                ) : history?.currentMonth.startsWith("-") && remaining ? (
+                ) : (
+                    goals.data?.budget?.amount ?? history?.currentMonth
+                  )?.startsWith("-") && remaining ? (
                   <p className="text-xs text-muted-foreground">
                     <Trans id="contribute.negativeMonth">
                       Net withdrawals do not increase your monthly savings plan.
                     </Trans>
                   </p>
+                ) : null}
+                {goals.data && !goals.isError ? (
+                  <StatementDialog overview={goals.data} compact />
                 ) : null}
               </div>
               {canReuse ? (

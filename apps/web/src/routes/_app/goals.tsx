@@ -48,7 +48,6 @@ function GoalsPage() {
   const [editing, setEditing] = useState(false);
   const overview = trpc.goals.overview.useQuery(portfolioInput, {
     staleTime: OVERVIEW_FRESH_MS,
-    placeholderData: (previous) => previous,
   });
   const data = overview.data;
   const missingManualRate =
@@ -119,12 +118,7 @@ function GoalsPage() {
       ) : null}
 
       {data ? (
-        <div
-          className={cn(
-            "space-y-5 transition-opacity",
-            overview.isFetching && overview.isPlaceholderData && "opacity-60",
-          )}
-        >
+        <div className="space-y-5">
           {data.goal ? (
             <>
               <GoalSummary overview={data} />
@@ -157,10 +151,7 @@ function GoalsPage() {
             </Card>
           )}
 
-          <ContributionsCard
-            contributions={data.contributions}
-            planned={data.plannedMonthlyContribution}
-          />
+          <ContributionsCard key={data.displayCurrency} overview={data} />
         </div>
       ) : null}
 

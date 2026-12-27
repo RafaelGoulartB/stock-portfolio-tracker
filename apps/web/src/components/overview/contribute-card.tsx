@@ -8,6 +8,7 @@ import {
   isDraftSettled,
   useContributionDraft,
 } from "@/components/contribute/draft";
+import { StatementDialog } from "@/components/goals/statement-dialog";
 import type { GoalOverview } from "@/components/goals/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -106,7 +107,8 @@ export function ContributeCard({
               id="overview-amount-hint"
               className="mt-1 text-sm text-muted-foreground"
             >
-              {goals?.contributions.currentMonthIncomplete ? (
+              {goals?.contributions.currentMonthIncomplete ||
+              goals?.budget?.amount === null ? (
                 <Trans id="contribute.incomplete">
                   Missing FX rates make this month incomplete. Enter an amount
                   you can afford.
@@ -127,6 +129,9 @@ export function ContributeCard({
                 </Trans>
               )}
             </p>
+            {goals ? (
+              <StatementDialog key={currency} overview={goals} compact />
+            ) : null}
           </div>
           <div className="space-y-1">
             <div className="flex flex-wrap gap-2">

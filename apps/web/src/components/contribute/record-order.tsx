@@ -206,9 +206,11 @@ export function RecordOrder({
       {order.status === "pending" && order.units === null ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">
-            <Trans id="contribute.byValueHint">
-              Fixed income has no unit price. After investing, update its value
-              in Allocation, or register a new balance in Transactions.
+            <Trans id="contribute.manualBalance">
+              After investing, update the fixed-income balance in Allocation, or
+              record a new balance in Transactions. A balance edit alone does
+              not count as a contribution. Check the month against your
+              statement in Goals.
             </Trans>
           </p>
           <div className="flex items-center gap-1">
@@ -216,7 +218,7 @@ export function RecordOrder({
               <Trans id="contribute.skip">Skip</Trans>
             </Button>
             <Button type="button" size="sm" onClick={() => void onRecorded()}>
-              <Trans id="contribute.byValueDone">Done</Trans>
+              <Trans id="contribute.updatedOutside">Updated separately</Trans>
             </Button>
           </div>
         </div>

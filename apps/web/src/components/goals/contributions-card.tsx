@@ -45,7 +45,8 @@ import {
 } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CashHistory } from "./cash-history";
-import type { ContributionHistory } from "./types";
+import { StatementDialog } from "./statement-dialog";
+import type { GoalOverview } from "./types";
 
 /** Months shown in the bar chart; the yearly table covers the rest. */
 const CHART_MONTHS = 24;
@@ -83,14 +84,8 @@ function Figure({
  * New money per month, derived from the trade log, against the planned
  * monthly contribution when a goal is set.
  */
-export function ContributionsCard({
-  contributions,
-  planned,
-}: {
-  contributions: ContributionHistory;
-  /** Planned monthly contribution in the display currency, if any. */
-  planned: string | null;
-}) {
+export function ContributionsCard({ overview }: { overview: GoalOverview }) {
+  const { contributions, plannedMonthlyContribution: planned } = overview;
   const { i18n } = useLingui();
   const currency = contributions.displayCurrency as CurrencyCode;
   const recent = contributions.recent;
@@ -160,21 +155,45 @@ export function ContributionsCard({
             checklist.
           </Trans>
         </CardDescription>
-        <div className="mt-1">
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <StatementDialog overview={overview} />
           <CashHistory />
         </div>
-        {contributions.unconvertedCash > 0 ||
-        contributions.unconvertedTrades > 0 ? (
+        {overview.goal && overview.goal.currency !== currency ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="statement.currencyBasis">
+              The monthly budget is checked in {overview.goal.currency} first.
+              The chart uses transaction and statement rates, so the display
+              amounts may differ.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.adjustments.length ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="statement.inHistory">
+              These totals include your statement adjustments. Review them after
+              importing more trades or updating exchange rates.
+            </Trans>
+          </p>
+        ) : null}
+        {contributions.incompleteMonths.length > 0 ? (
           <p role="status" className="text-sm text-caution">
             <Trans id="goals.missingFlowRate">
               Partial totals. Some movements have no exchange rate.
             </Trans>
           </p>
         ) : null}
-        {contributions.approximatedCash > 0 ? (
+        {contributions.approximatedCash > 0 ||
+        contributions.adjustments.some(
+          (item) =>
+            item.currency !== currency &&
+            !item.usdBrlRate &&
+            item.converted !== null,
+        ) ? (
           <p className="text-xs text-muted-foreground">
-            <Trans id="goals.estimatedCash">
-              Cash movements without a recorded rate use today's rate.
+            <Trans id="statement.estimatedCash">
+              Cash movements and adjustments without a recorded rate use today’s
+              rate.
             </Trans>
           </p>
         ) : null}
@@ -233,7 +252,11 @@ export function ContributionsCard({
             />
             <Figure
               label={<Trans id="goals.thisMonth">This month so far</Trans>}
-              value={formatSignedMoney(contributions.currentMonth, currency)}
+              value={
+                contributions.currentMonthIncomplete
+                  ? "—"
+                  : formatSignedMoney(contributions.currentMonth, currency)
+              }
             />
           </div>
 

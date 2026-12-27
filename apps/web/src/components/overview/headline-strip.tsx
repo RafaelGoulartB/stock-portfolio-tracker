@@ -53,8 +53,13 @@ export function HeadlineStrip({
   const changePercent = daily?.summary.dailyChangePercent ?? null;
   const history = goals?.contributions;
   const planned = goals?.plannedMonthlyContribution;
+  const net = goals?.budget ? goals.budget.amount : history?.currentMonth;
   const monthComplete =
-    history && !history.currentMonthIncomplete && !goalsFailed;
+    history &&
+    net !== null &&
+    net !== undefined &&
+    !history.currentMonthIncomplete &&
+    !goalsFailed;
   const projection = partialBook ? null : (goals?.projection ?? null);
   const base = projection?.scenarios.find((entry) => entry.scenario === "base");
   const progress = projection
@@ -112,8 +117,10 @@ export function HeadlineStrip({
           }
           value={
             monthComplete ? (
-              formatMoney(history.currentMonth, currency)
-            ) : goalsFailed || history?.currentMonthIncomplete ? (
+              formatMoney(net, currency)
+            ) : goalsFailed ||
+              history?.currentMonthIncomplete ||
+              net === null ? (
               <Unavailable />
             ) : (
               <Skeleton className="h-7 w-28" />
@@ -131,7 +138,29 @@ export function HeadlineStrip({
                     Net purchases and recorded cash flows
                   </Trans>
                 )}
-                {history.currentMonthEstimated ? (
+                {history.adjustments.some(
+                  (item) => item.month === history.currentMonthKey,
+                ) ? (
+                  <span className="mt-1 block">
+                    <Trans id="statement.adjusted">
+                      Includes a statement adjustment
+                    </Trans>
+                  </span>
+                ) : null}
+                {goals?.goal &&
+                goals.goal.currency !== currency &&
+                goals.budget?.nativeAmount ? (
+                  <span className="mt-1 block">
+                    <Trans id="overview.goalCurrency">
+                      {formatMoney(
+                        goals.budget.nativeAmount,
+                        goals.goal.currency,
+                      )}{" "}
+                      in the plan currency
+                    </Trans>
+                  </span>
+                ) : null}
+                {history.currentMonthEstimated || goals?.budget?.estimated ? (
                   <span className="mt-1 block">
                     <Trans id="contribute.estimatedRate">
                       Some entries this month use today’s exchange rate.
@@ -146,10 +175,7 @@ export function HeadlineStrip({
             <progress
               className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-muted accent-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
               max={Number(planned)}
-              value={Math.min(
-                Number(planned),
-                Math.max(0, Number(history.currentMonth)),
-              )}
+              value={Math.min(Number(planned), Math.max(0, Number(net)))}
               aria-label={i18n._(
                 t({
                   id: "overview.monthProgress",
