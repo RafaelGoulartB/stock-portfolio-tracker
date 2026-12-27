@@ -5,15 +5,18 @@ import {
 } from "@portifolio-tracker/shared";
 import { useEffect, useState } from "react";
 import { GoalExplorer } from "@/components/goals/goal-explorer";
+import { ProjectionCard } from "@/components/goals/projection-card";
 import { type AppLocale, activateLocale, i18n } from "@/i18n";
 import { projectGoal } from "../../api/src/domain/goals";
 
 export function GoalFixture({
   locale = "en",
   loss = false,
+  summary = false,
 }: {
   locale?: AppLocale;
   loss?: boolean;
+  summary?: boolean;
 }) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -64,7 +67,19 @@ export function GoalFixture({
           goal={goal}
           projection={projection}
         >
-          <p>Saved projection</p>
+          {summary ? (
+            <ProjectionCard
+              overview={{
+                projection,
+                goal,
+                displayCurrency: goal.currency,
+                plannedMonthlyContribution: goal.monthlyContribution,
+                contributions: { currentMonthKey: currentMonth },
+              }}
+            />
+          ) : (
+            <p>Saved projection</p>
+          )}
         </GoalExplorer>
       </main>
     </I18nProvider>

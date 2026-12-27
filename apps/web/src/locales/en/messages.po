@@ -2987,7 +2987,7 @@ msgstr "{0} a month"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatPercentAxis(Number(entry.annualReturn))
-#: src/components/goals/projection-card.tsx:354
+#: src/components/goals/projection-card.tsx:369
 msgid "goals.perYear"
 msgstr "{0} a year"
 
@@ -3514,7 +3514,7 @@ msgid "performance.windowShort"
 msgstr "{option}M"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:163
+#: src/components/goals/projection-card.tsx:173
 msgid "goals.projectionDescription"
 msgstr "{planned} at each month-end in today's money. The three annual returns stay constant. The band shows these assumptions, with no probabilities attached."
 
@@ -4512,7 +4512,7 @@ msgstr "Balance or daily-liquidity fixed income"
 #. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:63
 #: src/components/goals/projection-card.tsx:62
-#: src/components/goals/projection-card.tsx:147
+#: src/components/goals/projection-card.tsx:157
 msgid "goals.scenario.base"
 msgstr "Base"
 
@@ -4522,7 +4522,7 @@ msgid "goals.baseReach"
 msgstr "Base scenario"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:174
+#: src/components/goals/projection-card.tsx:184
 msgid "goals.legendBase"
 msgstr "Base scenario"
 
@@ -4581,7 +4581,7 @@ msgstr "below"
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:219
-#: src/components/goals/projection-card.tsx:390
+#: src/components/goals/projection-card.tsx:422
 msgid "goals.fallsShort"
 msgstr "Below target on this date"
 
@@ -5211,7 +5211,7 @@ msgid "performance.waitClose"
 msgstr "Choose a starting point once that month ends."
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:414
+#: src/components/goals/projection-card.tsx:453
 msgid "goals.targetTooFar"
 msgstr "Choose a target month within the next 60 years to calculate a monthly amount."
 
@@ -5525,8 +5525,8 @@ msgid "goals.scenario.conservative"
 msgstr "Conservative"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:151
-#: src/components/goals/projection-card.tsx:178
+#: src/components/goals/projection-card.tsx:161
+#: src/components/goals/projection-card.tsx:188
 msgid "goals.range"
 msgstr "Conservative to optimistic"
 
@@ -7041,7 +7041,8 @@ msgid "performance.fromFirst"
 msgstr "First purchase on {first} · Price changes through {end}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:329
+#: src/components/goals/projection-card.tsx:338
+#: src/components/goals/projection-card.tsx:378
 msgid "goals.table.reaches"
 msgstr "First reaches goal"
 
@@ -7227,8 +7228,8 @@ msgid "goals.target"
 msgstr "Goal"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:182
-#: src/components/goals/projection-card.tsx:306
+#: src/components/goals/projection-card.tsx:192
+#: src/components/goals/projection-card.tsx:316
 msgid "goals.legendGoal"
 msgstr "Goal"
 
@@ -8557,11 +8558,12 @@ msgstr "Native-currency price per unit. Manual prices apply to every month."
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:228
+#: src/components/goals/projection-card.tsx:433
 msgid "trial.required"
 msgstr "Needed per month"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:339
+#: src/components/goals/projection-card.tsx:348
 msgid "goals.table.needed"
 msgstr "Needed per month for {targetMonth}"
 
@@ -9106,7 +9108,7 @@ msgstr "Not enough history yet: a return needs a month that starts with a positi
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:91
 #: src/components/goals/goal-summary.tsx:106
-#: src/components/goals/projection-card.tsx:370
+#: src/components/goals/projection-card.tsx:392
 msgid "goals.notReached"
 msgstr "Not reached in 60 years"
 
@@ -9962,13 +9964,13 @@ msgid "goals.behind"
 msgstr "Projected balance below target in {targetMonth}."
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:191
+#: src/components/goals/projection-card.tsx:201
 msgid "goals.chartLabel"
 msgstr "Projected portfolio value per year under three real-return scenarios, with the goal as a horizontal line"
 
 #. js-lingui-explicit-id
 #: src/components/goals/goal-explorer.tsx:38
-#: src/components/goals/projection-card.tsx:160
+#: src/components/goals/projection-card.tsx:170
 msgid "goals.projectionTitle"
 msgstr "Projection"
 
@@ -10112,7 +10114,7 @@ msgstr "Reach it by (optional)"
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:87
 #: src/components/goals/goal-summary.tsx:102
-#: src/components/goals/projection-card.tsx:360
+#: src/components/goals/projection-card.tsx:382
 #: src/components/overview/headline-strip.tsx:257
 msgid "goals.reached"
 msgstr "Reached today"
@@ -10145,7 +10147,7 @@ msgid "brokerNotes.statusReady"
 msgstr "Ready"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:326
+#: src/components/goals/projection-card.tsx:335
 msgid "goals.table.return"
 msgstr "Real return"
 
@@ -10918,7 +10920,7 @@ msgid "contribute.noTargetsTitle"
 msgstr "Say what you want to own first"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:323
+#: src/components/goals/projection-card.tsx:332
 msgid "goals.table.scenario"
 msgstr "Scenario"
 
@@ -13054,7 +13056,8 @@ msgid "performance.colEndValue"
 msgstr "Value at month end"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:334
+#: src/components/goals/projection-card.tsx:343
+#: src/components/goals/projection-card.tsx:411
 msgid "goals.table.valueAt"
 msgstr "Value in {targetMonth}"
 
@@ -13696,7 +13699,7 @@ msgid "error.sessionExpired"
 msgstr "Your session expired. Sign in again."
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:422
+#: src/components/goals/projection-card.tsx:461
 msgid "goals.targetPast"
 msgstr "Your target month is {targetMonth}. Choose a future month to calculate a monthly amount."
 

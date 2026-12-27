@@ -92,7 +92,17 @@ function LegendSwatch({ kind }: { kind: "line" | "band" | "dashed" }) {
  * Where the planned contribution takes the portfolio under each real-return
  * scenario: the base case as a line, conservative to optimistic as a band.
  */
-export function ProjectionCard({ overview }: { overview: GoalOverview }) {
+export function ProjectionCard({
+  overview,
+}: {
+  overview: Pick<
+    GoalOverview,
+    "projection" | "displayCurrency" | "plannedMonthlyContribution"
+  > & {
+    goal: Pick<NonNullable<GoalOverview["goal"]>, "targetMonth"> | null;
+    contributions: Pick<GoalOverview["contributions"], "currentMonthKey">;
+  };
+}) {
   const { i18n } = useLingui();
   const projection = overview.projection;
   const goal = overview.goal;
@@ -155,7 +165,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="max-sm:px-4">
         <CardTitle>
           <Trans id="goals.projectionTitle">Projection</Trans>
         </CardTitle>
@@ -167,7 +177,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
           </Trans>
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5">
+      <CardContent className="space-y-5 max-sm:px-4">
         <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-xs text-muted-foreground">
           <li className="flex items-center gap-1.5">
             <LegendSwatch kind="line" />
@@ -315,47 +325,59 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
           </ComposedChart>
         </ChartContainer>
 
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>
-                  <Trans id="goals.table.scenario">Scenario</Trans>
-                </TableHead>
-                <TableHead className="text-right">
-                  <Trans id="goals.table.return">Real return</Trans>
-                </TableHead>
-                <TableHead>
-                  <Trans id="goals.table.reaches">First reaches goal</Trans>
-                </TableHead>
-                {dated ? (
-                  <>
-                    <TableHead className="text-right">
-                      <Trans id="goals.table.valueAt">
-                        Value in {targetMonth}
-                      </Trans>
-                    </TableHead>
-                    <TableHead className="text-right">
-                      <Trans id="goals.table.needed">
-                        Needed per month for {targetMonth}
-                      </Trans>
-                    </TableHead>
-                  </>
-                ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {projection.scenarios.map((entry) => (
-                <TableRow key={entry.scenario}>
-                  <TableCell className="font-medium">
-                    {scenarioLabel(entry.scenario)}
-                  </TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    <Trans id="goals.perYear">
-                      {formatPercentAxis(Number(entry.annualReturn))} a year
+        <Table className="max-lg:block">
+          <TableHeader className="max-lg:sr-only">
+            <TableRow>
+              <TableHead>
+                <Trans id="goals.table.scenario">Scenario</Trans>
+              </TableHead>
+              <TableHead className="text-right">
+                <Trans id="goals.table.return">Real return</Trans>
+              </TableHead>
+              <TableHead>
+                <Trans id="goals.table.reaches">First reaches goal</Trans>
+              </TableHead>
+              {dated ? (
+                <>
+                  <TableHead className="text-right">
+                    <Trans id="goals.table.valueAt">
+                      Value in {targetMonth}
                     </Trans>
-                  </TableCell>
-                  <TableCell className="tabular-nums">
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <Trans id="goals.table.needed">
+                      Needed per month for {targetMonth}
+                    </Trans>
+                  </TableHead>
+                </>
+              ) : null}
+            </TableRow>
+          </TableHeader>
+          <TableBody
+            data-striped="false"
+            className="max-lg:grid max-lg:grid-cols-1 max-lg:gap-4 lg:[&>tr:nth-child(even)]:bg-muted/30"
+          >
+            {projection.scenarios.map((entry) => (
+              <TableRow
+                key={entry.scenario}
+                className="max-lg:grid max-lg:grid-cols-2 max-lg:gap-x-2 max-lg:gap-y-1.5 max-lg:pb-4 max-lg:last:pb-0 max-lg:hover:bg-transparent max-lg:[&_td]:min-w-0 max-lg:[&_td]:p-0 max-lg:[&_td]:whitespace-normal max-lg:[&_td]:wrap-anywhere"
+              >
+                <TableCell className="font-medium">
+                  {scenarioLabel(entry.scenario)}
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  <Trans id="goals.perYear">
+                    {formatPercentAxis(Number(entry.annualReturn))} a year
+                  </Trans>
+                </TableCell>
+                <TableCell className="tabular-nums max-lg:col-span-2 max-lg:flex max-lg:flex-wrap max-lg:justify-between max-lg:gap-x-2">
+                  <span
+                    aria-hidden="true"
+                    className="text-muted-foreground lg:hidden"
+                  >
+                    <Trans id="goals.table.reaches">First reaches goal</Trans>
+                  </span>
+                  <span className="max-lg:ml-auto max-lg:text-right">
                     {entry.monthsToTarget === 0 ? (
                       <Trans id="goals.reached">Reached today</Trans>
                     ) : entry.reachMonth && entry.monthsToTarget ? (
@@ -372,42 +394,59 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
                         </Trans>
                       </span>
                     )}
-                  </TableCell>
-                  {dated ? (
-                    <>
-                      <TableCell
-                        className={cn(
-                          "text-right tabular-nums",
-                          entry.onTrack ? "text-gain" : undefined,
-                        )}
+                  </span>
+                </TableCell>
+                {dated ? (
+                  <>
+                    <TableCell
+                      className={cn(
+                        "text-right tabular-nums max-lg:col-span-2 max-lg:flex max-lg:flex-wrap max-lg:justify-between max-lg:gap-x-2",
+                        entry.onTrack ? "text-gain" : undefined,
+                      )}
+                    >
+                      <span
+                        className="text-muted-foreground lg:hidden"
+                        aria-hidden="true"
                       >
+                        <Trans id="goals.table.valueAt">
+                          Value in {targetMonth}
+                        </Trans>
+                      </span>
+                      <span className="max-lg:ml-auto">
                         {entry.valueAtTargetMonth
                           ? formatMoney(entry.valueAtTargetMonth, currency)
                           : "—"}
-                        {entry.monthsToTarget === 0 &&
-                        entry.onTrack === false ? (
-                          <span className="block text-xs font-medium text-caution">
-                            <Trans id="goals.fallsShort">
-                              Below target on this date
-                            </Trans>
-                          </span>
-                        ) : null}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
+                      </span>
+                      {entry.monthsToTarget === 0 && entry.onTrack === false ? (
+                        <span className="block w-full text-xs font-medium text-caution">
+                          <Trans id="goals.fallsShort">
+                            Below target on this date
+                          </Trans>
+                        </span>
+                      ) : null}
+                    </TableCell>
+                    <TableCell className="text-right tabular-nums max-lg:col-span-2 max-lg:flex max-lg:flex-wrap max-lg:justify-between max-lg:gap-x-2">
+                      <span
+                        className="text-muted-foreground lg:hidden"
+                        aria-hidden="true"
+                      >
+                        <Trans id="trial.required">Needed per month</Trans>
+                      </span>
+                      <span className="max-lg:ml-auto max-lg:font-semibold">
                         {entry.requiredMonthlyContribution
                           ? formatMoney(
                               entry.requiredMonthlyContribution,
                               currency,
                             )
                           : "—"}
-                      </TableCell>
-                    </>
-                  ) : null}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+                      </span>
+                    </TableCell>
+                  </>
+                ) : null}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
         {projection.monthsToTargetMonth !== null &&
         projection.monthsToTargetMonth > GOAL_MAX_YEARS * 12 ? (
           <p className="text-xs text-muted-foreground">

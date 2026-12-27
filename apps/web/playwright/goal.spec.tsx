@@ -88,3 +88,39 @@ test("distinguishes today's funded goal from a loss of purchasing power at the d
   await page.getByRole("tab", { name: "Withdrawals" }).click();
   await expect(page.getByLabel("Annual real return (%)")).toHaveValue("-12");
 });
+
+test("a narrow goal summary keeps deadline amounts in view with accessible table headers", async ({
+  mount,
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await mount(<GoalFixture loss summary locale="pt-BR" />);
+  const table = page.getByRole("table");
+  await expect(table.getByRole("columnheader")).toHaveCount(5);
+  const conservative = table
+    .getByRole("row")
+    .filter({ hasText: "Conservador" });
+  await expect(
+    conservative.getByText("Abaixo da meta nessa data"),
+  ).toBeVisible();
+  await expect(conservative.getByText(/1,06/)).toBeVisible();
+  const layout = await table.evaluate((el) => ({
+    tableOverflow: el.scrollWidth - el.clientWidth,
+    parentOverflow: el.parentElement
+      ? el.parentElement.scrollWidth - el.parentElement.clientWidth
+      : -1,
+    pageOverflow: document.documentElement.scrollWidth - innerWidth,
+  }));
+  expect(layout).toEqual({
+    tableOverflow: 0,
+    parentOverflow: 0,
+    pageOverflow: 0,
+  });
+  const report = await new AxeBuilder({ page }).include("table").analyze();
+  expect(report.violations).toEqual([]);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(
+    table.getByText("Aporte necessário", { exact: true }).first(),
+  ).toBeHidden();
+  await expect(table.getByRole("row")).toHaveCount(4);
+});
