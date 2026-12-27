@@ -5514,7 +5514,7 @@ msgid "cashHistory.confirm"
 msgstr "Confirmar estorno"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:119
+#: src/components/contribute/price-check.tsx:121
 msgid "prices.verify"
 msgstr "Confira os preços na corretora antes de comprar. A atualização das cotações mantém os preços manuais como foram informados."
 
@@ -6102,7 +6102,7 @@ msgid "settings.appearance.themeDefault"
 msgstr "Padrão"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:20
+#: src/components/contribute/price-check.tsx:21
 msgid "prices.delayed"
 msgstr "Cotação com atraso"
 
@@ -6812,12 +6812,12 @@ msgid "validation.importColumns"
 msgstr "Esperado ticker, quantidade e preço médio"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:98
+#: src/components/contribute/price-check.tsx:100
 msgid "prices.expiredCount"
 msgstr "Vencidas ({expired})"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:18
+#: src/components/contribute/price-check.tsx:19
 msgid "prices.expired"
 msgstr "Cotação em cache vencida"
 
@@ -8090,12 +8090,12 @@ msgid "nav.main"
 msgstr "Principal"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:92
+#: src/components/contribute/price-check.tsx:94
 msgid "prices.manualCount"
 msgstr "Manuais ({manual})"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:12
+#: src/components/contribute/price-check.tsx:13
 msgid "prices.manual"
 msgstr "Preço manual · sem data"
 
@@ -8125,7 +8125,7 @@ msgid "fxSource.manual"
 msgstr "Taxa manual"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:157
+#: src/components/contribute/price-check.tsx:166
 msgid "prices.manualFx"
 msgstr "Câmbio manual"
 
@@ -8260,7 +8260,7 @@ msgid "documentation.methodology"
 msgstr "Metodologia"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:104
+#: src/components/contribute/price-check.tsx:106
 msgid "prices.missingCount"
 msgstr "Sem preço ({missing})"
 
@@ -8744,13 +8744,13 @@ msgstr "Não"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: unchecked.length
-#: src/components/contribute/price-check.tsx:111
+#: src/components/contribute/price-check.tsx:113
 msgid "prices.historyCount"
 msgstr "Sem verificação de 12 meses ({0})"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: unchecked.join(", ")
-#: src/components/contribute/price-check.tsx:165
+#: src/components/contribute/price-check.tsx:174
 msgid "prices.history"
 msgstr "Falta a variação de preço em 12 meses de {0}. Não foi possível verificar se a queda justificaria pausar as compras desses ativos."
 
@@ -8943,7 +8943,7 @@ msgid "sizeCheck.noPositive"
 msgstr "Sem resultado positivo em aberto"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:140
+#: src/components/contribute/price-check.tsx:148
 msgid "prices.unavailable"
 msgstr "Sem preço"
 
@@ -9208,7 +9208,7 @@ msgstr "Mais antigas"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(days[0])
-#: src/components/contribute/price-check.tsx:84
+#: src/components/contribute/price-check.tsx:86
 msgid "prices.oldest"
 msgstr "Cotação mais antiga de {0}"
 
@@ -9933,7 +9933,7 @@ msgid "decision.news"
 msgstr "Preço ou notícias"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:78
+#: src/components/contribute/price-check.tsx:80
 msgid "prices.used"
 msgstr "Preços usados"
 
@@ -10271,7 +10271,7 @@ msgid "allocation.reviewFairValueRef"
 msgstr "Link de referência"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:159
+#: src/components/contribute/price-check.tsx:168
 msgid "prices.spot"
 msgstr "Câmbio de referência"
 
@@ -10297,12 +10297,12 @@ msgid "allocation.finderRefreshAll"
 msgstr "Atualizar tudo"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:197
+#: src/components/contribute/price-check.tsx:206
 msgid "prices.failed"
 msgstr "Não foi possível atualizar. O plano ainda usa os preços anteriores."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:190
+#: src/components/contribute/price-check.tsx:199
 msgid "prices.refresh"
 msgstr "Atualizar preços"
 
@@ -12746,7 +12746,7 @@ msgid "contribute.updatedOutside"
 msgstr "Atualizei à parte"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/price-check.tsx:188
+#: src/components/contribute/price-check.tsx:197
 msgid "prices.updating"
 msgstr "Atualizando…"
 
@@ -12763,7 +12763,7 @@ msgstr "Ações dos EUA, com dividendos e dólar"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatPreciseMoney(fx, "BRL")
-#: src/components/contribute/price-check.tsx:152
+#: src/components/contribute/price-check.tsx:161
 msgid "prices.fx"
 msgstr "US$ 1 = {0}"
 

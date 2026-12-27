@@ -24,6 +24,17 @@ test("the price check separates missing, manual, expired and unchecked inputs", 
   await expect(page.getByText(/Expired cache/)).toBeVisible();
   await expect(page.getByText(/Manual rate/)).toBeVisible();
   await expect(page.locator("dt")).toHaveCount(13);
+  const prices = page.getByRole("region", { name: "Prices used" });
+  await page.keyboard.press("Tab");
+  await expect(prices).toBeFocused();
+  await page.keyboard.press("End");
+  await expect
+    .poll(() => prices.evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(0);
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("button", { name: "Refresh prices" }),
+  ).toBeFocused();
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
