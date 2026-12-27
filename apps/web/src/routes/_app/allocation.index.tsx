@@ -576,14 +576,7 @@ function AllocationPage() {
             </Link>
           </Button>
           <TargetsEditorButton data={allocation.data} onSaved={refresh} />
-          {allocation.data ? (
-            <SizeCheckButton
-              rows={allocation.data.rows}
-              displayCurrency={allocation.data.summary.displayCurrency}
-              usdBrlRate={allocation.data.fx.usdBrlRate}
-              soldThisMonthBrl={allocation.data.sales.exemptSoldThisMonthBrl}
-            />
-          ) : null}
+          {allocation.data ? <SizeCheckButton data={allocation.data} /> : null}
           <AllocationDeepFinderButton
             rows={allocation.data?.rows ?? []}
             categories={categoryOptions}

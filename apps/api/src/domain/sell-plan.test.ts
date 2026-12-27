@@ -183,3 +183,62 @@ describe("planTrims", () => {
     ).toEqual([]);
   });
 });
+
+describe("diluting an oversized holding with deposits", () => {
+  it("uses the same destination as the sale scenario and includes cash in the book", () => {
+    expect(plan([row()], { monthlyContribution: "5000" }).withoutSales).toEqual(
+      [
+        {
+          ticker: "ITUB3",
+          amount: "120000.00",
+          months: "24",
+          fillBefore: "2.4",
+          weight: "0.06000000",
+          destination: "0.03750000",
+        },
+      ],
+    );
+  });
+  it("rounds the required amount and the elapsed deposits up, in either currency", () => {
+    // 12,000.01 / 9% - 100,000 = 33,333.444… . Three deposits fall short.
+    for (const displayCurrency of ["BRL", "USD"] as const) {
+      const result = plan(
+        [row({ target: "0.06", fill: "2.00000167", marketValue: "12000.01" })],
+        {
+          portfolioValue: "100000",
+          monthlyContribution: "11111.14",
+          displayCurrency,
+        },
+      );
+      expect(result.withoutSales[0]).toMatchObject({
+        amount: "33333.45",
+        months: "4",
+      });
+    }
+  });
+  it("works without a budget, a tradable unit or any tax room", () => {
+    const result = plan(
+      [row({ marketPrice: null }), row({ ticker: "SECOND3" })],
+      { soldThisMonthBrl: "20000", monthlyContribution: "0" },
+    );
+    expect(result.trims).toEqual([]);
+    expect(result.withoutSales).toHaveLength(2);
+    expect(result.withoutSales[0]).toMatchObject({
+      amount: "120000.00",
+      months: null,
+    });
+  });
+  it("does not suggest liquidating fixed income by fictitious units", () => {
+    const result = plan([row({ assetClass: "fixed_income", ticker: "LCI" })]);
+    expect(result.trims).toEqual([]);
+    expect(result.withoutSales).toHaveLength(1);
+  });
+  it("suppresses both alternatives if a holding is unpriced or the target is zero", () => {
+    for (const rows of [
+      [row(), row({ ticker: "OTHER3", marketValue: null })],
+      [row({ target: "0" })],
+    ]) {
+      expect(plan(rows)).toMatchObject({ trims: [], withoutSales: [] });
+    }
+  });
+});
