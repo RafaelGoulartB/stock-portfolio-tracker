@@ -15,6 +15,7 @@ import {
   ZERO,
 } from "../lib/decimal";
 import { targetFill } from "./plan-position";
+import { convertMoney, tradeCashTotal } from "./positions";
 
 /**
  * Contribution planner: fill the emptiest.
@@ -746,5 +747,66 @@ export function planContribution(input: ContributionInput): ContributionPlan {
         ? formatDecimal(distance(heldBefore, targets), RATIO_PLACES)
         : null,
     distanceAfter: formatDecimal(distance(heldAfter, targets), RATIO_PLACES),
+  };
+}
+
+/** Compare a broker fill with a frozen order using the ledger's money rules. */
+export function compareOrderCost(input: {
+  planned: string;
+  currency: Currency;
+  displayCurrency: Currency;
+  quantity: string;
+  price: string;
+  fees: string;
+  usdBrlRate: string | null;
+}) {
+  const native = tradeCashTotal({ ...input, side: "buy" });
+  const converted =
+    input.currency === input.displayCurrency
+      ? native
+      : input.usdBrlRate
+        ? convertMoney(
+            native,
+            input.currency,
+            input.displayCurrency,
+            input.usdBrlRate,
+          )
+        : null;
+  return {
+    native,
+    converted,
+    difference:
+      converted === null
+        ? null
+        : formatDecimal(
+            sub(toDecimal(converted), toDecimal(input.planned)),
+            MONEY_PLACES,
+          ),
+  };
+}
+
+/**
+ * Compare actual purchases to the fresh deposit. A skipped order may have
+ * been imported elsewhere, so do not guess when any receipt is absent.
+ * A higher cost can never authorize a new or larger withdrawal.
+ */
+export function reconcileCash(
+  fresh: string,
+  receipts: readonly (string | null)[],
+  withdrawalLimit: string | null,
+) {
+  if (!receipts.length || receipts.some((value) => value === null)) return null;
+  const left =
+    toDecimal(fresh) - sum(receipts.map((amount) => toDecimal(amount ?? "0")));
+  const result = formatDecimal(left, MONEY_PLACES);
+  const withdrawal = withdrawalLimit !== null;
+  const shortfall = max(ZERO, -left - toDecimal(withdrawalLimit ?? "0"));
+  const canApply = withdrawal ? left < ZERO && shortfall === ZERO : left > ZERO;
+  return {
+    remaining: result,
+    shortfall: formatDecimal(shortfall, MONEY_PLACES),
+    suggested: canApply
+      ? formatDecimal(withdrawal ? -left : left, MONEY_PLACES)
+      : null,
   };
 }

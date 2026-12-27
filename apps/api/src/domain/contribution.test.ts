@@ -3,7 +3,9 @@ import {
   type ContributionAsset,
   type ContributionInput,
   type ContributionPlan,
+  compareOrderCost,
   planContribution,
+  reconcileCash,
 } from "./contribution";
 
 function asset(
@@ -671,5 +673,73 @@ describe("using existing cash", () => {
       });
       expect(result.cashUsed).toBe(usdBrlRate ? "279.99" : "0.00");
     }
+  });
+});
+
+describe("actual order cost", () => {
+  const fill = {
+    currency: "USD" as const,
+    displayCurrency: "BRL" as const,
+    quantity: "1.1",
+    price: "99.997",
+    fees: "1.23",
+    planned: "550.00",
+    usdBrlRate: "5.1",
+  };
+  it("counts fees and converts the same rounded total as monthly contributions", () => {
+    expect(compareOrderCost(fill)).toEqual({
+      native: "111.23",
+      converted: "567.27",
+      difference: "17.27",
+    });
+    expect(
+      compareOrderCost({
+        ...fill,
+        displayCurrency: "USD",
+        planned: "112",
+        usdBrlRate: null,
+      }),
+    ).toMatchObject({ converted: "111.23", difference: "-0.77" });
+    expect(
+      compareOrderCost({
+        ...fill,
+        currency: "BRL",
+        displayCurrency: "USD",
+        planned: "21",
+      }),
+    ).toMatchObject({ converted: "21.81", difference: "0.81" });
+  });
+  it("never infers an actual FX rate from the planned price", () => {
+    expect(compareOrderCost({ ...fill, usdBrlRate: null })).toEqual({
+      native: "111.23",
+      converted: null,
+      difference: null,
+    });
+  });
+});
+
+describe("remaining cash after fills", () => {
+  it("uses receipts rather than planned prices and waits for all of them", () => {
+    expect(reconcileCash("5000", ["2539.63"], null)).toMatchObject({
+      suggested: "2460.37",
+      remaining: "2460.37",
+    });
+    expect(reconcileCash("5000", ["2539.63", null], null)).toBeNull();
+    expect(reconcileCash("5000", [], null)).toBeNull();
+  });
+  it("never suggests a debit on a deposit line or a larger debit than agreed", () => {
+    expect(reconcileCash("100", ["85", "55"], null)).toMatchObject({
+      suggested: null,
+      shortfall: "40.00",
+    });
+    expect(reconcileCash("100", ["85", "55"], "39.99")).toMatchObject({
+      suggested: null,
+      shortfall: "0.01",
+    });
+    expect(reconcileCash("100", ["85", "55"], "50")).toMatchObject({
+      suggested: "40.00",
+      remaining: "-40.00",
+    });
+    expect(reconcileCash("100", ["90"], "50")?.suggested).toBeNull();
   });
 });

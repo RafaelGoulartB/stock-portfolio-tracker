@@ -11,6 +11,7 @@ import {
 import type { usePortfolioQueryInput } from "@/lib/allocation-query";
 import { formatMoney, formatTradeDate } from "@/lib/format";
 import { usePortfolioRefresh } from "@/lib/use-portfolio-refresh";
+import { reconcileCash } from "../../../../api/src/domain/contribution";
 import { CashLine } from "./cash-line";
 import {
   type ContributionDraft,
@@ -46,6 +47,15 @@ export function ContributionChecklist({
     (draft.cash?.status === "skipped" ? 1 : 0);
   const recorded = doneCount - skipped;
   const cash = draft.cash;
+  const funds = reconcileCash(
+    draft.amount,
+    draft.orders.map((order) =>
+      order.status === "recorded"
+        ? (order.receipt?.displayAmount ?? null)
+        : null,
+    ),
+    cash?.expectedBalanceBrl !== undefined ? cash.amount : null,
+  );
 
   return (
     <Card>
@@ -90,8 +100,8 @@ export function ContributionChecklist({
               isPending={() => isPending(order.id)}
               onSkip={() => onStatus(order.id, "skipped")}
               onUndoSkip={() => onStatus(order.id, "pending")}
-              onRecorded={async () => {
-                onStatus(order.id, "recorded");
+              onRecorded={async (receipt) => {
+                onStatus(order.id, "recorded", receipt);
                 await refresh();
               }}
             />
@@ -100,6 +110,7 @@ export function ContributionChecklist({
             <CashLine
               key={cash.id}
               cash={cash}
+              funds={funds}
               displayCurrency={draft.displayCurrency}
               queryInput={queryInput}
               isPending={() => isPending(cash.id)}
@@ -107,6 +118,18 @@ export function ContributionChecklist({
             />
           ) : null}
         </ul>
+        {funds && Number(funds.shortfall) > 0 ? (
+          <p
+            role="alert"
+            className="rounded-lg border border-caution/40 p-3 text-sm"
+          >
+            <Trans id="contribute.shortfall">
+              Recorded purchases exceed the available amount by{" "}
+              {formatMoney(funds.shortfall, draft.displayCurrency)}. Check the
+              amounts and how you funded the difference.
+            </Trans>
+          </p>
+        ) : null}
         <div className="flex justify-end border-t pt-4">
           <Button
             type="button"

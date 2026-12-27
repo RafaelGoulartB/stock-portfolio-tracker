@@ -1,7 +1,10 @@
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { positiveDecimal } from "@portifolio-tracker/shared";
+import {
+  nonNegativeDecimal,
+  positiveDecimal,
+} from "@portifolio-tracker/shared";
 import { Check } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
@@ -11,15 +14,17 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { trpc } from "@/lib/api";
-import { formatMoney, formatQuantity } from "@/lib/format";
-import { ledgerToday } from "@/lib/ledger-day";
 import {
-  formatDecimalInput,
-  multiplyToCents,
-  parseDecimalInput,
-} from "@/lib/numeric-input";
+  formatMoney,
+  formatQuantity,
+  formatSignedMoney,
+  formatTradeDate,
+} from "@/lib/format";
+import { ledgerToday } from "@/lib/ledger-day";
+import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
 import { createTradeErrorMessage, isAlreadyRecorded } from "@/lib/trpcErrors";
-import type { DraftOrder } from "./draft";
+import { compareOrderCost } from "../../../../api/src/domain/contribution";
+import type { DraftOrder, DraftReceipt } from "./draft";
 
 /** Longest note a trade stores. */
 const NOTE_MAX = 280;
@@ -46,7 +51,7 @@ export function RecordOrder({
 }: {
   order: DraftOrder;
   displayCurrency: "BRL" | "USD";
-  onRecorded: () => Promise<void>;
+  onRecorded: (receipt?: DraftReceipt) => Promise<void>;
   onSkip: () => void;
   onUndoSkip: () => void;
   isPending: () => boolean;
@@ -60,8 +65,10 @@ export function RecordOrder({
     formatDecimalInput(order.price, i18n.locale),
   );
   const [tradedAt, setTradedAt] = useState(() => ledgerToday());
+  const [feeText, setFeeText] = useState("");
+  const [rateText, setRateText] = useState("");
   const create = trpc.transactions.create.useMutation({
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       toast.success(
         i18n._(
           t({
@@ -70,9 +77,25 @@ export function RecordOrder({
           }),
         ),
       );
-      await onRecorded();
+      const paid = compareOrderCost({
+        ...result,
+        planned: order.amount,
+        displayCurrency,
+      });
+      await onRecorded(
+        positiveDecimal.safeParse(result.total).success
+          ? {
+              amount: result.total,
+              date: result.tradedAt,
+              displayAmount: nonNegativeDecimal.safeParse(paid.converted)
+                .success
+                ? (paid.converted ?? undefined)
+                : undefined,
+            }
+          : undefined,
+      );
     },
-    onError: async (error) => {
+    onError: (error) => {
       if (!isAlreadyRecorded(error)) {
         toast.error(createTradeErrorMessage(error));
         return;
@@ -85,15 +108,37 @@ export function RecordOrder({
           }),
         ),
       );
-      await onRecorded();
     },
   });
   const quantity = positive(quantityText);
   const price = positive(priceText);
+  const fees = feeText.trim() === "" ? "0" : parseDecimalInput(feeText);
+  const invalidFees = !nonNegativeDecimal.safeParse(fees).success;
+  const rate = positive(rateText);
+  const invalidRate = rateText.trim() !== "" && !rate;
+  const cost =
+    quantity && price && fees && !invalidFees && !invalidRate
+      ? compareOrderCost({
+          planned: order.amount,
+          currency: order.currency,
+          displayCurrency,
+          quantity,
+          price,
+          fees,
+          usdBrlRate: rate,
+        })
+      : null;
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    if (!isPending() || quantity === null || price === null || create.isPending)
+    if (
+      !isPending() ||
+      !cost ||
+      !fees ||
+      quantity === null ||
+      price === null ||
+      create.isPending
+    )
       return;
 
     create.mutate({
@@ -104,7 +149,8 @@ export function RecordOrder({
       side: "buy",
       quantity,
       price,
-      fees: "0",
+      fees,
+      usdBrlRate: rate ?? undefined,
       tradedAt,
       notes: order.reason.slice(0, NOTE_MAX),
     });
@@ -134,7 +180,14 @@ export function RecordOrder({
         {order.status === "recorded" ? (
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
             <Check className="size-4 text-gain" aria-hidden="true" />
-            <Trans id="contribute.statusRecorded">Recorded</Trans>
+            {order.receipt ? (
+              <span>
+                {formatMoney(order.receipt.amount, order.currency)} ·{" "}
+                {formatTradeDate(order.receipt.date)}
+              </span>
+            ) : (
+              <Trans id="contribute.statusRecorded">Recorded</Trans>
+            )}
           </span>
         ) : order.status === "skipped" ? (
           <Button
@@ -222,20 +275,98 @@ export function RecordOrder({
             <Button
               type="submit"
               size="sm"
-              disabled={quantity === null || price === null || create.isPending}
+              disabled={!cost || create.isPending}
             >
               <Trans id="contribute.record">Record</Trans>
             </Button>
           </div>
-          {quantity !== null && price !== null ? (
-            <p className="col-span-full text-xs text-muted-foreground tabular-nums">
-              <Trans id="contribute.orderTotal">
-                Total{" "}
-                {formatMoney(multiplyToCents(quantity, price), order.currency)},
-                without brokerage. Import the broker note instead if you have
-                it.
+          <details className="col-span-full text-xs">
+            <summary className="w-fit cursor-pointer rounded-sm font-medium text-muted-foreground focus-visible:outline-ring">
+              <Trans id="contribute.costs">Broker fees and exchange rate</Trans>
+            </summary>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs" htmlFor={`${id}-fees`}>
+                  <Trans id="contribute.fees">Fees in {order.currency}</Trans>
+                </Label>
+                <Input
+                  className="h-9"
+                  id={`${id}-fees`}
+                  value={feeText}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="0"
+                  aria-invalid={invalidFees}
+                  onChange={(event) => setFeeText(event.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs" htmlFor={`${id}-fx`}>
+                  <Trans id="contribute.brokerRate">BRL per USD</Trans>
+                </Label>
+                <Input
+                  className="h-9"
+                  id={`${id}-fx`}
+                  value={rateText}
+                  inputMode="decimal"
+                  autoComplete="off"
+                  placeholder="—"
+                  aria-invalid={invalidRate}
+                  onChange={(event) => setRateText(event.target.value)}
+                />
+              </div>
+            </div>
+            <p className="mt-2 text-muted-foreground">
+              <Trans id="contribute.rateHint">
+                Enter the actual rate once, without repeating exchange costs in
+                fees. Leave blank to let the ledger look up the reference rate
+                for this date.
               </Trans>
             </p>
+          </details>
+          {invalidFees || invalidRate ? (
+            <p role="alert" className="col-span-full text-xs text-destructive">
+              <Trans id="contribute.invalidCosts">
+                Check fees and FX. Fees can be zero and the optional rate must
+                be positive.
+              </Trans>
+            </p>
+          ) : null}
+          {cost ? (
+            <div className="col-span-full space-y-1 text-xs text-muted-foreground tabular-nums">
+              <p>
+                <Trans id="contribute.actualCost">
+                  Total with fees {formatMoney(cost.native, order.currency)}
+                </Trans>
+                {order.currency !== displayCurrency && cost.converted ? (
+                  <> · {formatMoney(cost.converted, displayCurrency)}</>
+                ) : null}
+                {cost.difference !== null && Number(cost.difference) !== 0 ? (
+                  <>
+                    {" "}
+                    ·{" "}
+                    <Trans id="contribute.costDifference">
+                      {formatSignedMoney(cost.difference, displayCurrency)} vs
+                      plan
+                    </Trans>
+                  </>
+                ) : null}
+              </p>
+              {Number(cost.difference) > 0 ? (
+                <p role="status" className="text-caution">
+                  <Trans id="contribute.checkRemaining">
+                    This costs more than planned. Check what remains before
+                    placing other orders.
+                  </Trans>
+                </p>
+              ) : null}
+              <p>
+                <Trans id="contribute.brokerNoteInstead">
+                  If you import a broker note for this purchase, skip this line
+                  to avoid recording it twice.
+                </Trans>
+              </p>
+            </div>
           ) : null}
         </form>
       ) : null}

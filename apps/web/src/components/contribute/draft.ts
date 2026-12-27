@@ -12,7 +12,11 @@ const DRAFT_KEY_PREFIX = "portfolio.contribution.draft.v2.";
 
 const statusSchema = z.enum(["pending", "recorded", "skipped"]);
 
-const receiptSchema = z.object({ amount: positiveDecimal, date: isoDate });
+const receiptSchema = z.object({
+  amount: positiveDecimal,
+  date: isoDate,
+  displayAmount: nonNegativeDecimal.optional(),
+});
 export type DraftReceipt = z.infer<typeof receiptSchema>;
 
 const draftOrderSchema = z.object({

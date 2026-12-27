@@ -2716,6 +2716,12 @@ msgstr ""
 #~ msgid "sizeCheck.open"
 #~ msgstr "Oversized"
 
+#. placeholder {0}: formatMoney(multiplyToCents(quantity, price), order.currency)
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:232
+#~ msgid "contribute.orderTotal"
+#~ msgstr "Total {0}, without brokerage. Import the broker note instead if you have it."
+
 #. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
@@ -2954,7 +2960,7 @@ msgstr "{0} realized."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: order.ticker
-#: src/components/contribute/record-order.tsx:67
+#: src/components/contribute/record-order.tsx:74
 msgid "contribute.recorded"
 msgstr "{0} recorded"
 
@@ -2986,8 +2992,14 @@ msgid "sizeCheck.units"
 msgstr "{0} units · {1}"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: formatSignedMoney(cost.difference, displayCurrency)
+#: src/components/contribute/record-order.tsx:348
+msgid "contribute.costDifference"
+msgstr "{0} vs plan"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: order.ticker
-#: src/components/contribute/record-order.tsx:82
+#: src/components/contribute/record-order.tsx:105
 msgid "contribute.alreadyRecorded"
 msgstr "{0} was already recorded with other values. Check it in Transactions."
 
@@ -3666,7 +3678,7 @@ msgid "allocation.rowMenu"
 msgstr "Actions for {0}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:158
+#: src/components/contribute/cash-line.tsx:192
 msgid "contribute.cashActual"
 msgstr "Actual amount in {displayCurrency}"
 
@@ -3716,7 +3728,7 @@ msgid "transactions.addRow"
 msgstr "Add row"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:204
+#: src/components/contribute/cash-line.tsx:238
 msgid "contribute.cashAction"
 msgstr "Add to cash"
 
@@ -4186,6 +4198,11 @@ msgid "goals.baseReach"
 msgstr "Base scenario reaches it"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/cash-line.tsx:159
+msgid "contribute.reconcile"
+msgstr "Based on the recorded purchases and exchange rates"
+
+#. js-lingui-explicit-id
 #: src/lib/display-labels.ts:26
 msgid "fxSource.bcbPtax"
 msgstr "BCB PTAX (Banco Central do Brasil)"
@@ -4356,6 +4373,11 @@ msgid "currency.brl"
 msgstr "BRL — Real"
 
 #. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:305
+msgid "contribute.brokerRate"
+msgstr "BRL per USD"
+
+#. js-lingui-explicit-id
 #: src/components/transactions/broker-note-list.tsx:124
 msgid "brokerNotes.colBroker"
 msgstr "Broker"
@@ -4364,6 +4386,11 @@ msgstr "Broker"
 #: src/components/income-tax/record-dialogs.tsx:293
 msgid "incomeTax.profile.broker"
 msgstr "Broker"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:285
+msgid "contribute.costs"
+msgstr "Broker fees and exchange rate"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-list.tsx:336
@@ -4530,7 +4557,7 @@ msgid "assetClass.cash"
 msgstr "Cash"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:113
+#: src/components/contribute/cash-line.tsx:116
 msgid "contribute.cashTitle"
 msgstr "Cash"
 
@@ -4547,7 +4574,7 @@ msgstr "Cash and fixed income are not part of this comparison. No side discounts
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(multiplyToCents(amount, rate), "BRL")
 #. placeholder {1}: formatQuantity(rate)
-#: src/components/contribute/cash-line.tsx:231
+#: src/components/contribute/cash-line.tsx:265
 msgid "contribute.cashConverted"
 msgstr "Cash balance changes by {0} at {1} BRL per USD."
 
@@ -4599,7 +4626,7 @@ msgid "contribute.customCash"
 msgstr "Cash target skipped this time"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:89
+#: src/components/contribute/cash-line.tsx:92
 msgid "contribute.cashRecorded"
 msgstr "Cash updated"
 
@@ -4714,7 +4741,7 @@ msgid "brokerNotes.recheck"
 msgstr "Check again"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:61
+#: src/components/contribute/checklist.tsx:71
 msgid "contribute.checklistReview"
 msgstr "Check and record your investments"
 
@@ -4722,6 +4749,11 @@ msgstr "Check and record your investments"
 #: src/components/allocation/size-check.tsx:48
 msgid "sizeCheck.concentration"
 msgstr "Check concentration"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:329
+msgid "contribute.invalidCosts"
+msgstr "Check fees and FX. Fees can be zero and the optional rate must be positive."
 
 #. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:527
@@ -4765,7 +4797,7 @@ msgid "brokerNotes.checking"
 msgstr "Checking the notes against your trades…"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:58
+#: src/components/contribute/checklist.tsx:68
 #: src/components/overview/contribute-card.tsx:63
 msgid "contribute.finished"
 msgstr "Checklist complete"
@@ -5480,8 +5512,8 @@ msgid "incomeTax.sales.date"
 msgstr "Date"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:174
-#: src/components/contribute/record-order.tsx:200
+#: src/components/contribute/cash-line.tsx:208
+#: src/components/contribute/record-order.tsx:253
 msgid "contribute.date"
 msgstr "Date"
 
@@ -5690,7 +5722,7 @@ msgid "deepFinder.directionFilter"
 msgstr "Direction"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:120
+#: src/components/contribute/checklist.tsx:143
 msgid "contribute.abandon"
 msgstr "Discard this plan"
 
@@ -5787,7 +5819,7 @@ msgid "login.noAccount"
 msgstr "Don't have an account yet?"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:163
+#: src/components/contribute/record-order.tsx:216
 msgid "contribute.byValueDone"
 msgstr "Done"
 
@@ -5950,12 +5982,12 @@ msgid "allocation.invalidPercent"
 msgstr "Enter a percentage, e.g. 1,5 or -20"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:212
+#: src/components/contribute/cash-line.tsx:246
 msgid "contribute.invalidWithdrawal"
 msgstr "Enter a positive amount up to {planned} with at most two decimals."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:217
+#: src/components/contribute/cash-line.tsx:251
 #: src/components/overview/contribute-card.tsx:159
 #: src/routes/_app/contribute.tsx:313
 #: src/routes/_app/contribute.tsx:424
@@ -5991,6 +6023,11 @@ msgstr "Enter an amount to compare your holdings with your targets."
 #: src/routes/_app/transactions.tsx:901
 msgid "transactions.bookHint"
 msgstr "Enter average cost and quantity for many tickers at once, or import a CSV/TXT. Each row becomes a buy on the opening date."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:320
+msgid "contribute.rateHint"
+msgstr "Enter the actual rate once, without repeating exchange costs in fees. Leave blank to let the ledger look up the reference rate for this date."
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:1310
@@ -6281,6 +6318,12 @@ msgid "transactions.feesHint"
 msgstr "Fees are added to a buy and subtracted from a sell."
 
 #. js-lingui-explicit-id
+#. placeholder {0}: order.currency
+#: src/components/contribute/record-order.tsx:290
+msgid "contribute.fees"
+msgstr "Fees in {0}"
+
+#. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:549
 msgid "incomeTax.monthly.fii"
 msgstr "FII"
@@ -6411,7 +6454,7 @@ msgid "validation.fixedIncomeNoSell"
 msgstr "Fixed income cannot be sold as a trade"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:153
+#: src/components/contribute/record-order.tsx:206
 msgid "contribute.byValueHint"
 msgstr "Fixed income has no unit price. After investing, update its value in Allocation, or register a new balance in Transactions."
 
@@ -6482,7 +6525,7 @@ msgid "allocation.freeOrder"
 msgstr "Free order"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:111
+#: src/components/contribute/cash-line.tsx:114
 #: src/components/contribute/plan-summary.tsx:87
 msgid "contribute.existing"
 msgstr "From existing cash"
@@ -6797,6 +6840,11 @@ msgstr "If a position has no historical price, it is carried at its remaining co
 #: src/components/risk/stress-card.tsx:43
 msgid "risk.stressTitle"
 msgstr "If the market falls hard"
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:364
+msgid "contribute.brokerNoteInstead"
+msgstr "If you import a broker note for this purchase, skip this line to avoid recording it twice."
 
 #. js-lingui-explicit-id
 #: src/components/transactions/book-holdings-panel.tsx:253
@@ -8644,7 +8692,7 @@ msgid "overview.exposureTitle"
 msgstr "Plan and reality"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:118
+#: src/components/contribute/checklist.tsx:141
 msgid "contribute.finish"
 msgstr "Plan another contribution"
 
@@ -8662,7 +8710,7 @@ msgstr "Plan deposit"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(draft.createdAt)
 #. placeholder {1}: formatMoney(draft.amount, draft.displayCurrency)
-#: src/components/contribute/checklist.tsx:74
+#: src/components/contribute/checklist.tsx:84
 msgid "contribute.planProgress"
 msgstr "Plan from {0} with {1} in new money. Confirm only completed transactions. {doneCount} of {total} items reviewed."
 
@@ -8679,7 +8727,7 @@ msgid "contribute.tradeNote"
 msgstr "Planned contribution: from {0} to {1} of the target."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:122
+#: src/components/contribute/cash-line.tsx:125
 msgid "contribute.creditPlanned"
 msgstr "Planned deposit of {planned}"
 
@@ -8689,7 +8737,7 @@ msgid "goals.monthlyContribution"
 msgstr "Planned monthly contribution"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:118
+#: src/components/contribute/cash-line.tsx:121
 msgid "contribute.debitPlanned"
 msgstr "Planned withdrawal of up to {planned}"
 
@@ -8702,7 +8750,7 @@ msgstr "Planned: {0}"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatQuantity(order.units)
 #. placeholder {1}: formatMoney(order.amount, displayCurrency)
-#: src/components/contribute/record-order.tsx:127
+#: src/components/contribute/record-order.tsx:173
 msgid "contribute.plannedOrder"
 msgstr "Planned: {0} for about {1}"
 
@@ -8859,7 +8907,7 @@ msgstr "Price"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: order.currency
-#: src/components/contribute/record-order.tsx:187
+#: src/components/contribute/record-order.tsx:240
 msgid "contribute.price"
 msgstr "Price in {0}"
 
@@ -8984,7 +9032,7 @@ msgid "allocation.valueQuotedTooltip"
 msgstr "Quantity × market price"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:174
+#: src/components/contribute/record-order.tsx:227
 msgid "contribute.quantity"
 msgstr "Quantity bought"
 
@@ -9110,7 +9158,7 @@ msgid "documentation.formula.realizedPnl"
 msgstr "realized P&L = quantity × sale price - fees - released cost"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/record-order.tsx:227
+#: src/components/contribute/record-order.tsx:280
 msgid "contribute.record"
 msgstr "Record"
 
@@ -9130,12 +9178,12 @@ msgid "splits.recordSuggestion"
 msgstr "Record it"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:245
+#: src/components/contribute/cash-line.tsx:279
 msgid "contribute.creditHint"
 msgstr "Record only new money actually added to cash. This counts toward your monthly contribution."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:240
+#: src/components/contribute/cash-line.tsx:274
 msgid "contribute.debitHint"
 msgstr "Record only what you already withdrew to fund these orders. This reduces cash and offsets purchases in the monthly total."
 
@@ -9150,15 +9198,21 @@ msgid "splits.record"
 msgstr "Record split"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:202
+#: src/components/contribute/cash-line.tsx:236
 msgid "contribute.debitAction"
 msgstr "Record withdrawal"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:137
-#: src/components/contribute/record-order.tsx:137
+#: src/components/contribute/cash-line.tsx:140
+#: src/components/contribute/record-order.tsx:189
 msgid "contribute.statusRecorded"
 msgstr "Recorded"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(funds.shortfall, draft.displayCurrency)
+#: src/components/contribute/checklist.tsx:126
+msgid "contribute.shortfall"
+msgstr "Recorded purchases exceed the available amount by {0}. Check the amounts and how you funded the difference."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/targets-editor.tsx:458
@@ -9849,7 +9903,7 @@ msgid "performance.manualRateMissing"
 msgstr "Set a manual USD/BRL rate in the settings to consolidate this history."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:225
+#: src/components/contribute/cash-line.tsx:259
 msgid "contribute.cashMissingRate"
 msgstr "Set a USD/BRL rate before recording cash."
 
@@ -10077,9 +10131,9 @@ msgid "allocation.columnsSizing"
 msgstr "Sizing and holdings"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:194
-#: src/components/contribute/record-order.tsx:160
-#: src/components/contribute/record-order.tsx:220
+#: src/components/contribute/cash-line.tsx:228
+#: src/components/contribute/record-order.tsx:213
+#: src/components/contribute/record-order.tsx:273
 msgid "contribute.skip"
 msgstr "Skip"
 
@@ -10446,6 +10500,11 @@ msgid "incomeTax.cash.rateUnavailable"
 msgstr "The 31 December rate is not available yet."
 
 #. js-lingui-explicit-id
+#: src/components/contribute/cash-line.tsx:178
+msgid "contribute.directionChanged"
+msgstr "The actual purchases do not match this planned cash movement. Skip it if it did not happen."
+
+#. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:602
 msgid "documentation.comparisons.periodViewsDescription"
 msgstr "The app compares today's open quantity at today's price with that same quantity at the baseline close. This isolates price movement and is not the realized performance of trades made during the period."
@@ -10720,6 +10779,11 @@ msgstr "This cash operation was reversed or recorded with different values. Chec
 #: src/components/income-tax/record-dialogs.tsx:276
 msgid "incomeTax.profile.cnpjInvalid"
 msgstr "This CNPJ is not valid."
+
+#. js-lingui-explicit-id
+#: src/components/contribute/record-order.tsx:357
+msgid "contribute.checkRemaining"
+msgstr "This costs more than planned. Check what remains before placing other orders."
 
 #. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:65
@@ -11068,15 +11132,15 @@ msgid "allocation.total"
 msgstr "Total"
 
 #. js-lingui-explicit-id
-#. placeholder {0}: formatMoney(multiplyToCents(quantity, price), order.currency)
-#: src/components/contribute/record-order.tsx:232
-msgid "contribute.orderTotal"
-msgstr "Total {0}, without brokerage. Import the broker note instead if you have it."
-
-#. js-lingui-explicit-id
 #: src/components/allocation/asset-movements.tsx:119
 msgid "allocation.detailTotalResult"
 msgstr "Total result"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(cost.native, order.currency)
+#: src/components/contribute/record-order.tsx:338
+msgid "contribute.actualCost"
+msgstr "Total with fees {0}"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/transactions.tsx:759
@@ -11229,8 +11293,8 @@ msgid "allocation.categoryNone"
 msgstr "Uncategorized"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/cash-line.tsx:147
-#: src/components/contribute/record-order.tsx:146
+#: src/components/contribute/cash-line.tsx:150
+#: src/components/contribute/record-order.tsx:199
 msgid "contribute.undoSkip"
 msgstr "Undo skip"
 
@@ -11301,6 +11365,12 @@ msgstr "USD/BRL on the trade date"
 #: src/components/settings-dialog-body.tsx:304
 msgid "positions.fxRate"
 msgstr "USD/BRL rate"
+
+#. js-lingui-explicit-id
+#. placeholder {0}: formatMoney(funds.suggested, displayCurrency)
+#: src/components/contribute/cash-line.tsx:172
+msgid "contribute.useActual"
+msgstr "Use {0}"
 
 #. js-lingui-explicit-id
 #: src/lib/validation-messages.ts:140
@@ -11926,7 +11996,7 @@ msgid "contribute.surplusV5"
 msgstr "You also hold {0} in cash above its target."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/checklist.tsx:69
+#: src/components/contribute/checklist.tsx:79
 msgid "contribute.finishedCounts"
 msgstr "You confirmed {recorded} and skipped {skipped}. Skipped items did not change your portfolio."
 

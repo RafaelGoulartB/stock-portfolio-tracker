@@ -18,17 +18,20 @@ import {
 } from "@/lib/numeric-input";
 import { cashErrorMessage } from "@/lib/trpcErrors";
 import { usePortfolioRefresh } from "@/lib/use-portfolio-refresh";
+import type { reconcileCash } from "../../../../api/src/domain/contribution";
 import { toDecimal } from "../../../../api/src/lib/decimal";
 import type { ContributionDraft, DraftReceipt, DraftStatus } from "./draft";
 
 export function CashLine({
   cash,
+  funds,
   displayCurrency,
   queryInput,
   isPending,
   onStatus,
 }: {
   cash: NonNullable<ContributionDraft["cash"]>;
+  funds: ReturnType<typeof reconcileCash>;
   displayCurrency: "BRL" | "USD";
   queryInput: ReturnType<typeof usePortfolioQueryInput>;
   isPending: () => boolean;
@@ -148,6 +151,37 @@ export function CashLine({
           </Button>
         ) : null}
       </div>
+      {cash.status === "pending" && funds && funds.suggested !== cash.amount ? (
+        <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm">
+          {funds.suggested ? (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p>
+                <Trans id="contribute.reconcile">
+                  Based on the recorded purchases and exchange rates
+                </Trans>
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() =>
+                  setText(formatMoneyInput(funds.suggested ?? "0", i18n.locale))
+                }
+              >
+                <Trans id="contribute.useActual">
+                  Use {formatMoney(funds.suggested, displayCurrency)}
+                </Trans>
+              </Button>
+            </div>
+          ) : (
+            <Trans id="contribute.directionChanged">
+              The actual purchases do not match this planned cash movement. Skip
+              it if it did not happen.
+            </Trans>
+          )}
+        </div>
+      ) : null}
       {cash.status === "pending" ? (
         <form
           onSubmit={record}
