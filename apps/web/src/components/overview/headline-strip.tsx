@@ -243,13 +243,28 @@ export function HeadlineStrip({
               <Trans id="overview.reviewGoal">Check the goal and prices</Trans>
             </Link>
           ) : projection ? (
-            base?.monthsToTarget != null ? (
+            base?.monthsToTarget === 0 ? (
+              base.onTrack === false ? (
+                <Link
+                  to="/goals"
+                  className="text-caution underline underline-offset-4"
+                >
+                  <Trans id="overview.belowAtDeadline">
+                    Reached today, below target at the deadline
+                  </Trans>
+                </Link>
+              ) : (
+                <Trans id="goals.reached">Reached today</Trans>
+              )
+            ) : base?.monthsToTarget != null ? (
               <Trans id="overview.goalEta">
                 {durationLabel(base.monthsToTarget, i18n)} left in the base
                 scenario
               </Trans>
             ) : (
-              <Trans id="overview.goalFar">Beyond the 60-year projection</Trans>
+              <Trans id="overview.goalFar">
+                Not reached in 60 years in the base scenario
+              </Trans>
             )
           ) : goals ? (
             <Trans id="overview.goalNone">

@@ -99,11 +99,11 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
         label={<Trans id="goals.baseReach">Base scenario</Trans>}
         value={
           base?.monthsToTarget === 0 ? (
-            <Trans id="goals.reached">Reached</Trans>
+            <Trans id="goals.reached">Reached today</Trans>
           ) : base?.reachMonth ? (
             monthKeyLabel(base.reachMonth, i18n.locale)
           ) : (
-            <Trans id="goals.notReached">Beyond 60 years</Trans>
+            <Trans id="goals.notReached">Not reached in 60 years</Trans>
           )
         }
         hint={
@@ -121,7 +121,7 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
                 className={
                   base.onTrack
                     ? "flex items-center gap-1 text-gain"
-                    : "flex items-center gap-1 text-loss"
+                    : "flex items-center gap-1 text-caution"
                 }
               >
                 {base.onTrack ? (
@@ -133,7 +133,7 @@ export function GoalSummary({ overview }: { overview: GoalOverview }) {
                   <Trans id="goals.onTrack">On track for {targetMonth}.</Trans>
                 ) : (
                   <Trans id="goals.behind">
-                    Behind the {targetMonth} target.
+                    Projected balance below target in {targetMonth}.
                   </Trans>
                 )}
               </span>

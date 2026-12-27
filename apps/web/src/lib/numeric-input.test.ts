@@ -54,6 +54,8 @@ describe("parsePercentInput", () => {
   it("turns a typed percent into its ratio", () => {
     expect(parsePercentInput("1,5")).toBe("0.015");
     expect(parsePercentInput("100")).toBe("1");
+    expect(parsePercentInput("−2,5%")).toBe("-0.025");
+    expect(parsePercentInput("--5%")).toBeNull();
   });
 
   it("returns null for invalid input", () => {

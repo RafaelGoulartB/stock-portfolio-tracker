@@ -210,7 +210,8 @@ export function GoalDialog({
             <DialogDescription>
               <Trans id="goals.dialogDescription">
                 Use today&apos;s money. Enter annual returns after inflation,
-                fees and taxes. Actual returns can be negative.
+                fees and taxes. Use a minus sign to test a loss of purchasing
+                power.
               </Trans>
             </DialogDescription>
           </DialogHeader>
@@ -391,7 +392,7 @@ export function GoalDialog({
                   </Label>
                   <Input
                     id={`goal-${field}`}
-                    inputMode="decimal"
+                    inputMode="text"
                     value={rates[field]}
                     onChange={(event) => setRate(field, event.target.value)}
                     aria-invalid={returnsInvalid || undefined}
@@ -402,7 +403,7 @@ export function GoalDialog({
             {returnsInvalid ? (
               <p className="text-xs text-destructive" role="alert">
                 <Trans id="goals.returnsInvalid">
-                  Use returns from 0% to 20%, ordered from conservative to
+                  Use returns from −100% to 20%, ordered from conservative to
                   optimistic.
                 </Trans>
               </p>

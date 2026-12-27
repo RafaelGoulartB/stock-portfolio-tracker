@@ -3091,7 +3091,7 @@ msgstr "{0} agora está na tabela"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: durationLabel(base.monthsToTarget, i18n)
-#: src/components/overview/headline-strip.tsx:247
+#: src/components/overview/headline-strip.tsx:260
 msgid "overview.goalEta"
 msgstr "Faltam {0} no cenário base"
 
@@ -3813,7 +3813,7 @@ msgid "risk.methodTogether"
 msgstr "Um grupo só se forma quando todos os pares dele têm ligação forte no conjunto das semanas (correlação de postos de {link} ou mais), então uma única semana ruim não basta. Ativos na outra moeda também compartilham as oscilações do câmbio."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:236
+#: src/components/goals/goal-dialog.tsx:237
 msgid "goals.kindIncome"
 msgstr "Uma renda mensal"
 
@@ -3823,7 +3823,7 @@ msgid "incomeTax.cash.dialogDescription"
 msgstr "Saldo não remunerado na sua corretora no exterior (Bens e Direitos, grupo 06, código 01). A variação cambial dele não é tributada. Informe o valor em reais como ele consta na sua declaração."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:242
+#: src/components/goals/goal-dialog.tsx:243
 msgid "goals.kindValue"
 msgstr "Um patrimônio"
 
@@ -4277,7 +4277,7 @@ msgid "performance.noExtrapolation"
 msgstr "Taxas anuais ocultas por falta de cotações."
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:168
+#: src/components/goals/withdrawal-trial.tsx:165
 msgid "trial.real"
 msgstr "Retorno real anual (%)"
 
@@ -4575,14 +4575,15 @@ msgid "positions.effectivePositions"
 msgstr "Equivale a <0>{effective}</0> posições de mesmo peso, de {positionCount}."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-summary.tsx:135
-msgid "goals.behind"
-msgstr "Atrasado para a meta de {targetMonth}."
-
-#. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:409
 msgid "performance.sideBelow"
 msgstr "abaixo"
+
+#. js-lingui-explicit-id
+#: src/components/goals/deposit-trial.tsx:219
+#: src/components/goals/projection-card.tsx:390
+msgid "goals.fallsShort"
+msgstr "Abaixo da meta nessa data"
 
 #. js-lingui-explicit-id
 #: src/components/performance/benchmark-card.tsx:245
@@ -4608,18 +4609,6 @@ msgstr "Bens e Direitos"
 #: src/components/deep-finder/summary.tsx:90
 msgid "deepFinder.best"
 msgstr "Melhor desempenho"
-
-#. js-lingui-explicit-id
-#: src/components/goals/deposit-trial.tsx:91
-#: src/components/goals/goal-summary.tsx:106
-#: src/components/goals/projection-card.tsx:370
-msgid "goals.notReached"
-msgstr "Mais de 60 anos"
-
-#. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:252
-msgid "overview.goalFar"
-msgstr "Além dos 60 anos da projeção"
 
 #. js-lingui-explicit-id
 #: src/components/daily/breakdown.tsx:277
@@ -4877,7 +4866,7 @@ msgid "incomeTax.dialog.cancel"
 msgstr "Cancelar"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:504
+#: src/components/goals/goal-dialog.tsx:505
 msgid "goals.cancel"
 msgstr "Cancelar"
 
@@ -5212,7 +5201,7 @@ msgid "theme.editor.description"
 msgstr "Escolha algumas cores para os modos claro e escuro. O restante do painel permanece consistente."
 
 #. js-lingui-explicit-id
-#: src/components/goals/deposit-trial.tsx:249
+#: src/components/goals/deposit-trial.tsx:258
 msgid "trial.noDate"
 msgstr "Escolha um mês futuro para calcular o aporte necessário depois de uma pausa. Os cenários usam retornos reais anuais constantes e aportes no fim de cada mês."
 
@@ -5222,7 +5211,7 @@ msgid "performance.waitClose"
 msgstr "Escolha um ponto de partida após o fim desse mês."
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:404
+#: src/components/goals/projection-card.tsx:414
 msgid "goals.targetTooFar"
 msgstr "Escolha um mês nos próximos 60 anos para calcular o aporte necessário."
 
@@ -5435,7 +5424,7 @@ msgid "sizeCheck.sale"
 msgstr "Comparar com uma venda parcial"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:111
+#: src/components/goals/withdrawal-trial.tsx:108
 msgid "trial.withdrawIntro"
 msgstr "Compare uma única queda no saldo total no início do primeiro ou do último ano. Os saques mantêm o poder de compra de hoje. A simulação não altera seu plano."
 
@@ -5864,7 +5853,7 @@ msgid "positions.allocByCurrency"
 msgstr "Moeda"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:272
+#: src/components/goals/goal-dialog.tsx:273
 msgid "goals.currency"
 msgstr "Moeda"
 
@@ -6418,7 +6407,7 @@ msgid "categories.namePlaceholder"
 msgstr "ex.: Crescimento, Renda, Satélite"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:275
+#: src/components/goals/withdrawal-trial.tsx:272
 msgid "trial.withdrawTerms"
 msgstr "Cada barra mostra o tempo com saques integrais no fim do mês, sem novos aportes. O retorno é constante, já descontados inflação, custos e impostos. O limite pode esgotar o saldo e vale só para estas hipóteses. As perdas e despesas futuras podem variar."
 
@@ -6510,7 +6499,7 @@ msgid "risk.periodEnd"
 msgstr "Terminou em {day}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:230
+#: src/components/goals/withdrawal-trial.tsx:227
 msgid "trial.end"
 msgstr "Saldo final"
 
@@ -6558,7 +6547,7 @@ msgid "contribute.invalidWithdrawal"
 msgstr "Informe um valor positivo até {planned} com no máximo duas casas decimais."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:343
+#: src/components/goals/goal-dialog.tsx:344
 msgid "goals.invalidMoney"
 msgstr "Informe uma meta positiva e um aporte mensal a partir de zero em {currency}, com até duas casas decimais."
 
@@ -6588,7 +6577,7 @@ msgid "positions.fxManualRateRequired"
 msgstr "Informe uma taxa USD/BRL válida nas Configurações para consolidar esta carteira."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:334
+#: src/components/goals/goal-dialog.tsx:335
 msgid "goals.amountUnits"
 msgstr "Digite os valores para a meta e a moeda selecionadas. Volte à opção anterior para recuperar o que já digitou."
 
@@ -6853,7 +6842,7 @@ msgid "allocation.externalLinksFor"
 msgstr "Links externos de {ticker}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:179
+#: src/components/goals/withdrawal-trial.tsx:176
 msgid "trial.shock"
 msgstr "Queda extra (%)"
 
@@ -7052,7 +7041,12 @@ msgid "performance.fromFirst"
 msgstr "Primeira compra em {first} · Variação de preços até {end}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:232
+#: src/components/goals/projection-card.tsx:329
+msgid "goals.table.reaches"
+msgstr "Primeira vez que atinge"
+
+#. js-lingui-explicit-id
+#: src/components/goals/withdrawal-trial.tsx:229
 msgid "trial.shortfall"
 msgstr "Primeiro saque incompleto"
 
@@ -7240,7 +7234,7 @@ msgstr "Meta"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(target, currency)
-#: src/components/goals/withdrawal-trial.tsx:130
+#: src/components/goals/withdrawal-trial.tsx:127
 msgid "trial.target"
 msgstr "Meta · {0}"
 
@@ -7443,7 +7437,7 @@ msgid "performance.monthlyHint"
 msgstr "Como cada mês foi por si só, com os aportes ponderados pelos dias em que ficaram investidos."
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:90
+#: src/components/goals/withdrawal-trial.tsx:87
 msgid "trial.withdrawTitle"
 msgstr "Por quanto tempo o saldo cobre os saques?"
 
@@ -7706,7 +7700,7 @@ msgid "dividends.historyTitle"
 msgstr "Histórico de proventos"
 
 #. js-lingui-explicit-id
-#: src/components/overview/headline-strip.tsx:255
+#: src/components/overview/headline-strip.tsx:270
 msgid "overview.goalNone"
 msgstr "Renda ou valor que você quer alcançar"
 
@@ -7882,7 +7876,7 @@ msgid "reviews.keepEditing"
 msgstr "Continuar editando"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:478
+#: src/components/goals/goal-dialog.tsx:479
 msgid "goals.keep"
 msgstr "Manter meta"
 
@@ -8060,12 +8054,12 @@ msgid "incomeTax.foreign.lossAfter"
 msgstr "Prejuízo a compensar"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:207
+#: src/components/goals/withdrawal-trial.tsx:204
 msgid "trial.late"
 msgstr "Queda no último ano"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:205
+#: src/components/goals/withdrawal-trial.tsx:202
 msgid "trial.early"
 msgstr "Queda no primeiro ano"
 
@@ -8302,7 +8296,7 @@ msgstr "Mês"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: fundedMonths + 1
-#: src/components/goals/withdrawal-trial.tsx:245
+#: src/components/goals/withdrawal-trial.tsx:242
 msgid "trial.month"
 msgstr "Mês {0}"
 
@@ -8358,12 +8352,12 @@ msgid "sizeCheck.deposits"
 msgstr "Aportes mensais necessários · {0}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:251
+#: src/components/goals/goal-dialog.tsx:252
 msgid "goals.targetIncome"
 msgstr "Renda mensal desejada"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:253
+#: src/components/goals/withdrawal-trial.tsx:250
 msgid "trial.limit"
 msgstr "Limite mensal neste teste"
 
@@ -8400,7 +8394,7 @@ msgid "documentation.performance.monthlyTitle"
 msgstr "Performance mensal ponderada pelo tempo"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:144
+#: src/components/goals/withdrawal-trial.tsx:141
 msgid "trial.payment"
 msgstr "Saque mensal ({currency})"
 
@@ -8562,7 +8556,7 @@ msgid "positions.manualPricesHint"
 msgstr "Preço por unidade na moeda nativa. Preços manuais valem para todos os meses."
 
 #. js-lingui-explicit-id
-#: src/components/goals/deposit-trial.tsx:220
+#: src/components/goals/deposit-trial.tsx:228
 msgid "trial.required"
 msgstr "Aporte necessário"
 
@@ -8846,7 +8840,7 @@ msgid "dividends.calendarEmpty"
 msgstr "Nenhum evento neste mês."
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:203
+#: src/components/goals/withdrawal-trial.tsx:200
 msgid "trial.noShock"
 msgstr "Sem queda extra"
 
@@ -8921,7 +8915,7 @@ msgid "positions.noQuotes"
 msgstr "Sem cotações de mercado para este snapshot ainda."
 
 #. js-lingui-explicit-id
-#: src/components/goals/deposit-trial.tsx:224
+#: src/components/goals/deposit-trial.tsx:232
 msgid "trial.noMonths"
 msgstr "Sem meses disponíveis"
 
@@ -9108,6 +9102,18 @@ msgstr "Dados insuficientes: nenhum ativo tem fechamento anterior para comparar.
 #: src/components/performance/performance-primitives.tsx:42
 msgid "performance.noReturnYet"
 msgstr "Histórico insuficiente: a rentabilidade precisa de um mês que comece com posição."
+
+#. js-lingui-explicit-id
+#: src/components/goals/deposit-trial.tsx:91
+#: src/components/goals/goal-summary.tsx:106
+#: src/components/goals/projection-card.tsx:370
+msgid "goals.notReached"
+msgstr "Não atinge em 60 anos"
+
+#. js-lingui-explicit-id
+#: src/components/overview/headline-strip.tsx:265
+msgid "overview.goalFar"
+msgstr "Não atinge em 60 anos no cenário base"
 
 #. js-lingui-explicit-id
 #: src/components/income-tax/report-sections.tsx:447
@@ -9658,7 +9664,7 @@ msgid "contribute.creditPlanned"
 msgstr "Depósito planejado de {planned}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:295
+#: src/components/goals/goal-dialog.tsx:296
 msgid "goals.monthlyContribution"
 msgstr "Aporte mensal planejado"
 
@@ -9734,7 +9740,7 @@ msgstr "% do patrimônio"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney( goalTargetValue( targetKind, parsed.data.targetAmount, parsed.data.withdrawalRate, ), currency, )
 #. placeholder {1}: formatMoney(parsed.data.monthlyContribution, currency)
-#: src/components/goals/goal-dialog.tsx:417
+#: src/components/goals/goal-dialog.tsx:418
 msgid "goals.confirmBudget"
 msgstr "Patrimônio desejado de {0} · Aporte mensal de {1}"
 
@@ -9776,7 +9782,7 @@ msgid "daily.portfolioValue"
 msgstr "Valor do patrimônio"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:253
+#: src/components/goals/goal-dialog.tsx:254
 msgid "goals.targetValue"
 msgstr "Patrimônio desejado"
 
@@ -9946,9 +9952,14 @@ msgstr "Valor de venda (R$)"
 
 #. js-lingui-explicit-id
 #: src/components/goals/goal-summary.tsx:73
-#: src/components/overview/headline-strip.tsx:268
+#: src/components/overview/headline-strip.tsx:283
 msgid "goals.progressLabel"
 msgstr "Progresso até a meta"
+
+#. js-lingui-explicit-id
+#: src/components/goals/goal-summary.tsx:135
+msgid "goals.behind"
+msgstr "Saldo projetado abaixo da meta em {targetMonth}."
 
 #. js-lingui-explicit-id
 #: src/components/goals/projection-card.tsx:191
@@ -10094,7 +10105,7 @@ msgstr "Em dinheiro, não em porcentagem. Um dia diz pouco sobre uma tese."
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:155
-#: src/components/goals/goal-dialog.tsx:311
+#: src/components/goals/goal-dialog.tsx:312
 msgid "goals.targetMonth"
 msgstr "Atingir até (opcional)"
 
@@ -10102,13 +10113,14 @@ msgstr "Atingir até (opcional)"
 #: src/components/goals/deposit-trial.tsx:87
 #: src/components/goals/goal-summary.tsx:102
 #: src/components/goals/projection-card.tsx:360
+#: src/components/overview/headline-strip.tsx:257
 msgid "goals.reached"
-msgstr "Atingida"
+msgstr "Atingida hoje"
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:329
-msgid "goals.table.reaches"
-msgstr "Atinge a meta"
+#: src/components/overview/headline-strip.tsx:252
+msgid "overview.belowAtDeadline"
+msgstr "Atingida hoje, abaixo da meta no prazo escolhido"
 
 #. js-lingui-explicit-id
 #: src/components/transactions/broker-note-import.tsx:613
@@ -10138,7 +10150,7 @@ msgid "goals.table.return"
 msgstr "Retorno real"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:381
+#: src/components/goals/goal-dialog.tsx:382
 msgid "goals.returns"
 msgstr "Retorno real anual (%)"
 
@@ -10409,8 +10421,8 @@ msgid "allocation.removeFilter"
 msgstr "Remover filtro: {label}"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:459
-#: src/components/goals/goal-dialog.tsx:489
+#: src/components/goals/goal-dialog.tsx:460
+#: src/components/goals/goal-dialog.tsx:490
 msgid "goals.remove"
 msgstr "Remover meta"
 
@@ -10462,7 +10474,7 @@ msgid "theme.deletePrompt"
 msgstr "Remover este tema personalizado?"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:465
+#: src/components/goals/goal-dialog.tsx:466
 msgid "goals.removeTitle"
 msgstr "Remover a meta?"
 
@@ -10529,7 +10541,7 @@ msgstr "Análise"
 
 #. js-lingui-explicit-id
 #: src/components/goals/deposit-trial.tsx:116
-#: src/components/goals/withdrawal-trial.tsx:107
+#: src/components/goals/withdrawal-trial.tsx:104
 msgid "trial.reset"
 msgstr "Restaurar"
 
@@ -10856,7 +10868,7 @@ msgid "transactions.saveEdit"
 msgstr "Salvar alterações"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:510
+#: src/components/goals/goal-dialog.tsx:511
 msgid "goals.save"
 msgstr "Salvar meta"
 
@@ -11146,7 +11158,7 @@ msgid "contribute.distanceHintV5"
 msgstr "Parte da carteira que não está onde as suas metas pedem."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:372
+#: src/components/goals/goal-dialog.tsx:373
 msgid "goals.withdrawalHint"
 msgstr "Parcela do saldo inicial para o primeiro ano. A taxa de 4% é um exemplo. O dinheiro pode acabar."
 
@@ -11502,7 +11514,7 @@ msgid "overview.emptyTitle"
 msgstr "Comece pelo que você já tem"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:122
+#: src/components/goals/withdrawal-trial.tsx:119
 msgid "trial.source"
 msgstr "Saldo inicial"
 
@@ -11836,8 +11848,8 @@ msgid "performance.valueHint"
 msgstr "A distância entre as duas linhas é o resultado em aberto: valor acima do custo é ganho, abaixo é perda. Em {currency}."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:220
-#: src/components/goals/goal-dialog.tsx:226
+#: src/components/goals/goal-dialog.tsx:221
+#: src/components/goals/goal-dialog.tsx:227
 msgid "goals.targetKind"
 msgstr "A meta é"
 
@@ -11893,9 +11905,9 @@ msgid "statement.changed"
 msgstr "O mês mudou. Feche e abra de novo para conferir os valores atualizados."
 
 #. js-lingui-explicit-id
-#: src/components/goals/deposit-trial.tsx:243
+#: src/components/goals/deposit-trial.tsx:251
 msgid "trial.depositTerms"
-msgstr "O aporte necessário para {deadline} começa após a pausa. O saldo continua rendendo durante a pausa. Os aportes entram no fim de cada mês. As taxas anuais são constantes e os valores mantêm o poder de compra de hoje."
+msgstr "O aporte necessário para {deadline} começa após a pausa. O retorno também se aplica durante a pausa. Os aportes entram no fim de cada mês. As taxas reais anuais são constantes e os valores são em dinheiro de hoje."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: overview.goal.currency
@@ -12238,7 +12250,7 @@ msgid "contribute.discardHint"
 msgstr "Isso remove a lista e os dados não salvos deste navegador. As compras e movimentações de caixa já confirmadas continuam na carteira."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:468
+#: src/components/goals/goal-dialog.tsx:469
 msgid "goals.removeDescription"
 msgstr "Você vai remover o plano de aportes e as projeções. Seus investimentos, saldo em caixa e ajustes do extrato continuam na conta."
 
@@ -12430,7 +12442,7 @@ msgstr "Hoje"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(currentValue, currency)
-#: src/components/goals/withdrawal-trial.tsx:135
+#: src/components/goals/withdrawal-trial.tsx:132
 msgid "trial.today"
 msgstr "Hoje · {0}"
 
@@ -12919,9 +12931,9 @@ msgid "contribute.reuse"
 msgstr "Usar parte dos {0} acima da meta de caixa"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:404
+#: src/components/goals/goal-dialog.tsx:405
 msgid "goals.returnsInvalid"
-msgstr "Use retornos de 0% a 20%, em ordem do conservador ao otimista."
+msgstr "Use retornos de −100% a 20%, em ordem do conservador ao otimista."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(remaining, currency)
@@ -12957,10 +12969,10 @@ msgstr "Usar este plano"
 #. js-lingui-explicit-id
 #: src/components/goals/goal-dialog.tsx:211
 msgid "goals.dialogDescription"
-msgstr "Use valores de hoje. Informe retornos anuais descontando inflação, custos e impostos. O retorno pode ser negativo na prática."
+msgstr "Use valores de hoje. Informe os retornos anuais descontando inflação, custos e impostos. Use o sinal de menos para testar uma perda de poder de compra."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:325
+#: src/components/goals/goal-dialog.tsx:326
 msgid "goals.budgetHint"
 msgstr "Use quanto consegue guardar por mês após as despesas e a reserva. Em branco vale zero. Compras importadas podem distorcer a média histórica."
 
@@ -12976,7 +12988,7 @@ msgid "scenario.invalidBudget"
 msgstr "Use zero ou um valor positivo com até duas casas decimais."
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:268
+#: src/components/goals/withdrawal-trial.tsx:265
 msgid "trial.invalidWithdrawal"
 msgstr "Use um saque de zero ou mais, com até duas casas decimais, de 1 a {GOAL_MAX_YEARS} anos, retorno real de −100% a 20% e queda de 0% a 100%."
 
@@ -13508,12 +13520,12 @@ msgid "incomeTax.warning.beforeStart.title"
 msgstr "Ano anterior à apuração"
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:353
+#: src/components/goals/goal-dialog.tsx:354
 msgid "goals.withdrawalRate"
 msgstr "Taxa de retirada anual (%)"
 
 #. js-lingui-explicit-id
-#: src/components/goals/withdrawal-trial.tsx:156
+#: src/components/goals/withdrawal-trial.tsx:153
 msgid "trial.years"
 msgstr "Anos"
 
@@ -13596,7 +13608,7 @@ msgid "orders.empty"
 msgstr "A primeira divisão do aporte parte de uma carteira vazia."
 
 #. js-lingui-explicit-id
-#: src/components/goals/goal-dialog.tsx:437
+#: src/components/goals/goal-dialog.tsx:438
 msgid "goals.stale"
 msgstr "A meta mudou em outra aba ou dispositivo. Feche este rascunho e reabra a meta atualizada para editar."
 
@@ -13684,7 +13696,7 @@ msgid "error.sessionExpired"
 msgstr "Sua sessão expirou. Entre novamente."
 
 #. js-lingui-explicit-id
-#: src/components/goals/projection-card.tsx:412
+#: src/components/goals/projection-card.tsx:422
 msgid "goals.targetPast"
 msgstr "A data da meta é {targetMonth}. Escolha um mês futuro para calcular o aporte necessário."
 

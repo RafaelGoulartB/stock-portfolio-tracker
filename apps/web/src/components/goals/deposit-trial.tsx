@@ -84,11 +84,11 @@ export function DepositTrial({
       : null;
   const date = (key: string | null) =>
     key === currentMonth ? (
-      <Trans id="goals.reached">Reached</Trans>
+      <Trans id="goals.reached">Reached today</Trans>
     ) : key ? (
       monthKeyLabel(key, i18n.locale)
     ) : (
-      <Trans id="goals.notReached">Beyond 60 years</Trans>
+      <Trans id="goals.notReached">Not reached in 60 years</Trans>
     );
   const deadline =
     targetMonth && validMonth ? monthKeyLabel(targetMonth, i18n.locale) : null;
@@ -213,6 +213,14 @@ export function DepositTrial({
                           </dt>
                           <dd>
                             {formatMoney(entry.valueAtTargetMonth, currency)}
+                            {entry.monthsToTarget === 0 &&
+                            entry.onTrack === false ? (
+                              <span className="block text-xs font-medium text-caution">
+                                <Trans id="goals.fallsShort">
+                                  Below target on this date
+                                </Trans>
+                              </span>
+                            ) : null}
                           </dd>
                         </div>
                         <div>
@@ -242,8 +250,9 @@ export function DepositTrial({
           {deadline ? (
             <Trans id="trial.depositTerms">
               The monthly amount needed for {deadline} starts after any pause.
-              Growth continues during the pause. Payments arrive at month-end.
-              Returns are fixed real annual assumptions in today’s money.
+              Returns still apply during the pause. Payments arrive at
+              month-end. Returns are fixed real annual assumptions in today’s
+              money.
             </Trans>
           ) : (
             <Trans id="trial.noDate">

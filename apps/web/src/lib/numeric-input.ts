@@ -144,7 +144,9 @@ export function formatMoneyInput(
 
 /** `"1,5"` typed as a percent becomes the ratio `"0.015"`. */
 export function parsePercentInput(text: string): string | null {
-  const value = parseLedgerInput(text.trim().replace(/%$/, ""));
+  const value = parseLedgerInput(
+    text.trim().replace(/^−/, "-").replace(/%$/, ""),
+  );
 
   return value === null ? null : shiftDecimalPoint(value, -2);
 }

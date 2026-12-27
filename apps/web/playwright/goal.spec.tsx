@@ -70,3 +70,21 @@ test("invalid assumptions remove obsolete results and do not overflow on a phone
   const report = await new AxeBuilder({ page }).include("main").analyze();
   expect(report.violations).toEqual([]);
 });
+
+test("distinguishes today's funded goal from a loss of purchasing power at the deadline", async ({
+  mount,
+  page,
+}) => {
+  await mount(<GoalFixture loss />);
+  await page.getByRole("tab", { name: "Contributions" }).click();
+  const scenario = page.locator("section").filter({ hasText: "Conservative" });
+  await expect(scenario.getByText("Below target on this date")).toBeVisible();
+  await expect(scenario.getByText("$88.00")).toBeVisible();
+  await expect(scenario.getByText("$1.06")).toBeVisible();
+  await page.getByLabel("Monthly amount (USD)").fill("1.05");
+  await expect(scenario.getByText("Below target on this date")).toBeVisible();
+  await page.getByLabel("Monthly amount (USD)").fill("1.06");
+  await expect(scenario.getByText("Below target on this date")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Withdrawals" }).click();
+  await expect(page.getByLabel("Annual real return (%)")).toHaveValue("-12");
+});

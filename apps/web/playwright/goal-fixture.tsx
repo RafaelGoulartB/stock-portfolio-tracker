@@ -8,7 +8,13 @@ import { GoalExplorer } from "@/components/goals/goal-explorer";
 import { type AppLocale, activateLocale, i18n } from "@/i18n";
 import { projectGoal } from "../../api/src/domain/goals";
 
-export function GoalFixture({ locale = "en" }: { locale?: AppLocale }) {
+export function GoalFixture({
+  locale = "en",
+  loss = false,
+}: {
+  locale?: AppLocale;
+  loss?: boolean;
+}) {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     void activateLocale(locale).then(() => setReady(true));
@@ -21,14 +27,24 @@ export function GoalFixture({ locale = "en" }: { locale?: AppLocale }) {
     targetAmount: "6000",
     targetMonth: "2046-12",
     monthlyContribution: "5000",
+    ...(loss
+      ? {
+          targetKind: "value" as const,
+          targetAmount: "100",
+          targetMonth: "2027-12",
+          monthlyContribution: "0",
+          conservativeReturn: "-0.12",
+          baseReturn: "0",
+        }
+      : {}),
   };
   const currentMonth = "2026-12";
-  const currentValue = "108571.42";
+  const currentValue = loss ? "100" : "108571.42";
   const projection = projectGoal({
     currentMonth,
     currentValue,
     monthlyContribution: goal.monthlyContribution,
-    targetValue: "1800000",
+    targetValue: loss ? "100" : "1800000",
     targetMonth: goal.targetMonth,
     withdrawalRate: goal.withdrawalRate,
     scenarios: [

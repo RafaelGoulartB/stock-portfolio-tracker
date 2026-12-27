@@ -3,7 +3,7 @@ import { Trans } from "@lingui/react/macro";
 import {
   type Currency,
   GOAL_MAX_YEARS,
-  signedDecimal,
+  goalAnnualReturn,
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { RotateCcw } from "lucide-react";
@@ -66,10 +66,7 @@ export function WithdrawalTrial({
   const annualReturn =
     yearly === null ? initialReturn : parsePercentInput(yearly);
   const validReturn =
-    !!annualReturn &&
-    signedDecimal.safeParse(annualReturn).success &&
-    Number(annualReturn) >= -1 &&
-    Number(annualReturn) <= 0.2;
+    !!annualReturn && goalAnnualReturn.safeParse(annualReturn).success;
   const drop = parsePercentInput(shock);
   const validDrop = !!drop && weightRatio.safeParse(drop).success;
   const paths =

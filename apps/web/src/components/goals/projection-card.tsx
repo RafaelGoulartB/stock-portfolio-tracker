@@ -326,7 +326,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
                   <Trans id="goals.table.return">Real return</Trans>
                 </TableHead>
                 <TableHead>
-                  <Trans id="goals.table.reaches">Reaches the goal</Trans>
+                  <Trans id="goals.table.reaches">First reaches goal</Trans>
                 </TableHead>
                 {dated ? (
                   <>
@@ -357,7 +357,7 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
                   </TableCell>
                   <TableCell className="tabular-nums">
                     {entry.monthsToTarget === 0 ? (
-                      <Trans id="goals.reached">Reached</Trans>
+                      <Trans id="goals.reached">Reached today</Trans>
                     ) : entry.reachMonth && entry.monthsToTarget ? (
                       <span>
                         {monthKeyLabel(entry.reachMonth, i18n.locale)}{" "}
@@ -367,7 +367,9 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
                       </span>
                     ) : (
                       <span className="text-muted-foreground">
-                        <Trans id="goals.notReached">Beyond 60 years</Trans>
+                        <Trans id="goals.notReached">
+                          Not reached in 60 years
+                        </Trans>
                       </span>
                     )}
                   </TableCell>
@@ -382,6 +384,14 @@ export function ProjectionCard({ overview }: { overview: GoalOverview }) {
                         {entry.valueAtTargetMonth
                           ? formatMoney(entry.valueAtTargetMonth, currency)
                           : "—"}
+                        {entry.monthsToTarget === 0 &&
+                        entry.onTrack === false ? (
+                          <span className="block text-xs font-medium text-caution">
+                            <Trans id="goals.fallsShort">
+                              Below target on this date
+                            </Trans>
+                          </span>
+                        ) : null}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {entry.requiredMonthlyContribution
