@@ -454,14 +454,14 @@ export function goalTargetValue(
 /** Round the twelfth root of yearly growth once, at ledger precision. */
 export function monthlyRate(yearly: string): Decimal {
   const annual = toDecimal(yearly);
-  if (annual < ZERO)
-    throw new RangeError("Expected a non-negative real return");
+  if (annual < -ONE)
+    throw new RangeError("Annual returns cannot be below -100%");
 
   // Compare midpoint powers as integers. Multiplying by 2^12 keeps the
   // half-unit used for rounding exact even for very small annual returns.
   const scaledGrowth = (ONE + annual) * ONE ** 11n * 2n ** 12n;
-  let low = ONE;
-  let high = ONE + annual;
+  let low = annual < ZERO ? ONE + annual : ONE;
+  let high = annual < ZERO ? ONE : ONE + annual;
   while (low < high) {
     const middle = (low + high) / 2n;
     if ((2n * middle + 1n) ** 12n <= scaledGrowth) low = middle + 1n;
@@ -625,6 +625,8 @@ export function projectGoal(input: GoalProjectionInput): GoalProjection {
 
   const simulations = input.scenarios.map((scenario) => {
     const rate = monthlyRate(scenario.annualReturn);
+    if (rate < ZERO)
+      throw new RangeError("Accumulation scenarios need non-negative returns");
 
     return {
       scenario,
