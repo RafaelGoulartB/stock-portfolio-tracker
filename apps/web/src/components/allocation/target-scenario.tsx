@@ -29,16 +29,20 @@ import {
 } from "../../../../api/src/domain/targets";
 
 export function TargetScenario({
+  initialTicker,
   rows,
   currency,
   onResize,
 }: {
+  initialTicker: string | null;
   rows: TargetRow[];
   currency: Currency;
   onResize: (scope: TargetScope, weight: string) => void;
 }) {
   const { i18n } = useLingui();
-  const [selected, setSelected] = useState("all");
+  const [selected, setSelected] = useState(
+    initialTicker ? `asset-${initialTicker}` : "all",
+  );
   const [text, setText] = useState("30");
   const [limit, setLimit] = useState("");
   const entries = rows.filter(

@@ -3130,7 +3130,7 @@ msgstr "{0} of the portfolio"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(value.weight)
-#: src/components/allocation/target-scenario.tsx:174
+#: src/components/allocation/target-scenario.tsx:178
 msgid "scenario.exposure"
 msgstr "{0} of the portfolio exposed"
 
@@ -3828,7 +3828,7 @@ msgid "goals.kindValue"
 msgstr "A portfolio value"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:182
+#: src/components/allocation/target-scenario.tsx:186
 msgid "scenario.unavailable"
 msgstr "A positive, fully priced portfolio is needed for amounts."
 
@@ -3909,7 +3909,7 @@ msgid "incomeTax.holdings.groupAbroad"
 msgstr "Abroad"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:137
+#: src/components/contribute/plan-summary.tsx:138
 msgid "contribute.toAbroad"
 msgstr "Abroad"
 
@@ -4047,7 +4047,7 @@ msgid "targets.classHint"
 msgstr "Adjust a class to keep the proportions between its assets. Choose individual targets first for an empty class."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:79
+#: src/components/allocation/targets-editor.tsx:80
 msgid "targets.open"
 msgstr "Adjust targets"
 
@@ -4086,6 +4086,11 @@ msgstr "After considering contrary evidence, does the investment case still hold
 #: src/components/contribute/record-order.tsx:230
 msgid "contribute.manualBalance"
 msgstr "After investing, update the fixed-income balance in Allocation, or record a new balance in Transactions. A balance edit alone does not count as a contribution. Check the month against your statement in Goals."
+
+#. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:93
+msgid "stocks.afterLabel"
+msgstr "After the deposit"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/contribute.tsx:638
@@ -4323,7 +4328,7 @@ msgid "allocation.colTicker"
 msgstr "Asset"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:328
+#: src/components/allocation/targets-editor.tsx:352
 msgid "targets.colAsset"
 msgstr "Asset"
 
@@ -4353,8 +4358,8 @@ msgid "daily.assets"
 msgstr "Assets"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:105
-#: src/components/allocation/targets-editor.tsx:272
+#: src/components/allocation/target-scenario.tsx:109
+#: src/components/allocation/targets-editor.tsx:279
 msgid "targets.assets"
 msgstr "Assets"
 
@@ -4367,7 +4372,7 @@ msgstr "Assets · {0}"
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(total)
 #. placeholder {1}: formatWeightPrecise(left)
-#: src/components/allocation/targets-editor.tsx:445
+#: src/components/allocation/targets-editor.tsx:469
 msgid "targets.assigned"
 msgstr "Assets {0} · cash {1}"
 
@@ -4661,7 +4666,7 @@ msgid "theme.editor.border"
 msgstr "Border"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:253
+#: src/components/allocation/target-scenario.tsx:257
 msgid "scenario.limits"
 msgstr "Both estimates use today's portfolio value. A larger drop, currency changes or losses in other assets could cost more. Saving targets never sells holdings."
 
@@ -4896,7 +4901,7 @@ msgid "limit.choose"
 msgstr "Cap purchases at {limit} this time"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:346
+#: src/components/allocation/targets-editor.tsx:370
 #: src/components/asset-labels.tsx:39
 #: src/components/asset-labels.tsx:79
 #: src/components/contribute/order-list.tsx:197
@@ -5281,8 +5286,8 @@ msgid "brokerNotes.classOf"
 msgstr "Class of {ticker}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:95
-#: src/components/allocation/targets-editor.tsx:269
+#: src/components/allocation/target-scenario.tsx:99
+#: src/components/allocation/targets-editor.tsx:276
 msgid "targets.classes"
 msgstr "Classes"
 
@@ -6290,7 +6295,7 @@ msgstr "Distance = half the sum of absolute gaps between portfolio weights and t
 
 #. js-lingui-explicit-id
 #: src/components/allocation/trade-comparison.tsx:408
-#: src/components/contribute/plan-summary.tsx:167
+#: src/components/contribute/plan-summary.tsx:168
 #: src/components/contribute/purchase-limit.tsx:63
 msgid "contribute.drift"
 msgstr "Distance from targets"
@@ -6382,7 +6387,7 @@ msgid "performance.drawdown"
 msgstr "Drawdown"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:118
+#: src/components/allocation/target-scenario.tsx:122
 msgid "scenario.drop"
 msgstr "Drop (%)"
 
@@ -6651,7 +6656,7 @@ msgstr "Estimated eligible quantity is the consolidated position from trades str
 #. placeholder {0}: formatMoney(plan.fxCost, displayCurrency)
 #. placeholder {1}: formatQuantity(fx.executionUsdBrlRate)
 #. placeholder {2}: formatQuantity(fx.usdBrlRate)
-#: src/components/contribute/plan-summary.tsx:208
+#: src/components/contribute/plan-summary.tsx:210
 msgid "contribute.fxCost"
 msgstr "Estimated exchange cost of {0} included. USD at {1} versus {2} at spot. Confirm with your broker."
 
@@ -6737,7 +6742,7 @@ msgid "positions.restShort"
 msgstr "Everything else"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:91
+#: src/components/allocation/target-scenario.tsx:95
 msgid "scenario.all"
 msgstr "Everything except cash"
 
@@ -7155,7 +7160,7 @@ msgstr "Free order"
 
 #. js-lingui-explicit-id
 #: src/components/contribute/cash-line.tsx:114
-#: src/components/contribute/plan-summary.tsx:92
+#: src/components/contribute/plan-summary.tsx:93
 msgid "contribute.existing"
 msgstr "From existing cash"
 
@@ -7454,7 +7459,7 @@ msgid "contribute.amount"
 msgstr "How much are you investing?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:194
+#: src/components/allocation/target-scenario.tsx:198
 msgid "scenario.tolerance"
 msgstr "How much could you afford to lose here in {currency}?"
 
@@ -7585,7 +7590,7 @@ msgid "trial.balanceAt"
 msgstr "In {deadline}"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:124
+#: src/components/contribute/plan-summary.tsx:125
 msgid "contribute.toBrazil"
 msgstr "In Brazil"
 
@@ -7631,7 +7636,7 @@ msgid "risk.measuredFlat"
 msgstr "In this simulation the measured holdings never closed a week below their previous high"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:321
+#: src/components/allocation/targets-editor.tsx:345
 msgid "targets.watch"
 msgstr "Include unassigned watchlist assets"
 
@@ -7914,6 +7919,21 @@ msgid "deepFinder.topLosses"
 msgstr "Largest losses"
 
 #. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:65
+msgid "stocks.after"
+msgstr "Largest stock or BDR after the deposit"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:69
+msgid "stocks.target"
+msgstr "Largest stock or BDR at target weights"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:73
+msgid "stocks.today"
+msgstr "Largest stock or BDR today"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: recent.months
 #: src/components/goals/contributions-card.tsx:220
 msgid "goals.recentTotal"
@@ -8035,12 +8055,12 @@ msgid "transactions.tradeFxLoading"
 msgstr "Looking up the BCB PTAX…"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:149
+#: src/components/allocation/target-scenario.tsx:153
 msgid "scenario.planned"
 msgstr "Loss at draft targets"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:147
+#: src/components/allocation/target-scenario.tsx:151
 msgid "scenario.current"
 msgstr "Loss at today's weights"
 
@@ -8646,7 +8666,7 @@ msgid "decision.new"
 msgstr "New evidence"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:84
+#: src/components/contribute/plan-summary.tsx:85
 msgid "contribute.fresh"
 msgstr "New money"
 
@@ -9392,7 +9412,7 @@ msgid "transactions.openingDate"
 msgstr "Opening date"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:199
+#: src/components/contribute/plan-summary.tsx:201
 msgid "contribute.startHint"
 msgstr "Opens a checklist to record each purchase. Nothing is bought or saved until then."
 
@@ -9408,7 +9428,7 @@ msgid "transactions.notesHint"
 msgstr "Optional"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:204
+#: src/components/allocation/target-scenario.tsx:208
 msgid "scenario.optional"
 msgstr "Optional amount"
 
@@ -9511,7 +9531,7 @@ msgid "allocation.partialWeights"
 msgstr "Partial value. Refresh quotes or enter a value for {0} to see weights and compare them with your targets."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:429
+#: src/components/allocation/targets-editor.tsx:453
 #: src/components/overview/headline-strip.tsx:77
 msgid "overview.incompleteBook"
 msgstr "Partial value. Some holdings have no price."
@@ -9649,7 +9669,7 @@ msgid "contribute.planProgress"
 msgstr "Plan from {0} with {1} in new money. Confirm only completed transactions. {doneCount} of {total} items reviewed."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:223
+#: src/components/allocation/targets-editor.tsx:229
 msgid "targets.saved"
 msgstr "Plan updated"
 
@@ -10261,7 +10281,7 @@ msgid "contribute.shortfall"
 msgstr "Recorded purchases exceed the available amount by {0}. Check the amounts and how you funded the difference."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:458
+#: src/components/allocation/targets-editor.tsx:482
 msgid "targets.fit"
 msgstr "Reduce to 100%"
 
@@ -10548,7 +10568,7 @@ msgid "trial.reset"
 msgstr "Reset"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:471
+#: src/components/allocation/targets-editor.tsx:495
 msgid "targets.restore"
 msgstr "Reset draft"
 
@@ -10875,7 +10895,7 @@ msgid "goals.save"
 msgstr "Save goal"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:482
+#: src/components/allocation/targets-editor.tsx:506
 msgid "targets.save"
 msgstr "Save plan"
 
@@ -11104,7 +11124,7 @@ msgid "overview.setGoalAction"
 msgstr "Set goal"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:252
+#: src/components/allocation/targets-editor.tsx:258
 msgid "targets.descriptionV6"
 msgstr "Set targets for future contributions. Cash takes the remainder. Nothing changes until you save."
 
@@ -11155,7 +11175,7 @@ msgid "dividends.shareOfIncome"
 msgstr "Share"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:173
+#: src/components/contribute/plan-summary.tsx:174
 msgid "contribute.distanceHintV5"
 msgstr "Share of the portfolio that is not where your targets want it."
 
@@ -11187,7 +11207,7 @@ msgid "splits.bonusReceived"
 msgstr "Shares received"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:309
+#: src/components/allocation/targets-editor.tsx:333
 msgid "targets.all"
 msgstr "Show all"
 
@@ -11542,7 +11562,7 @@ msgid "dividends.status"
 msgstr "Status"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:150
+#: src/components/contribute/plan-summary.tsx:151
 msgid "contribute.toCash"
 msgstr "Stays in cash"
 
@@ -11588,7 +11608,7 @@ msgid "incomeTax.nav.summary"
 msgstr "Summary"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:75
+#: src/components/contribute/plan-summary.tsx:76
 msgid "contribute.summaryTitle"
 msgstr "Summary"
 
@@ -11611,7 +11631,8 @@ msgstr "Taken from cash"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/class-targets.tsx:153
-#: src/components/allocation/targets-editor.tsx:334
+#: src/components/allocation/stock-exposure.tsx:98
+#: src/components/allocation/targets-editor.tsx:358
 #: src/components/contribute/plan-mix.tsx:46
 msgid "targets.colTarget"
 msgstr "Target"
@@ -11665,7 +11686,7 @@ msgid "allocation.editTarget"
 msgstr "Target weight of {0}, in percent"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:421
+#: src/components/allocation/targets-editor.tsx:445
 msgid "targets.excess"
 msgstr "Targets exceed 100%. Lower a target or reduce the assigned amounts proportionally."
 
@@ -11705,9 +11726,14 @@ msgid "risk.softened"
 msgstr "Tended to rise when the rest fell, so it softened the swings"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:275
+#: src/components/allocation/targets-editor.tsx:286
 msgid "targets.stress"
 msgstr "Test a drop"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:122
+msgid "stocks.test"
+msgstr "Test a drop in {ticker}"
 
 #. js-lingui-explicit-id
 #: src/components/dev-seed-section.tsx:83
@@ -11814,13 +11840,13 @@ msgstr "The default prefers {maxOrders} orders. A large deposit may need more. A
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(ceiling.weight)
-#: src/components/allocation/target-scenario.tsx:222
+#: src/components/allocation/target-scenario.tsx:226
 msgid "scenario.exceeds"
 msgstr "The draft exceeds this loss budget. In this scenario, the selected assets could make up at most {0} of the portfolio."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(ceiling.weight)
-#: src/components/allocation/target-scenario.tsx:228
+#: src/components/allocation/target-scenario.tsx:232
 msgid "scenario.within"
 msgstr "The draft fits your budget for this scenario. The exposure limit here is {0}."
 
@@ -11879,6 +11905,11 @@ msgstr "The index swung {indexSwing} a year and fell up to {indexFall}"
 #: src/components/risk/fall-card.tsx:82
 msgid "risk.measuredFall"
 msgstr "The largest simulated drop over two years was {percent}, about {money}"
+
+#. js-lingui-explicit-id
+#: src/components/allocation/stock-exposure.tsx:103
+msgid "stocks.scope"
+msgstr "The largest stock or BDR and the sum of up to three leaders as a share of your whole portfolio, including cash. Each ticker counts separately, even for the same company. Holdings inside funds are excluded from the ranking."
 
 #. js-lingui-explicit-id
 #: src/components/dividends/summary.tsx:62
@@ -12227,7 +12258,7 @@ msgid "transactions.removeDescription"
 msgstr "This permanently removes the trade and recalculates positions and results. This action cannot be undone."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:179
+#: src/components/contribute/plan-summary.tsx:180
 msgid "contribute.movesAway"
 msgstr "This plan increases the distance from your targets. Check the amount left in cash, purchase limits and pauses before continuing."
 
@@ -12242,7 +12273,7 @@ msgid "decision.asset"
 msgstr "This purchase exceeds the budget for the asset."
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:158
+#: src/components/contribute/plan-summary.tsx:159
 msgid "contribute.untrackedCash"
 msgstr "This remainder counts as cash in the estimate. The checklist will leave it out as requested."
 
@@ -12437,7 +12468,8 @@ msgstr "Today"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/class-targets.tsx:150
-#: src/components/allocation/targets-editor.tsx:331
+#: src/components/allocation/stock-exposure.tsx:88
+#: src/components/allocation/targets-editor.tsx:355
 #: src/components/contribute/plan-mix.tsx:40
 msgid "targets.colToday"
 msgstr "Today"
@@ -12610,7 +12642,7 @@ msgid "performance.benchmarksRetry"
 msgstr "Try again"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:243
+#: src/components/allocation/target-scenario.tsx:247
 msgid "scenario.reduce"
 msgstr "Try this limit and leave the rest in cash"
 
@@ -12816,7 +12848,7 @@ msgid "validation.discountCeiling"
 msgstr "Use a discount up to 1000%"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:132
+#: src/components/allocation/target-scenario.tsx:136
 msgid "scenario.invalid"
 msgstr "Use a drop greater than 0% and at most 100%."
 
@@ -12837,7 +12869,7 @@ msgstr "Use a grade between 0 and 10."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/class-targets.tsx:91
-#: src/components/allocation/targets-editor.tsx:414
+#: src/components/allocation/targets-editor.tsx:438
 msgid "targets.invalid"
 msgstr "Use a percentage between 0 and 100."
 
@@ -12964,7 +12996,7 @@ msgid "validation.quarterFormat"
 msgstr "Use the YYYYQn format, e.g. 2026Q1"
 
 #. js-lingui-explicit-id
-#: src/components/contribute/plan-summary.tsx:196
+#: src/components/contribute/plan-summary.tsx:198
 msgid "contribute.start"
 msgstr "Use this plan"
 
@@ -12985,7 +13017,7 @@ msgstr "Use your email and password to open your portfolio."
 
 #. js-lingui-explicit-id
 #: src/components/allocation/size-check.tsx:134
-#: src/components/allocation/target-scenario.tsx:212
+#: src/components/allocation/target-scenario.tsx:216
 msgid "scenario.invalidBudget"
 msgstr "Use zero or a positive amount with up to two decimals."
 
@@ -13211,7 +13243,7 @@ msgid "reviews.counterQuestion"
 msgstr "What evidence weakens your assessment?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:80
+#: src/components/allocation/target-scenario.tsx:84
 msgid "scenario.scope"
 msgstr "What falls"
 
@@ -13221,7 +13253,7 @@ msgid "trial.depositTitle"
 msgstr "What if my contributions change?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/target-scenario.tsx:72
+#: src/components/allocation/target-scenario.tsx:76
 msgid "scenario.explain"
 msgstr "What if the selected assets fell together? Everything else, including exchange rates, stays fixed. This is a stress test, not a forecast."
 
@@ -13631,7 +13663,7 @@ msgid "documentation.performance.moneyWeightedReturn"
 msgstr "Your money's return (XIRR)"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:249
+#: src/components/allocation/targets-editor.tsx:255
 msgid "targets.title"
 msgstr "Your plan"
 
@@ -13705,12 +13737,12 @@ msgstr "Your target month is {targetMonth}. Choose a future month to calculate a
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatWeightPrecise(total)
-#: src/components/allocation/targets-editor.tsx:109
+#: src/components/allocation/targets-editor.tsx:110
 msgid "contribute.targetsOver"
 msgstr "Your targets add up to {0}. Until they fit in 100% they are read as proportions, and nothing is left for cash."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/targets-editor.tsx:231
+#: src/components/allocation/targets-editor.tsx:237
 msgid "targets.stale"
 msgstr "Your targets changed elsewhere. Reopen the editor to review the current plan."
 

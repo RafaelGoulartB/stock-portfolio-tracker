@@ -9,7 +9,7 @@ import {
   weightRatio,
 } from "@portifolio-tracker/shared";
 import { SlidersHorizontal, Wallet } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AssetClassLabel } from "@/components/asset-labels";
 import { AssetLogo } from "@/components/asset-logo";
@@ -41,6 +41,7 @@ import {
 } from "../../../../api/src/domain/targets";
 import { toDecimal } from "../../../../api/src/lib/decimal";
 import { ClassTargets } from "./class-targets";
+import { StockExposureDetails } from "./stock-exposure";
 import { TargetScenario } from "./target-scenario";
 
 function parsedTarget(text: string): string | null | undefined {
@@ -154,6 +155,11 @@ function TargetsForm({
   const [tab, setTab] = useState(
     planned.some((row) => Number(row.targetWeight) > 0) ? "classes" : "assets",
   );
+  const [stressTicker, setStressTicker] = useState<string | null>(null);
+  const scenarioTab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (tab === "scenario" && stressTicker) scenarioTab.current?.focus();
+  }, [tab, stressTicker]);
   const [filter, setFilter] = useState<AssetClass | null>(null);
   const [showWatch, setShowWatch] = useState(
     !planned.some((row) => row.hasPosition || row.targetWeight !== null),
@@ -261,6 +267,7 @@ function TargetsForm({
         value={tab}
         onValueChange={(value) => {
           setFilter(null);
+          setStressTicker(null);
           setTab(value);
         }}
       >
@@ -271,11 +278,27 @@ function TargetsForm({
           <TabsTrigger value="assets">
             <Trans id="targets.assets">Assets</Trans>
           </TabsTrigger>
-          <TabsTrigger value="scenario" disabled={invalid || over}>
+          <TabsTrigger
+            ref={scenarioTab}
+            value="scenario"
+            disabled={invalid || over}
+          >
             <Trans id="targets.stress">Test a drop</Trans>
           </TabsTrigger>
         </TabsList>
-        <div className="min-h-0 overflow-y-auto px-1 py-1">
+        <div key={tab} className="min-h-0 overflow-y-auto px-1 py-1">
+          {tab !== "scenario" && !invalid && !over ? (
+            <div className="has-[details]:mb-3">
+              <StockExposureDetails
+                stocks={mix.stocks}
+                onTest={(ticker) => {
+                  setStressTicker(ticker);
+                  setFilter(null);
+                  setTab("scenario");
+                }}
+              />
+            </div>
+          ) : null}
           <TabsContent value="classes">
             <ClassTargets
               mix={mix}
@@ -288,6 +311,7 @@ function TargetsForm({
           </TabsContent>
           <TabsContent value="scenario">
             <TargetScenario
+              initialTicker={stressTicker}
               rows={entries}
               currency={currency}
               onResize={resize}

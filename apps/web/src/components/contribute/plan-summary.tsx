@@ -1,6 +1,7 @@
 import { Trans } from "@lingui/react/macro";
 import type { Currency } from "@portifolio-tracker/shared";
 import type { ReactNode } from "react";
+import { StockExposureDetails } from "@/components/allocation/stock-exposure";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney, formatQuantity, formatWeightPrecise } from "@/lib/format";
@@ -185,6 +186,7 @@ export function PlanSummary({
             ) : null}
           </div>
         ) : null}
+        <StockExposureDetails stocks={plan.stocks} />
         {canStart ? (
           <div className="space-y-2 border-t pt-4">
             <Button
