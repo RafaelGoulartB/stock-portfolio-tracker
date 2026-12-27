@@ -82,7 +82,16 @@ function OrderRow({
                 <Trans id="assetClass.cash">Cash</Trans>
               </span>
             ) : (
-              <AssetLink ticker={row.ticker} className="font-medium" />
+              <span className="flex flex-wrap items-center gap-x-2">
+                <AssetLink ticker={row.ticker} className="font-medium" />
+                {row.plan.pause ? (
+                  <span className="text-xs text-caution">
+                    <Trans id="contribute.exceptionTag">
+                      One-time exception
+                    </Trans>
+                  </span>
+                ) : null}
+              </span>
             )}
             <span className="font-medium tabular-nums">
               {formatMoney(isCash ? cashTotal : order.amount, displayCurrency)}

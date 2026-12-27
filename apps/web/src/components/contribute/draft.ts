@@ -33,6 +33,7 @@ const draftOrderSchema = z.object({
   price: positiveDecimal.nullable(),
   /** Why the plan chose it, saved with the trade as its note. */
   reason: z.string(),
+  reviewedPause: z.boolean().optional(),
   status: statusSchema,
   receipt: receiptSchema.optional(),
 });

@@ -2,26 +2,184 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { type AllocationRow, CASH_TICKER } from "@portifolio-tracker/shared";
 import { Pause } from "lucide-react";
+import { useId, useMemo, useState } from "react";
 import { pauseReason } from "@/components/allocation/table/plan-reason";
 import { AssetLink } from "@/components/asset-link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { formatMoney, formatWeightPrecise } from "@/lib/format";
 import type { ContributionPlan } from "../../../../api/src/domain/contribution";
 import { fillPercent } from "./order-list";
+import {
+  type AllocationData,
+  buildContributionPlan,
+  type PauseReview,
+  type PlanOptions,
+  pauseKey,
+} from "./use-contribution-plan";
 
-/**
- * Assets the plan would buy if they were not on hold, each with its reason
- * and a way to include it in this contribution. The choice is per cheque:
- * next month the question comes back.
- */
+type ReviewProps = {
+  data: AllocationData;
+  options: PlanOptions;
+  onReview: (row: AllocationRow, note: string | null) => void;
+};
+
+/** Preview a single change against this contribution, with every other limit intact. */
+function ExceptionDialog({
+  row,
+  data,
+  options,
+  onReview,
+}: ReviewProps & { row: AllocationRow }) {
+  const { i18n } = useLingui();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const id = useId();
+  const included = options.included.has(row.ticker);
+  const order = useMemo(
+    () =>
+      open && Number(options.amount) > 0
+        ? buildContributionPlan(data, {
+            ...options,
+            included: new Set([...options.included, row.ticker]),
+          }).orders.find((order) => order.ticker === row.ticker)
+        : undefined,
+    [data, open, options, row.ticker],
+  );
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (next && included) {
+          onReview(row, null);
+          return;
+        }
+        setOpen(next);
+        if (!next) setReason("");
+      }}
+    >
+      <DialogTrigger asChild>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          aria-haspopup={included ? false : "dialog"}
+        >
+          {included ? (
+            <Trans id="contribute.restorePause">Restore pause</Trans>
+          ) : (
+            <Trans id="contribute.reviewPause">Review pause</Trans>
+          )}
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>
+            <Trans id="contribute.pauseTitle">
+              Why add to {row.ticker} now?
+            </Trans>
+          </DialogTitle>
+          <DialogDescription>
+            {pauseReason(row.plan.pause, i18n)}
+          </DialogDescription>
+        </DialogHeader>
+        {order ? (
+          <>
+            <div className="space-y-1 rounded-lg bg-muted/60 p-3 text-sm tabular-nums">
+              <p className="font-medium">
+                <Trans id="contribute.exceptionAmount">
+                  Possible order of{" "}
+                  {formatMoney(order.amount, data.summary.displayCurrency)}
+                </Trans>
+              </p>
+              <p className="text-muted-foreground">
+                <Trans id="contribute.exceptionImpact">
+                  This takes {row.ticker} from {fillPercent(order.fillBefore)}{" "}
+                  to {fillPercent(order.fillAfter)} of its{" "}
+                  {formatWeightPrecise(row.plan.target ?? "0")} target.
+                </Trans>
+              </p>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor={id}>
+                <Trans id="contribute.pauseEvidence">
+                  What changed, and what evidence argues against buying?
+                </Trans>
+              </Label>
+              <Textarea
+                id={id}
+                value={reason}
+                maxLength={200}
+                required
+                rows={3}
+                className="max-h-40"
+                aria-describedby={`${id}-help`}
+                onChange={(event) => setReason(event.target.value)}
+              />
+              <p id={`${id}-help`} className="text-xs text-muted-foreground">
+                <Trans id="contribute.pauseNoteHelp">
+                  For this plan only. Your reason stays in the checklist and is
+                  saved with the purchase if you record it here.
+                </Trans>
+              </p>
+            </div>
+          </>
+        ) : (
+          <p className="text-sm">
+            {Number(options.amount) > 0 ? (
+              <Trans id="contribute.pauseNoOrder">
+                With the other limits in place, lifting this pause would not
+                create an order.
+              </Trans>
+            ) : (
+              <Trans id="contribute.pauseNeedsAmount">
+                Enter a contribution amount to see what would change first.
+              </Trans>
+            )}
+          </p>
+        )}
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button type="button" variant="outline">
+              <Trans id="contribute.keepPause">Keep on hold</Trans>
+            </Button>
+          </DialogClose>
+          {order ? (
+            <DialogClose asChild>
+              <Button
+                type="button"
+                disabled={!reason.trim()}
+                onClick={() => onReview(row, reason.trim())}
+              >
+                <Trans id="contribute.allowOnce">Allow this time</Trans>
+              </Button>
+            </DialogClose>
+          ) : null}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function OnHoldCard({
   rows,
-  included,
-  onToggle,
-}: {
+  reviews,
+  ...props
+}: ReviewProps & {
   rows: AllocationRow[];
-  included: ReadonlySet<string>;
-  onToggle: (ticker: string) => void;
+  reviews: ReadonlyMap<string, PauseReview>;
 }) {
   const { i18n } = useLingui();
 
@@ -33,21 +191,20 @@ export function OnHoldCard({
         <CardTitle className="flex items-center gap-2">
           <Pause className="size-4 text-muted-foreground" aria-hidden="true" />
           <h2>
-            <Trans id="contribute.onHoldTitle">Waiting for your word</Trans>
+            <Trans id="contribute.pausedTitle">On hold</Trans>
           </h2>
         </CardTitle>
         <p className="text-sm text-muted-foreground">
-          <Trans id="contribute.onHoldDescription">
-            The plan wants more of these, but something asks for a second look
-            first. A price that fell by half can recover or keep falling; only
-            the case for owning it tells which.
+          <Trans id="contribute.pausedDescription">
+            You can leave these out and continue. An exception applies only to
+            this contribution and respects the asset and class limits.
           </Trans>
         </p>
       </CardHeader>
       <CardContent>
         <ul className="divide-y">
           {rows.map((row) => {
-            const isIncluded = included.has(row.ticker);
+            const isIncluded = props.options.included.has(row.ticker);
 
             return (
               <li
@@ -69,19 +226,12 @@ export function OnHoldCard({
                     {pauseReason(row.plan.pause, i18n)}
                   </p>
                 </div>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant={isIncluded ? "secondary" : "outline"}
-                  aria-pressed={isIncluded}
-                  onClick={() => onToggle(row.ticker)}
-                >
-                  {isIncluded ? (
-                    <Trans id="contribute.included">Included</Trans>
-                  ) : (
-                    <Trans id="contribute.include">Include anyway</Trans>
-                  )}
-                </Button>
+                <ExceptionDialog key={pauseKey(row)} row={row} {...props} />
+                {isIncluded ? (
+                  <p className="w-full rounded-lg bg-muted/50 p-2 text-xs wrap-anywhere">
+                    {reviews.get(row.ticker)?.note}
+                  </p>
+                ) : null}
               </li>
             );
           })}

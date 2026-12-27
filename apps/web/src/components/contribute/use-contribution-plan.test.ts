@@ -4,8 +4,10 @@ import {
   buildContributionPlan,
   cashAboveTarget,
   hasAssignedTargets,
+  includedTickers,
   onHoldRows,
   type PlanOptions,
+  pauseKey,
 } from "./use-contribution-plan";
 
 const pause = { reason: "deep-fall", change: "-0.6" } as const;
@@ -70,6 +72,51 @@ describe("onHoldRows", () => {
     expect(
       tickers(onHoldRows(book, options({ included: new Set(["B"]) }))),
     ).toEqual(["B"]);
+  });
+});
+
+describe("one-time pause review", () => {
+  it("only applies to the examined pause and effective target", () => {
+    const [row] = data([asset("A")]).rows;
+    if (!row) throw new Error("Expected a paused asset");
+    const review = { key: pauseKey(row), note: "Lower debt, still no growth" };
+    const reviews = new Map([["A", review]]);
+    expect(includedTickers([row], reviews)).toEqual(new Set(["A"]));
+    for (const updated of [
+      { ...row, targetWeight: "0.4" },
+      { ...row, plan: { ...row.plan, target: "0.4" } },
+      { ...row, plan: { ...row.plan, pause: null } },
+      { ...row, plan: { ...row.plan, pause: { ...pause, change: "-0.7" } } },
+    ])
+      expect(includedTickers([updated], reviews).size).toBe(0);
+    expect(
+      includedTickers([row], new Map([["A", { ...review, note: "   " }]])).size,
+    ).toBe(0);
+  });
+
+  it("never lets a reviewed exception override a full class", () => {
+    const book = data([
+      asset("A", { targetWeight: "0.1" }),
+      asset("B", {
+        hasPosition: true,
+        marketValue: "900",
+        targetWeight: "0.2",
+        plan: { pause: null },
+      }),
+      asset("C", {
+        assetClass: "etf",
+        targetWeight: "0.7",
+        plan: { pause: null },
+      }),
+    ]);
+    const plan = buildContributionPlan(
+      book,
+      options({ included: new Set(["A"]) }),
+    );
+    expect(tickers(plan.orders)).toEqual(["C"]);
+    expect(plan.skipped).toContainEqual(
+      expect.objectContaining({ ticker: "A", reason: "class-limit" }),
+    );
   });
 });
 

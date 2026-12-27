@@ -42,6 +42,34 @@ export type PlanOptions = {
   included: ReadonlySet<string>;
 };
 
+/** A one-off exception only covers the pause and target the user examined. */
+export function pauseKey(row: AllocationRow) {
+  return JSON.stringify([
+    row.ticker,
+    row.plan.pause,
+    row.targetWeight,
+    row.plan.target,
+  ]);
+}
+
+export type PauseReview = { key: string; note: string };
+
+export function includedTickers(
+  rows: AllocationRow[],
+  reviews: ReadonlyMap<string, PauseReview>,
+) {
+  return new Set(
+    rows
+      .filter((row) => {
+        const review = reviews.get(row.ticker);
+        return (
+          row.plan.pause && review?.key === pauseKey(row) && review.note.trim()
+        );
+      })
+      .map((row) => row.ticker),
+  );
+}
+
 /** Smallest worthwhile order in the display currency. */
 function minOrder(data: AllocationData): string {
   const brl = CONTRIBUTION_POLICY.minOrderBrl;

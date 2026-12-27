@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import {
   nonNegativeDecimal,
   positiveDecimal,
+  TRANSACTION_NOTES_MAX,
 } from "@portifolio-tracker/shared";
 import { Check } from "lucide-react";
 import { type FormEvent, useId, useState } from "react";
@@ -25,9 +26,6 @@ import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
 import { createTradeErrorMessage, isAlreadyRecorded } from "@/lib/trpcErrors";
 import { compareOrderCost } from "../../../../api/src/domain/contribution";
 import type { DraftOrder, DraftReceipt } from "./draft";
-
-/** Longest note a trade stores. */
-const NOTE_MAX = 280;
 
 function positive(text: string): string | null {
   const parsed = parseDecimalInput(text);
@@ -152,7 +150,7 @@ export function RecordOrder({
       fees,
       usdBrlRate: rate ?? undefined,
       tradedAt,
-      notes: order.reason.slice(0, NOTE_MAX),
+      notes: order.reason.slice(0, TRANSACTION_NOTES_MAX),
     });
   }
 
@@ -200,6 +198,11 @@ export function RecordOrder({
           </Button>
         ) : null}
       </div>
+      {order.reviewedPause ? (
+        <p className="mt-2 rounded-lg bg-muted/50 px-3 py-2 text-xs wrap-anywhere">
+          {order.reason}
+        </p>
+      ) : null}
       {order.status === "pending" && order.units === null ? (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="min-w-0 flex-1 basis-56 text-xs text-muted-foreground">

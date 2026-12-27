@@ -26,7 +26,10 @@ import {
   ALL_ORDERS,
   cashAboveTarget,
   hasAssignedTargets,
+  includedTickers,
   onHoldRows,
+  type PauseReview,
+  pauseKey,
   useContributionPlan,
 } from "@/components/contribute/use-contribution-plan";
 import {
@@ -153,18 +156,28 @@ function Planner({
   // Chosen for one contribution and never remembered, so cash cannot stay
   // left out without anyone noticing.
   const [ignoreCash, setIgnoreCash] = useState(false);
-  const [included, setIncluded] = useState<ReadonlySet<string>>(new Set());
+  const [reviews, setReviews] = useState<ReadonlyMap<string, PauseReview>>(
+    new Map(),
+  );
+  const included = useMemo(
+    () => includedTickers(data.rows, reviews),
+    [data.rows, reviews],
+  );
   const [reuseText, setReuseText] = useState<string | null>(null);
   const limit = reuseText === null ? null : parseMoneyInput(reuseText);
   const reuseCash =
     limit && /^\d{1,14}(\.\d{1,2})?$/.test(limit) && Number(limit) > 0
       ? limit
       : undefined;
+  function changeReuse(value: string | null) {
+    setReuseText(value);
+    setReviews(new Map());
+  }
   function changeAmount(value: string) {
     setAmountText(value);
     setReuseText(null);
     setIgnoreCash(false);
-    setIncluded(new Set());
+    setReviews(new Map());
   }
   const parsed = parseMoneyInput(amountText);
   const valid =
@@ -200,10 +213,11 @@ function Planner({
   const canReuse = plan && Number(plan.cashAvailable) > 0 && !ignoreCash;
   const invalidLimit = !!canReuse && reuseText !== null && !reuseCash;
 
-  function toggle(ticker: string) {
-    setIncluded((current) => {
-      const next = new Set(current);
-      if (!next.delete(ticker)) next.add(ticker);
+  function reviewPause(row: (typeof data.rows)[number], note: string | null) {
+    setReviews((current) => {
+      const next = new Map(current);
+      if (!note) next.delete(row.ticker);
+      else next.set(row.ticker, { key: pauseKey(row), note });
       return next;
     });
   }
@@ -218,6 +232,9 @@ function Planner({
       orders: plan.orders.flatMap((order) => {
         const row = rowByTicker.get(order.ticker);
         if (!row || order.ticker === CASH_TICKER) return [];
+        const note = included.has(row.ticker)
+          ? reviews.get(row.ticker)?.note
+          : undefined;
 
         return [
           {
@@ -228,12 +245,20 @@ function Planner({
             amount: order.amount,
             units: order.units,
             price: row.marketPrice,
-            reason: i18n._(
-              t({
-                id: "contribute.tradeNote",
-                message: `Planned contribution: from ${fillPercent(order.fillBefore)} to ${fillPercent(order.fillAfter)} of the target.`,
-              }),
-            ),
+            reviewedPause: !!note,
+            reason: note
+              ? i18n._(
+                  t({
+                    id: "contribute.exceptionNote",
+                    message: `Reviewed exception · ${note}`,
+                  }),
+                )
+              : i18n._(
+                  t({
+                    id: "contribute.tradeNote",
+                    message: `Planned contribution: from ${fillPercent(order.fillBefore)} to ${fillPercent(order.fillAfter)} of the target.`,
+                  }),
+                ),
             status: "pending" as const,
           },
         ];
@@ -379,7 +404,7 @@ function Planner({
                       className="mt-0.5"
                       checked={reuseText !== null}
                       onCheckedChange={(checked) =>
-                        setReuseText(
+                        changeReuse(
                           checked === true
                             ? formatMoneyInput(plan.cashAvailable, i18n.locale)
                             : null,
@@ -417,7 +442,7 @@ function Planner({
                         inputMode="decimal"
                         value={reuseText}
                         aria-invalid={invalidLimit}
-                        onChange={(e) => setReuseText(e.target.value)}
+                        onChange={(e) => changeReuse(e.target.value)}
                       />
                       {invalidLimit ? (
                         <p role="alert" className="text-xs text-destructive">
@@ -475,7 +500,10 @@ function Planner({
                       value={String(maxOrders)}
                       aria-labelledby="contribute-orders"
                       onValueChange={(value) => {
-                        if (value) setMaxOrders(Number(value));
+                        if (value && Number(value) !== maxOrders) {
+                          setMaxOrders(Number(value));
+                          setReviews(new Map());
+                        }
                       }}
                     >
                       {ORDER_LIMITS.map((limit) => (
@@ -501,7 +529,7 @@ function Planner({
                         checked={ignoreCash}
                         onCheckedChange={(checked) => {
                           setIgnoreCash(checked === true);
-                          setReuseText(null);
+                          changeReuse(null);
                         }}
                       />
                       <Label
@@ -623,7 +651,13 @@ function Planner({
           {plan && !plan.unpriced.length ? (
             <PlanMix plan={plan} currency={currency} />
           ) : null}
-          <OnHoldCard rows={onHold} included={included} onToggle={toggle} />
+          <OnHoldCard
+            rows={onHold}
+            data={data}
+            options={{ amount, maxOrders, ignoreCash, included, reuseCash }}
+            reviews={reviews}
+            onReview={reviewPause}
+          />
           {plan && !plan.unpriced.length ? <LeftOut plan={plan} /> : null}
         </div>
       </div>
