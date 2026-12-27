@@ -83,8 +83,10 @@ export type ContributionHistory = {
   };
   currentMonthKey: string;
   adjustments: (ContributionAdjustment & {
-    /** Ledger estimate before this adjustment, always in the display currency. */
+    /** Both the subtotal and reconciled net use the original statement currency. */
     estimate: string;
+    net: string;
+    /** Whole reconciled month converted once into the display currency. */
     converted: string | null;
   })[];
   incompleteMonths: string[];
@@ -155,7 +157,10 @@ export type ContributionHistoryInput = {
  * withdrawal followed by a new contribution, nor reinvested dividends from
  * fresh money; month totals are honest about trades, not about the bank.
  */
-function ledgerByMonth(input: ContributionHistoryInput) {
+function ledgerByMonth(
+  input: ContributionHistoryInput,
+  statements?: ReadonlyMap<string, ContributionAdjustment>,
+) {
   const byMonth = new Map<string, Decimal>();
   let approximatedTrades = 0;
   let unconvertedTrades = 0;
@@ -168,8 +173,9 @@ function ledgerByMonth(input: ContributionHistoryInput) {
     if (flow.appliedOn > input.today) continue;
     const key = monthOf(flow.appliedOn);
     let delta = toDecimal(flow.amountBrl);
-    if (input.displayCurrency === "USD") {
-      const rate = flow.usdBrlRate ?? input.usdBrlRate;
+    const statement = statements?.get(key);
+    if ((statement?.currency ?? input.displayCurrency) === "USD") {
+      const rate = flow.usdBrlRate ?? statement?.usdBrlRate ?? input.usdBrlRate;
       if (rate === null) {
         unconvertedCash++;
         incomplete.add(key);
@@ -189,31 +195,32 @@ function ledgerByMonth(input: ContributionHistoryInput) {
       continue;
     }
 
+    const key = monthOf(entry.tradedAt);
+    const statement = statements?.get(key);
+    const currency = statement?.currency ?? input.displayCurrency;
     const native = tradeCashTotal(entry);
     let amount: Decimal;
 
-    if (entry.currency === input.displayCurrency) {
+    if (entry.currency === currency) {
       amount = toDecimal(native);
     } else {
-      const rate = entry.usdBrlRate ?? input.usdBrlRate;
+      const rate =
+        entry.usdBrlRate ?? statement?.usdBrlRate ?? input.usdBrlRate;
 
       if (rate == null) {
         unconvertedTrades += 1;
-        incomplete.add(monthOf(entry.tradedAt));
+        incomplete.add(key);
         continue;
       }
 
       if (entry.usdBrlRate == null) {
         approximatedTrades += 1;
-        estimated.add(monthOf(entry.tradedAt));
+        estimated.add(key);
       }
 
-      amount = toDecimal(
-        convertMoney(native, entry.currency, input.displayCurrency, rate),
-      );
+      amount = toDecimal(convertMoney(native, entry.currency, currency, rate));
     }
 
-    const key = monthOf(entry.tradedAt);
     const signed = entry.side === "buy" ? amount : -amount;
 
     byMonth.set(key, add(byMonth.get(key) ?? ZERO, signed));
@@ -249,6 +256,59 @@ export function contributionDifference(actualNet: string, estimate: string) {
   );
 }
 
+/**
+ * Treat the plan's currency as the unit of the savings decision. Converting
+ * each receipt directly for a foreign display can make a fully funded month
+ * appear short. Reuse the same flow rules on this month only.
+ */
+export function monthlyBudget(
+  input: ContributionHistoryInput,
+  history: ContributionHistory,
+  goal: { currency: Currency; monthlyContribution: string },
+) {
+  const key = history.currentMonthKey;
+  const source =
+    goal.currency === input.displayCurrency
+      ? history
+      : contributionHistory({
+          ...input,
+          displayCurrency: goal.currency,
+          transactions: input.transactions.filter(
+            (entry) => monthOf(entry.tradedAt) === key,
+          ),
+          cashMovements: input.cashMovements?.filter(
+            (entry) => monthOf(entry.appliedOn) === key,
+          ),
+          adjustments: input.adjustments?.filter(
+            (entry) => entry.month === key,
+          ),
+        });
+  const toDisplay = (value: string | null) =>
+    value === null
+      ? null
+      : goal.currency === input.displayCurrency
+        ? value
+        : input.usdBrlRate
+          ? convertMoney(
+              value,
+              goal.currency,
+              input.displayCurrency,
+              input.usdBrlRate,
+            )
+          : null;
+  const nativeAmount = source.currentMonthIncomplete
+    ? null
+    : source.currentMonth;
+  return {
+    nativeAmount,
+    amount: toDisplay(nativeAmount),
+    estimated: source.currentMonthEstimated,
+    remaining: toDisplay(
+      remainingMonthlyContribution(goal.monthlyContribution, source),
+    ),
+  };
+}
+
 export function contributionHistory(
   input: ContributionHistoryInput,
 ): ContributionHistory {
@@ -261,31 +321,40 @@ export function contributionHistory(
     unconvertedTrades,
     approximatedCash,
     unconvertedCash,
-  } = ledgerByMonth(input);
+  } = ledgerByMonth(
+    input,
+    new Map(input.adjustments?.map((entry) => [entry.month, entry])),
+  );
   const adjustments: ContributionHistory["adjustments"] = [];
   for (const adjustment of input.adjustments ?? []) {
     const key = adjustment.month;
     if (key > currentMonth) continue;
     const estimate = formatDecimal(byMonth.get(key) ?? ZERO, MONEY_PLACES);
+    // The statement reconciles a whole month. Converting its signed difference
+    // alone mixes the statement FX with individual trade rates a second time.
+    const net = formatDecimal(
+      add(toDecimal(estimate), toDecimal(adjustment.amount)),
+      MONEY_PLACES,
+    );
     const rate = adjustment.usdBrlRate ?? input.usdBrlRate;
     const foreign = adjustment.currency !== input.displayCurrency;
     const converted =
       foreign && !rate
         ? null
         : convertMoney(
-            adjustment.amount,
+            net,
             adjustment.currency,
             input.displayCurrency,
             rate ?? "1",
           );
-    adjustments.push({ ...adjustment, estimate, converted });
+    adjustments.push({ ...adjustment, estimate, net, converted });
     if (converted === null) {
+      byMonth.delete(key);
       incomplete.add(key);
       continue;
     }
     if (foreign && !adjustment.usdBrlRate) estimated.add(key);
-    // Corrections apply to the rounded subtotal the investor saw.
-    byMonth.set(key, add(toDecimal(estimate), toDecimal(converted)));
+    byMonth.set(key, toDecimal(converted));
   }
 
   let firstMonth: string | null = null;

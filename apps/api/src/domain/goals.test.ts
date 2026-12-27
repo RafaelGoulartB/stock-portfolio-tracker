@@ -6,6 +6,7 @@ import {
   contributionEstimate,
   contributionHistory,
   goalTargetValue,
+  monthlyBudget,
   monthlyRate,
   monthsBetween,
   projectGoal,
@@ -102,7 +103,8 @@ describe("statement reconciliation", () => {
     expect(result.currentMonth).toBe("401.25");
     expect(result.adjustments[0]).toMatchObject({
       estimate: "50201.25",
-      converted: "-49800.00",
+      converted: "401.25",
+      net: "401.25",
     });
     expect(remainingMonthlyContribution("2000", result)).toBe("1598.75");
   });
@@ -128,13 +130,26 @@ describe("statement reconciliation", () => {
 
   it("uses the saved rate, then a flagged fallback, and withholds a partial amount", () => {
     const usd = { ...adjustment, amount: "-120", currency: "USD" as const };
-    const withRate = contributionHistory({
+    const dollars = {
       ...input,
+      transactions: [
+        tx({
+          side: "buy",
+          tradedAt: "2026-04-05",
+          currency: "USD",
+          usdBrlRate: "5",
+          price: "1000",
+        }),
+      ],
+    };
+    const withRate = contributionHistory({
+      ...dollars,
       adjustments: [{ ...usd, usdBrlRate: "6.1" }],
     });
-    expect(withRate.currentMonth).toBe("49268.00");
+    // 10,000 - 120 USD reconciled at 6.1, independent of individual trade rates.
+    expect(withRate.currentMonth).toBe("60268.00");
     expect(withRate.estimatedMonths).toEqual([]);
-    const fallback = contributionHistory({ ...input, adjustments: [usd] });
+    const fallback = contributionHistory({ ...dollars, adjustments: [usd] });
     expect(fallback.currentMonth).toBe("49400.00");
     expect(fallback.estimatedMonths).toEqual(["2026-04"]);
     const missing = contributionHistory({
@@ -151,6 +166,52 @@ describe("statement reconciliation", () => {
         "2026-04",
       ),
     ).toBeNull();
+  });
+
+  it("does not reopen a BRL savings budget after switching display currency", () => {
+    const goal = { currency: "BRL" as const, monthlyContribution: "5000" };
+    const mixed = {
+      ...input,
+      displayCurrency: "USD" as const,
+      transactions: [
+        tx({
+          side: "buy",
+          tradedAt: "2026-04-05",
+          currency: "USD",
+          price: "400",
+          quantity: "1.2181",
+          fees: "1.15",
+          usdBrlRate: "5.2",
+        }),
+      ],
+      cashMovements: [
+        { appliedOn: "2026-04-05", amountBrl: "2460.37", usdBrlRate: "5" },
+      ],
+    };
+    const history = contributionHistory(mixed);
+    expect(history.currentMonth).toBe("980.46");
+    expect(monthlyBudget(mixed, history, goal)).toMatchObject({
+      nativeAmount: "5000.00",
+      amount: "1000.00",
+      remaining: "0.00",
+    });
+    const checked = {
+      ...mixed,
+      adjustments: [{ ...adjustment, amount: "-1200", usdBrlRate: "5" }],
+    };
+    const corrected = contributionHistory(checked);
+    expect(corrected.currentMonth).toBe("760.00");
+    expect(monthlyBudget(checked, corrected, goal)).toMatchObject({
+      nativeAmount: "3800.00",
+      remaining: "240.00",
+    });
+    const later = { ...checked, usdBrlRate: "4" };
+    const then = contributionHistory(later);
+    expect(then.currentMonth).toBe("760.00");
+    expect(monthlyBudget(later, then, goal)).toMatchObject({
+      nativeAmount: "3800.00",
+      remaining: "300.00",
+    });
   });
 
   it("uses the shown cent subtotal even when a partly converted cent changes sign", () => {

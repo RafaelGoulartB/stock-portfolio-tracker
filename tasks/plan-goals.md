@@ -38,9 +38,18 @@
   previous revision, so an old preview cannot replace a concurrent edit.
   Undo deletes just that revision. A correction is a user assertion about
   funding. It never affects balances, positions, performance, tax, prices
-  or cost basis. When switching currencies the recorded rate is preferred.
+  or cost basis. An adjusted month is reconciled in its statement currency.
+  Convert the monthly net once at the stored rate when changing display
+  currency. Do not convert a correction separately from the receipts that
+  were compared to the statement. Keep each trade's recorded rate in the
+  underlying estimate, falling back to the statement rate and then spot.
   A fallback is flagged. A month with missing conversions cannot suggest a
   deposit. Review corrections after backfilling FX or importing more trades.
+- **Budget currency.** Evaluate the current month's remaining contribution in
+  the goal currency, using the same transaction, cash and correction rules.
+  Convert the result for display at the current rate. This keeps a fully
+  funded month closed even if the broker and current rates differ. The
+  historical chart still reports actual flows in the display currency.
 - **Money-weighted return (XIRR)** sits next to the time-weighted return on
   Performance, over the same flows and values: the baseline month-end value as
   a contribution on the baseline day, every non-fixed-income trade on its day,

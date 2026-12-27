@@ -23,9 +23,9 @@ import {
   contributionEstimate,
   contributionHistory,
   goalTargetValue,
+  monthlyBudget,
   monthOf,
   projectGoal,
-  remainingMonthlyContribution,
 } from "../../domain/goals";
 import { apiToday } from "../../domain/performance";
 import { convertMoney, summarizePositions } from "../../domain/positions";
@@ -287,14 +287,15 @@ export const goalsRouter = router({
         valued.usdBrlRate ??
         (needsRate ? ((await resolveUsdBrlRate(input)) ?? null) : null);
       const today = apiToday();
-      const contributions = contributionHistory({
+      const historyInput = {
         cashMovements: flows,
         transactions,
         adjustments,
         displayCurrency: input.displayCurrency,
         usdBrlRate,
         today,
-      });
+      };
+      const contributions = contributionHistory(historyInput);
 
       if (goal === null) {
         return {
@@ -305,6 +306,7 @@ export const goalsRouter = router({
           unquotedPositions: summary.unquotedPositions,
           plannedMonthlyContribution: null,
           remainingMonthlyContribution: null,
+          budget: null,
           projection: null,
           contributions,
         };
@@ -327,6 +329,7 @@ export const goalsRouter = router({
           usdBrlRate ?? "1",
         );
       const plannedMonthlyContribution = convert(goal.monthlyContribution);
+      const budget = monthlyBudget(historyInput, contributions, goal);
       const projection = projectGoal({
         currentValue: summary.totalMarketValue,
         monthlyContribution: plannedMonthlyContribution,
@@ -352,10 +355,8 @@ export const goalsRouter = router({
         currentValue: summary.totalMarketValue,
         unquotedPositions: summary.unquotedPositions,
         plannedMonthlyContribution,
-        remainingMonthlyContribution: remainingMonthlyContribution(
-          plannedMonthlyContribution,
-          contributions,
-        ),
+        budget,
+        remainingMonthlyContribution: budget.remaining,
         projection,
         contributions,
       };
