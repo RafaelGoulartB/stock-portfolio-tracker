@@ -4,7 +4,6 @@ import type { NextStep } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChartNoAxesCombined, Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
 import { AgendaCard } from "@/components/overview/agenda-card";
 import { ContributeCard } from "@/components/overview/contribute-card";
 import { ExposureCard } from "@/components/overview/exposure-card";
@@ -23,6 +22,7 @@ import { formatTradeDate } from "@/lib/format";
 import { ledgerToday } from "@/lib/ledger-day";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
 import { cn } from "@/lib/utils";
 import { nextSteps } from "../../../../api/src/domain/next-steps";
 
@@ -49,8 +49,8 @@ function OverviewPage() {
   useLingui();
   const { user } = Route.useRouteContext();
   const input = usePortfolioQueryInput();
-  const utils = trpc.useUtils();
-  const [refreshing, setRefreshing] = useState(false);
+  const { refreshQuotes: refresh, isRefreshingQuotes: refreshing } =
+    useRefreshQuotes(input);
   const allocation = trpc.allocation.list.useQuery(input);
   // A new visit starts with the long-term plan. Only fetch the daily
   // comparison when the investor explicitly asks for it.
@@ -100,26 +100,6 @@ function OverviewPage() {
     results.isPending,
     today,
   ]);
-
-  async function refresh() {
-    setRefreshing(true);
-    try {
-      // The forced read refreshes the provider cache the others then share.
-      const refreshed = await utils.allocation.list.fetch(
-        { ...input, forceRefresh: true },
-        { staleTime: 0 },
-      );
-      utils.allocation.list.setData(input, refreshed);
-      await Promise.all([
-        utils.positions.daily.invalidate(),
-        utils.goals.overview.invalidate(),
-      ]);
-    } catch (error) {
-      toast.error(queryErrorMessage(error));
-    } finally {
-      setRefreshing(false);
-    }
-  }
 
   const missingManualRate =
     !!allocation.error &&

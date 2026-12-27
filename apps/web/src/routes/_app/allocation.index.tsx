@@ -235,6 +235,8 @@ function AllocationPage() {
       utils.positions.finder.invalidate(),
       utils.positions.finderWindows.invalidate(),
       utils.performance.invalidate(),
+      utils.risk.invalidate(),
+      utils.goals.overview.invalidate(),
     ]);
   }
 
@@ -265,7 +267,10 @@ function AllocationPage() {
         await utils.allocation.nextResults.invalidate();
       }
       if (input.categoryId !== undefined) {
-        await utils.positions.daily.invalidate();
+        await Promise.all([
+          utils.positions.daily.invalidate(),
+          utils.risk.invalidate(),
+        ]);
       }
     },
     onError: reportError,

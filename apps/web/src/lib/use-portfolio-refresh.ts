@@ -19,6 +19,7 @@ export function usePortfolioRefresh() {
       utils.allocation.finder.invalidate(),
       utils.categories.list.invalidate(),
       utils.performance.invalidate(),
+      utils.risk.invalidate(),
       utils.dividends.history.invalidate(),
       utils.goals.overview.invalidate(),
       utils.brokerNotes.list.invalidate(),

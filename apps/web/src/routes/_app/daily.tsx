@@ -15,6 +15,7 @@ import { trpc } from "@/lib/api";
 import { useFxQuote } from "@/lib/fx";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { refreshLiveWeights } from "@/lib/use-refresh-quotes";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/daily")({
@@ -38,6 +39,8 @@ function DailyPage() {
     try {
       await utils.positions.daily.invalidate(forcedInput);
       const refreshed = await utils.positions.daily.fetch(forcedInput);
+      await utils.positions.daily.cancel(queryInput);
+      await refreshLiveWeights(utils, "daily");
       utils.positions.daily.setData(queryInput, refreshed);
     } catch (error) {
       toast.error(queryErrorMessage(error));

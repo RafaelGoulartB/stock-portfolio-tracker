@@ -3079,13 +3079,13 @@ msgstr "{0} na moeda do plano"
 #. placeholder {1}: visibleSummary.watchOnlyAssets
 #. placeholder {2}: visibleSummary.belowPlan
 #. placeholder {3}: visibleSummary.paused
-#: src/routes/_app/allocation.index.tsx:688
+#: src/routes/_app/allocation.index.tsx:693
 msgid "allocation.footnoteV4"
 msgstr "{0} investidos · {1} em observação · {2} abaixo da meta · {3} em espera"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: values.ticker
-#: src/routes/_app/allocation.index.tsx:528
+#: src/routes/_app/allocation.index.tsx:533
 msgid "allocation.added"
 msgstr "{0} agora está na tabela"
 
@@ -3221,7 +3221,7 @@ msgstr "{0} até a meta"
 #. placeholder {0}: result.inserted
 #. placeholder {1}: result.assetsInserted
 #. placeholder {2}: result.reviewsInserted
-#: src/components/dev-seed-section.tsx:39
+#: src/components/dev-seed-section.tsx:41
 msgid "settings.devSeed.success"
 msgstr "{0} operações, {1} linhas de alocação, {2} revisões adicionadas"
 
@@ -3293,7 +3293,7 @@ msgstr "{amount} em conta corrente não remunerada na {institution}."
 
 #. js-lingui-explicit-id
 #. placeholder {0}: assets.length
-#: src/routes/_app/categories.tsx:366
+#: src/routes/_app/categories.tsx:367
 msgid "categories.coverage"
 msgstr "{categorizedCount} de {0} tickers com categoria"
 
@@ -3393,18 +3393,18 @@ msgid "brokerNotes.unmappedCount"
 msgstr "{count, plural, one {# ativo ainda precisa de ticker.} other {# ativos ainda precisam de ticker.}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:620
+#: src/routes/_app/categories.tsx:621
 msgid "categories.selectedCount"
 msgstr "{count, plural, one {# selecionado} other {# selecionados}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:168
+#: src/routes/_app/categories.tsx:169
 msgid "categories.moved"
 msgstr "{count, plural, one {# ticker movido} other {# tickers movidos}}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:468
-#: src/routes/_app/categories.tsx:542
+#: src/routes/_app/categories.tsx:469
+#: src/routes/_app/categories.tsx:543
 msgid "categories.assetCount"
 msgstr "{count, plural, one {# ticker} other {# tickers}}"
 
@@ -3863,7 +3863,7 @@ msgid "contribute.incompleteReceipts"
 msgstr "Faltam dados para fechar o total. Pode haver um item pulado, uma atualização feita à parte ou uma compra sem câmbio. Confira o mês pelo extrato."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:421
+#: src/components/allocation/asset-splits.tsx:423
 msgid "splits.formHint"
 msgstr "Um desdobramento de 1 para 2 dobra as ações; um grupamento de 10 para 1 as divide por dez."
 
@@ -3986,12 +3986,12 @@ msgid "transactions.bookEmpty"
 msgstr "Adicione ao menos um ativo com ticker, quantidade e preço."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:398
+#: src/routes/_app/categories.tsx:399
 msgid "categories.add"
 msgstr "Adicionar categoria"
 
 #. js-lingui-explicit-id
-#: src/components/dev-seed-section.tsx:106
+#: src/components/dev-seed-section.tsx:108
 msgid "settings.devSeed.action"
 msgstr "Adicionar dados de demonstração"
 
@@ -4031,7 +4031,7 @@ msgid "limit.cash"
 msgstr "Entrada em caixa"
 
 #. js-lingui-explicit-id
-#: src/components/dev-seed-section.tsx:88
+#: src/components/dev-seed-section.tsx:90
 msgid "settings.devSeed.description"
 msgstr "Adiciona um livro demo com 25+ ativos: operações BRL/USD, metas, notas trimestrais, anotações e fair values. Tickers já existentes são ignorados; um segundo clique só preenche o que ainda falta. Só para testes locais."
 
@@ -4171,12 +4171,12 @@ msgid "orders.spent"
 msgstr "Total de compras na classe"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:915
+#: src/routes/_app/categories.tsx:916
 msgid "categories.filterAll"
 msgstr "Todos os tickers"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:541
+#: src/routes/_app/allocation.index.tsx:546
 msgid "allocation.title"
 msgstr "Alocação"
 
@@ -4333,12 +4333,12 @@ msgid "daily.mapFilterClasses"
 msgstr "Classe de ativo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:317
+#: src/routes/_app/allocation.index.tsx:322
 msgid "allocation.removed"
 msgstr "Ativo removido da tabela"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:561
+#: src/routes/_app/categories.tsx:562
 msgid "categories.assetsTitle"
 msgstr "Ativos"
 
@@ -4632,12 +4632,12 @@ msgid "positions.teaserHint"
 msgstr "Maiores altas e quedas percentuais no último mês. Abra o Deep Finder para ver todos os tickers e janelas."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:316
+#: src/components/allocation/asset-splits.tsx:318
 msgid "splits.modeBonus"
 msgstr "Bonificação"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:93
+#: src/components/allocation/asset-splits.tsx:95
 msgid "splits.bonusRecorded"
 msgstr "Bonificação de {shares} ações registrada"
 
@@ -4647,7 +4647,7 @@ msgid "splits.bonusUnsupported"
 msgstr "Bonificações só podem ser registradas para ações e cotas da B3."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:269
+#: src/components/allocation/asset-splits.tsx:271
 msgid "splits.bonusRow"
 msgstr "Bonificação: +{shares} ações a {unitCost} cada"
 
@@ -4834,8 +4834,8 @@ msgid "guidedGrade.funding"
 msgstr "A empresa consegue financiar a operação e os investimentos previstos?"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:814
-#: src/routes/_app/categories.tsx:853
+#: src/routes/_app/categories.tsx:815
+#: src/routes/_app/categories.tsx:854
 msgid "categories.cancel"
 msgstr "Cancelar"
 
@@ -5009,7 +5009,7 @@ msgid "cashHistory.debit"
 msgstr "Caixa usado em compras"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:355
+#: src/routes/_app/categories.tsx:356
 msgid "categories.listTitle"
 msgstr "Categorias"
 
@@ -5019,12 +5019,12 @@ msgid "performance.categoriesTitle"
 msgstr "Categorias"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:722
+#: src/routes/_app/categories.tsx:723
 msgid "categories.colCategory"
 msgstr "Categoria"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:897
+#: src/routes/_app/categories.tsx:898
 msgid "categories.filterCategory"
 msgstr "Categoria"
 
@@ -5062,19 +5062,19 @@ msgid "allocation.addCategory"
 msgstr "Categoria"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:129
+#: src/routes/_app/categories.tsx:130
 msgid "categories.created"
 msgstr "Categoria criada"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: asset.ticker
-#: src/routes/_app/categories.tsx:1008
+#: src/routes/_app/categories.tsx:1009
 msgid "categories.assignTicker"
 msgstr "Categoria de {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:393
-#: src/routes/_app/categories.tsx:799
+#: src/routes/_app/categories.tsx:394
+#: src/routes/_app/categories.tsx:800
 msgid "categories.name"
 msgstr "Nome da categoria"
 
@@ -5084,17 +5084,17 @@ msgid "categories.notFound"
 msgstr "Categoria não encontrada."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:151
+#: src/routes/_app/categories.tsx:152
 msgid "categories.removed"
 msgstr "Categoria removida"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:140
+#: src/routes/_app/categories.tsx:141
 msgid "categories.updated"
 msgstr "Categoria atualizada"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:430
+#: src/routes/_app/categories.tsx:431
 msgid "categories.changeColor"
 msgstr "Alterar cor"
 
@@ -5303,7 +5303,7 @@ msgid "targets.lookThrough"
 msgstr "As classes seguem o cadastro dos ativos. Um ETF pode conter empresas em que você já investe diretamente."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:675
+#: src/routes/_app/categories.tsx:676
 msgid "categories.clearSelection"
 msgstr "Limpar"
 
@@ -5675,7 +5675,7 @@ msgid "positions.investedCostHint"
 msgstr "Custo de tudo que você ainda detém."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:359
+#: src/components/allocation/asset-splits.tsx:361
 msgid "splits.bonusUnitCost"
 msgstr "Custo por ação (R$)"
 
@@ -5702,7 +5702,7 @@ msgid "brokerNotes.fees"
 msgstr "Custos"
 
 #. js-lingui-explicit-id
-#: src/components/dev-seed-section.tsx:59
+#: src/components/dev-seed-section.tsx:61
 msgid "settings.devSeed.error"
 msgstr "Não foi possível adicionar os dados. Tente de novo."
 
@@ -5718,7 +5718,7 @@ msgid "transactions.bookBatchInvalid"
 msgstr "Não foi possível lançar essas posições. Verifique duplicados ou linhas inválidas."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:221
+#: src/components/allocation/asset-splits.tsx:223
 msgid "splits.suggestionsUnavailable"
 msgstr "Não foi possível consultar o Yahoo sobre desdobramentos publicados agora. Você ainda pode registrar um abaixo."
 
@@ -5748,14 +5748,14 @@ msgid "settings.data.deleteError"
 msgstr "Não foi possível excluir os dados da aplicação."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:632
-#: src/routes/_app/detailed-positions.tsx:227
-#: src/routes/_app/positions.tsx:177
+#: src/routes/_app/allocation.index.tsx:637
+#: src/routes/_app/detailed-positions.tsx:230
+#: src/routes/_app/positions.tsx:176
 msgid "positions.fxFailed"
 msgstr "Não foi possível buscar a cotação. Tente outra fonte ou informe manualmente."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/daily.tsx:90
+#: src/routes/_app/daily.tsx:93
 msgid "daily.fxFailed"
 msgstr "Não foi possível obter a taxa de câmbio. Tente outra fonte ou informe a taxa manualmente."
 
@@ -5825,7 +5825,7 @@ msgid "theme.editor.createTitle"
 msgstr "Criar tema"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:339
+#: src/routes/_app/categories.tsx:340
 msgid "categories.subtitle"
 msgstr "Crie seus próprios rótulos e atribua-os aos tickers, um a um ou em lote."
 
@@ -5936,7 +5936,7 @@ msgid "documentation.comparisons.dailyDescription"
 msgstr "A variação diária é o patrimônio convertido de hoje menos o de ontem. O fechamento anterior é convertido na taxa USD/BRL do dia útil anterior, e o de hoje usa a taxa ao vivo, então um ativo em outra moeda inclui o movimento do papel e o do dólar. Trocar a moeda de exibição inverte essa conversão. Caixa não tem fechamento de mercado; em USD ele ainda se move com a taxa. Uma taxa manual não tem histórico, então os dois dias compartilham o mesmo número."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:157
+#: src/routes/_app/overview.tsx:137
 msgid "overview.showDay"
 msgstr "Variação do dia"
 
@@ -5951,7 +5951,7 @@ msgid "documentation.section.comparisonsDescription"
 msgstr "Variação diária com câmbio, baselines do Deep Finder e direito estimado a dividendos."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/daily.tsx:62
+#: src/routes/_app/daily.tsx:65
 msgid "daily.title"
 msgstr "Acompanhamento diário"
 
@@ -6118,8 +6118,8 @@ msgid "prices.delayed"
 msgstr "Cotação com atraso"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:507
-#: src/routes/_app/categories.tsx:865
+#: src/routes/_app/categories.tsx:508
+#: src/routes/_app/categories.tsx:866
 msgid "categories.delete"
 msgstr "Excluir"
 
@@ -6150,7 +6150,7 @@ msgid "brokerNotes.removeTitle"
 msgstr "Excluir nota de corretagem?"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:838
+#: src/routes/_app/categories.tsx:839
 msgid "categories.deleteTitle"
 msgstr "Excluir categoria?"
 
@@ -6201,7 +6201,7 @@ msgid "incomeTax.holdings.descriptionColumn"
 msgstr "Discriminação"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/detailed-positions.tsx:175
+#: src/routes/_app/detailed-positions.tsx:178
 msgid "detailedPositions.title"
 msgstr "Posições detalhadas"
 
@@ -6216,7 +6216,7 @@ msgid "document.detailedPositions"
 msgstr "Posições detalhadas"
 
 #. js-lingui-explicit-id
-#: src/components/dev-seed-section.tsx:84
+#: src/components/dev-seed-section.tsx:86
 msgid "settings.devSeed.badge"
 msgstr "Só desenvolvimento"
 
@@ -6413,7 +6413,7 @@ msgid "validation.importDuplicate"
 msgstr "Ticker duplicado {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:387
+#: src/routes/_app/categories.tsx:388
 msgid "categories.namePlaceholder"
 msgstr "ex.: Crescimento, Renda, Satélite"
 
@@ -6515,7 +6515,7 @@ msgid "trial.end"
 msgstr "Saldo final"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:473
+#: src/routes/_app/allocation.index.tsx:478
 msgid "allocation.invalidCashValue"
 msgstr "Informe um valor de caixa igual ou maior que zero."
 
@@ -6525,7 +6525,7 @@ msgid "contribute.pauseNeedsAmount"
 msgstr "Digite o valor do aporte primeiro para ver o que mudaria."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:506
+#: src/routes/_app/allocation.index.tsx:511
 msgid "allocation.invalidValue"
 msgstr "Informe um valor de mercado, ex.: 50000"
 
@@ -6535,7 +6535,7 @@ msgid "theme.editor.nameRequired"
 msgstr "Informe um nome para este tema."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:451
+#: src/routes/_app/allocation.index.tsx:456
 msgid "allocation.invalidPercent"
 msgstr "Informe uma porcentagem, ex.: 1,5 ou -20"
 
@@ -6583,7 +6583,7 @@ msgid "decision.invalidUnits"
 msgstr "Informe uma quantidade válida para o lote, até o saldo da posição."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/positions.tsx:166
+#: src/routes/_app/positions.tsx:165
 msgid "positions.fxManualRateRequired"
 msgstr "Informe uma taxa USD/BRL válida nas Configurações para consolidar esta carteira."
 
@@ -6713,7 +6713,7 @@ msgid "incomeTax.kind.etf"
 msgstr "ETF"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:301
+#: src/components/allocation/asset-splits.tsx:303
 msgid "splits.modeLegend"
 msgstr "Tipo de evento"
 
@@ -6766,7 +6766,7 @@ msgid "dividends.exDate"
 msgstr "Data-ex"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:331
+#: src/components/allocation/asset-splits.tsx:333
 msgid "splits.bonusDate"
 msgstr "Data ex"
 
@@ -6989,7 +6989,7 @@ msgid "reviews.filterLabel"
 msgstr "Filtrar ativos"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:905
+#: src/routes/_app/categories.tsx:906
 msgid "categories.filter"
 msgstr "Filtrar por categoria"
 
@@ -7021,7 +7021,7 @@ msgstr "Filtrar operações por ticker"
 #. js-lingui-explicit-id
 #: src/components/allocation/allocation-filters.tsx:151
 #: src/components/detailed-positions/toolbar.tsx:134
-#: src/routes/_app/categories.tsx:889
+#: src/routes/_app/categories.tsx:890
 msgid "allocation.filters"
 msgstr "Filtros"
 
@@ -7042,7 +7042,7 @@ msgid "incomeTax.opening.startYear"
 msgstr "Primeiro ano apurado"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:333
+#: src/components/allocation/asset-splits.tsx:335
 msgid "splits.effectiveAt"
 msgstr "Primeiro dia na nova unidade"
 
@@ -7217,8 +7217,8 @@ msgid "contribute.noTargetsBody"
 msgstr "Dê a cada ativo uma meta de participação. A partir daí, cada aporte é dividido para você."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:320
-#: src/routes/_app/categories.tsx:785
+#: src/routes/_app/categories.tsx:321
+#: src/routes/_app/categories.tsx:786
 msgid "categories.nameRequired"
 msgstr "Dê um nome à categoria."
 
@@ -7484,7 +7484,7 @@ msgid "overview.exposureDescriptionV5"
 msgstr "Como a carteira está dividida. A marca é a sua meta."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/daily.tsx:65
+#: src/routes/_app/daily.tsx:68
 msgid "daily.subtitleShort"
 msgstr "Como a carteira se moveu no último pregão, quais ativos puxaram o resultado e quanto veio do dólar."
 
@@ -7740,7 +7740,7 @@ msgid "theme.editor.input"
 msgstr "Campo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/detailed-positions.tsx:178
+#: src/routes/_app/detailed-positions.tsx:181
 msgid "detailedPositions.subtitle"
 msgstr "Analise sua carteira em uma visão densa e personalizável. Escolha um padrão ou selecione exatamente quais colunas exibir."
 
@@ -8014,7 +8014,7 @@ msgid "transactions.importIssue"
 msgstr "Linha {line}: {detail}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/positions.tsx:113
+#: src/routes/_app/positions.tsx:112
 msgid "positions.live"
 msgstr "Ao vivo"
 
@@ -8119,7 +8119,7 @@ msgid "positions.quoteSourceManualHint"
 msgstr "Os preços manuais são informados por ticker na página Posições."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:720
+#: src/routes/_app/allocation.index.tsx:725
 msgid "allocation.signalsManualV4"
 msgstr "Cotações manuais não têm histórico, então o app não consegue avisar quando um preço caiu pela metade em um ano ou se afastou do seu fair value."
 
@@ -8311,7 +8311,7 @@ msgid "documentation.performance.historyTradeFx"
 msgstr "Os fechamentos de mês usam a última cotação de mercado disponível até a data do snapshot. Os valores de mercado são convertidos pelo USD/BRL daquele snapshot; o custo e os fluxos das operações usam a taxa do próprio dia da operação. Uma taxa de câmbio manual não tem histórico, então a mesma taxa manual vale para todos os meses."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/positions.tsx:123
+#: src/routes/_app/positions.tsx:122
 msgid "positions.subtitle"
 msgstr "Snapshots mensais avaliados no fechamento de cada período pelo custo médio móvel de todas as operações registradas."
 
@@ -8434,7 +8434,7 @@ msgid "transactions.historyHint"
 msgstr "Operações mais recentes primeiro."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:668
+#: src/routes/_app/categories.tsx:669
 msgid "categories.move"
 msgstr "Mover"
 
@@ -8444,8 +8444,8 @@ msgid "allocation.moveDown"
 msgstr "Mover para baixo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:632
-#: src/routes/_app/categories.tsx:640
+#: src/routes/_app/categories.tsx:633
+#: src/routes/_app/categories.tsx:641
 msgid "categories.moveTo"
 msgstr "Mover para…"
 
@@ -8511,7 +8511,7 @@ msgid "theme.editor.muted"
 msgstr "Suave"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:336
+#: src/routes/_app/categories.tsx:337
 msgid "categories.title"
 msgstr "Minhas categorias"
 
@@ -8541,7 +8541,7 @@ msgid "validation.nameRequired"
 msgstr "O nome é obrigatório"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:358
+#: src/routes/_app/categories.tsx:359
 msgid "categories.listHint"
 msgstr "Os nomes são seus. Excluir uma categoria deixa os tickers sem categoria."
 
@@ -8669,7 +8669,7 @@ msgid "guide.pause"
 msgstr "As compras ficam em pausa se houver queda de pelo menos {deepFall} em 12 meses, nota abaixo de {gradePause} com até {gradeMaxAge} trimestres de idade ou preço pelo menos {premium} acima do valor justo informado há até {fairValueMaxAge} trimestres. Esses limites são regras do app. Sem histórico, a verificação correspondente fica indisponível."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:401
+#: src/components/allocation/asset-splits.tsx:403
 msgid "splits.to"
 msgstr "Ações novas"
 
@@ -8793,7 +8793,7 @@ msgid "cashHistory.empty"
 msgstr "Nenhuma movimentação de caixa registrada por um aporte."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:410
+#: src/routes/_app/categories.tsx:411
 msgid "categories.empty"
 msgstr "Nenhuma categoria ainda. Adicione uma para começar a agrupar tickers."
 
@@ -8952,7 +8952,7 @@ msgstr "Sem preço"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: count > 5 ? "…" : ""
-#: src/routes/_app/allocation.index.tsx:725
+#: src/routes/_app/allocation.index.tsx:730
 msgid "allocation.signalsUnavailableV4"
 msgstr "Sem histórico de preços para {shown}{0}. O app não consegue avisar quando esse preço caiu pela metade em um ano ou se afastou do seu fair value."
 
@@ -9038,7 +9038,7 @@ msgid "splits.bonusNoHolding"
 msgstr "Nenhuma ação deste ticker era mantida na véspera dessa data."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:230
+#: src/components/allocation/asset-splits.tsx:232
 msgid "splits.empty"
 msgstr "Nenhum desdobramento ou bonificação registrado para este ticker."
 
@@ -9048,12 +9048,12 @@ msgid "plan.reasonNoTarget"
 msgstr "Sem meta, então não recebe aporte."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:692
+#: src/routes/_app/categories.tsx:693
 msgid "categories.noMatches"
 msgstr "Nenhum ticker corresponde a este filtro."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:685
+#: src/routes/_app/categories.tsx:686
 msgid "categories.noAssets"
 msgstr "Nenhum ticker ainda. Registre uma operação ou adicione um ativo só de acompanhamento em Alocação."
 
@@ -9188,7 +9188,7 @@ msgid "overview.exposureOfTarget"
 msgstr "de {0}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:390
+#: src/components/allocation/asset-splits.tsx:392
 msgid "splits.from"
 msgstr "Ações antigas"
 
@@ -9445,7 +9445,7 @@ msgid "performance.tabOverTime"
 msgstr "Ao longo do tempo"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:139
+#: src/routes/_app/overview.tsx:119
 msgid "overview.title"
 msgstr "Visão geral"
 
@@ -9617,7 +9617,7 @@ msgstr "Planejar outro aporte"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/size-check.tsx:181
-#: src/routes/_app/allocation.index.tsx:567
+#: src/routes/_app/allocation.index.tsx:572
 msgid "allocation.contribute"
 msgstr "Planejar aporte"
 
@@ -9784,7 +9784,7 @@ msgid "allocation.filterStatus"
 msgstr "Posição"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/positions.tsx:120
+#: src/routes/_app/positions.tsx:119
 msgid "positions.title"
 msgstr "Posições"
 
@@ -10172,7 +10172,7 @@ msgid "contribute.record"
 msgstr "Registrar"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:376
+#: src/components/allocation/asset-splits.tsx:378
 msgid "splits.recordBonus"
 msgstr "Registrar bonificação"
 
@@ -10182,7 +10182,7 @@ msgid "dividends.recordDate"
 msgstr "Data de registro"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:211
+#: src/components/allocation/asset-splits.tsx:213
 msgid "splits.recordSuggestion"
 msgstr "Registrar"
 
@@ -10202,7 +10202,7 @@ msgid "incomeTax.darf.record"
 msgstr "Registrar pagamento"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:418
+#: src/components/allocation/asset-splits.tsx:420
 msgid "splits.record"
 msgstr "Registrar desdobramento"
 
@@ -10276,12 +10276,12 @@ msgid "prices.refresh"
 msgstr "Atualizar preços"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:562
-#: src/routes/_app/daily.tsx:82
+#: src/routes/_app/allocation.index.tsx:567
+#: src/routes/_app/daily.tsx:85
 #: src/routes/_app/deep-finder.tsx:117
-#: src/routes/_app/detailed-positions.tsx:202
-#: src/routes/_app/overview.tsx:173
-#: src/routes/_app/positions.tsx:150
+#: src/routes/_app/detailed-positions.tsx:205
+#: src/routes/_app/overview.tsx:153
+#: src/routes/_app/positions.tsx:149
 msgid "quotes.refresh"
 msgstr "Atualizar cotações"
 
@@ -10293,9 +10293,9 @@ msgstr "Atualizar taxa"
 #. js-lingui-explicit-id
 #: src/components/allocation/asset-movements.tsx:264
 #: src/components/positions/states.tsx:23
-#: src/routes/_app/detailed-positions.tsx:207
-#: src/routes/_app/overview.tsx:208
-#: src/routes/_app/positions.tsx:155
+#: src/routes/_app/detailed-positions.tsx:210
+#: src/routes/_app/overview.tsx:188
+#: src/routes/_app/positions.tsx:154
 msgid "positions.registerTrade"
 msgstr "Registrar operação"
 
@@ -10316,7 +10316,7 @@ msgid "deepFinder.empty"
 msgstr "Registre uma operação para começar a ranquear as posições em aberto."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/daily.tsx:112
+#: src/routes/_app/daily.tsx:115
 msgid "daily.empty"
 msgstr "Registre uma negociação para começar a acompanhar a variação diária."
 
@@ -10346,7 +10346,7 @@ msgid "performance.empty"
 msgstr "Registre operações para montar o histórico de rentabilidade."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:199
+#: src/routes/_app/overview.tsx:179
 msgid "overview.emptyDescription"
 msgstr "Registre suas operações ou importe uma nota de corretagem. Depois, defina uma meta para cada ativo e esta página diz qual é o próximo passo."
 
@@ -10377,7 +10377,7 @@ msgid "statement.remove"
 msgstr "Remover ajuste"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:607
+#: src/routes/_app/categories.tsx:608
 msgid "categories.removeFilter"
 msgstr "Remover filtro de categoria"
 
@@ -10409,7 +10409,7 @@ msgid "transactions.bookRemoveRow"
 msgstr "Remover linha {0}"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:253
+#: src/components/allocation/asset-splits.tsx:255
 msgid "splits.removeLabel"
 msgstr "Remover o desdobramento {ratio} de {date}"
 
@@ -10420,7 +10420,7 @@ msgid "statement.confirmUndo"
 msgstr "Remover o ajuste e voltar à estimativa original de {0}?"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:247
+#: src/components/allocation/asset-splits.tsx:249
 msgid "splits.removeBonusLabel"
 msgstr "Remover a bonificação de {date}"
 
@@ -10455,12 +10455,12 @@ msgid "transactions.removeOversells"
 msgstr "Remover esta operação deixaria uma venda posterior sem quantidade suficiente. Remova ou ajuste essa venda primeiro."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:493
+#: src/routes/_app/categories.tsx:494
 msgid "categories.rename"
 msgstr "Renomear"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:762
+#: src/routes/_app/categories.tsx:763
 msgid "categories.renameTitle"
 msgstr "Renomear categoria"
 
@@ -10803,7 +10803,7 @@ msgid "incomeTax.sales.title"
 msgstr "Vendas do ano"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:817
+#: src/routes/_app/categories.tsx:818
 msgid "categories.save"
 msgstr "Salvar"
 
@@ -10909,12 +10909,12 @@ msgid "detailedPositions.searchLabel"
 msgstr "Buscar nas posições detalhadas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:576
+#: src/routes/_app/categories.tsx:577
 msgid "categories.searchPlaceholder"
 msgstr "Buscar ticker"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:582
+#: src/routes/_app/categories.tsx:583
 msgid "categories.search"
 msgstr "Buscar ticker"
 
@@ -10967,7 +10967,7 @@ msgstr "Ver o dia completo"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: asset.ticker
-#: src/routes/_app/categories.tsx:959
+#: src/routes/_app/categories.tsx:960
 msgid "categories.selectTicker"
 msgstr "Selecionar {0}"
 
@@ -10977,7 +10977,7 @@ msgid "brokerNotes.selectAllReady"
 msgstr "Selecionar todas as prontas"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:705
+#: src/routes/_app/categories.tsx:706
 msgid "categories.selectAll"
 msgstr "Selecionar todos os tickers visíveis"
 
@@ -10997,7 +10997,7 @@ msgid "brokerNotes.filesInvalid"
 msgstr "Selecione PDFs de até 5 MB cada, no máximo 500 por vez."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:564
+#: src/routes/_app/categories.tsx:565
 msgid "categories.assetsHint"
 msgstr "Selecione vários tickers e mova-os juntos quando a lista for longa."
 
@@ -11046,7 +11046,7 @@ msgstr "Definir meta"
 
 #. js-lingui-explicit-id
 #: src/routes/_app/goals.tsx:99
-#: src/routes/_app/overview.tsx:182
+#: src/routes/_app/overview.tsx:162
 #: src/routes/_app/risk.tsx:87
 msgid "goals.manualRateMissing"
 msgstr "Defina uma cotação USD/BRL manual nas configurações para consolidar a carteira."
@@ -11108,7 +11108,7 @@ msgid "brokerNotes.settlement"
 msgstr "Liquidação"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:719
+#: src/routes/_app/categories.tsx:720
 msgid "categories.colShare"
 msgstr "Participação"
 
@@ -11150,7 +11150,7 @@ msgid "allocation.colQuantity"
 msgstr "Qtd."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:347
+#: src/components/allocation/asset-splits.tsx:349
 msgid "splits.bonusReceived"
 msgstr "Ações recebidas"
 
@@ -11208,7 +11208,7 @@ msgid "allocation.quartersForward"
 msgstr "Mostrar trimestres seguintes"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:445
+#: src/routes/_app/categories.tsx:446
 msgid "categories.showOnly"
 msgstr "Mostrar só estes tickers"
 
@@ -11303,7 +11303,7 @@ msgstr "Ir para o conteúdo principal"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: result.skippedTickers.join(", ")
-#: src/components/dev-seed-section.tsx:47
+#: src/components/dev-seed-section.tsx:49
 msgid "settings.devSeed.skipped"
 msgstr "Ignorado: {0}"
 
@@ -11419,12 +11419,12 @@ msgid "performance.methodSources"
 msgstr "Fontes: Banco Central do Brasil (CDI e IPCA) e Yahoo Finance (Ibovespa e S&P 500). Dados mais recentes:"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:314
+#: src/components/allocation/asset-splits.tsx:316
 msgid "splits.modeSplit"
 msgstr "Desdobramento"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:111
+#: src/components/allocation/asset-splits.tsx:113
 msgid "splits.recorded"
 msgstr "Desdobramento {ratio} registrado"
 
@@ -11434,7 +11434,7 @@ msgid "splits.notFound"
 msgstr "Desdobramento não encontrado."
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:123
+#: src/components/allocation/asset-splits.tsx:125
 msgid "splits.removed"
 msgstr "Desdobramento removido"
 
@@ -11444,12 +11444,12 @@ msgid "allocation.detailSplitAdjusted"
 msgstr "Ajustado por desdobramento"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:169
+#: src/components/allocation/asset-splits.tsx:171
 msgid "splits.title"
 msgstr "Desdobramentos e bonificações"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:172
+#: src/components/allocation/asset-splits.tsx:174
 msgid "splits.description"
 msgstr "Desdobramentos e grupamentos mudam a quantidade de ações sem movimentar dinheiro. As operações anteriores são reexpressas na unidade de hoje, então o custo continua sendo o que você pagou e o preço médio acompanha. Ações bonificadas contam da mesma forma aqui; o custo atribuído a elas entra só no custo do imposto de renda."
 
@@ -11479,7 +11479,7 @@ msgid "guide.summary"
 msgstr "Parta do valor disponível depois das despesas e da reserva de emergência. O cálculo prioriza os desvios da sua alocação. A escolha dos ativos e das metas continua determinando sua exposição a perdas."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/overview.tsx:196
+#: src/routes/_app/overview.tsx:176
 msgid "overview.emptyTitle"
 msgstr "Comece pelo que você já tem"
 
@@ -11678,7 +11678,7 @@ msgid "targets.stress"
 msgstr "Simular queda"
 
 #. js-lingui-explicit-id
-#: src/components/dev-seed-section.tsx:81
+#: src/components/dev-seed-section.tsx:83
 msgid "settings.devSeed.title"
 msgstr "Dados de teste"
 
@@ -12265,7 +12265,7 @@ msgid "cashHistory.insufficient"
 msgstr "A operação deixaria o caixa negativo. Confira o saldo em Alocação."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:713
+#: src/routes/_app/categories.tsx:714
 msgid "categories.colTicker"
 msgstr "Ticker"
 
@@ -12354,7 +12354,7 @@ msgid "transactions.bookTickerAria"
 msgstr "Ticker da linha {0}"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:765
+#: src/routes/_app/categories.tsx:766
 msgid "categories.renameHint"
 msgstr "Os tickers desta categoria mantêm a atribuição."
 
@@ -12369,7 +12369,7 @@ msgid "incomeTax.warning.units.title"
 msgstr "Tickers terminados em 11 tratados como units"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:841
+#: src/routes/_app/categories.tsx:842
 msgid "categories.deleteHint"
 msgstr "Os tickers desta categoria ficam sem categoria. A categoria em si é removida."
 
@@ -12637,11 +12637,11 @@ msgid "dividends.unavailable"
 msgstr "Tickers indisponíveis: {0}."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:531
-#: src/routes/_app/categories.tsx:598
-#: src/routes/_app/categories.tsx:649
-#: src/routes/_app/categories.tsx:918
-#: src/routes/_app/categories.tsx:1017
+#: src/routes/_app/categories.tsx:532
+#: src/routes/_app/categories.tsx:599
+#: src/routes/_app/categories.tsx:650
+#: src/routes/_app/categories.tsx:919
+#: src/routes/_app/categories.tsx:1018
 msgid "categories.uncategorized"
 msgstr "Sem categoria"
 
@@ -12912,7 +12912,7 @@ msgid "contribute.useBudget"
 msgstr "Usar os {0} estimados para completar o mês"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:379
+#: src/components/allocation/asset-splits.tsx:381
 msgid "splits.bonusHint"
 msgstr "Use as ações que a corretora creditou e o custo por ação divulgado pela empresa. Recebem as ações mantidas na véspera da data ex. Frações vendidas em leilão entram como venda."
 
@@ -12973,7 +12973,7 @@ msgid "incomeTax.profile.dialogDescription"
 msgstr "Usados na discriminação de Bens e Direitos. Copie a emissora do informe de rendimentos da sua corretora. Deixe um campo vazio para apagá-lo."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:716
+#: src/routes/_app/categories.tsx:717
 msgid "categories.colValue"
 msgstr "Valor"
 
@@ -13112,7 +13112,7 @@ msgid "reviews.watch"
 msgstr "Só acompanhamento"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/categories.tsx:982
+#: src/routes/_app/categories.tsx:983
 msgid "categories.watchOnly"
 msgstr "só acompanhamento"
 
@@ -13233,7 +13233,7 @@ msgid "decision.ask"
 msgstr "O que faria de manter a posição atual a melhor escolha? O que justificaria mudá-la?"
 
 #. js-lingui-explicit-id
-#: src/routes/_app/allocation.index.tsx:544
+#: src/routes/_app/allocation.index.tsx:549
 msgid "allocation.subtitleV4"
 msgstr "O que você tem comparado ao que planejou ter. Edite qualquer célula da tabela; as metas mais vazias vêm primeiro."
 
@@ -13450,7 +13450,7 @@ msgid "dividends.sourceYahoo"
 msgstr "Yahoo Finance (gratuito)"
 
 #. js-lingui-explicit-id
-#: src/components/allocation/asset-splits.tsx:198
+#: src/components/allocation/asset-splits.tsx:200
 msgid "splits.suggestion"
 msgstr "O Yahoo informa um desdobramento {ratio} a partir de {date} que ainda não foi registrado. Se foi uma bonificação, registre-a abaixo como bonificação, com o custo atribuído."
 
@@ -13640,7 +13640,7 @@ msgstr "Sua carteira está empatada com o {name} neste período"
 
 #. js-lingui-explicit-id
 #. placeholder {0}: formatTradeDate(today)
-#: src/routes/_app/overview.tsx:142
+#: src/routes/_app/overview.tsx:122
 msgid "overview.subtitle"
 msgstr "Sua carteira em {0} e o que merece sua atenção."
 

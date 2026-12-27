@@ -80,6 +80,8 @@ export function AssetSplits({
       utils.positions.invalidate(),
       utils.allocation.invalidate(),
       utils.performance.invalidate(),
+      utils.risk.invalidate(),
+      utils.goals.overview.invalidate(),
       utils.dividends.invalidate(),
       utils.incomeTax.invalidate(),
     ]);
