@@ -49,9 +49,9 @@ export function RiskMethod({ measurement }: { measurement: RiskMeasurement }) {
           </Trans>
         </li>
         <li>
-          <Trans id="risk.methodDividends">
-            Prices do not include dividends, which makes the falls look slightly
-            deeper than they were.
+          <Trans id="risk.priceOnly">
+            Prices exclude dividends. Reinvesting income can change the size of
+            the drops.
           </Trans>
         </li>
       </ul>

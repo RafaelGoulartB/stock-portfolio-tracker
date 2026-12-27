@@ -44,7 +44,7 @@ function RiskPage() {
   const risk = trpc.risk.overview.useQuery(input, {
     staleTime: RISK_FRESH_MS,
   });
-  const data = risk.data;
+  const data = risk.isError ? undefined : risk.data;
   const missingManualRate =
     !!risk.error &&
     isFxRateRequired(risk.error) &&
@@ -59,9 +59,9 @@ function RiskPage() {
             <Trans id="risk.title">Risk</Trans>
           </h1>
           <p className="max-w-xl text-sm text-muted-foreground">
-            <Trans id="risk.subtitle">
-              How much your portfolio can fall, what drives it, and which
-              holdings are really the same bet.
+            <Trans id="risk.historySubtitle">
+              See how today’s positions would have moved together at past prices
+              and how they react to hypothetical shocks.
             </Trans>
           </p>
         </div>

@@ -194,6 +194,7 @@ export function measureRisk(input: RiskInput): {
   const rates = input.rates
     ? weeklyCloses(input.rates, weekEnds)
     : weekEnds.map(() => null);
+  const completeValue = holdings.every((holding) => holding.value !== null);
   const total = holdings.reduce(
     (sum, { value }) => add(sum, toDecimal(value ?? "0")),
     ZERO,
@@ -208,7 +209,7 @@ export function measureRisk(input: RiskInput): {
         assetClass: holding.assetClass,
         reason,
         weight:
-          holding.value == null || total <= ZERO
+          !completeValue || holding.value == null || total <= ZERO
             ? null
             : formatDecimal(div(toDecimal(holding.value), total)),
         since: since ?? null,
@@ -219,6 +220,9 @@ export function measureRisk(input: RiskInput): {
       continue;
     }
 
+    // The allocation list supplies a cash row even when the balance is zero.
+    if (holding.assetClass === "cash" && toDecimal(holding.value) === ZERO)
+      continue;
     if (!holding.closes || holding.closes.length === 0) {
       exclude("no_history");
       continue;
@@ -346,7 +350,7 @@ export function measureRisk(input: RiskInput): {
       to: weekEnds[weekEnds.length - 1],
       weeks: portfolio.length,
       measuredValue: formatDecimal(base, 2),
-      coverage: formatDecimal(div(base, total)),
+      coverage: completeValue ? formatDecimal(div(base, total)) : null,
       volatility: ratio(volatility),
       maxDrawdown: worstFall(falls, weekEnds, money),
       worstWeek: worstRun(portfolio, 1, weekEnds, money),

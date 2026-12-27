@@ -2929,6 +2929,36 @@ msgstr ""
 #~ msgstr "Today's totals include {cash} of cash; monthly charts and returns do not, because only the current cash balance is stored"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:62
+#~ msgid "risk.subtitle"
+#~ msgstr "How much your portfolio can fall, what drives it, and which holdings are really the same bet."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:55
+#~ msgid "risk.neverFell"
+#~ msgstr "In the last two years, today's mix never closed a week below its previous high"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:50
+#~ msgid "risk.fallTitle"
+#~ msgstr "In the last two years, today's mix would have fallen up to {percent}, about {money}"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:100
+#~ msgid "risk.coverage"
+#~ msgstr "Measured on {measured} of the portfolio. Every percentage and amount here refers to that part. Left out:"
+
+#. js-lingui-explicit-id
+#: src/components/risk/method.tsx:52
+#~ msgid "risk.methodDividends"
+#~ msgstr "Prices do not include dividends, which makes the falls look slightly deeper than they were."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:64
+#~ msgid "risk.fallHypothesis"
+#~ msgstr "The calculation uses what you hold now, in the same proportions, at past prices. It is not your real history."
+
+#. js-lingui-explicit-id
 #. placeholder {0}: filter.label
 #. placeholder {1}: positions.length
 #: src/components/positions/holdings-card.tsx:423
@@ -3823,7 +3853,7 @@ msgid "performance.gapManual"
 msgstr "A single manual price applied throughout the period for {manual}."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:78
+#: src/components/risk/fall-card.tsx:120
 msgid "risk.dominantWeek"
 msgstr "A single week, the one ending on {week}, accounts for {share} of all the swings measured on this page."
 
@@ -6751,6 +6781,12 @@ msgid "performance.skipImport"
 msgstr "Exclude the first month"
 
 #. js-lingui-explicit-id
+#. placeholder {0}: data.excluded.length
+#: src/components/risk/fall-card.tsx:103
+msgid "risk.omitted"
+msgstr "Excluded holdings ({0})"
+
+#. js-lingui-explicit-id
 #. placeholder {0}: formatMoney(month.exemptGain, "BRL")
 #: src/components/income-tax/report-sections.tsx:606
 msgid "incomeTax.monthly.exempt"
@@ -7438,11 +7474,6 @@ msgid "positions.concentrationHint"
 msgstr "How much of the invested value depends on a few positions. Cash is left out."
 
 #. js-lingui-explicit-id
-#: src/routes/_app/risk.tsx:62
-msgid "risk.subtitle"
-msgstr "How much your portfolio can fall, what drives it, and which holdings are really the same bet."
-
-#. js-lingui-explicit-id
 #: src/components/performance/categories-card.tsx:52
 msgid "performance.compositionHint"
 msgstr "How the mix of categories evolved, in {currency}."
@@ -7584,16 +7615,6 @@ msgid "risk.inReais"
 msgstr "In reais"
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:55
-msgid "risk.neverFell"
-msgstr "In the last two years, today's mix never closed a week below its previous high"
-
-#. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:50
-msgid "risk.fallTitle"
-msgstr "In the last two years, today's mix would have fallen up to {percent}, about {money}"
-
-#. js-lingui-explicit-id
 #: src/components/goals/statement-dialog.tsx:387
 msgid "statement.noFx"
 msgstr "In the other currency this adjustment will need an exchange rate."
@@ -7607,6 +7628,11 @@ msgstr "In the plan"
 #: src/components/performance/summary-strip.tsx:221
 msgid "performance.periodOnly"
 msgstr "In the selected period."
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:87
+msgid "risk.measuredFlat"
+msgstr "In this simulation the measured holdings never closed a week below their previous high"
 
 #. js-lingui-explicit-id
 #: src/components/allocation/targets-editor.tsx:321
@@ -8228,9 +8254,9 @@ msgid "contribute.limit"
 msgstr "Maximum to use in {currency}"
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:100
-msgid "risk.coverage"
-msgstr "Measured on {measured} of the portfolio. Every percentage and amount here refers to that part. Left out:"
+#: src/components/risk/fall-card.tsx:72
+msgid "risk.partialCoverage"
+msgstr "Measured {coveredValue} · {measured} of your portfolio. All figures below refer to this part."
 
 #. js-lingui-explicit-id
 #: src/components/documentation-dialog-body.tsx:137
@@ -9230,6 +9256,11 @@ msgid "contribute.needed"
 msgstr "Only {0} of existing cash is needed for these orders. Nothing is withdrawn here."
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:62
+msgid "risk.unknownCoverage"
+msgstr "Only {coveredValue} measured. At least one current price is missing, so the share of the full portfolio is unknown."
+
+#. js-lingui-explicit-id
 #: src/components/allocation/trade-comparison.tsx:367
 msgid "decision.only"
 msgstr "Only {ticker}"
@@ -9453,6 +9484,11 @@ msgstr "Palettes tint chrome and accents. Gain and loss colors stay the same."
 #: src/components/transactions/book-holdings-panel.tsx:294
 msgid "transactions.importParse"
 msgstr "Parse text"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:67
+msgid "risk.roundedCoverage"
+msgstr "Partial history. Only the measured {coveredValue} is included below."
 
 #. js-lingui-explicit-id
 #: src/components/goals/contributions-card.tsx:181
@@ -9857,8 +9893,8 @@ msgstr "Price return in the period"
 
 #. js-lingui-explicit-id
 #: src/components/risk/method.tsx:52
-msgid "risk.methodDividends"
-msgstr "Prices do not include dividends, which makes the falls look slightly deeper than they were."
+msgid "risk.priceOnly"
+msgstr "Prices exclude dividends. Reinvesting income can change the size of the drops."
 
 #. js-lingui-explicit-id
 #: src/components/performance/return-chart-controls.tsx:86
@@ -10910,6 +10946,11 @@ msgid "overview.exposureLink"
 msgstr "See every asset"
 
 #. js-lingui-explicit-id
+#: src/routes/_app/risk.tsx:62
+msgid "risk.historySubtitle"
+msgstr "See how today’s positions would have moved together at past prices and how they react to hypothetical shocks."
+
+#. js-lingui-explicit-id
 #: src/components/reviews/review-desk.tsx:248
 msgid "reviews.marketContext"
 msgstr "See price and open result"
@@ -11688,11 +11729,6 @@ msgid "documentation.comparisons.baselineDescription"
 msgstr "The baseline is the last available close on or before the nominal window start. Year to date starts from December 31 of the prior year. The summary percentage is value-weighted: total change divided by total baseline value, not an average of ticker percentages."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:64
-msgid "risk.fallHypothesis"
-msgstr "The calculation uses what you hold now, in the same proportions, at past prices. It is not your real history."
-
-#. js-lingui-explicit-id
 #: src/lib/trpcErrors.ts:438
 msgid "cashHistory.stale"
 msgstr "The cash balance has changed. Check it before recording the withdrawal."
@@ -11762,12 +11798,12 @@ msgid "risk.methodStress"
 msgstr "The estimates come from a single regression on the Ibovespa, the S&P 500 and the dollar, so a fall they share is not counted twice."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:120
+#: src/components/risk/fall-card.tsx:146
 msgid "risk.fallOpen"
 msgstr "The fall went from {peak} to {trough} and has not been recovered yet."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:129
+#: src/components/risk/fall-card.tsx:155
 msgid "risk.fallRecovered"
 msgstr "The fall went from {peak} to {trough} and was recovered by {recovered}."
 
@@ -11806,6 +11842,11 @@ msgstr "The Ibovespa, the S&P 500 and the dollar explain {share} of the weekly s
 #: src/components/risk/swing-strip.tsx:65
 msgid "risk.ratioHint"
 msgstr "The index swung {indexSwing} a year and fell up to {indexFall}"
+
+#. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:82
+msgid "risk.measuredFall"
+msgstr "The largest simulated drop over two years was {percent}, about {money}"
 
 #. js-lingui-explicit-id
 #: src/components/dividends/summary.tsx:62
@@ -12184,6 +12225,11 @@ msgid "goals.removeDescription"
 msgstr "This removes your savings plan and projections. Your investments, cash balance and statement adjustments stay in your account."
 
 #. js-lingui-explicit-id
+#: src/components/risk/fall-card.tsx:96
+msgid "risk.simulation"
+msgstr "This simulation applies today’s weights to historical prices each week. It excludes the actual timing of your trades."
+
+#. js-lingui-explicit-id
 #: src/components/contribute/funding-receipt.tsx:115
 msgid "contribute.receiptScope"
 msgstr "This summary uses the amounts confirmed here. It does not reflect later edits, reversals or other transactions."
@@ -12547,7 +12593,7 @@ msgid "settings.showLogosHint"
 msgstr "Turn this off to use ticker initials and make no Logo.dev image requests."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:74
+#: src/components/risk/fall-card.tsx:116
 msgid "risk.twoYearsLimit"
 msgstr "Two years hold few crises. Bigger falls are possible."
 
@@ -13537,7 +13583,7 @@ msgid "goals.stale"
 msgstr "Your goal changed elsewhere. Close this draft and reopen the current goal to edit it."
 
 #. js-lingui-explicit-id
-#: src/components/risk/fall-card.tsx:86
+#: src/components/risk/fall-card.tsx:128
 msgid "risk.flatFx"
 msgstr "Your manual USD/BRL rate is the same for every day, so the swings of the dollar are not counted here."
 
