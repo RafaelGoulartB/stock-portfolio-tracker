@@ -84,6 +84,16 @@ describe("one-time pause review", () => {
     expect(includedTickers([row], reviews)).toEqual(new Set(["A"]));
     for (const updated of [
       { ...row, targetWeight: "0.4" },
+      { ...row, marketPrice: "11" },
+      { ...row, executionPrice: "11" },
+      {
+        ...row,
+        quoteObservation: {
+          source: "manual",
+          asOf: null,
+          stale: false,
+        } as const,
+      },
       { ...row, plan: { ...row.plan, target: "0.4" } },
       { ...row, plan: { ...row.plan, pause: null } },
       { ...row, plan: { ...row.plan, pause: { ...pause, change: "-0.7" } } },

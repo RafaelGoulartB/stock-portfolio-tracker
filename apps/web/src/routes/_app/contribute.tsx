@@ -21,6 +21,7 @@ import {
 import { fillPercent, OrderList } from "@/components/contribute/order-list";
 import { PlanMix } from "@/components/contribute/plan-mix";
 import { PlanSummary } from "@/components/contribute/plan-summary";
+import { PriceCheck } from "@/components/contribute/price-check";
 import {
   PurchaseLimit,
   purchaseCount,
@@ -54,6 +55,7 @@ import { ledgerToday } from "@/lib/ledger-day";
 import { formatMoneyInput, parseMoneyInput } from "@/lib/numeric-input";
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { queryErrorMessage } from "@/lib/trpcErrors";
+import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
 
 export const Route = createFileRoute("/_app/contribute")({
   // The overview hands over the amount typed there, as a plain decimal.
@@ -130,6 +132,7 @@ function ContributePage() {
         <Planner
           key={data.summary.displayCurrency}
           data={data}
+          fetching={allocation.isFetching}
           onRefresh={refresh}
           onStart={(next) => {
             store({ ...next, createdAt: ledgerToday() });
@@ -144,16 +147,21 @@ function ContributePage() {
 
 function Planner({
   data,
+  fetching,
   onRefresh,
   onStart,
 }: {
   data: NonNullable<Parameters<typeof useContributionPlan>[0]>;
+  fetching: boolean;
   onRefresh: () => Promise<void>;
   onStart: (draft: Omit<ContributionDraft, "createdAt">) => void;
 }) {
   const { i18n } = useLingui();
   const input = usePortfolioQueryInput();
   const goals = trpc.goals.overview.useQuery(input);
+  const { refreshQuotes, isRefreshingQuotes, refreshFailed } =
+    useRefreshQuotes(input);
+  const updatingPrices = fetching || isRefreshingQuotes;
   const currency: Currency = data.summary.displayCurrency;
   const search = Route.useSearch();
   const [amountText, setAmountText] = useState(() =>
@@ -254,7 +262,7 @@ function Planner({
   }
 
   function start() {
-    if (!plan || plan.unpriced.length || invalidLimit) return;
+    if (!plan || plan.unpriced.length || invalidLimit || updatingPrices) return;
     const debit = Number(plan.cashUsed) > 0;
 
     onStart({
@@ -276,6 +284,7 @@ function Planner({
             amount: order.amount,
             units: order.units,
             price: row.marketPrice,
+            quoteObservation: row.quoteObservation,
             reviewedPause: !!note,
             reason: note
               ? i18n._(
@@ -585,6 +594,15 @@ function Planner({
                   ) : null}
                 </div>
               </details>
+              {plan ? (
+                <PriceCheck
+                  data={data}
+                  manualFx={input.fxSource === "manual"}
+                  busy={updatingPrices}
+                  failed={refreshFailed}
+                  onRefresh={() => void refreshQuotes()}
+                />
+              ) : null}
               {flexible && limited && !flexible.unpriced.length ? (
                 <PurchaseLimit
                   flexible={flexible}
@@ -685,7 +703,7 @@ function Planner({
           {plan?.unpriced.length ? null : plan ? (
             <PlanSummary
               freshAmount={amount}
-              disabled={invalidLimit}
+              disabled={invalidLimit || updatingPrices}
               ignoreCash={ignoreCash}
               plan={plan}
               fx={data.fx}

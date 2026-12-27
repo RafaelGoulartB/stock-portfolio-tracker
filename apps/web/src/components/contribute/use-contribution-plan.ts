@@ -43,10 +43,13 @@ export type PlanOptions = {
   included: ReadonlySet<string>;
 };
 
-/** A one-off exception only covers the pause and target the user examined. */
+/** An exception covers only the pause, target and quote the user examined. */
 export function pauseKey(row: AllocationRow) {
   return JSON.stringify([
     row.ticker,
+    row.marketPrice,
+    row.executionPrice,
+    row.quoteObservation,
     row.plan.pause,
     row.targetWeight,
     row.plan.target,

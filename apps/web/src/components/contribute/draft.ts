@@ -4,6 +4,7 @@ import {
   isoDate,
   nonNegativeDecimal,
   positiveDecimal,
+  quoteObservationSchema,
 } from "@portifolio-tracker/shared";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { z } from "zod";
@@ -31,6 +32,8 @@ const draftOrderSchema = z.object({
   units: positiveDecimal.nullable(),
   /** Native price when the plan was made. */
   price: positiveDecimal.nullable(),
+  /** The original source stays with the frozen price across reloads. */
+  quoteObservation: quoteObservationSchema.optional(),
   /** Why the plan chose it, saved with the trade as its note. */
   reason: z.string(),
   reviewedPause: z.boolean().optional(),

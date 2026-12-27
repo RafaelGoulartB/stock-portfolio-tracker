@@ -12,11 +12,17 @@ import { useState } from "react";
 import { AssetLink } from "@/components/asset-link";
 import { AssetLogo } from "@/components/asset-logo";
 import { Button } from "@/components/ui/button";
-import { formatMoney, formatPercentAxis, formatQuantity } from "@/lib/format";
+import {
+  formatMoney,
+  formatPercentAxis,
+  formatPreciseMoney,
+  formatQuantity,
+} from "@/lib/format";
 import type {
   ContributionOrder,
   ContributionPlan,
 } from "../../../../api/src/domain/contribution";
+import { PriceSource } from "./price-check";
 
 /** Cash stays visible regardless of how many purchases fit in the first batch. */
 const FIRST_BATCH = CONTRIBUTION_POLICY.maxOrders;
@@ -109,7 +115,7 @@ function OrderRow({
               <span className="text-right">
                 <Trans id="contribute.units">
                   {formatQuantity(order.units)} ×{" "}
-                  {formatMoney(row.marketPrice, row.currency)}
+                  {formatPreciseMoney(row.marketPrice, row.currency)}
                 </Trans>
               </span>
             ) : isCash ? (
@@ -127,6 +133,11 @@ function OrderRow({
               </span>
             ) : null}
           </div>
+          {row.quoteObservation ? (
+            <p className="mt-0.5 text-right text-xs text-muted-foreground">
+              <PriceSource quote={row.quoteObservation} />
+            </p>
+          ) : null}
           <div className="mt-2">
             <FillBar before={order.fillBefore} after={order.fillAfter} />
           </div>

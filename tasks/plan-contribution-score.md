@@ -42,8 +42,9 @@ ranking nor a change in distance predicts returns.
 
    The thresholds are configurable in code and serve as prompts. They
    do not estimate failure probabilities. Exceptions require an explanation
-   for this contribution. A change in the examined pause or effective target
-   invalidates the exception. The purchase still needs budget and a valid lot.
+   for this contribution. A change in the examined pause, effective target,
+   quote or execution price invalidates the exception. The purchase still
+   needs budget and a valid lot.
 6. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
    Compare a no-sale dilution timeline with a hypothetical reduction to
    `trimTo` (1.5×) using the existing sale limits. A deposit timeline holds
@@ -54,6 +55,11 @@ ranking nor a change in distance predicts returns.
    the plan. An unpriced watch-only asset keeps its target and receives no
    order. Rounding change and money without a destination increase the
    projected cash, even at a zero target. Cash alone absorbs surplus.
+8. **Price checks.** The plan and the local checklist show the source and
+   observation day of each quote. Manual prices have no market date. A cached
+   price served during revalidation carries a warning. A refresh requests new
+   spot quotes and leaves manual prices and a started checklist untouched.
+   Failure of the 12-month check is visible separately from a missing quote.
 
 `apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
 decides what waits, `plan-position.ts` compares holdings with targets, and

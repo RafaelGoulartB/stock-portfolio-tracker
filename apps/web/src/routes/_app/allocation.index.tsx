@@ -70,6 +70,7 @@ import {
 import { prefetchPortfolio, trpcQueryUtils } from "@/lib/route-prefetch";
 import { useSettings } from "@/lib/settings";
 import { isFxRateRequired, queryErrorMessage } from "@/lib/trpcErrors";
+import { useRefreshQuotes } from "@/lib/use-refresh-quotes";
 import { useReviewMutations } from "@/lib/use-review-mutations";
 
 export const Route = createFileRoute("/_app/allocation/")({
@@ -159,7 +160,6 @@ function AllocationPage() {
   const utils = trpc.useUtils();
   const { displayCurrency, quoteSource } = useSettings();
   const fx = useFxQuote();
-  const [isRefreshingQuotes, setIsRefreshingQuotes] = useState(false);
 
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<AllocationSort>({
@@ -207,19 +207,8 @@ function AllocationPage() {
     [nextResultsQuery.data?.results],
   );
 
-  async function refreshQuotes() {
-    const forcedInput = { ...allocationListInput, forceRefresh: true };
-    setIsRefreshingQuotes(true);
-    try {
-      await utils.allocation.list.invalidate(forcedInput);
-      const refreshed = await utils.allocation.list.fetch(forcedInput);
-      utils.allocation.list.setData(allocationListInput, refreshed);
-    } catch (error) {
-      reportError(error);
-    } finally {
-      setIsRefreshingQuotes(false);
-    }
-  }
+  const { isRefreshingQuotes, refreshQuotes } =
+    useRefreshQuotes(allocationListInput);
   /** Latest in-flight mark write per ticker — older failures must not rollback. */
   const markWriteGeneration = useRef(new Map<string, number>());
 

@@ -11,6 +11,7 @@ import { Link } from "@tanstack/react-router";
 import { Scale } from "lucide-react";
 import { type ReactNode, useId, useState } from "react";
 import { AssetClassLabel } from "@/components/asset-labels";
+import { PriceSource } from "@/components/contribute/price-check";
 import {
   type AllocationData,
   contributionInput,
@@ -214,6 +215,12 @@ function ComparisonForm({ data, row }: Props) {
             <Trans id="decision.price">
               Price {nativePrice} · Held {formatQuantity(row.quantity)}
             </Trans>
+            {row.quoteObservation ? (
+              <>
+                {" "}
+                · <PriceSource quote={row.quoteObservation} />
+              </>
+            ) : null}
           </p>
           {!validMove || invalid || result?.status === "lot" ? (
             <p role="alert" className="text-sm text-destructive">

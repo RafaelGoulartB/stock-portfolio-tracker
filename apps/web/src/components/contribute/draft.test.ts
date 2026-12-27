@@ -36,6 +36,19 @@ describe("contribution draft", () => {
     expect(parseDraft(JSON.stringify({ ...draft, orders: [{}] }))).toBeNull();
   });
 
+  it("retains the exact source and date of planned prices after reload", () => {
+    const quoteObservation = {
+      source: "yahoo",
+      asOf: "2026-12-23",
+      stale: true,
+    };
+    const frozen = {
+      ...draft,
+      orders: [{ ...order(first), quoteObservation }],
+    };
+    expect(parseDraft(JSON.stringify(frozen))).toEqual(frozen);
+  });
+
   it("changes one line and keeps what another tab settled", () => {
     const elsewhere = withStatus(draft, second, "recorded");
     const here = withStatus(elsewhere, first, "skipped");

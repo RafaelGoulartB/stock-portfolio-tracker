@@ -26,6 +26,7 @@ import { formatDecimalInput, parseDecimalInput } from "@/lib/numeric-input";
 import { createTradeErrorMessage, isAlreadyRecorded } from "@/lib/trpcErrors";
 import { compareOrderCost } from "../../../../api/src/domain/contribution";
 import type { DraftOrder, DraftReceipt } from "./draft";
+import { PriceSource } from "./price-check";
 
 function positive(text: string): string | null {
   const parsed = parseDecimalInput(text);
@@ -174,6 +175,11 @@ export function RecordOrder({
               </Trans>
             )}
           </p>
+          {order.quoteObservation && order.status === "pending" ? (
+            <p className="text-xs text-muted-foreground">
+              <PriceSource quote={order.quoteObservation} />
+            </p>
+          ) : null}
         </div>
         {order.status === "recorded" ? (
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
