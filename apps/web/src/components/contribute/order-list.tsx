@@ -4,6 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import {
   type AllocationRow,
   CASH_TICKER,
+  CONTRIBUTION_POLICY,
   type Currency,
 } from "@portifolio-tracker/shared";
 import { Wallet } from "lucide-react";
@@ -17,8 +18,8 @@ import type {
   ContributionPlan,
 } from "../../../../api/src/domain/contribution";
 
-/** Orders shown before the rest is folded; about one sitting at a broker. */
-const FIRST_BATCH = 5;
+/** Cash stays visible regardless of how many purchases fit in the first batch. */
+const FIRST_BATCH = CONTRIBUTION_POLICY.maxOrders;
 
 export const fillPercent = (ratio: string) =>
   formatPercentAxis(Math.round(Number(ratio) * 100) / 100);
@@ -147,7 +148,15 @@ export function OrderList({
 }) {
   const { i18n } = useLingui();
   const [expanded, setExpanded] = useState(false);
-  const shown = expanded ? plan.orders : plan.orders.slice(0, FIRST_BATCH);
+  const first = new Set(
+    plan.orders
+      .filter((order) => order.ticker !== CASH_TICKER)
+      .slice(0, FIRST_BATCH),
+  );
+  const collapsed = plan.orders.filter(
+    (order) => order.ticker === CASH_TICKER || first.has(order),
+  );
+  const shown = expanded ? plan.orders : collapsed;
   const hidden = plan.orders.length - shown.length;
 
   return (
@@ -185,7 +194,7 @@ export function OrderList({
             }),
           )}
         </Button>
-      ) : expanded && plan.orders.length > FIRST_BATCH ? (
+      ) : expanded && plan.orders.length > collapsed.length ? (
         <Button
           type="button"
           variant="outline"

@@ -21,6 +21,10 @@ import {
 import { fillPercent, OrderList } from "@/components/contribute/order-list";
 import { PlanMix } from "@/components/contribute/plan-mix";
 import { PlanSummary } from "@/components/contribute/plan-summary";
+import {
+  PurchaseLimit,
+  purchaseCount,
+} from "@/components/contribute/purchase-limit";
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
   ALL_ORDERS,
@@ -73,7 +77,13 @@ export const Route = createFileRoute("/_app/contribute")({
   component: ContributePage,
 });
 
-const ORDER_LIMITS = [3, CONTRIBUTION_POLICY.maxOrders, 8, ALL_ORDERS] as const;
+const ORDER_LIMITS = [
+  1,
+  3,
+  CONTRIBUTION_POLICY.maxOrders,
+  8,
+  ALL_ORDERS,
+] as const;
 
 function ContributePage() {
   const { user } = Route.useRouteContext();
@@ -156,6 +166,7 @@ function Planner({
   );
   // Chosen for one contribution and never remembered, so cash cannot stay
   // left out without anyone noticing.
+  const [enforceOrderLimit, setEnforceOrderLimit] = useState(false);
   const [ignoreCash, setIgnoreCash] = useState(false);
   const [reviews, setReviews] = useState<ReadonlyMap<string, PauseReview>>(
     new Map(),
@@ -186,21 +197,40 @@ function Planner({
     /^\d{1,12}(\.\d{1,2})?$/.test(parsed) &&
     Number(parsed) > 0;
   const amount = valid ? parsed : "0";
-  const plan = useContributionPlan(data, {
-    amount,
-    reuseCash,
-    maxOrders,
-    ignoreCash,
-    included,
+  const options = { amount, reuseCash, maxOrders, ignoreCash, included };
+  const flexible = useContributionPlan(data, options);
+  const compare =
+    flexible &&
+    maxOrders !== ALL_ORDERS &&
+    (enforceOrderLimit || purchaseCount(flexible) > maxOrders);
+  const limited = useContributionPlan(compare ? data : undefined, {
+    ...options,
+    enforceOrderLimit: true,
   });
+  const plan = enforceOrderLimit && limited ? limited : flexible;
   const rowByTicker = useMemo(
     () => new Map(data.rows.map((row) => [row.ticker, row])),
     [data.rows],
   );
   const onHold = useMemo(
     () =>
-      onHoldRows(data, { amount, maxOrders, ignoreCash, included, reuseCash }),
-    [data, amount, maxOrders, ignoreCash, included, reuseCash],
+      onHoldRows(data, {
+        amount,
+        maxOrders,
+        enforceOrderLimit,
+        ignoreCash,
+        included,
+        reuseCash,
+      }),
+    [
+      data,
+      amount,
+      maxOrders,
+      enforceOrderLimit,
+      ignoreCash,
+      included,
+      reuseCash,
+    ],
   );
   const remaining = goals.isError
     ? null
@@ -481,7 +511,8 @@ function Planner({
                     <Trans id="contribute.customCash">
                       Cash target skipped this time
                     </Trans>
-                  ) : maxOrders !== CONTRIBUTION_POLICY.maxOrders ? (
+                  ) : enforceOrderLimit ||
+                    maxOrders !== CONTRIBUTION_POLICY.maxOrders ? (
                     <Trans id="contribute.customCount">
                       Custom order count
                     </Trans>
@@ -510,6 +541,8 @@ function Planner({
                       onValueChange={(value) => {
                         if (value && Number(value) !== maxOrders) {
                           setMaxOrders(Number(value));
+                          if (Number(value) === ALL_ORDERS)
+                            setEnforceOrderLimit(false);
                           setReviews(new Map());
                         }
                       }}
@@ -518,7 +551,7 @@ function Planner({
                         <ToggleGroupItem
                           key={limit}
                           value={String(limit)}
-                          className="flex-none px-3"
+                          className="flex-none px-2 sm:px-3"
                         >
                           {limit === ALL_ORDERS ? (
                             <Trans id="contribute.allOrders">All</Trans>
@@ -552,6 +585,19 @@ function Planner({
                   ) : null}
                 </div>
               </details>
+              {flexible && limited && !flexible.unpriced.length ? (
+                <PurchaseLimit
+                  flexible={flexible}
+                  limited={limited}
+                  currency={currency}
+                  limit={maxOrders}
+                  checked={enforceOrderLimit}
+                  onChange={(value) => {
+                    setEnforceOrderLimit(value);
+                    setReviews(new Map());
+                  }}
+                />
+              ) : null}
             </CardContent>
           </Card>
 
@@ -662,7 +708,7 @@ function Planner({
           <OnHoldCard
             rows={onHold}
             data={data}
-            options={{ amount, maxOrders, ignoreCash, included, reuseCash }}
+            options={{ ...options, enforceOrderLimit }}
             reviews={reviews}
             onReview={reviewPause}
           />

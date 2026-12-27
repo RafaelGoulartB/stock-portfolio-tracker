@@ -120,6 +120,26 @@ describe("one-time pause review", () => {
   });
 });
 
+describe("binding purchase count", () => {
+  it("shows the same residual cash in the stricter preview and pause review", () => {
+    const book = data([
+      asset("A", { plan: { pause: null }, targetWeight: "0.75" }),
+      asset("B", { targetWeight: "0.25" }),
+    ]);
+    const flexible = options({ amount: "1000", maxOrders: 1 });
+    expect(tickers(onHoldRows(book, flexible))).toEqual(["B"]);
+    const strict = { ...flexible, enforceOrderLimit: true };
+    expect(onHoldRows(book, strict)).toEqual([]);
+    expect(
+      buildContributionPlan(book, { ...strict, included: new Set(["B"]) }),
+    ).toMatchObject({
+      orders: [{ ticker: "A", amount: "750.00" }],
+      cashTotal: "250.00",
+      undeployed: "250.00",
+    });
+  });
+});
+
 describe("cash", () => {
   const free = { pause: null, status: "below", fill: "0", gap: "0.1" };
   const book = (gap: string) =>

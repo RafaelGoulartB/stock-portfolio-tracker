@@ -35,6 +35,7 @@ export type PlanOptions = {
   /** Plain decimal in the display currency. */
   amount: string;
   maxOrders: number;
+  enforceOrderLimit?: boolean;
   reuseCash?: string;
   /** Leaves cash out of this contribution only; its target stays. */
   ignoreCash: boolean;
@@ -115,6 +116,7 @@ export function buildContributionPlan(
         }
       : undefined,
     maxOrders: options.maxOrders,
+    enforceOrderLimit: options.enforceOrderLimit,
     minOrder: minOrder(data),
   });
 }
@@ -139,7 +141,14 @@ export function cashAboveTarget(data: AllocationData): string | null {
  */
 export function onHoldRows(
   data: AllocationData,
-  { amount, ignoreCash, included, reuseCash }: PlanOptions,
+  {
+    amount,
+    ignoreCash,
+    included,
+    reuseCash,
+    maxOrders,
+    enforceOrderLimit,
+  }: PlanOptions,
 ): AllocationRow[] {
   return data.rows
     .filter((row) => {
@@ -153,7 +162,8 @@ export function onHoldRows(
         amount,
         reuseCash,
         ignoreCash,
-        maxOrders: ALL_ORDERS,
+        maxOrders: enforceOrderLimit ? maxOrders : ALL_ORDERS,
+        enforceOrderLimit,
         included: new Set([...included, row.ticker]),
       }).orders.some((order) => order.ticker === row.ticker);
     })
@@ -162,7 +172,14 @@ export function onHoldRows(
 
 export function useContributionPlan(
   data: AllocationData | undefined,
-  { amount, maxOrders, ignoreCash, included, reuseCash }: PlanOptions,
+  {
+    amount,
+    maxOrders,
+    ignoreCash,
+    included,
+    reuseCash,
+    enforceOrderLimit,
+  }: PlanOptions,
 ): ContributionPlan | null {
   return useMemo(
     () =>
@@ -171,10 +188,19 @@ export function useContributionPlan(
             amount,
             reuseCash,
             maxOrders,
+            enforceOrderLimit,
             ignoreCash,
             included,
           })
         : null,
-    [data, amount, maxOrders, ignoreCash, included, reuseCash],
+    [
+      data,
+      amount,
+      maxOrders,
+      ignoreCash,
+      included,
+      reuseCash,
+      enforceOrderLimit,
+    ],
   );
 }
