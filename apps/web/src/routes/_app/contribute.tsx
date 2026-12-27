@@ -72,6 +72,7 @@ const ORDER_LIMITS = [3, CONTRIBUTION_POLICY.maxOrders, 8, ALL_ORDERS] as const;
 
 function ContributePage() {
   const { user } = Route.useRouteContext();
+  const navigate = Route.useNavigate();
   const input = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const allocation = trpc.allocation.list.useQuery(input);
@@ -117,7 +118,11 @@ function ContributePage() {
           key={data.summary.displayCurrency}
           data={data}
           onRefresh={refresh}
-          onStart={(next) => store({ ...next, createdAt: ledgerToday() })}
+          onStart={(next) => {
+            store({ ...next, createdAt: ledgerToday() });
+            // Finishing this checklist should not preload the same deposit again.
+            void navigate({ search: {}, replace: true });
+          }}
         />
       ) : null}
     </div>
@@ -184,9 +189,12 @@ function Planner({
       onHoldRows(data, { amount, maxOrders, ignoreCash, included, reuseCash }),
     [data, amount, maxOrders, ignoreCash, included, reuseCash],
   );
-  const planned = Number(goals.data?.plannedMonthlyContribution ?? 0);
-  const done = Number(goals.data?.contributions.months.at(-1)?.amount ?? 0);
-  const remaining = planned - done;
+  const remaining = goals.isError
+    ? null
+    : (goals.data?.remainingMonthlyContribution ?? null);
+  const history = goals.data?.contributions;
+  const withinBudget =
+    remaining !== null && valid && Number(amount) <= Number(remaining);
   const hasTargets = Number(data.summary.totalTargetWeight) > 0;
   const cash = rowByTicker.get(CASH_TICKER);
   const surplus = !plan ? cashAboveTarget(data) : null;
@@ -308,22 +316,21 @@ function Planner({
                     </Trans>
                   </p>
                 ) : null}
-                {remaining > 0 || surplus !== null ? (
+                {Number(remaining) > 0 || surplus !== null ? (
                   <div className="flex flex-wrap gap-2">
-                    {remaining > 0 ? (
+                    {remaining && Number(remaining) > 0 ? (
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
+                        className="h-auto max-w-full whitespace-normal text-left"
                         onClick={() =>
-                          changeAmount(
-                            formatMoneyInput(remaining.toFixed(2), i18n.locale),
-                          )
+                          changeAmount(formatMoneyInput(remaining, i18n.locale))
                         }
                       >
-                        <Trans id="contribute.usePlanned">
-                          Left of this month&apos;s plan:{" "}
-                          {formatMoney(remaining.toFixed(2), currency)}
+                        <Trans id="contribute.useBudget">
+                          Use the estimated {formatMoney(remaining, currency)}{" "}
+                          left this month
                         </Trans>
                       </Button>
                     ) : null}
@@ -336,6 +343,33 @@ function Planner({
                       </p>
                     ) : null}
                   </div>
+                ) : null}
+                {history?.currentMonthIncomplete ? (
+                  <p role="status" className="text-xs text-muted-foreground">
+                    <Trans id="contribute.incomplete">
+                      Missing FX rates make this month incomplete. Enter an
+                      amount you can afford.
+                    </Trans>
+                  </p>
+                ) : remaining !== null && valid && !withinBudget ? (
+                  <p role="status" className="text-sm text-caution">
+                    <Trans id="contribute.overPlan">
+                      This exceeds the remaining monthly plan. Check your
+                      expenses and reserve before using extra money.
+                    </Trans>
+                  </p>
+                ) : history?.currentMonthEstimated ? (
+                  <p className="text-xs text-muted-foreground">
+                    <Trans id="contribute.estimatedRate">
+                      Some entries this month use today’s exchange rate.
+                    </Trans>
+                  </p>
+                ) : history?.currentMonth.startsWith("-") && remaining ? (
+                  <p className="text-xs text-muted-foreground">
+                    <Trans id="contribute.negativeMonth">
+                      Net withdrawals do not increase your monthly savings plan.
+                    </Trans>
+                  </p>
                 ) : null}
               </div>
               {canReuse ? (

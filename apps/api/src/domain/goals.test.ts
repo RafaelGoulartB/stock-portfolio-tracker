@@ -7,6 +7,7 @@ import {
   monthlyRate,
   monthsBetween,
   projectGoal,
+  remainingMonthlyContribution,
 } from "./goals";
 import type { ConsolidationInput } from "./positions";
 
@@ -36,6 +37,30 @@ describe("month arithmetic", () => {
     expect(addMonths("2026-01", -1)).toBe("2025-12");
     expect(monthsBetween("2026-10", "2028-01")).toBe(15);
     expect(monthsBetween("2026-10", "2026-08")).toBe(-2);
+  });
+});
+
+describe("remainingMonthlyContribution", () => {
+  const remaining = (
+    planned: string | null,
+    currentMonth: string,
+    currentMonthIncomplete = false,
+  ) =>
+    remainingMonthlyContribution(planned, {
+      currentMonth,
+      currentMonthIncomplete,
+    });
+  it("keeps the savings plan separate from cash withdrawals and net sales", () => {
+    expect(remaining("5000", "1200.50")).toBe("3799.50");
+    expect(remaining("1000", "-500")).toBe("1000.00");
+    expect(remaining("1000", "1000")).toBe("0.00");
+    expect(remaining("1000", "1200")).toBe("0.00");
+    expect(remaining("90071992547409.91", "90071992547409.90")).toBe("0.01");
+  });
+  it("does not invent a positive plan or use a partial month's total", () => {
+    expect(remaining(null, "0")).toBeNull();
+    expect(remaining("0", "0")).toBeNull();
+    expect(remaining("1000", "500", true)).toBeNull();
   });
 });
 
@@ -82,7 +107,32 @@ describe("contributionHistory", () => {
     expect(contributionHistory({ ...input, usdBrlRate: "5" })).toMatchObject({
       currentMonthIncomplete: false,
       approximatedCash: 1,
+      currentMonthEstimated: true,
       currentMonth: "100.00",
+    });
+  });
+
+  it("isolates FX uncertainty to the month that needs the missing rate", () => {
+    const input = {
+      transactions: [
+        tx({ side: "buy", currency: "USD", tradedAt: "2026-04-01" }),
+      ],
+      displayCurrency: "BRL" as const,
+      today,
+    };
+    expect(contributionHistory({ ...input, usdBrlRate: null })).toMatchObject({
+      currentMonthIncomplete: true,
+      currentMonthEstimated: false,
+    });
+    expect(contributionHistory({ ...input, usdBrlRate: "5" })).toMatchObject({
+      currentMonthIncomplete: false,
+      currentMonthEstimated: true,
+    });
+    expect(
+      contributionHistory({ ...input, usdBrlRate: "5", today: "2026-05-01" }),
+    ).toMatchObject({
+      currentMonthIncomplete: false,
+      currentMonthEstimated: false,
     });
   });
 

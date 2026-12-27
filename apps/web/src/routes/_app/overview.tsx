@@ -2,7 +2,7 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import type { NextStep } from "@portifolio-tracker/shared";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus, RefreshCw } from "lucide-react";
+import { ChartNoAxesCombined, Plus, RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { AgendaCard } from "@/components/overview/agenda-card";
@@ -36,12 +36,10 @@ export const Route = createFileRoute("/_app/overview")({
   loader: ({ preload }) =>
     prefetchPortfolio(preload, (input) => [
       trpcQueryUtils.allocation.list.prefetch(input),
-      trpcQueryUtils.positions.daily.prefetch(input),
       trpcQueryUtils.goals.overview.prefetch(input),
       trpcQueryUtils.allocation.nextResults.prefetch(undefined, {
         staleTime: RESULTS_FRESH_MS,
       }),
-      trpcQueryUtils.categories.list.prefetch(),
     ]),
   component: OverviewPage,
 });
@@ -49,11 +47,15 @@ export const Route = createFileRoute("/_app/overview")({
 function OverviewPage() {
   // Subscribes the page to locale changes for the `Intl` output below.
   useLingui();
+  const { user } = Route.useRouteContext();
   const input = usePortfolioQueryInput();
   const utils = trpc.useUtils();
   const [refreshing, setRefreshing] = useState(false);
   const allocation = trpc.allocation.list.useQuery(input);
-  const daily = trpc.positions.daily.useQuery(input);
+  // A new visit starts with the long-term plan. Only fetch the daily
+  // comparison when the investor explicitly asks for it.
+  const [showDaily, setShowDaily] = useState(false);
+  const daily = trpc.positions.daily.useQuery(input, { enabled: showDaily });
   const goals = trpc.goals.overview.useQuery(input);
   const results = trpc.allocation.nextResults.useQuery(undefined, {
     staleTime: RESULTS_FRESH_MS,
@@ -72,6 +74,13 @@ function OverviewPage() {
   const today = ledgerToday();
   const data = allocation.data;
 
+  const partialBook =
+    data?.rows.some((row) => row.hasPosition && row.marketValue === null) ??
+    false;
+  const partialIncome =
+    !!dividends.data &&
+    (dividends.data.provider.missing.length > 0 ||
+      dividends.data.summary.unconvertedEvents > 0);
   const steps = useMemo<NextStep[] | null>(() => {
     // Waiting for every source keeps the list from reordering as they land.
     if (!data || goals.isPending || results.isPending) return null;
@@ -79,19 +88,14 @@ function OverviewPage() {
     return nextSteps({
       rows: data.rows,
       nextResults: results.data?.results ?? null,
-      contribution: goals.data
-        ? {
-            currency: goals.data.displayCurrency,
-            planned: goals.data.plannedMonthlyContribution,
-            done: goals.data.contributions.months.at(-1)?.amount ?? "0",
-          }
-        : null,
+      hasGoal: goals.data && !goals.isError ? goals.data.goal !== null : null,
       today,
     });
   }, [
     data,
     goals.data,
     goals.isPending,
+    goals.isError,
     results.data,
     results.isPending,
     today,
@@ -141,22 +145,34 @@ function OverviewPage() {
             </Trans>
           </p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => void refresh()}
-          disabled={refreshing || allocation.isFetching}
-        >
-          <RefreshCw
-            className={cn(
-              "size-4",
-              (refreshing || allocation.isFetching) && "animate-spin",
-            )}
-            aria-hidden="true"
-          />
-          <Trans id="quotes.refresh">Refresh quotes</Trans>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant={showDaily ? "secondary" : "ghost"}
+            size="sm"
+            onClick={() => setShowDaily(!showDaily)}
+            aria-pressed={showDaily}
+          >
+            <ChartNoAxesCombined aria-hidden="true" />
+            <Trans id="overview.showDay">Daily changes</Trans>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refresh()}
+            disabled={refreshing || allocation.isFetching}
+          >
+            <RefreshCw
+              className={cn(
+                "size-4",
+                (refreshing || allocation.isFetching) && "animate-spin",
+              )}
+              aria-hidden="true"
+            />
+            <Trans id="quotes.refresh">Refresh quotes</Trans>
+          </Button>
+        </div>
       </header>
 
       {allocation.isPending ? <PerformanceSkeleton /> : null}
@@ -198,26 +214,45 @@ function OverviewPage() {
         <>
           <HeadlineStrip
             summary={data.summary}
-            daily={daily.data}
+            partialBook={partialBook}
+            partialIncome={partialIncome}
+            showDaily={showDaily}
+            daily={daily.isError ? undefined : daily.data}
             dailyFailed={daily.isError}
-            income={dividends.data?.income}
+            income={dividends.isError ? undefined : dividends.data?.income}
             incomeFailed={dividends.isError}
-            goals={goals.data}
+            goals={goals.isError ? undefined : goals.data}
             goalsFailed={goals.isError}
           />
-          <ContributeCard currency={data.summary.displayCurrency} />
+          <ContributeCard
+            key={`${user.id}-${data.summary.displayCurrency}`}
+            userId={user.id}
+            currency={data.summary.displayCurrency}
+            goals={goals.isError ? undefined : goals.data}
+          />
           <NextStepsCard
             steps={steps}
-            incomplete={goals.isError || results.isError}
+            incomplete={
+              goals.isError ||
+              results.isError ||
+              !!goals.data?.contributions.currentMonthIncomplete
+            }
           />
-          <div className="grid items-stretch gap-5 lg:grid-cols-3">
+          <div
+            className={cn(
+              "grid items-stretch gap-5 lg:grid-cols-2",
+              showDaily && "xl:grid-cols-3",
+            )}
+          >
             <ExposureCard rows={data.rows} />
             <AgendaCard
               rows={data.rows}
               results={results.data?.results ?? null}
               failed={results.isError}
             />
-            <MoversCard daily={daily.data} failed={daily.isError} />
+            {showDaily ? (
+              <MoversCard daily={daily.data} failed={daily.isError} />
+            ) : null}
           </div>
         </>
       ) : null}

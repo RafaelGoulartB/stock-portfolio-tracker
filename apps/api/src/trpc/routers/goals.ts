@@ -13,6 +13,7 @@ import {
   goalTargetValue,
   monthOf,
   projectGoal,
+  remainingMonthlyContribution,
 } from "../../domain/goals";
 import { apiToday } from "../../domain/performance";
 import { convertMoney, summarizePositions } from "../../domain/positions";
@@ -146,6 +147,7 @@ export const goalsRouter = router({
           currentValue: summary.totalMarketValue,
           unquotedPositions: summary.unquotedPositions,
           plannedMonthlyContribution: null,
+          remainingMonthlyContribution: null,
           projection: null,
           contributions,
         };
@@ -193,6 +195,10 @@ export const goalsRouter = router({
         currentValue: summary.totalMarketValue,
         unquotedPositions: summary.unquotedPositions,
         plannedMonthlyContribution,
+        remainingMonthlyContribution: remainingMonthlyContribution(
+          plannedMonthlyContribution,
+          contributions,
+        ),
         projection,
         contributions,
       };

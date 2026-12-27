@@ -89,7 +89,26 @@ export type ContributionHistory = {
   approximatedCash: number;
   unconvertedCash: number;
   currentMonthIncomplete: boolean;
+  /** At least one current-month entry uses today's FX as a fallback. */
+  currentMonthEstimated: boolean;
 };
+
+/**
+ * A net sale can be a withdrawal for living expenses. It never increases a
+ * planned savings budget. A partial month cannot support a suggested amount.
+ */
+export function remainingMonthlyContribution(
+  planned: string | null,
+  history: Pick<ContributionHistory, "currentMonth" | "currentMonthIncomplete">,
+): string | null {
+  if (planned === null || history.currentMonthIncomplete) return null;
+  const budget = toDecimal(planned);
+  if (budget <= ZERO) return null;
+  const net = toDecimal(history.currentMonth);
+  const available =
+    net <= ZERO ? budget : net >= budget ? ZERO : sub(budget, net);
+  return formatDecimal(available, MONEY_PLACES);
+}
 
 export type ContributionHistoryInput = {
   transactions: readonly ConsolidationInput[];
@@ -126,6 +145,7 @@ export function contributionHistory(
   let unconvertedTrades = 0;
   let firstMonth: string | null = null;
   let currentMonthIncomplete = false;
+  let currentMonthEstimated = false;
   let approximatedCash = 0;
   let unconvertedCash = 0;
 
@@ -140,7 +160,10 @@ export function contributionHistory(
         if (key === currentMonth) currentMonthIncomplete = true;
         continue;
       }
-      if (flow.usdBrlRate === null) approximatedCash++;
+      if (flow.usdBrlRate === null) {
+        approximatedCash++;
+        if (key === currentMonth) currentMonthEstimated = true;
+      }
       delta = div(delta, toDecimal(rate));
     }
     byMonth.set(key, add(byMonth.get(key) ?? ZERO, delta));
@@ -169,6 +192,8 @@ export function contributionHistory(
 
       if (entry.usdBrlRate == null) {
         approximatedTrades += 1;
+        if (monthOf(entry.tradedAt) === currentMonth)
+          currentMonthEstimated = true;
       }
 
       amount = toDecimal(
@@ -248,6 +273,7 @@ export function contributionHistory(
     approximatedCash,
     unconvertedCash,
     currentMonthIncomplete,
+    currentMonthEstimated,
   };
 }
 

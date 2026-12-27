@@ -23,9 +23,12 @@ function Unavailable() {
   );
 }
 
-/** Four numbers that open the day: size, today, what it pays and the goal. */
+/** The current month is the usual horizon. Daily quotes are optional. */
 export function HeadlineStrip({
   summary,
+  partialBook,
+  partialIncome,
+  showDaily,
   daily,
   dailyFailed,
   income,
@@ -34,6 +37,9 @@ export function HeadlineStrip({
   goalsFailed,
 }: {
   summary: AllocationSummary;
+  partialBook: boolean;
+  partialIncome: boolean;
+  showDaily: boolean;
   daily: DailyData | undefined;
   dailyFailed: boolean;
   income: { monthlyAverage: string } | undefined;
@@ -45,53 +51,121 @@ export function HeadlineStrip({
   const currency = summary.displayCurrency;
   const change = daily?.summary.dailyChange ?? null;
   const changePercent = daily?.summary.dailyChangePercent ?? null;
-  const projection = goals?.projection ?? null;
+  const history = goals?.contributions;
+  const planned = goals?.plannedMonthlyContribution;
+  const monthComplete =
+    history && !history.currentMonthIncomplete && !goalsFailed;
+  const projection = partialBook ? null : (goals?.projection ?? null);
   const base = projection?.scenarios.find((entry) => entry.scenario === "base");
   const progress = projection
     ? Math.min(1, Math.max(0, Number(projection.progress)))
     : 0;
 
   return (
-    <StatStrip className="sm:grid-cols-2 lg:grid-cols-4">
+    <StatStrip className="min-[350px]:grid-cols-2 lg:grid-cols-4 max-sm:[&>div]:px-3 max-sm:[&>div]:py-3 [&_p.truncate]:whitespace-normal [&_p.truncate]:wrap-anywhere max-sm:[&_p.truncate]:text-base">
       <Stat
         label={<Trans id="overview.total">Portfolio value</Trans>}
         value={formatMoney(summary.totalMarketValue, currency)}
         valueClassName="text-2xl"
         hint={
-          <Trans id="overview.totalHint">
-            {summary.investedAssets} assets, cash included
-          </Trans>
-        }
-      />
-      <Stat
-        label={<Trans id="overview.today">Today</Trans>}
-        value={
-          daily ? (
-            change === null ? (
-              <Unavailable />
-            ) : (
-              formatSignedMoney(change, currency)
-            )
-          ) : dailyFailed ? (
-            <Unavailable />
+          partialBook ? (
+            <Trans id="overview.incompleteBook">
+              Partial value. Some holdings have no price.
+            </Trans>
           ) : (
-            <Skeleton className="h-7 w-28" />
-          )
-        }
-        valueClassName={change === null ? undefined : pnlClassName(change)}
-        hint={
-          changePercent === null ? null : (
-            <Trans id="overview.todayHint">
-              {formatSignedPercentPrecise(changePercent)} since the previous
-              close
+            <Trans id="overview.totalHint">
+              {summary.investedAssets} assets, cash included
             </Trans>
           )
         }
       />
+      {showDaily ? (
+        <Stat
+          label={<Trans id="overview.today">Today</Trans>}
+          value={
+            daily ? (
+              change === null ? (
+                <Unavailable />
+              ) : (
+                formatSignedMoney(change, currency)
+              )
+            ) : dailyFailed ? (
+              <Unavailable />
+            ) : (
+              <Skeleton className="h-7 w-28" />
+            )
+          }
+          valueClassName={change === null ? undefined : pnlClassName(change)}
+          hint={
+            changePercent === null ? null : (
+              <Trans id="overview.todayHint">
+                {formatSignedPercentPrecise(changePercent)} since the previous
+                close
+              </Trans>
+            )
+          }
+        />
+      ) : (
+        <Stat
+          label={
+            <Trans id="overview.netMonth">Net contribution this month</Trans>
+          }
+          value={
+            monthComplete ? (
+              formatMoney(history.currentMonth, currency)
+            ) : goalsFailed || history?.currentMonthIncomplete ? (
+              <Unavailable />
+            ) : (
+              <Skeleton className="h-7 w-28" />
+            )
+          }
+          hint={
+            monthComplete ? (
+              <Link to="/goals" className="underline-offset-4 hover:underline">
+                {planned && Number(planned) > 0 ? (
+                  <Trans id="overview.planOf">
+                    Monthly plan of {formatMoney(planned, currency)}
+                  </Trans>
+                ) : (
+                  <Trans id="overview.netMethod">
+                    Net purchases and recorded cash flows
+                  </Trans>
+                )}
+                {history.currentMonthEstimated ? (
+                  <span className="mt-1 block">
+                    <Trans id="contribute.estimatedRate">
+                      Some entries this month use today’s exchange rate.
+                    </Trans>
+                  </span>
+                ) : null}
+              </Link>
+            ) : null
+          }
+        >
+          {monthComplete && planned && Number(planned) > 0 ? (
+            <progress
+              className="mt-2 block h-1.5 w-full overflow-hidden rounded-full bg-muted accent-primary [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-primary"
+              max={Number(planned)}
+              value={Math.min(
+                Number(planned),
+                Math.max(0, Number(history.currentMonth)),
+              )}
+              aria-label={i18n._(
+                t({
+                  id: "overview.monthProgress",
+                  message: "Monthly contribution progress",
+                }),
+              )}
+            />
+          ) : null}
+        </Stat>
+      )}
       <Stat
         label={<Trans id="overview.income">Passive income</Trans>}
         value={
-          income ? (
+          partialIncome && Number(income?.monthlyAverage ?? 0) === 0 ? (
+            <Unavailable />
+          ) : income ? (
             <Trans id="overview.incomeValue">
               {formatMoney(income.monthlyAverage, currency)} a month
             </Trans>
@@ -102,7 +176,13 @@ export function HeadlineStrip({
           )
         }
         hint={
-          income ? (
+          partialIncome ? (
+            <Link className="underline underline-offset-4" to="/dividends">
+              <Trans id="overview.partialIncome">
+                Incomplete dividend data
+              </Trans>
+            </Link>
+          ) : income ? (
             <Trans id="overview.incomeHint">
               Estimated dividends, average of the last 12 months
             </Trans>
@@ -112,7 +192,9 @@ export function HeadlineStrip({
       <Stat
         label={<Trans id="overview.goal">Goal</Trans>}
         value={
-          goals ? (
+          partialBook && goals?.goal ? (
+            <Unavailable />
+          ) : goals ? (
             projection ? (
               formatWeight(projection.progress)
             ) : (
@@ -130,7 +212,11 @@ export function HeadlineStrip({
           )
         }
         hint={
-          projection ? (
+          partialBook && goals?.goal ? (
+            <Trans id="overview.fixBook">
+              Complete the prices to track the goal.
+            </Trans>
+          ) : projection ? (
             base?.monthsToTarget != null ? (
               <Trans id="overview.goalEta">
                 {durationLabel(base.monthsToTarget, i18n)} left in the base
