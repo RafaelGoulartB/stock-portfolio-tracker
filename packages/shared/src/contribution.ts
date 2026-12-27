@@ -5,7 +5,7 @@ import { z } from "zod";
  * one has this value and what was tested against it.
  */
 export const CONTRIBUTION_POLICY = {
-  version: "2026-12-24-v5",
+  version: "2026-12-27-v6",
   /** Orders a contribution aims for; a large one opens more. */
   maxOrders: 5,
   /** Smallest order worth placing. */

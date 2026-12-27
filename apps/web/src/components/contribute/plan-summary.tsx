@@ -7,10 +7,24 @@ import { formatMoney, formatQuantity, formatWeight } from "@/lib/format";
 import type { ContributionPlan } from "../../../../api/src/domain/contribution";
 import type { AllocationData } from "./use-contribution-plan";
 
-function Line({ label, children }: { label: ReactNode; children: ReactNode }) {
+function Line({
+  label,
+  children,
+  mark,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+  mark: string;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <dt className="text-muted-foreground">{label}</dt>
+      <dt className="flex items-center gap-2 text-muted-foreground">
+        <span
+          aria-hidden="true"
+          className={`size-2 shrink-0 rounded-sm ${mark}`}
+        />
+        {label}
+      </dt>
       <dd className="text-right font-medium tabular-nums">{children}</dd>
     </div>
   );
@@ -19,11 +33,13 @@ function Line({ label, children }: { label: ReactNode; children: ReactNode }) {
 /** Totals to move at each broker, and what the contribution changes. */
 export function PlanSummary({
   plan,
+  ignoreCash,
   fx,
   displayCurrency,
   onStart,
 }: {
   plan: ContributionPlan;
+  ignoreCash: boolean;
   fx: AllocationData["fx"];
   displayCurrency: Currency;
   onStart: () => void;
@@ -36,11 +52,8 @@ export function PlanSummary({
       .reduce((sum, order) => sum + Number(order.amount), 0);
   const brazil = total("BRL");
   const abroad = total("USD");
-  const cashOrder = plan.orders.find((order) => order.ticker === CASH_TICKER);
-  const cash =
-    Number(cashOrder?.amount ?? 0) +
-    Number(plan.change) +
-    Number(plan.undeployed);
+  const cash = Number(plan.cashTotal);
+  const canStart = plan.orders.length > 0 || (cash > 0 && !ignoreCash);
   const rate = Number(fx.executionUsdBrlRate);
   const money = (value: number) =>
     formatMoney(value.toFixed(2), displayCurrency);
@@ -55,14 +68,34 @@ export function PlanSummary({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-5 text-sm">
+        <div
+          className="flex h-2 gap-px overflow-hidden rounded-full"
+          aria-hidden="true"
+        >
+          {brazil > 0 ? (
+            <span className="bg-primary" style={{ flex: brazil }} />
+          ) : null}
+          {abroad > 0 ? (
+            <span className="bg-chart-2" style={{ flex: abroad }} />
+          ) : null}
+          {cash > 0 ? (
+            <span className="bg-muted-foreground/50" style={{ flex: cash }} />
+          ) : null}
+        </div>
         <dl className="space-y-2.5">
           {brazil > 0 ? (
-            <Line label={<Trans id="contribute.toBrazil">In Brazil</Trans>}>
+            <Line
+              mark="bg-primary"
+              label={<Trans id="contribute.toBrazil">In Brazil</Trans>}
+            >
               {money(brazil)}
             </Line>
           ) : null}
           {abroad > 0 ? (
-            <Line label={<Trans id="contribute.toAbroad">Abroad</Trans>}>
+            <Line
+              mark="bg-chart-2"
+              label={<Trans id="contribute.toAbroad">Abroad</Trans>}
+            >
               {money(abroad)}
               {displayCurrency === "BRL" && rate > 0 ? (
                 <span className="block text-xs font-normal text-muted-foreground">
@@ -72,21 +105,32 @@ export function PlanSummary({
             </Line>
           ) : null}
           {cash > 0 ? (
-            <Line label={<Trans id="contribute.toCash">Stays in cash</Trans>}>
+            <Line
+              mark="bg-muted-foreground/50"
+              label={<Trans id="contribute.toCash">Stays in cash</Trans>}
+            >
               {money(cash)}
             </Line>
           ) : null}
         </dl>
-        {plan.orders.length > 0 ? (
+        {ignoreCash && cash > 0 ? (
+          <p className="text-xs text-muted-foreground">
+            <Trans id="contribute.untrackedCash">
+              This remainder counts as cash in the estimate. The checklist will
+              leave it out as requested.
+            </Trans>
+          </p>
+        ) : null}
+        {plan.distanceAfter !== null ? (
           <div className="border-t pt-4">
             <p className="text-muted-foreground">
-              <Trans id="contribute.distanceLabel">
-                Money in the wrong place
-              </Trans>
+              <Trans id="contribute.drift">Distance from targets</Trans>
             </p>
-            <p className="mt-0.5 font-medium tabular-nums">
-              {formatWeight(plan.distanceBefore)} →{" "}
-              {formatWeight(plan.distanceAfter)}
+            <p className="mt-0.5 text-xl font-semibold tracking-tight tabular-nums">
+              {plan.distanceBefore === null
+                ? "—"
+                : formatWeight(plan.distanceBefore)}{" "}
+              → {formatWeight(plan.distanceAfter)}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
               <Trans id="contribute.distanceHintV5">
@@ -95,7 +139,7 @@ export function PlanSummary({
             </p>
           </div>
         ) : null}
-        {plan.orders.length > 0 ? (
+        {canStart ? (
           <div className="space-y-2 border-t pt-4">
             <Button type="button" className="w-full" onClick={onStart}>
               <Trans id="contribute.start">Use this plan</Trans>
@@ -110,10 +154,12 @@ export function PlanSummary({
         ) : null}
         {abroad > 0 && displayCurrency === "BRL" && rate > 0 ? (
           <p className="border-t pt-4 text-xs text-muted-foreground tabular-nums">
-            <Trans id="contribute.fxNote">
-              Dollar at {formatQuantity(rate.toFixed(4))} with the usual spread
-              and 1.1% IOF; the market rate is{" "}
-              {formatQuantity(Number(fx.usdBrlRate).toFixed(4))}.
+            <Trans id="contribute.fxCost">
+              Estimated exchange cost of{" "}
+              {formatMoney(plan.fxCost, displayCurrency)} included. USD at{" "}
+              {formatQuantity(rate.toFixed(4))} versus{" "}
+              {formatQuantity(Number(fx.usdBrlRate).toFixed(4))} at spot.
+              Confirm with your broker.
             </Trans>
           </p>
         ) : null}

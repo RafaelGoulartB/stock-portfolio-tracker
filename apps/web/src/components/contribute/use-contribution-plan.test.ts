@@ -107,7 +107,7 @@ describe("cash", () => {
   });
 
   it("is skipped only when the user leaves it out of this contribution", () => {
-    expect(bought({ ignoreCash: true })).toEqual([["A", "100.00"]]);
+    expect(bought({ ignoreCash: true })).toEqual([]);
   });
 
   it("knows how much of it is above the target", () => {

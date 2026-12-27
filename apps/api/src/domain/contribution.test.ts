@@ -14,6 +14,8 @@ function asset(
 ): ContributionAsset {
   return {
     ticker,
+    assetClass: ticker === "CASH" ? "cash" : "stock_us",
+    spotPrice: null,
     currency: "USD",
     targetWeight,
     marketValue,
@@ -60,7 +62,7 @@ describe("planContribution: who gets the money", () => {
 
     expect(amounts(result)).toEqual({ A: "600.00", B: "400.00" });
     expect(result.skipped).toEqual([
-      { ticker: "C", reason: "fuller", fill: "2.07692307" },
+      { ticker: "C", reason: "fuller", fill: "2.07692308" },
     ]);
   });
 
@@ -119,7 +121,8 @@ describe("planContribution: pauses and missing data", () => {
       asset("B", "0.5", "500"),
     ]);
 
-    expect(amounts(result)).toEqual({ B: "1000.00" });
+    expect(amounts(result)).toEqual({ B: "250.00" });
+    expect(result.undeployed).toBe("750.00");
     expect(result.skipped).toEqual([
       { ticker: "A", reason: "paused", fill: "0.00000000" },
     ]);
@@ -128,7 +131,9 @@ describe("planContribution: pauses and missing data", () => {
   it("never reads a holding without a price as an empty one", () => {
     const result = plan([asset("A", "0.5", null), asset("B", "0.5", "500")]);
 
-    expect(amounts(result)).toEqual({ B: "1000.00" });
+    expect(result.orders).toEqual([]);
+    expect(result.unpriced).toEqual(["A"]);
+    expect(result.distanceBefore).toBeNull();
     expect(result.skipped).toEqual([
       { ticker: "A", reason: "no-price", fill: null },
     ]);
@@ -162,7 +167,7 @@ describe("planContribution: cash", () => {
       [
         cash("0.2", "1000"),
         asset("A", "0.2", "1200"),
-        asset("B", "0.6", "7800"),
+        asset("B", "0.6", "7800", { assetClass: "etf" }),
       ],
       { amount: "600" },
     );
@@ -186,8 +191,10 @@ describe("planContribution: cash", () => {
     ]);
 
     // 900 buys twelve shares at 70; the other 60 join the 100 of cash.
-    expect(amounts(result)).toEqual({ A: "840.00", CASH: "160.00" });
-    expect(result.change).toBe("0.00");
+    expect(amounts(result)).toEqual({ A: "840.00", CASH: "100.00" });
+    expect(result.cashTotal).toBe("160.00");
+    expect(result.change).toBe("60.00");
+    expect(result.distanceAfter).toBe("0.06000000");
   });
 
   it("can be left out once without giving up its place in the plan", () => {
@@ -196,9 +203,9 @@ describe("planContribution: cash", () => {
       asset("A", "0.5", "500"),
     ]);
 
-    expect(amounts(result)).toEqual({ A: "1000.00" });
-    // Still measured against a plan where cash is half: 1,500 of 750 wanted.
-    expect(result.orders[0]?.fillAfter).toBe("2.00000000");
+    expect(amounts(result)).toEqual({ A: "250.00" });
+    expect(result.orders[0]?.fillAfter).toBe("1.00000000");
+    expect(result.undeployed).toBe("750.00");
   });
 });
 
@@ -259,17 +266,17 @@ describe("planContribution: whole units", () => {
       unitPlaces: 0,
     });
 
-  it("buys whole units and hands the rest to an order in fractions", () => {
+  it("keeps change when a fractional order has reached its target", () => {
     const result = plan([
       b3("PETR4", "0.5", "0", "33"),
       asset("VOO", "0.5", "0"),
     ]);
 
     expect(result.orders).toMatchObject([
-      { ticker: "VOO", amount: "505.00", units: "5.0500" },
+      { ticker: "VOO", amount: "500.00", units: "5.0000" },
       { ticker: "PETR4", amount: "495.00", units: "15.0000" },
     ]);
-    expect(result.change).toBe("0.00");
+    expect(result.change).toBe("5.00");
   });
 
   it("buys one more unit where it is missed most, then reports change", () => {
@@ -289,7 +296,8 @@ describe("planContribution: whole units", () => {
       { amount: "200" },
     );
 
-    expect(amounts(result)).toEqual({ CHEAP3: "200.00" });
+    expect(amounts(result)).toEqual({ CHEAP3: "70.00" });
+    expect(result.change).toBe("130.00");
   });
 });
 
@@ -312,6 +320,7 @@ describe("planContribution: invariants on random books", () => {
         (next() * 0.05 + 0.001).toFixed(4),
         next() < 0.2 ? "0" : (next() * 12_000).toFixed(2),
         {
+          assetClass: (["stock_us", "stock_br", "etf"] as const)[index % 3],
           unitPlaces: next() < 0.6 ? 0 : 4,
           executionPrice: (next() * 300 + 1).toFixed(2),
           paused: next() < 0.1,
@@ -321,7 +330,7 @@ describe("planContribution: invariants on random books", () => {
   });
 
   it.each(["37.5", "500", "5000", "50000"])(
-    "accounts for every cent of %s and never moves away from the plan",
+    "accounts for every cent of %s and stays within both budgets",
     (amount) => {
       for (const assets of books) {
         const result = plan(assets, {
@@ -330,8 +339,35 @@ describe("planContribution: invariants on random books", () => {
         });
 
         expect(accounted(result)).toBe(cents(amount));
+        const budget = (rows: ContributionAsset[]) => {
+          const held = (row: ContributionAsset) => Number(row.marketValue);
+          const target = (row: ContributionAsset) => Number(row.targetWeight);
+          const sum = (entries: ContributionAsset[], fn: typeof held) =>
+            entries.reduce((n, r) => n + fn(r), 0);
+          return Math.max(
+            0,
+            ((sum(assets, held) + Number(amount)) * sum(rows, target)) /
+              sum(assets, target) -
+              sum(rows, held),
+          );
+        };
         for (const order of result.orders) {
+          const row = assets.find((entry) => entry.ticker === order.ticker);
+          if (!row) throw new Error("Unexpected ticker");
+          expect(row.paused).toBe(false);
           expect(Number(order.amount)).toBeGreaterThan(0);
+          expect(Number(order.amount)).toBeLessThanOrEqual(
+            budget([row]) + 1e-7,
+          );
+        }
+        for (const group of result.mix) {
+          const members = assets.filter(
+            (row) => row.assetClass === group.assetClass,
+          );
+          if (group.assetClass !== "cash")
+            expect(Number(group.amount)).toBeLessThanOrEqual(
+              budget(members) + 1e-7,
+            );
         }
       }
     },
@@ -345,7 +381,11 @@ describe("planContribution: invariants on random books", () => {
             .filter((entry) => !entry.paused)
             .map((entry) => {
               const order = plan(
-                assets.map((item) => ({ ...item, unitPlaces: 4 })),
+                assets.map((item) => ({
+                  ...item,
+                  assetClass: "stock_us",
+                  unitPlaces: 4,
+                })),
                 { amount, maxOrders: 100 },
               ).orders.find((item) => item.ticker === entry.ticker);
 
@@ -404,7 +444,7 @@ describe("planContribution: found by review", () => {
     expect(amounts(result)).toEqual({ A: "640.00", B: "160.00" });
   });
 
-  it("still drops a tiny order when everything ends above its target", () => {
+  it("uses only the remaining room when half the plan is paused", () => {
     // Half the plan is on hold, so 100% is out of reach for the other half.
     const result = plan(
       [
@@ -415,7 +455,8 @@ describe("planContribution: found by review", () => {
       { amount: "1000", minOrder: "250" },
     );
 
-    expect(amounts(result)).toEqual({ A: "1000.00" });
+    expect(amounts(result)).toEqual({ B: "10.10" });
+    expect(result.undeployed).toBe("989.90");
   });
 
   it("opens every order an empty book needs instead of overfilling some", () => {
@@ -491,5 +532,84 @@ describe("planContribution: found by review", () => {
     );
 
     expect(result.orders.map((order) => order.ticker)).toEqual(["A", "B"]);
+  });
+});
+
+describe("post-deposit budgets", () => {
+  it("uses an overweight sibling's value even if it no longer has a target", () => {
+    const result = plan([
+      asset("SMALL", "0.3", "0"),
+      asset("OLD", null, "800"),
+      asset("ETF", "0.7", "200", { assetClass: "etf" }),
+    ]);
+    expect(amounts(result)).toEqual({ ETF: "1000.00" });
+    expect(result.skipped).toContainEqual({
+      ticker: "SMALL",
+      reason: "class-limit",
+      fill: "0.00000000",
+    });
+  });
+
+  it("freezes a class and shares the rest across underweight classes", () => {
+    const result = plan([
+      asset("LAG", "0.25", "0"),
+      asset("HOT", "0.25", "900"),
+      asset("ETF", "0.25", "50", { assetClass: "etf" }),
+      asset("CASH", "0.25", "50", { byValue: true }),
+    ]);
+    expect(amounts(result)).toEqual({
+      LAG: "100.00",
+      ETF: "450.00",
+      CASH: "450.00",
+    });
+    expect(result.cashTotal).toBe("450.00");
+    expect(result.distanceAfter).toBe("0.20000000");
+  });
+
+  it("counts a watch-only target without a price, without giving its budget away", () => {
+    const result = plan([
+      asset("WAIT", "0.8", "0", { executionPrice: null }),
+      asset("HOT", "0.2", "0"),
+    ]);
+    expect(amounts(result)).toEqual({ HOT: "200.00" });
+    expect(result.undeployed).toBe("800.00");
+    expect(result.distanceBefore).toBeNull();
+    expect(result.distanceAfter).toBe("0.80000000");
+  });
+
+  it("leaves no implicit order when an untargeted holding cannot be valued", () => {
+    const result = plan([asset("OLD", null, null), asset("A", "1", "0")]);
+    expect(result.unpriced).toEqual(["OLD"]);
+    expect(result.orders).toHaveLength(0);
+    expect(result.cashTotal).toBe("0.00");
+    expect(result.distanceAfter).toBeNull();
+  });
+
+  it("values foreign units at spot and leaves exchange costs out of the book", () => {
+    const result = plan([
+      asset("US", "0.5", "0", { executionPrice: "125", spotPrice: "100" }),
+      asset("CASH", "0.5", "0", { byValue: true }),
+    ]);
+    expect(result.fxCost).toBe("100.00");
+    expect(result.orders.find((order) => order.ticker === "US")).toMatchObject({
+      amount: "500.00",
+      units: "4.0000",
+      marketAdded: "400.00000000",
+      fillAfter: "0.88888889",
+    });
+    expect(result.distanceAfter).toBe("0.05555556");
+  });
+
+  it("reopens a second order when the preferred first lot would strand money", () => {
+    const result = plan(
+      [
+        asset("BIG", "0.5", "0", { executionPrice: "80", unitPlaces: 0 }),
+        asset("CHEAP", "0.5", "20", { executionPrice: "10", unitPlaces: 0 }),
+        asset("OLD", null, "100", { assetClass: "other" }),
+      ],
+      { amount: "100", maxOrders: 1 },
+    );
+    expect(amounts(result)).toEqual({ BIG: "80.00", CHEAP: "20.00" });
+    expect(result.cashTotal).toBe("0.00");
   });
 });

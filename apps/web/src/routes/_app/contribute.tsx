@@ -6,7 +6,7 @@ import {
   CONTRIBUTION_POLICY,
   type Currency,
 } from "@portifolio-tracker/shared";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   TargetsEditorButton,
@@ -19,6 +19,7 @@ import {
   useContributionDraft,
 } from "@/components/contribute/draft";
 import { fillPercent, OrderList } from "@/components/contribute/order-list";
+import { PlanMix } from "@/components/contribute/plan-mix";
 import { PlanSummary } from "@/components/contribute/plan-summary";
 import { LeftOut, OnHoldCard } from "@/components/contribute/skipped-list";
 import {
@@ -78,9 +79,9 @@ function ContributePage() {
             <Trans id="contribute.title">Contribute</Trans>
           </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            <Trans id="contribute.subtitleV5">
-              Type how much you are investing and see where it goes: first to
-              whatever is furthest below its target, cash included.
+            <Trans id="contribute.subtitleV6">
+              Start with what is furthest below target, including cash. Check
+              the split before placing any orders.
             </Trans>
           </p>
         </div>
@@ -138,7 +139,12 @@ function Planner({
   // left out without anyone noticing.
   const [ignoreCash, setIgnoreCash] = useState(false);
   const [included, setIncluded] = useState<ReadonlySet<string>>(new Set());
-  const amount = parseMoneyInput(amountText) ?? "0";
+  const parsed = parseMoneyInput(amountText);
+  const valid =
+    parsed !== null &&
+    /^\d{1,12}(\.\d{1,2})?$/.test(parsed) &&
+    Number(parsed) > 0;
+  const amount = valid ? parsed : "0";
   const plan = useContributionPlan(data, {
     amount,
     maxOrders,
@@ -169,8 +175,7 @@ function Planner({
   }
 
   function start() {
-    if (!plan) return;
-    const toCash = plan.orders.find((order) => order.ticker === CASH_TICKER);
+    if (!plan || plan.unpriced.length) return;
 
     onStart({
       displayCurrency: currency,
@@ -198,9 +203,10 @@ function Planner({
           },
         ];
       }),
-      cash: toCash
-        ? { id: newId(), amount: toCash.amount, status: "pending" }
-        : null,
+      cash:
+        Number(plan.cashTotal) > 0 && !ignoreCash
+          ? { id: newId(), amount: plan.cashTotal, status: "pending" }
+          : null,
     });
   }
 
@@ -256,13 +262,18 @@ function Planner({
                         message: "5,000",
                       }),
                     )}
-                    aria-invalid={
-                      amountText !== "" && parseMoneyInput(amountText) === null
-                    }
+                    aria-invalid={amountText !== "" && !valid}
                     className="h-14 pl-14 text-2xl font-semibold tabular-nums md:text-2xl"
                     onChange={(event) => setAmountText(event.target.value)}
                   />
                 </div>
+                {amountText !== "" && !valid ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    <Trans id="contribute.invalidAmount">
+                      Enter a positive amount with up to two decimal places.
+                    </Trans>
+                  </p>
+                ) : null}
                 {remaining > 0 || surplus !== null ? (
                   <div className="flex flex-wrap gap-2">
                     {remaining > 0 ? (
@@ -293,68 +304,113 @@ function Planner({
                   </div>
                 ) : null}
               </div>
-              <div className="flex flex-wrap gap-x-6 gap-y-3">
-                <div className="space-y-1.5">
-                  <p
-                    id="contribute-orders"
-                    className="text-xs text-muted-foreground"
-                  >
-                    <Trans id="contribute.maxOrders">Orders, at most</Trans>
-                  </p>
-                  <ToggleGroup
-                    type="single"
-                    variant="outline"
-                    size="sm"
-                    value={String(maxOrders)}
-                    aria-labelledby="contribute-orders"
-                    onValueChange={(value) => {
-                      if (value) setMaxOrders(Number(value));
-                    }}
-                  >
-                    {ORDER_LIMITS.map((limit) => (
-                      <ToggleGroupItem
-                        key={limit}
-                        value={String(limit)}
-                        className="flex-none px-3"
-                      >
-                        {limit === ALL_ORDERS ? (
-                          <Trans id="contribute.allOrders">All</Trans>
-                        ) : (
-                          limit
-                        )}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                </div>
-                {Number(cash?.targetWeight ?? 0) > 0 ? (
-                  <div className="flex items-center gap-2 self-end pb-1.5">
-                    <Checkbox
-                      id="contribute-ignore-cash"
-                      checked={ignoreCash}
-                      onCheckedChange={(checked) =>
-                        setIgnoreCash(checked === true)
-                      }
-                    />
-                    <Label
-                      htmlFor="contribute-ignore-cash"
-                      className="text-sm font-normal"
+              <details>
+                <summary className="cursor-pointer rounded-sm text-sm text-muted-foreground focus-visible:outline-ring">
+                  {ignoreCash ? (
+                    <Trans id="contribute.customCash">
+                      Cash target skipped this time
+                    </Trans>
+                  ) : maxOrders !== CONTRIBUTION_POLICY.maxOrders ? (
+                    <Trans id="contribute.customCount">
+                      Custom order count
+                    </Trans>
+                  ) : (
+                    <Trans id="contribute.options">
+                      Order and cash options
+                    </Trans>
+                  )}
+                </summary>
+                <div className="mt-3 flex flex-wrap gap-x-6 gap-y-3">
+                  <div className="space-y-1.5">
+                    <p
+                      id="contribute-orders"
+                      className="text-xs text-muted-foreground"
                     >
-                      <Trans id="contribute.ignoreCash">
-                        Leave cash out of this contribution
+                      <Trans id="contribute.preferredOrders">
+                        Preferred order count
                       </Trans>
-                    </Label>
+                    </p>
+                    <ToggleGroup
+                      type="single"
+                      variant="outline"
+                      size="sm"
+                      value={String(maxOrders)}
+                      aria-labelledby="contribute-orders"
+                      onValueChange={(value) => {
+                        if (value) setMaxOrders(Number(value));
+                      }}
+                    >
+                      {ORDER_LIMITS.map((limit) => (
+                        <ToggleGroupItem
+                          key={limit}
+                          value={String(limit)}
+                          className="flex-none px-3"
+                        >
+                          {limit === ALL_ORDERS ? (
+                            <Trans id="contribute.allOrders">All</Trans>
+                          ) : (
+                            limit
+                          )}
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
                   </div>
-                ) : null}
-              </div>
+                  {Number(cash?.targetWeight ?? 0) > 0 ? (
+                    <div className="flex items-center gap-2 self-end pb-1.5">
+                      <Checkbox
+                        id="contribute-ignore-cash"
+                        checked={ignoreCash}
+                        onCheckedChange={(checked) =>
+                          setIgnoreCash(checked === true)
+                        }
+                      />
+                      <Label
+                        htmlFor="contribute-ignore-cash"
+                        className="text-sm font-normal"
+                      >
+                        <Trans id="contribute.ignoreCash">
+                          Leave cash out of this contribution
+                        </Trans>
+                      </Label>
+                    </div>
+                  ) : null}
+                </div>
+              </details>
             </CardContent>
           </Card>
 
-          {plan ? (
+          {plan?.unpriced.length ? (
             <Card>
               <CardHeader>
                 <CardTitle>
                   <h2>
-                    <Trans id="contribute.ordersTitle">What to buy</Trans>
+                    <Trans id="contribute.unpricedTitle">
+                      Check missing prices first
+                    </Trans>
+                  </h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 text-sm">
+                <p>
+                  <Trans id="contribute.unpriced">
+                    The plan needs a value for every holding to check
+                    concentration. Update the prices for{" "}
+                    {plan.unpriced.join(", ")}.
+                  </Trans>
+                </p>
+                <Button asChild variant="outline" size="sm">
+                  <Link to="/allocation">
+                    <Trans id="contribute.fixPrices">Review prices</Trans>
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ) : plan ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>
+                    <Trans id="contribute.ordersV6">Suggested orders</Trans>
                   </h2>
                 </CardTitle>
               </CardHeader>
@@ -362,9 +418,10 @@ function Planner({
                 {plan.orders.length === 0 ? (
                   <p className="text-sm text-muted-foreground">
                     {Number(plan.undeployed) > 0 ? (
-                      <Trans id="contribute.nothingEligible">
-                        Every asset with a target is on hold or without a price.
-                        Include one below, or keep the money in cash for now.
+                      <Trans id="contribute.noRoom">
+                        No purchase fits your targets and current pauses. You
+                        can keep this amount in cash and review the limits
+                        below.
                       </Trans>
                     ) : (
                       <Trans id="contribute.tooSmall">
@@ -380,12 +437,21 @@ function Planner({
                     displayCurrency={currency}
                   />
                 )}
-                {Number(plan.change) >= 1 && plan.orders.length > 0 ? (
-                  <p className="mt-4 text-xs text-muted-foreground">
-                    <Trans id="contribute.change">
-                      {formatMoney(plan.change, currency)} do not complete
-                      another share and stay in cash.
-                    </Trans>
+                {plan.orders.length > 0 &&
+                (Number(plan.undeployed) > 0 || Number(plan.change) > 0) ? (
+                  <p className="mt-4 rounded-lg bg-muted/55 px-3 py-2 text-xs text-muted-foreground">
+                    {Number(plan.undeployed) > 0 ? (
+                      <Trans id="contribute.limitRemainder">
+                        Cash includes {formatMoney(plan.undeployed, currency)}{" "}
+                        left by purchase limits.
+                      </Trans>
+                    ) : null}{" "}
+                    {Number(plan.change) > 0 ? (
+                      <Trans id="contribute.roundingRemainder">
+                        Rounding leaves {formatMoney(plan.change, currency)} in
+                        cash.
+                      </Trans>
+                    ) : null}
                   </p>
                 ) : null}
               </CardContent>
@@ -394,8 +460,9 @@ function Planner({
         </div>
 
         <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-full">
-          {plan ? (
+          {plan?.unpriced.length ? null : plan ? (
             <PlanSummary
+              ignoreCash={ignoreCash}
               plan={plan}
               fx={data.fx}
               displayCurrency={currency}
@@ -411,8 +478,11 @@ function Planner({
         </div>
 
         <div className="space-y-5 lg:col-start-1">
+          {plan && !plan.unpriced.length ? (
+            <PlanMix plan={plan} currency={currency} />
+          ) : null}
           <OnHoldCard rows={onHold} included={included} onToggle={toggle} />
-          {plan ? <LeftOut plan={plan} /> : null}
+          {plan && !plan.unpriced.length ? <LeftOut plan={plan} /> : null}
         </div>
       </div>
     </>

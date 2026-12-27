@@ -49,7 +49,9 @@ function OrderRow({
   order,
   row,
   displayCurrency,
+  cashTotal,
 }: {
+  cashTotal: string;
   order: ContributionOrder;
   row: AllocationRow;
   displayCurrency: Currency;
@@ -83,7 +85,7 @@ function OrderRow({
               <AssetLink ticker={row.ticker} className="font-medium" />
             )}
             <span className="font-medium tabular-nums">
-              {formatMoney(order.amount, displayCurrency)}
+              {formatMoney(isCash ? cashTotal : order.amount, displayCurrency)}
             </span>
           </div>
           <div className="mt-0.5 flex items-baseline justify-between gap-3 text-xs text-muted-foreground tabular-nums">
@@ -102,9 +104,16 @@ function OrderRow({
               </span>
             ) : isCash ? (
               <span className="text-right">
-                <Trans id="contribute.cashHint">
-                  Balance or daily-liquidity fixed income
-                </Trans>
+                {cashTotal !== order.amount ? (
+                  <Trans id="contribute.cashDetail">
+                    {formatMoney(order.amount, displayCurrency)} for the target,
+                    plus the remainder
+                  </Trans>
+                ) : (
+                  <Trans id="contribute.cashHint">
+                    Balance or daily-liquidity fixed income
+                  </Trans>
+                )}
               </span>
             ) : null}
           </div>
@@ -142,6 +151,7 @@ export function OrderList({
             <OrderRow
               key={order.ticker}
               order={order}
+              cashTotal={plan.cashTotal}
               row={row}
               displayCurrency={displayCurrency}
             />
@@ -165,6 +175,16 @@ export function OrderList({
               ),
             }),
           )}
+        </Button>
+      ) : expanded && plan.orders.length > FIRST_BATCH ? (
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="mt-4 w-full"
+          onClick={() => setExpanded(false)}
+        >
+          <Trans id="contribute.fewer">Show fewer orders</Trans>
         </Button>
       ) : null}
     </>

@@ -106,6 +106,24 @@ export function LeftOut({ plan }: { plan: ContributionPlan }) {
       ),
     },
     {
+      id: "class",
+      items: by("class-limit"),
+      label: (
+        <Trans id="contribute.leftClass">
+          The asset class has reached its budget
+        </Trans>
+      ),
+    },
+    {
+      id: "unit",
+      items: by("unit-too-large"),
+      label: (
+        <Trans id="contribute.leftUnit">
+          The smallest tradable quantity exceeds the available budget
+        </Trans>
+      ),
+    },
+    {
       id: "limit",
       items: by("order-limit"),
       label: (

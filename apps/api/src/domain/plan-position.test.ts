@@ -71,11 +71,13 @@ describe("planPositions", () => {
     const book: [string, string | null][] = [
       ["0.3", "100"],
       ["0.5", "400"],
-      ["0.24", null],
+      ["0.24", "1000"],
     ];
     const orders = planContribution({
       assets: book.map(([targetWeight, marketValue], index) => ({
         ticker: String(index),
+        assetClass: "stock_br",
+        spotPrice: null,
         currency: "BRL",
         targetWeight,
         marketValue,

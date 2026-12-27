@@ -1,6 +1,6 @@
 # Contribution plan
 
-The engine is v5 (`CONTRIBUTION_POLICY.version` `2026-12-24-v5`, in
+The engine is v6 (`CONTRIBUTION_POLICY.version` `2026-12-27-v6`, in
 `packages/shared/src/contribution.ts`). It replaces the score of v1 to v3.
 
 ## Decision
@@ -16,25 +16,35 @@ answer is a forecast.
    `fill = weight / target` until they reach a common level. Weights and
    targets divide the whole portfolio. Targets are read as proportions only
    when the user assigned more than 100%.
-3. **Few real orders.** About five orders of at least R$ 250. Both are
+3. **Protect both budgets.** A purchase can spend at most
+   `max(0, target × (book + deposit) − held)`. Apply this to both the
+   ticker and its asset class. Include untargeted holdings in class exposure.
+   Freeze a class that hits its ceiling and solve again for the others.
+   Use the acquisition cost for these budgets, including exchange charges.
+   The projected portfolio uses the value of the units at spot. Its weights
+   can vary slightly from budget weights, since fees never become capital.
+   Class labels do not reveal overlap within funds.
+4. **Few real orders.** About five orders of at least R$ 250. Both are
    preferences: when keeping them would push an asset past its target, more or
    smaller orders open, and a small contribution is a single small order.
    Brazilian assets round to whole units, foreign ones pay the exchange cost,
    and what does not complete a unit stays in cash.
-4. **Checkpoints.** New money waits, and the user can include the asset for
+5. **Checkpoints.** New money waits, and the user can include the asset for
    that contribution with one click, when:
    - the price fell by `deepFall` (50%) or more in 12 months;
    - the newest grade, at most four quarters old, is below `gradePause` (5);
    - the price is `pricePause` (1.25) times a fair value at most two quarters
      old, or more.
-5. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
+6. **Size check.** Above `trimAbove` (2×) its target a holding is oversized.
    The app shows the sale that brings it back to `trimTo` (1.5×), limited for
    Brazilian shares to what is left of the monthly exemption minus a R$ 1,000
    margin. It is information. The app never recommends the sale.
 
 Missing data is no opinion: no grade, no fair value or less than a year of
-prices neither helps nor holds an asset. A held asset without a price is left
-out and disclosed, never valued at zero.
+prices neither helps nor holds an asset. The order list waits for any missing holding values. An unpriced
+watch-only asset keeps its target and receives no order. Rounding change
+and money without a destination increase the projected cash, even when its
+target is zero. Cash is the only class allowed to absorb such a surplus.
 
 `apps/api/src/domain/contribution.ts` splits the money, `contribution-pause.ts`
 decides what waits, `plan-position.ts` compares holdings with targets, and
@@ -49,7 +59,18 @@ cash line is added to the balance by the API, never written from a balance read
 earlier. Fixed income is planned as money: the app does not register it as a
 trade, so its line only points to where its value is kept.
 
-## Evidence
+## Evidence and limits
+
+The class ceiling is a design choice for controlling exposure. No study
+below establishes that it improves returns. In particular, [automated
+rebalancing in German household portfolios](https://doi.org/10.1057/s41260-020-00183-0)
+did not reliably improve performance. [Barber and Odean (2000)](https://faculty.haas.berkeley.edu/odean/Papers%20current%20versions/Individual_Investor_Performance_Final.pdf)
+found lower net returns among the most active traders in their US brokerage
+sample. We avoid forced sales and display the cost of the modeled FX trade.
+The order count is a preference. Under perfectly aligned weights, respecting
+both budgets may require more small purchases.
+
+### Historical internal experiments, before v6
 
 Two studies were written independently, by different models, from the same
 brief and the same book, each with its own simulator. Neither harness is part
@@ -122,10 +143,12 @@ contribution plan does not make a stock portfolio safe.
   limit drops the smallest order, so near a tie more money can change which
   asset is left for next time.
 - Equal fills receive money in proportion to their targets.
-- Missing data never changes the order of assets.
-- No order pushes an asset past its target while another eligible one is
-  below it, except for unit rounding, or when so much is on hold that nothing
-  can stay within its target.
+- A missing holding value stops the plan. Missing price history alone never
+  favors a purchase.
+- The cost of every order fits the post-deposit budget for both its ticker
+  and its class. Neither rounding nor pausing a sibling removes the limits.
+- Cash in the summary, projected weights and checklist includes the same
+  remainder. Skipping cash explicitly leaves it out of the checklist.
 - Trims of Brazilian shares never pass the exemption left this month minus its
   margin, measured in reais. Units, BDRs, funds and foreign assets never use
   the exemption and are shown as taxed.

@@ -32,6 +32,16 @@ function ratio(value: Decimal): string {
   return formatDecimal(value, RATIO_PLACES);
 }
 
+/** Normalize weights only once so small targets survive both views. */
+export function targetFill(
+  value: Decimal,
+  target: Decimal,
+  book: Decimal,
+  plan: Decimal,
+): Decimal {
+  return book > ZERO && target > ZERO ? div(value * plan, book * target) : ZERO;
+}
+
 function statusOf(fill: Decimal): PlanStatus {
   const band = toDecimal(CONTRIBUTION_POLICY.onPlanBand);
 
@@ -81,9 +91,9 @@ export function planPositions(
           ? div(own, planned)
           : ZERO;
     const fill =
-      weight === null || target === null || target <= ZERO
+      input.marketValue === null || own === null || own <= ZERO
         ? null
-        : div(weight, target);
+        : targetFill(toDecimal(input.marketValue), own, held, planned);
     const moved =
       input.marketPrice !== null &&
       input.referencePrice !== null &&

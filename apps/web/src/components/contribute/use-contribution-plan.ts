@@ -50,6 +50,13 @@ export function buildContributionPlan(
   return planContribution({
     assets: data.rows.map((row) => ({
       ticker: row.ticker,
+      assetClass: row.assetClass,
+      spotPrice:
+        row.executionFxApplied && row.marketPrice && data.fx.usdBrlRate
+          ? formatDecimal(
+              mul(toDecimal(row.marketPrice), toDecimal(data.fx.usdBrlRate)),
+            )
+          : row.executionPrice,
       currency: row.currency,
       targetWeight: row.targetWeight,
       marketValue: row.hasPosition ? row.marketValue : "0",
