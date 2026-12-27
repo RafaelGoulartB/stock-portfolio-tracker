@@ -338,12 +338,21 @@ function costOf(units: Decimal, price: Decimal): Decimal {
 
 type Settled = { units: Decimal | null; cost: Decimal };
 
+/** Whole or fractional lot within a whole-cent budget. */
+export function executablePurchase(
+  money: Decimal,
+  price: Decimal,
+  places: number,
+) {
+  const units = unitsFor(toCents(money), price, places);
+  return { units, cost: costOf(units, price) };
+}
+
 /** Largest executable order for this budget. Each charge rounds up separately. */
 function purchase(entry: Entry, budget: Decimal): Settled {
   const money = toCents(min(entry.room, budget));
   if (entry.price === null) return { units: null, cost: money };
-  const units = unitsFor(money, entry.price, entry.asset.unitPlaces);
-  return { units, cost: costOf(units, entry.price) };
+  return executablePurchase(money, entry.price, entry.asset.unitPlaces);
 }
 
 /**
@@ -403,7 +412,7 @@ function settle(
 }
 
 /** Share of the invested book that is not where the targets want it. */
-function distance(
+export function allocationDistance(
   held: readonly Decimal[],
   targets: readonly Decimal[],
 ): Decimal {
@@ -421,6 +430,25 @@ function distance(
     ),
     TWO,
   );
+}
+
+/** Explicit zeroes describe an all-cash plan. Nulls alone mean no plan yet. */
+export function assignedTargets(
+  assets: readonly Pick<ContributionAsset, "ticker" | "targetWeight">[],
+) {
+  return assets.some(
+    (row) => row.ticker !== CASH_TICKER && row.targetWeight !== null,
+  );
+}
+
+/** Gross spending room, before any execution costs reduce market value. */
+export function purchaseRoom(
+  held: Decimal,
+  target: Decimal,
+  gross: Decimal,
+  plan: Decimal,
+) {
+  return plan <= ZERO ? ZERO : max(ZERO, (gross * target) / plan - held);
 }
 
 export function planContribution(input: ContributionInput): ContributionPlan {
@@ -463,7 +491,7 @@ export function planContribution(input: ContributionInput): ContributionPlan {
 
   const afterDeposit = add(bookValue, amount);
   const roomFor = (held: Decimal, target: Decimal) =>
-    plan <= ZERO ? ZERO : max(ZERO, (afterDeposit * target) / plan - held);
+    purchaseRoom(held, target, afterDeposit, plan);
   const groups = new Map<AssetClass, Group>();
   for (const asset of book) {
     const group = groups.get(asset.assetClass) ?? {
@@ -778,9 +806,12 @@ export function planContribution(input: ContributionInput): ContributionPlan {
     skipped,
     distanceBefore:
       bookValue > ZERO
-        ? formatDecimal(distance(heldBefore, targets), RATIO_PLACES)
+        ? formatDecimal(allocationDistance(heldBefore, targets), RATIO_PLACES)
         : null,
-    distanceAfter: formatDecimal(distance(heldAfter, targets), RATIO_PLACES),
+    distanceAfter: formatDecimal(
+      allocationDistance(heldAfter, targets),
+      RATIO_PLACES,
+    ),
   };
 }
 
